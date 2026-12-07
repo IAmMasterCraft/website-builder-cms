@@ -1,0 +1,44 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "site",
+  "genre": "playful",
+  "theme": "brand",
+  "prompt": "community association website and member admin",
+  "waived": [
+   "3",
+   "11",
+   "49b",
+   "71",
+   "83"
+  ],
+  "date": "2026-12-07",
+  "before": {
+   "site": {
+    "fail": 276,
+    "reflex": 29,
+    "warn": 35
+   },
+   "app": {
+    "fail": 87,
+    "reflex": 13,
+    "warn": 23
+   }
+  },
+  "after": {
+   "site": {
+    "fail": 1,
+    "reflex": 0,
+    "warn": 0,
+    "note": "FAIL kept is per-request _csrf and form_ts values"
+   },
+   "app": {
+    "fail": 1,
+    "reflex": 0,
+    "warn": 0,
+    "note": "56: sidebar and topbar in separate columns"
+   }
+  }
+ }
+]
