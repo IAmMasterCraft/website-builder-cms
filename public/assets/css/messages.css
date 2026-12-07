@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-07 · genre: playful (inferred) · scope: app
+ * floor: 0 FAIL · fixed: 63 · structural: 0 printed
+ * built: the project · redesign: polish · v2.0.0 */
 /* Addendum C3: direct messages. Loaded on message pages of the member
    account (site theme tokens) and the admin (admin tokens); each value
    falls back from the site token to the admin one. Mobile first. */
@@ -38,7 +41,8 @@
 .dm-convs .is-unread .dm-conv-title { font-weight: 800; }
 .dm-conv-time { flex: none; font-size: 0.8rem; color: var(--dm-muted); }
 .dm-preview { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dm-muted); font-size: 0.9rem; }
-.dm-footer-links { margin: 1rem 0 0; font-size: 0.9rem; }
+.dm-footer-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1rem 0 0; font-size: 0.9rem; }
+.meta-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15em 1.1em; }
 .dm-prefs { margin-top: 1rem; }
 
 /* Thread */

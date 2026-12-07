@@ -18,7 +18,7 @@
     <ul class="media-grid">
       <?php foreach ($rows as $m): ?>
         <li class="media-item">
-          <div class="thumb"><?= $m['kind'] === 'image' ? img_html($m, '10rem', '', '', true, 400) : e(pathinfo((string) $m['path'], PATHINFO_EXTENSION)) ?></div>
+          <div class="thumb"><?= $m['kind'] === 'image' ? img_html($m, '10rem', '', '', true, 400) : e(strtoupper(pathinfo((string) $m['path'], PATHINFO_EXTENSION))) ?></div>
           <div class="meta"><a href="/admin/media/<?= (int) $m['id'] ?>"><?= e($m['title'] ?: $m['original_name']) ?></a><span class="tabular"><?= e(number_format($m['size'] / 1024, 0)) ?> KB<?= $m['width'] ? ' · ' . (int) $m['width'] . '×' . (int) $m['height'] : '' ?><?= $m['visibility'] !== 'public' ? ' · ' . e($m['visibility']) : '' ?></span></div>
         </li>
       <?php endforeach ?>

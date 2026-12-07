@@ -1,13 +1,19 @@
+/* Hallmark · checked: 2026-12-07 · genre: playful (inferred) · scope: app
+ * floor: 0 FAIL · fixed: 7a, 34, 48 · structural: 0 printed
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · dismissed 3 · the left rule on .pay-timeline is the timeline spine joining the payment events, a connector line rather than a card accent stripe */
 /* Addendum D2: payments. Loaded on the member's payment pages (site theme
    tokens), the admin payment screens (admin tokens) and the printable
    receipt. Each value falls back from the site token to the admin one.
-   Mobile first. */
-.pay, .pay-admin, .receipt-page {
+   The receipt keeps its own near-white paper and inks so it prints the same
+   in every theme and in the admin's dark mode. Mobile first. */
+:root {
   --pay-ink: var(--c-ink, var(--ink, #111a24));
   --pay-muted: var(--c-muted, var(--muted, #5a6779));
   --pay-line: var(--c-line, var(--line, #dde3ea));
-  --pay-surface: var(--c-surface, var(--panel, #fff));
-  --pay-soft: var(--c-surface-2, var(--panel-2, #f8fafc));
+  --pay-surface: var(--c-surface, var(--panel, #f9fbff));
+  --pay-soft: var(--c-surface-2, var(--panel-2, #f6f8fb));
+  --pay-field-edge: var(--c-field-edge, var(--field-edge, #7a8899));
   --pay-accent: var(--c-accent, var(--accent, #0b7577));
   --pay-ok: var(--c-success, var(--ok, #17663a));
   --pay-ok-soft: var(--c-success-soft, var(--ok-soft, #e3f4ea));
@@ -16,8 +22,15 @@
   --pay-bad: var(--c-danger, var(--bad, #b42318));
   --pay-bad-soft: var(--c-danger-soft, var(--bad-soft, #fdecea));
   --pay-r: var(--radius-l, var(--r-m, 12px));
-  min-width: 0;
+  --receipt-paper: #fcfcf8;
+  --receipt-ink: #111318;
+  --receipt-muted: #43464d;
+  --receipt-rule: #d6dee8;
+  --receipt-line: #e3e7ec;
+  --receipt-void: #b42318;
+  --receipt-shadow-rgb: 17 19 24;
 }
+.pay, .pay-admin, .receipt-page { min-width: 0; }
 .pay { display: grid; gap: var(--s-5, 1.25rem); }
 .pay-back { margin: 0; }
 .pay-back a { display: inline-flex; align-items: center; gap: 0.25rem; }
@@ -62,7 +75,7 @@
 @media (min-width: 40rem) { .pay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pay-grid .field { min-width: 0; }
 .pay-money { display: flex; align-items: stretch; }
-.pay-money > span { display: inline-flex; align-items: center; padding: 0 0.7rem; border: 1px solid var(--c-input-border, var(--line-strong, #c3ccd7)); border-right: 0; border-radius: var(--radius-s, 8px) 0 0 var(--radius-s, 8px); background: var(--pay-soft); color: var(--pay-muted); font-weight: 600; }
+.pay-money > span { display: inline-flex; align-items: center; padding: 0 0.7rem; border: 1px solid var(--pay-field-edge); border-right: 0; border-radius: var(--radius-s, 8px) 0 0 var(--radius-s, 8px); background: var(--pay-soft); color: var(--pay-muted); font-weight: 600; }
 .pay-money input { flex: 1; min-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .pay-warnings ul { margin: 0.25rem 0 0; padding-left: 1.2rem; }
 .pay-preview { display: flex; gap: 0.75rem; align-items: center; }
@@ -119,18 +132,18 @@
 /* Receipt (print layout) */
 .receipt-page { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--pay-ink); }
 .receipt-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
-.receipt { background: #fff; color: #111; border: 1px solid #d6dee8; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgb(0 0 0 / 0.08); }
-.receipt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-bottom: 2px solid #111; padding-bottom: 1rem; margin-bottom: 1rem; }
+.receipt { background: var(--receipt-paper); color: var(--receipt-ink); border: 1px solid var(--receipt-rule); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgb(var(--receipt-shadow-rgb) / 0.08); }
+.receipt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-bottom: 2px solid var(--receipt-ink); padding-bottom: 1rem; margin-bottom: 1rem; }
 .receipt-org { display: flex; gap: 0.75rem; align-items: flex-start; min-width: 0; }
 .receipt-logo { width: 64px; height: 64px; object-fit: contain; }
 .receipt-org-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 0.2rem; }
-.receipt-small { font-size: 0.85rem; color: #444; margin: 0; overflow-wrap: anywhere; }
+.receipt-small { font-size: 0.85rem; color: var(--receipt-muted); margin: 0; overflow-wrap: anywhere; }
 .receipt-no { text-align: right; }
-.receipt-no h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: #111; }
+.receipt-no h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--receipt-ink); }
 .receipt-no p { margin: 0; font-weight: 700; }
 .receipt-lines { display: grid; gap: 0; margin: 0; }
-.receipt-lines > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid #e3e7ec; }
-.receipt-lines dt { color: #444; font-size: 0.9rem; }
+.receipt-lines > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--receipt-line); }
+.receipt-lines dt { color: var(--receipt-muted); font-size: 0.9rem; }
 .receipt-lines dd { margin: 0; overflow-wrap: anywhere; }
 .receipt-amount strong { font-size: 1.4rem; }
 .receipt-foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1.25rem; }
@@ -139,11 +152,11 @@
 .receipt-qr .receipt-small { font-size: 0.6rem; }
 .receipt-foot > p { flex: 1 1 14rem; }
 .receipt-url { overflow-wrap: anywhere; }
-.receipt-void { padding: 0.75rem 1rem; border: 2px solid #b42318; color: #b42318; font-weight: 700; border-radius: 8px; }
+.receipt-void { padding: 0.75rem 1rem; border: 2px solid var(--receipt-void); color: var(--receipt-void); font-weight: 700; border-radius: 8px; }
 .receipt.is-reversed .receipt-amount strong { text-decoration: line-through; }
 .receipt-check-facts { display: grid; gap: 0.6rem; margin: 0; padding: var(--s-5, 1.25rem) var(--s-6, 1.5rem) 0; }
-.receipt-check-facts > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--c-line, #dde3ea); padding-bottom: 0.5rem; }
-.receipt-check-facts dt { color: var(--c-muted, #5a6779); }
+.receipt-check-facts > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--pay-line); padding-bottom: 0.5rem; }
+.receipt-check-facts dt { color: var(--pay-muted); }
 .receipt-check-facts dd { margin: 0; font-weight: 700; }
 @media (max-width: 30rem) {
   .receipt { padding: 1rem; }
@@ -153,7 +166,7 @@
 @media print {
   @page { size: A4 portrait; margin: 14mm; }
   .no-print, .imp-banner { display: none !important; }
-  .print-body { background: #fff; }
+  .print-body { background: var(--receipt-paper); }
   .receipt-page { padding: 0; max-width: none; }
   .receipt { border: 0; box-shadow: none; padding: 0; }
   .receipt-lines > div { break-inside: avoid; }

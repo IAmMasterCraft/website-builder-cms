@@ -6,10 +6,10 @@
 <div class="print-pages">
 <?php if ($mode === 'a4'):
     foreach (array_chunk($cards, 8) as $n => $sheet): ?>
-      <div class="a4-sheet"><h2>Sheet <?= $n + 1 ?> · fronts</h2><div class="a4-grid">
+      <div class="a4-sheet"><h2>Sheet <?= $n + 1 ?>: fronts</h2><div class="a4-grid">
         <?php for ($i = 0; $i < 8; $i++): ?><?= isset($sheet[$i]) ? view('partials/id_card', ['card' => $sheet[$i], 'side' => 'front']) : '<div class="slot-empty"></div>' ?><?php endfor ?>
       </div></div>
-      <div class="a4-sheet"><h2>Sheet <?= $n + 1 ?> · backs (columns swapped for duplex)</h2><div class="a4-grid">
+      <div class="a4-sheet"><h2>Sheet <?= $n + 1 ?>: backs (columns swapped for duplex)</h2><div class="a4-grid">
         <?php for ($row = 0; $row < 4; $row++): foreach ([1, 0] as $col): $i = $row * 2 + $col; ?><?= isset($sheet[$i]) ? view('partials/id_card', ['card' => $sheet[$i], 'side' => 'back']) : '<div class="slot-empty"></div>' ?><?php endforeach; endfor ?>
       </div></div>
     <?php endforeach;
