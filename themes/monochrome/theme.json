@@ -10,7 +10,7 @@
   "design": {
     "brand": "#111111",
     "accent": "#c2410c",
-    "surface": "#ffffff",
+    "surface": "#fcfcf8",
     "heading_font": "newsreader",
     "body_font": "instrument-sans",
     "radius": "sharp",

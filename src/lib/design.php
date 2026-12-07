@@ -190,20 +190,23 @@ function design_tokens(array $d): array
     $surface = $d['surface'] ?? '#ffffff';
     $brandStrong = color_mix($brand, '#000000', 0.28);
     $accentSoft = color_mix($accent, '#ffffff', 0.86);
-    $darkInk = best_ink($brandStrong);
+    // Light ink is a warm near-white (never pure #fff): the same value as
+    // --c-light in themes/base.css.
+    $light = '#fcfcf8';
+    $darkInk = best_ink($brandStrong, '#111111', $light);
     [$s, $m, $l, $xl] = design_radius_scales()[$d['radius']]['values'];
     $fonts = design_fonts();
     return [
         '--c-brand' => $brand,
         '--c-brand-strong' => $brandStrong,
-        '--c-brand-ink' => best_ink($brand),
+        '--c-brand-ink' => best_ink($brand, '#111111', $light),
         '--c-brand-soft' => color_mix($brand, '#ffffff', 0.9),
         '--c-on-dark-strong' => $darkInk,
-        '--c-on-dark' => $darkInk === '#ffffff' ? '#e9eef4' : '#1b1b1b',
-        '--c-on-dark-muted' => $darkInk === '#ffffff' ? color_mix('#e9eef4', $brandStrong, 0.22) : color_mix('#1b1b1b', $brandStrong, 0.25),
+        '--c-on-dark' => $darkInk === $light ? '#e9eef4' : '#1b1b1b',
+        '--c-on-dark-muted' => $darkInk === $light ? color_mix('#e9eef4', $brandStrong, 0.22) : color_mix('#1b1b1b', $brandStrong, 0.25),
         '--c-accent' => $accent,
         '--c-accent-strong' => color_mix($accent, '#000000', 0.18),
-        '--c-accent-ink' => best_ink($accent),
+        '--c-accent-ink' => best_ink($accent, '#111111', $light),
         '--c-accent-soft' => $accentSoft,
         '--c-accent-text' => ensure_contrast($accent, $accentSoft),
         '--c-link' => ensure_contrast($accent, $surface),

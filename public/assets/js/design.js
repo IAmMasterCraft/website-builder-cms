@@ -15,7 +15,9 @@ export function luminance(h) {
   }, 0);
 }
 export const contrast = (a, b) => { const la = luminance(a); const lb = luminance(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
-export const bestInk = (bg) => (contrast(bg, '#ffffff') >= contrast(bg, '#111111') ? '#ffffff' : '#111111');
+// Light ink is a warm near-white, as in design_tokens() and themes/base.css.
+const LIGHT = '#fcfcf8';
+export const bestInk = (bg) => (contrast(bg, LIGHT) >= contrast(bg, '#111111') ? LIGHT : '#111111');
 export function ensureContrast(fg, bg, target = 4.5) {
   let c = fg;
   for (let i = 0; i < 20 && contrast(c, bg) < target; i++) c = mix(c, '#000000', 0.1);
@@ -33,8 +35,8 @@ export function tokens(d, fonts, radii) {
     '--c-brand-ink': bestInk(d.brand),
     '--c-brand-soft': mix(d.brand, '#ffffff', 0.9),
     '--c-on-dark-strong': darkInk,
-    '--c-on-dark': darkInk === '#ffffff' ? '#e9eef4' : '#1b1b1b',
-    '--c-on-dark-muted': darkInk === '#ffffff' ? mix('#e9eef4', brandStrong, 0.22) : mix('#1b1b1b', brandStrong, 0.25),
+    '--c-on-dark': darkInk === LIGHT ? '#e9eef4' : '#1b1b1b',
+    '--c-on-dark-muted': darkInk === LIGHT ? mix('#e9eef4', brandStrong, 0.22) : mix('#1b1b1b', brandStrong, 0.25),
     '--c-accent': d.accent,
     '--c-accent-strong': mix(d.accent, '#000000', 0.18),
     '--c-accent-ink': bestInk(d.accent),

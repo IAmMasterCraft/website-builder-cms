@@ -10,12 +10,12 @@
   --c-ink: #1b2a1f;
   --c-ink-soft: #34463a;
   --c-muted: #536558;
-  --c-surface: #ffffff;
+  --c-surface: #fbfdf8;
   --c-surface-2: #f4f7ee;
   --c-surface-3: #e7eedb;
   --c-line: #dae4cf;
   --c-input-border: #b2c3a6;
-  --c-header-bg: color-mix(in srgb, #ffffff 94%, transparent);
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
   --c-success: #17663a;
   --c-success-soft: #e3f4ea;
   --c-warn: #8a5a00;
@@ -30,4 +30,6 @@
   --display-weight: 850;
   --display-tracking: -0.035em;
   --eyebrow-marker-radius: 50%;
+  --c-light: #fbfdf8;
+  --light-rgb: 251 253 248;
 }

@@ -6,16 +6,16 @@
   --c-accent: #c8102e;
   --c-highlight: #c8102e;
   --c-highlight-strong: #a50d26;
-  --c-highlight-ink: #ffffff;
+  --c-highlight-ink: #fcfcf8;
   --c-ink: #121316;
   --c-ink-soft: #383b42;
   --c-muted: #5d6169;
-  --c-surface: #ffffff;
+  --c-surface: #fcfcf8;
   --c-surface-2: #f4f4f1;
   --c-surface-3: #e8e8e3;
   --c-line: #e2e2dc;
   --c-input-border: #bfc0b9;
-  --c-header-bg: color-mix(in srgb, #ffffff 94%, transparent);
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
   --c-success: #17663a;
   --c-success-soft: #e3f4ea;
   --c-warn: #8a5a00;
@@ -33,4 +33,6 @@
   --eyebrow-weight: 500;
   --c-dark-2: #17181b;
   --c-dark-accent-text: #ff7a8a;
+  --c-light: #fcfcf8;
+  --light-rgb: 252 252 248;
 }

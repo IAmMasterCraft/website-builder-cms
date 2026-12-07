@@ -15,7 +15,7 @@
   --c-surface-3: #ecdcc8;
   --c-line: #e5d3bd;
   --c-input-border: #c7ad92;
-  --c-header-bg: color-mix(in srgb, #fffbf5 94%, transparent);
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
   --c-success: #17663a;
   --c-success-soft: #e3f4ea;
   --c-warn: #8a5a00;
@@ -35,4 +35,6 @@
   --eyebrow-tracking: 0;
   --eyebrow-size: 1rem;
   --eyebrow-weight: 500;
+  --c-light: #fffbf5;
+  --light-rgb: 255 251 245;
 }
