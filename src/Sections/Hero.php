@@ -13,7 +13,7 @@ final class Hero extends Section
     public static function schema(): array
     {
         return [
-            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => 'Welcome'],
+            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => 'Welcome'],
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 120, 'required' => true, 'default' => 'Bringing our community together'],
             ['key' => 'text', 'type' => 'textarea', 'label' => 'Text', 'max' => 400, 'default' => 'Events, news and support for everyone who calls this place home.'],
             ['key' => 'button1_label', 'type' => 'text', 'label' => 'First button text', 'max' => 40, 'default' => 'See what’s on'],

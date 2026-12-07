@@ -40,7 +40,7 @@ $side ??= 'both'; ?>
   </div>
   <div class="back-sign">
     <?php if ($card['signature']): ?><img class="card-signature" src="<?= e($card['signature']) ?>" alt="Signature"><?php else: ?><span class="sig-line" aria-hidden="true"></span><?php endif ?>
-    <span>Authorised signature · <?= e($card['signatory']) ?></span>
+    <span>Authorised signature: <?= e($card['signatory']) ?></span>
   </div>
 </div>
 <?php endif ?>

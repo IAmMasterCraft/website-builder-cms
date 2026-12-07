@@ -41,7 +41,7 @@ $kinds = ['group' => 'Group', 'announcement' => 'Announcement', 'team' => 'Team'
       <?php endforeach ?>
     </ul>
   <?php endif ?>
-  <p class="dm-footer-links"><a href="<?= e($base . '/blocked') ?>">Blocked people<?= $blocked_count > 0 ? ' (' . (int) $blocked_count . ')' : '' ?></a><?php if (!$ctx['admin']): ?> · <a href="/account/preferences">Message notification emails</a><?php endif ?></p>
+  <p class="dm-footer-links"><a href="<?= e($base . '/blocked') ?>">Blocked people<?= $blocked_count > 0 ? ' (' . (int) $blocked_count . ')' : '' ?></a><?php if (!$ctx['admin']): ?> <a href="/account/preferences">Message notification emails</a><?php endif ?></p>
 </div>
 <?php if ($ctx['admin']): ?>
 <form class="panel dm-prefs" method="post" action="/admin/messages/preferences">

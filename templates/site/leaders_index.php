@@ -4,8 +4,8 @@
 <section class="section<?= $i % 2 === 1 ? ' soft' : '' ?>" aria-labelledby="group-<?= (int) $g['id'] ?>">
   <div class="container">
     <div class="section-head" data-reveal>
-      <div><span class="eyebrow"><?= e(pluralise((int) $g['n'], 'person', 'people')) ?></span><h2 id="group-<?= (int) $g['id'] ?>"><?= e($g['name']) ?></h2><?php if (!empty($g['description'])): ?><p><?= e($g['description']) ?></p><?php endif ?></div>
-      <a class="link-arrow" href="/leaders/<?= e($g['slug']) ?>">View <?= e(mb_strtolower($g['name'])) ?> <?= icon('arrow-right') ?></a>
+      <div><h2 id="group-<?= (int) $g['id'] ?>"><?= e($g['name']) ?></h2><?= lead_in_html(pluralise((int) $g['n'], 'person', 'people'), (string) ($g['description'] ?? '')) ?></div>
+      <a class="link-arrow" href="/leaders/<?= e($g['slug']) ?>">View <?= e(mb_strtolower($g['name'])) ?></a>
     </div>
     <?php if ($list): ?>
       <div class="grid cols-4 people" data-reveal-group><?php foreach ($list as $l): ?><?= view('partials/person_card', ['leader' => $l, 'groupSlug' => $g['slug']]) ?><?php endforeach ?></div>

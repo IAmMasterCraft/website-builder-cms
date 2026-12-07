@@ -24,7 +24,7 @@
             <div><strong><?= e($d['date']->format('l')) ?></strong><br><span class="muted"><?= e($d['date']->format('j M')) ?></span></div>
             <div>
               <?php if ($d['events']): foreach ($d['events'] as $ev): ?>
-                <p><a href="<?= e(event_url($ev)) ?>"><strong><?= e($ev['title']) ?></strong></a><br><span class="muted"><?= e(fmt_date($ev['start_at'], 'H:i')) ?><?= $ev['venue_name'] ? ' · ' . e($ev['venue_name']) : '' ?></span></p>
+                <p><a href="<?= e(event_url($ev)) ?>"><strong><?= e($ev['title']) ?></strong></a><br><?= meta_html([e(fmt_date($ev['start_at'], 'H:i')), $ev['venue_name'] ? e($ev['venue_name']) : ''], 'meta-row muted') ?></p>
               <?php endforeach; else: ?><span class="muted">No events</span><?php endif ?>
             </div>
           </li>

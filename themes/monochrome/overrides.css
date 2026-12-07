@@ -1,13 +1,12 @@
 /* Monochrome: an editorial newspaper look. Hairline and heavy rules instead
    of soft shadows, serif headlines, one burnt-orange accent. */
-.eyebrow::before { height: 2px; }
 .brand-mark { border-radius: 0; background: var(--c-ink); color: var(--c-surface); font-family: var(--font-heading); font-size: 1.4rem; }
-.icon-tile { border-radius: 0; background: var(--c-ink); color: #fff; box-shadow: none; }
-.icon-tile.light { background: #fff; color: var(--c-ink); }
+.icon-tile { border-radius: 0; background: var(--c-ink); color: var(--c-light); box-shadow: none; }
+.icon-tile.light { background: var(--c-light); color: var(--c-ink); }
 .card, .feature, .tier, .dir-item, .faq, .event-row, .file-row, .stat, .aside-box, .person-card, .tst-card figure { border-color: var(--c-ink); box-shadow: none; }
 .card:hover, .feature:hover, .tier:hover, .event-row:hover, .dir-item:hover { box-shadow: 6px 6px 0 var(--c-ink); transform: translate(-3px, -3px); border-color: var(--c-ink); }
 .blk-head:not(.is-center), .section-head { border-top: 2px solid var(--c-ink); padding-top: var(--s-5); }
-:is(.bg-dark, .bg-brand, .bg-image) .blk-head, .hero-full .blk-head, .faq-split .blk-head { border-top-color: rgb(255 255 255 / 0.5); }
+:is(.bg-dark, .bg-brand, .bg-image) .blk-head, .hero-full .blk-head, .faq-split .blk-head { border-top-color: rgb(var(--light-rgb) / 0.5); }
 .site-header { border-bottom: 2px solid var(--c-ink); }
 .site-footer, .hero-full { border-top: 6px solid var(--c-accent); }
 .hero-full { border-top: 0; border-bottom: 6px solid var(--c-accent); }

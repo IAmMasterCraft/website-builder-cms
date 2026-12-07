@@ -14,7 +14,7 @@ final class SplitMetrics extends Section
     {
         return array_merge(
             [
-                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => 'At a glance'],
+                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => 'At a glance'],
                 ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160, 'required' => true, 'default' => 'A neighbourhood that looks after its own'],
                 ['key' => 'text', 'type' => 'textarea', 'label' => 'Text', 'max' => 600, 'default' => 'From the first welcome to a lifetime of friendships, our volunteers make sure nobody is left on their own.'],
             ],

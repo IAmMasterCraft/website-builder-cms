@@ -30,5 +30,5 @@ $days = array_combine(array_map('strval', range(1, 31)), array_map('strval', ran
   <?= view('partials/location_field', ['prefix' => geo_prefix($slot), 'cfg' => $cfg, 'values' => $values, 'errors' => $errors, 'suggest' => empty($forAdmin) ? geo_header_country() : null]) ?>
 <?php endforeach ?>
 <?php if (!empty($forAdmin) && !empty($values['location_legacy']) && is_string($values['location_legacy']) && is_array($legacy = json_decode($values['location_legacy'], true))): ?>
-  <p class="hint">Typed before the location update: <?= e(implode(' · ', array_map(static fn ($k, $v): string => ucfirst((string) $k) . ': ' . (string) $v, array_keys($legacy), $legacy))) ?></p>
+  <p class="hint">Typed before the location update: <?= e(implode('; ', array_map(static fn ($k, $v): string => ucfirst((string) $k) . ': ' . (string) $v, array_keys($legacy), $legacy))) ?></p>
 <?php endif ?>

@@ -23,7 +23,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '');
           <li class="job-card">
             <div class="job-card-main">
               <h2 class="h3"><a href="/jobs/<?= (int) $j['id'] ?>"><?= e($j['title']) ?></a></h2>
-              <p class="job-org"><?= e($j['organisation']) ?><?= $j['location'] !== '' ? ' · ' . e($j['location']) : '' ?></p>
+              <?= meta_html([e($j['organisation']), $j['location'] !== '' ? e($j['location']) : ''], 'job-org meta-row', 'p') ?>
               <p class="job-tags"><span class="badge brand"><?= e(JOB_TYPES[$j['job_type']] ?? '') ?></span><?= (int) $j['is_remote'] ? ' <span class="badge">Remote</span>' : '' ?><?= $j['salary_text'] !== '' ? ' <span class="badge muted">' . e($j['salary_text']) . '</span>' : '' ?></p>
             </div>
             <p class="job-date muted small-text tabular"><?= $j['closing_date'] ? 'Closes ' . e((new DateTimeImmutable($j['closing_date']))->format('j M')) : 'Posted ' . e(fmt_date($j['published_at'], 'j M')) ?></p>

@@ -17,6 +17,6 @@ $icons = ['website' => 'globe', 'linkedin' => 'linkedin', 'x' => 'x', 'facebook'
   <div class="person-info">
     <<?= $h ?>><a href="/leaders/<?= e($groupSlug) ?>/<?= e($leader['slug']) ?>"><?= e($leader['name']) ?></a></<?= $h ?>>
     <span class="person-role"><?= e($leader['role_title']) ?></span>
-    <?php if (!empty($past) && $leader['term_end']): ?><span class="person-role"> · until <?= e((new DateTimeImmutable($leader['term_end']))->format('M Y')) ?></span><?php endif ?>
+    <?php if (!empty($past) && $leader['term_end']): ?><span class="person-role">, until <?= e((new DateTimeImmutable($leader['term_end']))->format('M Y')) ?></span><?php endif ?>
   </div>
 </article>

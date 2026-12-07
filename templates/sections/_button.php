@@ -6,4 +6,4 @@ if ($label === '' || $url === '') {
     return;
 }
 ?>
-<p class="split-action"><a class="btn <?= e($cls ?? 'accent') ?>" href="<?= e($url) ?>"><?= e($label) ?> <?= icon('arrow-right') ?></a></p>
+<p class="split-action"><a class="btn <?= e($cls ?? 'accent') ?>" href="<?= e($url) ?>"><?= e($label) ?></a></p>

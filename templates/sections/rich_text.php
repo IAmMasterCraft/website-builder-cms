@@ -3,8 +3,8 @@ $side = $s['sidebar'] !== 'none' && (trim(strip_tags((string) $s['sidebar_body']
 <div class="container<?= $side ? '' : ' narrow' ?>">
   <div class="<?= $side ? 'layout-with-aside' . ($s['sidebar'] === 'left' ? ' aside-left' : '') : '' ?>">
     <div>
-      <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif ?>
       <?php if ($s['heading'] !== ''): ?><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>><?php endif ?>
+      <?= lead_in_html((string) $s['eyebrow'], '') ?>
       <div class="prose"><?= rich($s['body']) ?></div>
     </div>
     <?php if ($side): ?>

@@ -95,15 +95,15 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
         <?php endforeach ?>
       </ul>
       <div class="nav-extra">
-        <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn accent large block" href="/join">Join us <?= icon('arrow-right') ?></a><a class="btn ghost block" href="/login">Log in</a>
+        <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn accent large block" href="/join">Join us</a><a class="btn ghost block" href="/login">Log in</a>
         <?php elseif ($c['user'] !== null): ?><a class="btn ghost block" href="<?= e(home_for($c['user'])) ?>"><?= is_staff($c['user']) ? 'Admin' : 'My account' ?></a><?php endif ?>
-        <?php if ($c['phone'] !== '' || $c['email'] !== ''): ?><p class="muted small-text"><?= $c['phone'] !== '' ? e($c['phone']) : '' ?><?= $c['phone'] !== '' && $c['email'] !== '' ? ' · ' : '' ?><?= $c['email'] !== '' ? e($c['email']) : '' ?></p><?php endif ?>
+        <?php if ($c['phone'] !== '' || $c['email'] !== ''): ?><?= meta_html([$c['phone'] !== '' ? e($c['phone']) : '', $c['email'] !== '' ? e($c['email']) : ''], 'meta-row muted small-text', 'p') ?><?php endif ?>
       </div>
     </nav>
     <div class="header-actions">
       <?php if ($c['listen_live']): ?><a class="btn small ghost listen-live" href="/radio"><?= icon('radio') ?> <span class="ll-text">Listen live</span></a><?php endif ?>
       <a class="search-link" href="/search"><?= icon('search') ?><span class="sr-only">Search</span></a>
-      <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn small accent header-cta" href="/join">Join us <?= icon('arrow-right') ?></a><?php endif ?>
+      <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn small accent header-cta" href="/join">Join us</a><?php endif ?>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><?= icon('menu', 'icon when-closed') ?><?= icon('close', 'icon when-open') ?> <span class="nav-toggle-label">Menu</span></button>
     </div>
   </div>
@@ -124,7 +124,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
         <?php if ($fc['footer_cta_text'] !== ''): ?><p><?= e($fc['footer_cta_text']) ?></p><?php endif ?>
       </div>
       <div class="btn-row">
-        <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn highlight large" href="/join">Become a member <?= icon('arrow-right') ?></a><?php endif ?>
+        <?php if ($c['show_auth'] && $c['user'] === null): ?><a class="btn highlight large" href="/join">Become a member</a><?php endif ?>
         <?php if ($c['donate_links']): $dl = $c['donate_links'][0]; ?><a class="btn on-dark large" href="<?= e($dl['url']) ?>" target="_blank" rel="noopener"><?= icon('heart') ?> <?= e($dl['label']) ?><span class="sr-only"> (opens in a new tab)</span></a>
         <?php else: ?><a class="btn on-dark large" href="/events">See what’s on</a><?php endif ?>
       </div>
@@ -174,14 +174,14 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
       <?php endforeach ?>
     </div>
     <div class="footer-bottom">
-      <p>&copy; <?= e($c['year']) ?> <?= e($c['site_name']) ?><?= $c['charity_number'] !== '' ? ' · Registered charity ' . e($c['charity_number']) : '' ?></p>
+      <?= meta_html(['&copy; ' . e($c['year']) . ' ' . e($c['site_name']), $c['charity_number'] !== '' ? 'Registered charity ' . e($c['charity_number']) : ''], 'meta-row', 'p') ?>
       <ul>
         <li><a href="/feed.xml">RSS</a></li>
         <li><a href="/sitemap.xml">Sitemap</a></li>
         <li><a href="/search">Search</a></li>
         <?php if (help_member_guide_access() === 'public' || $c['user'] !== null): ?><li><a href="/help">Help</a></li><?php endif ?>
         <?php if ($c['analytics'] !== null && $c['analytics']['cookies']): ?><li><button type="button" class="link-button" data-cookie-settings hidden>Cookie settings</button></li><?php endif ?>
-        <li><a class="to-top" href="#main" data-to-top>Back to top <?= icon('arrow-up') ?></a></li>
+        <li><a class="to-top" href="#main" data-to-top>Back to top</a></li>
       </ul>
     </div>
   </div>

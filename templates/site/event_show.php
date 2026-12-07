@@ -13,10 +13,10 @@ $inv = static fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="tru
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/events">Events</a></li><li><span aria-current="page"><?= e($event['title']) ?></span></li></ol></nav>
       <?php if ($event['status'] !== 'published' && !($event['status'] === 'scheduled' && $event['publish_at'] <= utc_now())): ?><p class="notice warn">Preview: this event is not published yet.</p><?php endif ?>
-      <span class="eyebrow"><?= e($start->format('l j F Y')) ?><?= $event['venue_name'] ? ' · ' . e($event['venue_name']) : '' ?></span>
       <h1><?= e($event['title']) ?></h1>
+      <?= meta_html(['<time datetime="' . e($start->format('Y-m-d')) . '">' . e($start->format('l j F Y')) . '</time>', $event['venue_name'] ? e($event['venue_name']) : ''], 'meta-row event-when', 'p') ?>
       <?php if ($event['summary']): ?><p><?= e($event['summary']) ?></p><?php endif ?>
-      <?php if (!$locked && (int) $event['registration_open'] === 1 && !$is_past): ?><p class="hero-actions"><a class="btn highlight large" href="#register">Register now <?= icon('arrow-right') ?></a><a class="btn on-dark large" href="/events/<?= e($event['slug']) ?>.ics"><?= icon('calendar') ?> Add to calendar</a></p><?php endif ?>
+      <?php if (!$locked && (int) $event['registration_open'] === 1 && !$is_past): ?><p class="hero-actions"><a class="btn highlight large" href="#register">Register now</a><a class="btn on-dark large" href="/events/<?= e($event['slug']) ?>.ics"><?= icon('calendar') ?> Add to calendar</a></p><?php endif ?>
     </div>
   </div>
   <div class="section">
@@ -50,7 +50,7 @@ $inv = static fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="tru
                 <?php if ($event['map_url']): ?><br><a href="<?= e($event['map_url']) ?>" target="_blank" rel="noopener">Open map<span class="sr-only"> (opens in a new tab)</span></a><?php endif ?></div></li>
             <?php endif ?>
             <?php if ($event['online_url'] && !$locked): ?><li><?= icon('globe') ?><div><strong>Online</strong><a href="<?= e($event['online_url']) ?>" target="_blank" rel="noopener">Join online<span class="sr-only"> (opens in a new tab)</span></a></div></li><?php endif ?>
-            <?php if ($event['ticket_rows']): ?><li><?= icon('ticket') ?><div><strong>Tickets</strong><?php foreach ($event['ticket_rows'] as $tk): ?><?= e($tk['name']) ?><?= $tk['price_label'] !== '' ? ' · ' . e($tk['price_label']) : '' ?><br><?php endforeach ?></div></li><?php endif ?>
+            <?php if ($event['ticket_rows']): ?><li><?= icon('ticket') ?><div><strong>Tickets</strong><?php foreach ($event['ticket_rows'] as $tk): ?><?= e($tk['name']) ?><?= $tk['price_label'] !== '' ? ': ' . e($tk['price_label']) : '' ?><br><?php endforeach ?></div></li><?php endif ?>
           </ul>
           <p><a class="btn ghost small" href="/events/<?= e($event['slug']) ?>.ics"><?= icon('calendar') ?> Add to calendar</a></p>
         </div>

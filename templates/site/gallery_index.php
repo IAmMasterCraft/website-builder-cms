@@ -17,7 +17,7 @@
                 <?php if ($a['visibility'] === 'members'): ?><span class="badge glass"><?= icon('lock') ?> <?= e(t('members.only')) ?></span><?php endif ?>
               </div>
               <h2><a href="/gallery/<?= e($a['slug']) ?>"><?= e($a['title']) ?></a></h2>
-              <p><?= $a['album_date'] ? e((new DateTimeImmutable($a['album_date']))->format('F Y')) . ' · ' : '' ?><?= e(excerpt($a['summary'] ?: $a['body'], 90)) ?></p>
+              <?php if ($a['album_date']): ?><p><time datetime="<?= e(substr((string) $a['album_date'], 0, 7)) ?>"><?= e((new DateTimeImmutable($a['album_date']))->format('F Y')) ?></time></p><?php endif ?><p><?= e(excerpt($a['summary'] ?: $a['body'], 90)) ?></p>
             </div>
             <span class="card-go" aria-hidden="true"><?= icon('arrow-up-right') ?></span>
           </article>

@@ -14,7 +14,7 @@
         <?php $lines = \Sections\Tiers::lines((string) ($t['features'] ?? '')); if ($lines): ?>
           <ul class="tier-list"><?php foreach ($lines as $l): ?><li><?= icon('check') ?><span><?= e($l) ?></span></li><?php endforeach ?></ul>
         <?php endif ?>
-        <?php if (trim((string) ($t['button_label'] ?? '')) !== '' && $url !== ''): ?><a class="btn block <?= $featured ? 'highlight' : '' ?>" href="<?= e($url) ?>"><?= e($t['button_label']) ?> <?= icon('arrow-right') ?></a><?php endif ?>
+        <?php if (trim((string) ($t['button_label'] ?? '')) !== '' && $url !== ''): ?><a class="btn block <?= $featured ? 'highlight' : '' ?>" href="<?= e($url) ?>"><?= e($t['button_label']) ?></a><?php endif ?>
       </li>
     <?php endforeach ?>
   </ul>

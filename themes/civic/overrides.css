@@ -5,5 +5,4 @@
 .icon-tile { border-radius: 50%; background: linear-gradient(135deg, var(--c-accent), color-mix(in srgb, var(--c-accent) 60%, var(--c-brand))); }
 .blk.bg-dark::before { background: radial-gradient(60rem 36rem at 12% 0%, color-mix(in srgb, var(--c-accent) 36%, transparent), transparent 62%), radial-gradient(48rem 30rem at 100% 100%, color-mix(in srgb, var(--c-highlight) 14%, transparent), transparent 60%); }
 .stats.is-rules .stat, .metric { border-left-color: var(--c-highlight); }
-.eyebrow::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-accent) 18%, transparent); }
 .page-hero { background: linear-gradient(180deg, var(--c-surface-2), var(--c-surface)); }

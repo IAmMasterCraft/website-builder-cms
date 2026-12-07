@@ -9,8 +9,7 @@
           <div class="file-main">
             <h2 class="h3"><?= e($d['title']) ?></h2>
             <p><?= e($d['summary'] ?? '') ?></p>
-            <p class="tabular"><?= e($ext) ?> · <?= e(number_format(((int) $d['size']) / 1024, 0)) ?> KB<?= $d['category'] !== '' ? ' · ' . e($d['category']) : '' ?> · <?= e(pluralise((int) $d['download_count'], 'download')) ?>
-              <?php if ($d['visibility'] === 'members'): ?> · <span class="lock"><?= icon('lock') ?> <?= e(t('members.only')) ?></span><?php endif ?></p>
+            <?= meta_html([e($ext), e(number_format(((int) $d['size']) / 1024, 0)) . ' KB', $d['category'] !== '' ? e($d['category']) : '', e(pluralise((int) $d['download_count'], 'download')), $d['visibility'] === 'members' ? '<span class="lock">' . icon('lock') . ' ' . e(t('members.only')) . '</span>' : ''], 'meta-row tabular', 'p') ?>
           </div>
           <div class="file-actions">
           <?= view('partials/like_button', ['type' => 'download', 'id' => (int) $d['id'], 'viewer' => $viewer, 'return' => '/downloads' . ($category !== '' ? '?category=' . rawurlencode($category) : ''), 'label' => 'Useful']) ?>

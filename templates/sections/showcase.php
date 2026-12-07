@@ -4,9 +4,8 @@ $uid = 'sc-' . substr(md5(json_encode($s['items']) . ($s['heading'] ?? '')), 0, 
 <div class="container sc-grid" data-showcase>
   <div class="sc-side">
     <div class="sc-sticky" data-reveal>
-      <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif ?>
       <?php if ($s['heading'] !== ''): ?><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>><?php endif ?>
-      <?php if ($s['intro'] !== ''): ?><p><?= e($s['intro']) ?></p><?php endif ?>
+      <?= lead_in_html((string) $s['eyebrow'], (string) $s['intro']) ?>
       <?= view('sections/_button', ['s' => $s, 'cls' => 'ghost']) ?>
       <ol class="sc-index">
         <?php foreach ($s['items'] as $i => $it): ?><li><a href="#<?= e($uid . '-' . ($i + 1)) ?>" aria-current="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($it['title']) ?></a></li><?php endforeach ?>
@@ -24,7 +23,7 @@ $uid = 'sc-' . substr(md5(json_encode($s['items']) . ($s['heading'] ?? '')), 0, 
         <div class="sc-body">
           <<?= $sub ?>><?= e($it['title']) ?></<?= $sub ?>>
           <?php if (($it['text'] ?? '') !== ''): ?><p><?= e($it['text']) ?></p><?php endif ?>
-          <?php if (($it['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($it['link_label']) ?> <?= icon('arrow-right') ?></a><?php endif ?>
+          <?php if (($it['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($it['link_label']) ?></a><?php endif ?>
         </div>
       </li>
     <?php endforeach ?>

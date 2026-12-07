@@ -4,7 +4,7 @@ $query = array_filter(['category' => $category, 'q' => $q]);
 <section class="radio-hero on-dark">
   <div class="container">
     <nav class="breadcrumbs on-dark" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Radio</span></li></ol></nav>
-    <div class="radio-intro"><span class="eyebrow">Live and on demand</span><h1>Community radio</h1><p>Music, notices and conversations from the neighbourhood, live and on demand.</p></div>
+    <div class="radio-intro"><h1>Community radio</h1><p>Music, notices and conversations from the neighbourhood, live and on demand.</p></div>
     <?php if ($enabled): ?>
       <?= view('partials/radio_player', ['size' => 'full', 'heading' => setting('site.name') . ' Radio', 'headingTag' => 'h2']) ?>
     <?php else: ?>
@@ -17,7 +17,7 @@ $query = array_filter(['category' => $category, 'q' => $q]);
 </section>
 <section class="section" aria-labelledby="library-title">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">On demand</span><h2 id="library-title">Listen again</h2><p>Programmes, interviews and music from our community, newest first.</p></div></div>
+    <div class="section-head"><div><h2 id="library-title">Listen again</h2><?= lead_in_html('On demand', 'Programmes, interviews and music from our community, newest first.') ?></div></div>
     <div class="library-toolbar">
       <?php if ($categories): ?><?= view('partials/filters', ['label' => 'Category', 'param' => 'category', 'options' => $categories, 'current' => $category, 'path' => '/radio', 'query' => $query]) ?><?php endif ?>
       <form class="search-form compact" method="get" action="/radio" role="search">
@@ -33,7 +33,7 @@ $query = array_filter(['category' => $category, 'q' => $q]);
           <li class="episode" id="programme-<?= (int) $r['id'] ?>">
             <div class="episode-cover"><?= $cover ? img_html($cover, '8rem', '', '', true, 400) : '<span class="rp-cover-fallback" aria-hidden="true">' . icon('radio') . '</span>' ?></div>
             <div class="episode-main">
-              <p class="episode-meta muted small-text"><?= $r['category_name'] ? '<span class="badge">' . e($r['category_name']) . '</span> ' : '' ?><span class="tabular"><?= e(radio_fmt_duration($r['duration'] !== null ? (float) $r['duration'] : null)) ?></span> · <?= e(fmt_date($r['publish_at'] ?? $r['created_at'])) ?></p>
+              <p class="episode-meta muted small-text"><?= $r['category_name'] ? '<span class="badge">' . e($r['category_name']) . '</span> ' : '' ?><span class="tabular"><?= e(radio_fmt_duration($r['duration'] !== null ? (float) $r['duration'] : null)) ?></span>, <?= e(fmt_date($r['publish_at'] ?? $r['created_at'])) ?></p>
               <h3><?= e($r['title']) ?></h3>
               <?php if ($r['artist'] !== ''): ?><p class="episode-artist"><?= e($r['artist']) ?></p><?php endif ?>
               <?php if ((string) $r['description'] !== ''): ?><p class="episode-desc"><?= e(excerpt($r['description'], 240)) ?></p><?php endif ?>

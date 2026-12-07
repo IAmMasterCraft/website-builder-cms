@@ -4,10 +4,10 @@
     <div class="container narrow-wide">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/<?= e($post['base']) ?>"><?= e($base_label) ?></a></li><li><span aria-current="page"><?= e($post['title']) ?></span></li></ol></nav>
       <?php if ($is_preview): ?><p class="notice warn">Preview: this post is not published yet (<?= e($post['status']) ?>).</p><?php endif ?>
-      <span class="eyebrow"><?= e($post['category_name']) ?></span>
       <h1><?= e($post['title']) ?></h1>
       <?php if ($post['summary']): ?><p class="lede"><?= e($post['summary']) ?></p><?php endif ?>
       <div class="article-meta">
+        <?php if ((string) $post['category_name'] !== ''): ?><span class="article-category"><?= e($post['category_name']) ?></span><?php endif ?>
         <span><?= icon('calendar') ?><time datetime="<?= e(iso_date($post['publish_at'])) ?>"><?= e(fmt_date($post['publish_at'], 'j F Y')) ?></time></span>
         <span><?= icon('clock') ?><?= max(1, (int) round(str_word_count(strip_tags((string) $post['body'])) / 220)) ?> min read</span>
         <?php if ($post['visibility'] === 'members'): ?><span class="lock"><?= icon('lock') ?> <?= e(t('members.only')) ?></span><?php endif ?>
@@ -39,7 +39,7 @@
 <?php if ($related): ?>
 <section class="section soft" aria-labelledby="related-title">
   <div class="container">
-    <div class="section-head"><div><span class="eyebrow">Keep reading</span><h2 id="related-title">More from <?= e($base_label) ?></h2></div><a class="link-arrow" href="/<?= e($post['base']) ?>">See all <?= icon('arrow-right') ?></a></div>
+    <div class="section-head"><div><h2 id="related-title">More from <?= e($base_label) ?></h2><?= lead_in_html('Keep reading', '') ?></div><a class="link-arrow" href="/<?= e($post['base']) ?>">See all</a></div>
     <div class="grid cols-3" data-reveal-group><?php foreach (array_slice($related, 0, 3) as $r): ?><?= view('partials/post_card', ['post' => $r]) ?><?php endforeach ?></div>
   </div>
 </section>

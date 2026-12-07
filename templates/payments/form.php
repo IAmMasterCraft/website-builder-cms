@@ -39,12 +39,12 @@ $described = static function (string $id, ?string $e, bool $hint = false): strin
           <option value="">Choose…</option>
           <?php if ($choices['charges']): ?><optgroup label="What you owe">
             <?php foreach ($choices['charges'] as $c): $bal = payment_charge_balance($c); ?>
-              <option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null)) ?>" data-balance="<?= e(money($bal)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?> · <?= e(money($bal)) ?> to pay<?= $c['due_date'] !== null ? ' (due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M')) . ')' : '' ?></option>
+              <option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null)) ?>" data-balance="<?= e(money($bal)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?>: <?= e(money($bal)) ?> to pay<?= $c['due_date'] !== null ? ' (due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M')) . ')' : '' ?></option>
             <?php endforeach ?>
           </optgroup><?php endif ?>
           <?php if ($choices['optional']): ?><optgroup label="Optional">
             <?php foreach ($choices['optional'] as $i): ?>
-              <option value="i<?= (int) $i['id'] ?>" data-amount="<?= e(money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null)) ?>" data-part="<?= (int) $i['allow_part'] ?>"<?= $v('target') === 'i' . $i['id'] ? ' selected' : '' ?>><?= e($i['name']) ?><?= $i['amount_minor'] !== null ? ' · ' . e(money((int) $i['amount_minor'])) : ' · any amount' ?></option>
+              <option value="i<?= (int) $i['id'] ?>" data-amount="<?= e(money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null)) ?>" data-part="<?= (int) $i['allow_part'] ?>"<?= $v('target') === 'i' . $i['id'] ? ' selected' : '' ?>><?= e($i['name']) ?><?= $i['amount_minor'] !== null ? ': ' . e(money((int) $i['amount_minor'])) : ': any amount' ?></option>
             <?php endforeach ?>
           </optgroup><?php endif ?>
           <optgroup label="Something else"><option value="other"<?= $v('target') === 'other' ? ' selected' : '' ?>>Other (say what below)</option></optgroup>

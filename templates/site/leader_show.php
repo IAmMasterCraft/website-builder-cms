@@ -4,7 +4,7 @@
   <div class="container profile">
     <div class="profile-photo"><?= $photo ? img_html($photo, '(min-width: 48rem) 18rem, 100vw', 'Photo of ' . $leader['name'], '', false, 800) : '<span class="avatar-fallback" aria-hidden="true">' . e(mb_substr($leader['name'], 0, 1)) . '</span>' ?></div>
     <div>
-      <p class="person-role"><?= e($leader['role_title']) ?> · <?= e($group['name']) ?></p>
+      <?= meta_html([e($leader['role_title']), e($group['name'])], 'person-role meta-row', 'p') ?>
       <?php if ($leader['term_start'] || $leader['term_end']): ?>
         <p class="muted">Term: <?= e($leader['term_start'] ? (new DateTimeImmutable($leader['term_start']))->format('M Y') : '…') ?> – <?= e($leader['term_end'] ? (new DateTimeImmutable($leader['term_end']))->format('M Y') : 'present') ?></p>
       <?php endif ?>

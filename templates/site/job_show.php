@@ -2,7 +2,7 @@
 $apply = job_apply_href($job);
 $live = $job['status'] === 'published' && ($job['expires_at'] === null || $job['expires_at'] > utc_now());
 ?>
-<?= view('partials/page_hero', ['heading' => $job['title'], 'intro' => $job['organisation'] . ($job['location'] !== '' ? ' · ' . $job['location'] : ''), 'crumbs' => ['Jobs' => '/jobs', $job['title'] => null]]) ?>
+<?= view('partials/page_hero', ['heading' => $job['title'], 'intro' => $job['organisation'] . ($job['location'] !== '' ? ', ' . $job['location'] : ''), 'crumbs' => ['Jobs' => '/jobs', $job['title'] => null]]) ?>
 <section class="section">
   <div class="container layout-with-aside">
     <article>

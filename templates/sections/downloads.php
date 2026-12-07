@@ -6,7 +6,7 @@
       <span class="file-icon" aria-hidden="true"><?= e($ext) ?></span>
       <div class="file-main">
         <h3 class="h3"><?= e($row['title']) ?></h3>
-        <p class="tabular"><?= e($ext) ?> · <?= e(number_format(((int) $row['size']) / 1024, 0)) ?> KB<?php if ($row['visibility'] === 'members'): ?> · <span class="lock"><?= icon('lock') ?> <?= e(t('members.only')) ?></span><?php endif ?></p>
+        <?= meta_html([e($ext), e(number_format(((int) $row['size']) / 1024, 0)) . ' KB', $row['visibility'] === 'members' ? '<span class="lock">' . icon('lock') . ' ' . e(t('members.only')) . '</span>' : ''], 'meta-row tabular', 'p') ?>
       </div>
       <?php if ($locked): ?>
         <a class="btn ghost small" href="/login?next=%2Fdownloads"><?= icon('lock') ?> Log in<span class="sr-only"> to download <?= e($row['title']) ?></span></a>

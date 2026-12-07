@@ -13,7 +13,7 @@ final class RichText extends Section
     public static function schema(): array
     {
         return [
-            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60],
+            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60],
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160],
             ['key' => 'body', 'type' => 'richtext', 'label' => 'Text', 'default' => '<p>Write something here.</p>'],
             ['key' => 'sidebar', 'type' => 'select', 'label' => 'Sidebar', 'options' => ['none' => 'No sidebar', 'right' => 'Sidebar on the right', 'left' => 'Sidebar on the left'], 'default' => 'none'],

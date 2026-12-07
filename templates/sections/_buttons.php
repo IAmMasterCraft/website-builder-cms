@@ -13,5 +13,5 @@ if (!$buttons) {
 }
 ?>
 <div class="hero-actions<?= isset($class) ? ' ' . e($class) : '' ?>">
-  <?php foreach ($buttons as $n => [$label, $url, $cls]): ?><a class="btn <?= e($cls) ?>" href="<?= e($url) ?>"><?= e($label) ?><?= $n === 0 ? ' ' . icon('arrow-right') : '' ?></a><?php endforeach ?>
+  <?php foreach ($buttons as $n => [$label, $url, $cls]): ?><a class="btn <?= e($cls) ?>" href="<?= e($url) ?>"><?= e($label) ?></a><?php endforeach ?>
 </div>

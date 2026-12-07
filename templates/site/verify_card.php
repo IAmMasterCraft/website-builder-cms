@@ -10,7 +10,7 @@ $labels = ['valid' => ['Valid member card', 'This card is genuine and the member
         <div>
           <p class="muted">Card holder</p>
           <p class="verify-name"><?= e(member_full_name($member)) ?></p>
-          <p class="tabular muted"><?= e($member['member_number']) ?><?php if ($member['card_valid_until']): ?> · <?= $state === 'expired' ? 'expired' : 'valid until' ?> <?= e((new DateTimeImmutable((string) $member['card_valid_until']))->format('j F Y')) ?><?php endif ?></p>
+          <?= meta_html([e($member['member_number']), $member['card_valid_until'] ? ($state === 'expired' ? 'expired' : 'valid until') . ' ' . e((new DateTimeImmutable((string) $member['card_valid_until']))->format('j F Y')) : ''], 'meta-row tabular muted', 'p') ?>
         </div>
       </div>
     <?php endif ?>

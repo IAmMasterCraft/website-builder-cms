@@ -1,8 +1,6 @@
-/* Harvest: sunny gold on fresh green, rounded everything, pill eyebrows and
-   soft organic blobs behind tinted sections. */
+/* Harvest: sunny gold on fresh green, rounded everything and soft organic
+   blobs behind tinted sections. */
 .brand-mark { background: var(--c-highlight); color: var(--c-highlight-ink); border-radius: 14px; }
-.eyebrow { padding: 0.35rem 0.8rem 0.35rem 0.55rem; border-radius: 999px; background: var(--c-accent-soft); }
-.on-dark .eyebrow, .bg-dark .eyebrow, .bg-brand .eyebrow, .bg-image .eyebrow, .hero-full .eyebrow { background: rgb(255 255 255 / 0.12); }
 .icon-tile { background: var(--c-highlight); color: var(--c-highlight-ink); border-radius: 18px; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--c-highlight) 80%, transparent); }
 .icon-tile.soft { background: var(--c-accent-soft); color: var(--c-accent-text); }
 .blk.bg-soft { background:

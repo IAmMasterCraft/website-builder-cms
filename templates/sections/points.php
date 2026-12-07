@@ -3,9 +3,8 @@ $sub = $h === 'h1' ? 'h2' : 'h3';
 $style = in_array($s['style'], ['dots', 'checks', 'numbers'], true) ? $s['style'] : 'dots'; ?>
 <div class="container pt-grid">
   <div class="pt-copy" data-reveal>
-    <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif ?>
     <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
-    <?php if ($s['text'] !== ''): ?><p><?= e($s['text']) ?></p><?php endif ?>
+    <?= lead_in_html((string) $s['eyebrow'], (string) $s['text']) ?>
     <?= view('sections/_button', ['s' => $s]) ?>
   </div>
   <div>

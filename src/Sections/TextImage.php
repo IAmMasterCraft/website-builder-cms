@@ -13,7 +13,7 @@ final class TextImage extends Section
     public static function schema(): array
     {
         return [
-            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60],
+            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60],
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160, 'default' => 'Our story'],
             ['key' => 'body', 'type' => 'richtext', 'label' => 'Text', 'default' => '<p>Tell visitors who you are and why it matters.</p>'],
             ['key' => 'media_id', 'type' => 'media', 'label' => 'Image'],

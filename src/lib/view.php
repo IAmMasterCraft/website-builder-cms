@@ -129,6 +129,37 @@ function pluralise(int $n, string $one, ?string $many = null): string
     return $n . ' ' . ($n === 1 ? $one : ($many ?? $one . 's'));
 }
 
+/**
+ * A section's short label ("Small label above the heading" in the builder)
+ * is never set above the heading. It opens the paragraph that follows the
+ * heading as a lead-in in a heavier weight; with no paragraph it is a plain
+ * line after the heading. $text is plain text; $attrs is raw (trusted)
+ * attribute markup for the paragraph, e.g. ' class="lede"'.
+ */
+function lead_in_html(string $label, string $text, string $attrs = ''): string
+{
+    $label = trim($label);
+    $text = trim($text);
+    if ($label === '') {
+        return $text === '' ? '' : '<p' . $attrs . '>' . e($text) . '</p>';
+    }
+    if ($text === '') {
+        return '<p class="lead-line">' . e($label) . '</p>';
+    }
+    $stop = preg_match('/[.!?:…]$/u', $label) ? '' : '.';
+    return '<p' . $attrs . '><strong class="lead-in">' . e($label . $stop) . '</strong> ' . e($text) . '</p>';
+}
+
+/** Parts of a meta line as separate elements (never joined with a middle dot). Parts are HTML. */
+function meta_html(array $parts, string $class = 'meta-row', string $tag = 'span'): string
+{
+    $parts = array_values(array_filter($parts, static fn ($p): bool => trim(strip_tags((string) $p)) !== ''));
+    if (!$parts) {
+        return '';
+    }
+    return '<' . $tag . ' class="' . e($class) . '">' . implode('', array_map(static fn ($p): string => '<span>' . $p . '</span>', $parts)) . '</' . $tag . '>';
+}
+
 /** Messages shown in the UI live here so they can be translated later (§13). */
 function t(string $key, array $vars = []): string
 {

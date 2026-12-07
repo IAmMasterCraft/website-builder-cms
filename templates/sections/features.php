@@ -12,7 +12,7 @@ $style = in_array($s['style'] ?? 'cards', ['cards', 'reveal', 'minimal'], true) 
           <div class="rc-body">
             <<?= $sub ?>><?= e($card['title']) ?></<?= $sub ?>>
             <?php if (($card['text'] ?? '') !== ''): ?><p><?= e($card['text']) ?></p><?php endif ?>
-            <?php if (($card['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($card['link_label']) ?> <?= icon('arrow-right') ?></a><?php endif ?>
+            <?php if (($card['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($card['link_label']) ?></a><?php endif ?>
           </div>
         </li>
       <?php else: ?>
@@ -20,7 +20,7 @@ $style = in_array($s['style'] ?? 'cards', ['cards', 'reveal', 'minimal'], true) 
           <span class="icon-tile" aria-hidden="true"><?= icon($ic) ?></span>
           <<?= $sub ?>><?= e($card['title']) ?></<?= $sub ?>>
           <?php if (($card['text'] ?? '') !== ''): ?><p><?= e($card['text']) ?></p><?php endif ?>
-          <?php if (($card['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($card['link_label']) ?> <?= icon('arrow-right') ?></a><?php endif ?>
+          <?php if (($card['link_label'] ?? '') !== '' && $url !== ''): ?><a class="link-arrow" href="<?= e($url) ?>"><?= e($card['link_label']) ?></a><?php endif ?>
         </li>
       <?php endif ?>
     <?php endforeach ?>

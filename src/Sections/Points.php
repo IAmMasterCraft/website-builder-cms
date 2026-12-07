@@ -14,7 +14,7 @@ final class Points extends Section
     {
         return array_merge(
             [
-                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => 'Why join'],
+                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => 'Why join'],
                 ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160, 'required' => true, 'default' => 'More than a membership card'],
                 ['key' => 'text', 'type' => 'textarea', 'label' => 'Text', 'max' => 600, 'default' => 'Members shape what we do and get first news of everything that is happening.'],
             ],

@@ -13,7 +13,7 @@ final class Cta extends Section
     public static function schema(): array
     {
         return [
-            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => ''],
+            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => ''],
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 120, 'required' => true, 'default' => 'Be part of it'],
             ['key' => 'text', 'type' => 'textarea', 'label' => 'Text', 'max' => 300, 'default' => 'Membership connects you with events, news and neighbours who care about the same place you do.'],
             ['key' => 'button1_label', 'type' => 'text', 'label' => 'Button text', 'max' => 40, 'default' => 'Join us today'],

@@ -29,7 +29,7 @@
   <div class="dash-grid">
     <?php if ($member && !empty($card)): ?>
       <section class="dash-card">
-        <div class="dash-card-head"><h2>Your member card</h2><a class="link-arrow" href="/account/card">Open <?= icon('arrow-right') ?></a></div>
+        <div class="dash-card-head"><h2>Your member card</h2><a class="link-arrow" href="/account/card">Open</a></div>
         <a class="card-link" href="/account/card" aria-label="Open your member card"><?= view('partials/id_card', ['card' => $card, 'side' => 'front']) ?></a>
         <?php if ($card['expired']): ?><p class="notice warn">Your card expired. Please contact us to renew your membership.</p><?php endif ?>
       </section>
@@ -38,11 +38,11 @@
         <h2>Your group</h2>
         <p class="group-id"><span class="muted">Group ID</span><strong class="tabular"><?= e($group['group_number'] ?? 'Pending') ?></strong></p>
         <p><span class="badge"><?= e($group['status'] === 'active' ? 'Listed in the directory' : ucfirst((string) $group['status'])) ?></span></p>
-        <a class="link-arrow" href="/groups#<?= e($group['slug']) ?>">See your listing <?= icon('arrow-right') ?></a>
+        <a class="link-arrow" href="/groups#<?= e($group['slug']) ?>">See your listing</a>
       </section>
     <?php endif ?>
     <section class="dash-card">
-      <div class="dash-card-head"><h2>Coming up</h2><a class="link-arrow" href="/account/events">My events <?= icon('arrow-right') ?></a></div>
+      <div class="dash-card-head"><h2>Coming up</h2><a class="link-arrow" href="/account/events">My events</a></div>
       <?php if ($my_events): ?>
         <p class="muted">You are registered for:</p>
         <ul class="event-list compact"><?php foreach ($my_events as $ev): ?><?= view('partials/event_row', ['event' => $ev]) ?><?php endforeach ?></ul>
@@ -51,7 +51,7 @@
       <?php else: ?><p class="muted">No upcoming events right now.</p><?php endif ?>
     </section>
     <section class="dash-card">
-      <div class="dash-card-head"><h2>Latest news</h2><a class="link-arrow" href="/news">All news <?= icon('arrow-right') ?></a></div>
+      <div class="dash-card-head"><h2>Latest news</h2><a class="link-arrow" href="/news">All news</a></div>
       <?php if ($posts): ?><ul class="post-list"><?php foreach ($posts as $post): ?><li><time class="muted tabular" datetime="<?= e(iso_date($post['publish_at'])) ?>"><?= e(fmt_date($post['publish_at'])) ?></time><h3 class="h3"><a href="<?= e(post_url($post)) ?>"><?= e($post['title']) ?></a></h3></li><?php endforeach ?></ul>
       <?php else: ?><p class="muted">No news yet.</p><?php endif ?>
     </section>
@@ -66,9 +66,9 @@
       <p class="hint muted">Only members who chose to appear are listed. <a href="/account/preferences">Your choice</a>.</p>
     </section>
     <section class="dash-card">
-      <div class="dash-card-head"><h2>Notices<?php if ($notices): ?> <span class="count-pill tabular"><?= count($notices) ?><span class="sr-only"> unread</span></span><?php endif ?></h2><a class="link-arrow" href="/account/notices">All notices <?= icon('arrow-right') ?></a></div>
+      <div class="dash-card-head"><h2>Notices<?php if ($notices): ?> <span class="count-pill tabular"><?= count($notices) ?><span class="sr-only"> unread</span></span><?php endif ?></h2><a class="link-arrow" href="/account/notices">All notices</a></div>
       <?php if ($notices): ?>
-        <ul class="notice-mini"><?php foreach (array_slice($notices, 0, 3) as $n): ?><li><a href="/account/notices#notice-<?= (int) $n['id'] ?>"><strong><?= e($n['title']) ?></strong></a><span class="muted small-text"><?= e(fmt_date($n['published_at'])) ?> · <?= e(excerpt($n['body'], 90)) ?></span></li><?php endforeach ?></ul>
+        <ul class="notice-mini"><?php foreach (array_slice($notices, 0, 3) as $n): ?><li><a href="/account/notices#notice-<?= (int) $n['id'] ?>"><strong><?= e($n['title']) ?></strong></a><span class="muted small-text"><?= e(fmt_date($n['published_at'])) ?></span><span class="muted small-text"><?= e(excerpt($n['body'], 90)) ?></span></li><?php endforeach ?></ul>
       <?php else: ?><p class="muted">No unread notices.</p><?php endif ?>
     </section>
   </div>

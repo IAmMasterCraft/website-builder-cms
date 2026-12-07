@@ -50,16 +50,15 @@ $proof = function () use ($avatars, $proofText, $proofCount): string {
   </div>
   <div class="container hero-inner">
     <div class="hero-copy" data-reveal-group>
-      <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow" data-reveal><?= e($s['eyebrow']) ?></span><?php endif ?>
       <<?= $h ?> class="hero-title" data-reveal><?= e($s['heading']) ?></<?= $h ?>>
-      <?php if ($s['text'] !== ''): ?><p class="lede" data-reveal><?= e($s['text']) ?></p><?php endif ?>
+      <?= lead_in_html((string) $s['eyebrow'], (string) $s['text'], ' class="lede" data-reveal') ?>
       <?= view('sections/_buttons', ['s' => $s, 'first' => 'highlight large', 'second' => 'on-dark large']) ?>
       <?= $proof() ?>
     </div>
     <?php if (($floatTitle !== '' && $floatUrl !== '') || $multi): ?>
     <div class="hero-aside">
       <?php if ($floatTitle !== '' && $floatUrl !== ''): ?>
-        <a class="hero-float" href="<?= e($floatUrl) ?>" data-reveal><span class="icon-tile" aria-hidden="true"><?= icon($floatIcon) ?></span><span><strong><?= e($floatTitle) ?></strong><?php if (trim((string) $s['float_text']) !== ''): ?><span class="small-text"><?= e($s['float_text']) ?></span><?php endif ?></span><?= icon('arrow-up-right') ?></a>
+        <a class="hero-float" href="<?= e($floatUrl) ?>" data-reveal><span class="icon-tile" aria-hidden="true"><?= icon($floatIcon) ?></span><span><strong><?= e($floatTitle) ?></strong><?= meta_html(array_map('e', preg_split('/\s+·\s+/u', trim((string) $s['float_text'])) ?: []), 'small-text meta-lines') ?></span></a>
       <?php endif ?>
       <?php if ($multi): ?>
       <div class="hero-ui" hidden>
@@ -85,9 +84,8 @@ $proof = function () use ($avatars, $proofText, $proofCount): string {
 <?php endif ?>
 <div class="container hero-grid<?= $centered ? ' hero-centered' : '' ?><?= !$centered && $slides ? ' has-media' : '' ?>">
   <div class="hero-copy" data-reveal-group>
-    <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow" data-reveal><?= e($s['eyebrow']) ?></span><?php endif ?>
     <<?= $h ?> class="hero-title" data-reveal><?= e($s['heading']) ?></<?= $h ?>>
-    <?php if ($s['text'] !== ''): ?><p class="lede" data-reveal><?= e($s['text']) ?></p><?php endif ?>
+    <?= lead_in_html((string) $s['eyebrow'], (string) $s['text'], ' class="lede" data-reveal') ?>
     <?= view('sections/_buttons', ['s' => $s, 'first' => 'highlight large', 'second' => 'on-dark large']) ?>
     <?= $proof() ?>
   </div>

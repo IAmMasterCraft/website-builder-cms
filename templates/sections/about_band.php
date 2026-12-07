@@ -2,11 +2,12 @@
 <div class="container">
   <div class="ab-head" data-reveal>
     <div>
-      <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif ?>
       <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
     </div>
     <div class="ab-text">
-      <?php foreach (array_filter(array_map('trim', preg_split('/\R{2,}/', (string) $s['text']) ?: [])) as $para): ?><p><?= e($para) ?></p><?php endforeach ?>
+      <?php $paras = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (string) $s['text']) ?: []))); ?>
+      <?= lead_in_html((string) $s['eyebrow'], $paras[0] ?? '') ?>
+      <?php foreach (array_slice($paras, 1) as $para): ?><p><?= e($para) ?></p><?php endforeach ?>
       <?= view('sections/_button', ['s' => $s, 'cls' => 'on-dark']) ?>
     </div>
   </div>

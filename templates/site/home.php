@@ -2,11 +2,10 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div>
-      <span class="eyebrow">Welcome</span>
       <h1 id="hero-title"><?= e(setting('site.name')) ?></h1>
-      <p class="lede"><?= e(setting('site.tagline')) ?></p>
+      <?= lead_in_html('Welcome', (string) setting('site.tagline'), ' class="lede"') ?>
       <div class="hero-actions">
-        <a class="btn highlight" href="/events">See what’s on <?= icon('arrow-right') ?></a>
+        <a class="btn highlight" href="/events">See what’s on</a>
         <a class="btn on-dark" href="/join">Become a member</a>
       </div>
     </div>
@@ -28,8 +27,8 @@
 <section class="section" aria-labelledby="events-title">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">Get together</span><h2 id="events-title">Upcoming events</h2></div>
-      <a class="link-arrow" href="/events/calendar">Open the calendar <?= icon('arrow-right') ?></a>
+      <div><h2 id="events-title">Upcoming events</h2><?= lead_in_html('Get together', '') ?></div>
+      <a class="link-arrow" href="/events/calendar">Open the calendar</a>
     </div>
     <?php if ($events): ?>
       <ul class="event-list"><?php foreach ($events as $event): ?><?= view('partials/event_row', ['event' => $event]) ?><?php endforeach ?></ul>
@@ -42,8 +41,8 @@
 <section class="section soft" aria-labelledby="news-title">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">Latest</span><h2 id="news-title">News and stories</h2></div>
-      <a class="link-arrow" href="/news">All news <?= icon('arrow-right') ?></a>
+      <div><h2 id="news-title">News and stories</h2><?= lead_in_html('Latest', '') ?></div>
+      <a class="link-arrow" href="/news">All news</a>
     </div>
     <?php if ($posts): ?>
       <div class="grid"><?php foreach ($posts as $post): ?><?= view('partials/post_card', ['post' => $post]) ?><?php endforeach ?></div>
@@ -57,8 +56,8 @@
 <section class="section" aria-labelledby="gallery-title">
   <div class="container">
     <div class="section-head">
-      <div><span class="eyebrow">Moments</span><h2 id="gallery-title">From the gallery</h2></div>
-      <a class="link-arrow" href="/gallery">View all albums <?= icon('arrow-right') ?></a>
+      <div><h2 id="gallery-title">From the gallery</h2><?= lead_in_html('Moments', '') ?></div>
+      <a class="link-arrow" href="/gallery">View all albums</a>
     </div>
     <div class="grid">
       <?php foreach ($albums as $a): ?>

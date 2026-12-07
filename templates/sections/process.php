@@ -6,9 +6,8 @@ $horizontal = $s['layout'] === 'horizontal'; ?>
     <?= view('sections/_head', ['s' => $s, 'h' => $h, 'layout' => 'split']) ?>
   <?php else: ?>
   <div class="pr-intro" data-reveal>
-    <?php if ($s['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($s['eyebrow']) ?></span><?php endif ?>
     <?php if ($s['heading'] !== ''): ?><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>><?php endif ?>
-    <?php if ($s['intro'] !== ''): ?><p><?= e($s['intro']) ?></p><?php endif ?>
+    <?= lead_in_html((string) $s['eyebrow'], (string) $s['intro']) ?>
     <?= view('sections/_button', ['s' => $s]) ?>
     <?php if ($d['media']): ?><figure class="pr-media"><?= img_html($d['media'], '(min-width: 60rem) 28rem, 100vw', null, '', true, 800) ?></figure><?php endif ?>
   </div>

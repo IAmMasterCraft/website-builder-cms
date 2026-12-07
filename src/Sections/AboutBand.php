@@ -14,7 +14,7 @@ final class AboutBand extends Section
     {
         return array_merge(
             [
-                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => 'About us'],
+                ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => 'About us'],
                 ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160, 'required' => true, 'default' => 'Rooted here for a generation'],
                 ['key' => 'text', 'type' => 'textarea', 'label' => 'Story', 'max' => 900, 'default' => 'We started as a handful of neighbours with a kettle and a borrowed hall. Today we run events, clubs and support for families right across the area.'],
             ],

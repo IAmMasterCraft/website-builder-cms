@@ -17,11 +17,11 @@ $firstId = $messages !== [] ? (int) $messages[0]['id'] : 0;
 <?php if ($ctx['admin']): ?>
 <div class="page-head">
   <div><p class="crumbs"><a href="<?= e($listUrl) ?>"><?= $team_view ? 'Team inbox' : 'Messages' ?></a></p><h1><?= e($title_text) ?></h1>
-    <p><?= e($kindLabel) ?><?php if ($isGroup): ?> · <?= e(pluralise(count($participants), 'person', 'people')) ?><?php endif ?><?php if (!empty($team_member_url)): ?> · <a href="<?= e($team_member_url) ?>">Member record</a><?php endif ?></p></div>
+    <?= meta_html([e($kindLabel), $isGroup ? e(pluralise(count($participants), 'person', 'people')) : '', !empty($team_member_url) ? '<a href="' . e($team_member_url) . '">Member record</a>' : ''], 'meta-row', 'p') ?></div>
 </div>
 <?php else: ?>
 <p class="dm-back"><a href="<?= e($listUrl) ?>"><?= icon('chevron-left') ?> All messages</a></p>
-<div class="dm-thread-title"><h2><?= e($title_text) ?></h2><p class="muted"><?= e($kindLabel) ?><?php if ($isGroup): ?> · <?= e(pluralise(count($participants), 'person', 'people')) ?><?php endif ?></p></div>
+<div class="dm-thread-title"><h2><?= e($title_text) ?></h2><?= meta_html([e($kindLabel), $isGroup ? e(pluralise(count($participants), 'person', 'people')) : ''], 'meta-row muted', 'p') ?></div>
 <?php endif ?>
 <div class="dm dm-thread-page" data-dm-thread data-poll="<?= e($poll_url) ?>" data-read="<?= e($read_url) ?>" data-last="<?= (int) $last_id ?>" data-since="<?= e($since) ?>" data-base="<?= e($base) ?>" data-conv="<?= $convId ?>" data-readonly="<?= $ctx['readonly'] ? '1' : '0' ?>" data-can-act="<?= !$ctx['readonly'] && !$team_view ? '1' : '0' ?>">
   <?php if ($ctx['readonly']): ?><p class="notice warn dm-readonly" role="status"><?= icon('eye') ?> You are viewing this member’s messages read-only. This view is recorded in the audit log.</p><?php endif ?>

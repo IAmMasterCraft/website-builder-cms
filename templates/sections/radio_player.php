@@ -2,7 +2,7 @@
 <div class="container">
   <?php if ($d['on']): ?>
     <?= view('partials/radio_player', ['size' => $s['size'], 'heading' => $s['heading'], 'headingTag' => $h]) ?>
-    <?php if ($s['size'] === 'mini'): ?><p class="rp-more"><a class="link-arrow" href="/radio">Radio schedule and programmes <?= icon('arrow-right') ?></a></p><?php endif ?>
+    <?php if ($s['size'] === 'mini'): ?><p class="rp-more"><a class="link-arrow" href="/radio">Radio schedule and programmes</a></p><?php endif ?>
   <?php else: ?>
     <div class="radio-card size-<?= e($s['size']) ?>">
       <span class="radio-icon" aria-hidden="true"><?= icon('radio') ?></span>

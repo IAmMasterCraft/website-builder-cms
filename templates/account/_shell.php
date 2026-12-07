@@ -18,8 +18,8 @@ $links = [
 ?>
 <div class="account-head">
   <div class="container">
-    <p class="eyebrow">My account<?= !empty($user['display_name']) ? ' · ' . e($user['display_name']) : '' ?></p>
     <h1><?= e($title) ?></h1>
+    <?= meta_html(['My account', !empty($user['display_name']) ? e($user['display_name']) : ''], 'lead-line meta-row', 'p') ?>
   </div>
 </div>
 <section class="section account-section">

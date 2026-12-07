@@ -80,7 +80,7 @@ abstract class Section
     protected static function headerFields(string $heading = '', string $intro = ''): array
     {
         return [
-            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Small label above the heading', 'max' => 60, 'default' => ''],
+            ['key' => 'eyebrow', 'type' => 'text', 'label' => 'Short label (opens the intro text)', 'max' => 60, 'default' => ''],
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 160, 'default' => $heading],
             ['key' => 'intro', 'type' => 'textarea', 'label' => 'Intro text', 'max' => 500, 'default' => $intro],
         ];

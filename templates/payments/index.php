@@ -15,7 +15,7 @@
           <li>
             <div class="pay-owe-main">
               <h3><?= e($c['item_name']) ?><?= $overdue ? ' <span class="badge warn">Overdue</span>' : '' ?></h3>
-              <p class="muted tabular">Amount <?= e(money((int) $c['amount_minor'])) ?> · paid <?= e(money((int) $c['paid_minor'])) ?><?= $c['due_date'] !== null ? ' · due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M Y')) : '' ?></p>
+              <?= meta_html(['Amount ' . e(money((int) $c['amount_minor'])), 'paid ' . e(money((int) $c['paid_minor'])), $c['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M Y')) : ''], 'meta-row muted tabular', 'p') ?>
               <?php if (($waiting[(int) $c['id']] ?? 0) > 0): ?><p class="small-text"><?= icon('clock') ?> <?= e(money($waiting[(int) $c['id']])) ?> reported, waiting for confirmation</p><?php endif ?>
             </div>
             <p class="pay-owe-balance"><span class="muted">Balance</span> <strong class="tabular"><?= e(money(payment_charge_balance($c))) ?></strong></p>

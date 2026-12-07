@@ -138,8 +138,9 @@ long page readable.
 
 Many sections share the same fields:
 
-- **Small label above the heading**: a short word or two in small capitals
-  (for example "Get involved").
+- **Short label (opens the intro text)**: a short word or two (for example
+  "Get involved"). It is shown in bold at the start of the intro text, or on
+  its own line under the heading when the section has no intro.
 - **Heading** and **Intro text**.
 - **Heading layout**: **Heading above the intro**, **Heading left, intro
   right**, or **Centred**.
