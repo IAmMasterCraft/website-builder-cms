@@ -11,7 +11,7 @@ namespace Install;
  */
 final class Wizard
 {
-    public const STEPS = ['database' => 'Database', 'admin' => 'Administrator', 'theme' => 'Theme', 'content' => 'Content'];
+    public const STEPS = ['database' => 'Database', 'admin' => 'Administrator', 'kind' => 'Kind of site', 'theme' => 'Theme', 'content' => 'Content'];
 
     private static function page(string $step, string $template, array $data = [], int $status = 200): void
     {
@@ -186,13 +186,33 @@ final class Wizard
         setting_set('site.name', $old['site_name']);
         setting_set('payments', ['currency' => $old['currency']] + payment_settings()); // D2: changeable until the first payment
         $_SESSION['install_admin'] = $id;
+        redirect('/install/kind');
+    }
+
+    /** E1: the kind of site sets the default features (and the suggested themes). */
+    public static function kindForm(array $p): void
+    {
+        self::guard();
+        self::page('kind', 'kind', ['kinds' => site_kinds(), 'current' => site_kind()]);
+    }
+
+    public static function kind(array $p): void
+    {
+        csrf_check();
+        self::guard();
+        $kind = input('kind');
+        if (!array_key_exists($kind, site_kinds())) {
+            self::page('kind', 'kind', ['kinds' => site_kinds(), 'current' => site_kind(), 'errors' => ['kind' => 'Choose the kind of site.']], 422);
+            return;
+        }
+        site_kind_apply($kind, true);
         redirect('/install/theme');
     }
 
     public static function themeForm(array $p): void
     {
         self::guard();
-        self::page('theme', 'theme', ['themes' => theme_list(), 'current' => active_theme()]);
+        self::page('theme', 'theme', ['themes' => theme_list(), 'current' => active_theme(), 'suggested' => array_column(theme_suggest(site_kind(), '', ''), 'key')]);
     }
 
     public static function theme(array $p): void
@@ -201,7 +221,7 @@ final class Wizard
         self::guard();
         $theme = input('theme');
         if (!array_key_exists($theme, theme_list())) {
-            self::page('theme', 'theme', ['themes' => theme_list(), 'current' => active_theme(), 'errors' => ['theme' => 'Choose a theme.']], 422);
+            self::page('theme', 'theme', ['themes' => theme_list(), 'current' => active_theme(), 'suggested' => array_column(theme_suggest(site_kind(), '', ''), 'key'), 'errors' => ['theme' => 'Choose a theme.']], 422);
             return;
         }
         setting_set('site.theme', $theme);

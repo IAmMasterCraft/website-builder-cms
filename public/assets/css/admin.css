@@ -1,5 +1,5 @@
-/* Hallmark · checked: 2026-12-07 · genre: playful (inferred) · scope: app
- * floor: 1 FAIL (56, explained below) · fixed: 6a, 7a, 10a, 15, 34, 39a, 41, 48, 56 (picker head, panel tabs, builder bar), 67 · structural: 1 printed (56)
+/* Hallmark · checked: 2026-12-08 · genre: playful (inferred) · scope: app
+ * floor: 1 FAIL (56, explained below) · fixed: 6a, 7a, 10a, 15, 34, 39a, 41, 48, 56 (picker head, panel tabs, builder bar), 63 (meta rows, Addendum E1), 67, theme gallery (Addendum E4) · structural: 1 printed (56)
  * built: the project · redesign: polish · v2.0.0 */
 /* Hallmark · note 56 · .sidebar and .topbar both stick at top 0 but in separate grid columns (the sidebar is the full-height left column, the topbar heads the main column), so neither slides under the other; .builder-panel > .panel-tabs sticks at 0 inside the panel, which is its own scroller at 64rem and up. Changing this needs a shell restructure, out of scope for a polish. */
 /* Hallmark · dismissed 3 · these are quotation and reply markers in the editor, the message thread and the help pages (a quote bar is the content type, not a card accent), and the week-view event bar is the event colour key */
@@ -7,8 +7,7 @@
 /* Hallmark · dismissed F24 · the collapsed-nav flyout sits on the dark sidebar colour over the content; in dark mode the shadow vanishes against the page and the hairline is the only edge left */
 /* Gather admin. Its own token set (independent of the public theme), light by
    default with a dark mode (system preference or the toggle). */
-@font-face { font-family: "Instrument Sans Variable"; font-style: normal; font-display: swap; font-weight: 400 700; src: url(/assets/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2-variations"), url(/assets/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Instrument Sans Variable"; font-style: normal; font-display: swap; font-weight: 400 700; src: url(/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2) format("woff2-variations"), url(/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans Variable"; font-style: normal; font-display: swap; font-weight: 400 700; src: url(/assets/fonts/instrument-sans-wght-normal.woff2) format("woff2-variations"), url(/assets/fonts/instrument-sans-wght-normal.woff2) format("woff2"); }
 :root {
   --bg: #f4f6f9; --panel: #f9fbff; --panel-2: #f6f8fb; --line: #dde3ea; --line-strong: #c3ccd7; --field-edge: #7a8899;
   --ink: #111a24; --ink-soft: #34404f; --muted: #5a6779;
@@ -384,6 +383,9 @@ details.seo[open] summary { margin-bottom: 0.75rem; }
 .segmented label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
 .segmented.small label, .segmented.small button { min-height: 28px; padding: 0 0.6rem; font-size: 0.8rem; }
 .mono { font-family: var(--font-mono); }
+/* E1: meta lines (separate facts) are spaced spans, never middle dots (Hallmark 63). */
+.meta-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15em 1.1em; }
+.meta-inline { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
 .link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 
 /* Design screen */
@@ -391,12 +393,27 @@ details.seo[open] summary { margin-bottom: 0.75rem; }
 @media (min-width: 72rem) { .design-layout { grid-template-columns: 26rem minmax(0, 1fr); } .design-preview { position: sticky; top: 4.5rem; } }
 .design-controls .panel + .panel, .design-controls .panel + .design-actions { margin-top: 1rem; }
 .design-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.theme-grid { display: grid; gap: 0.6rem; grid-template-columns: 1fr 1fr; }
-.theme-card { position: relative; display: grid; gap: 0.25rem; padding: 0.5rem; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--panel); cursor: pointer; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; color: var(--ink); }
-.theme-card:hover { border-color: var(--line-strong); }
-.theme-card:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-.theme-card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.theme-card input { position: absolute; top: 0.9rem; right: 0.9rem; width: 18px; height: 18px; accent-color: var(--accent); z-index: 1; }
+/* E4: theme gallery. Each card is a list item with a Preview link and an Apply form. */
+.theme-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); }
+.theme-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem; border: 2px solid var(--line); border-radius: var(--r-m); background: var(--panel); color: var(--ink); }
+.theme-card[hidden] { display: none; }
+.theme-card.is-current { border-color: var(--accent); }
+.theme-card.is-trying { border-color: var(--line-strong); border-style: dashed; }
+.theme-card h3.theme-name { margin: 0.2rem 0 0; font-size: 0.95rem; }
+.theme-card .theme-desc { margin: 0; }
+.theme-swatches { width: 4.6rem; height: 1rem; margin-top: 0.15rem; }
+.theme-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: auto 0 0; }
+.theme-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.theme-actions form { display: contents; }
+.gallery-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem 1rem; margin-bottom: 0.8rem; }
+.gallery-filter .field { margin: 0; }
+.gallery-filter input[type="search"] { min-width: min(100%, 16rem); }
+.revert-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
+.revert-bar p { margin: 0; }
+.panel + .design-layout { margin-top: 1rem; }
+.design-layout { margin-top: 1rem; scroll-margin-top: 4.5rem; }
+.preview-page { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.preview-page label { font-weight: 600; font-size: 0.85rem; }
 .theme-thumb { display: block; aspect-ratio: 16 / 10; border-radius: calc(var(--r-m) - 4px); overflow: hidden; background: var(--panel-2); box-shadow: inset 0 0 0 1px rgb(var(--shade-rgb) / 0.08); }
 .theme-thumb img, .theme-thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 .theme-name { font-weight: 650; }

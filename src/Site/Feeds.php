@@ -59,13 +59,13 @@ final class Feeds
         echo $css;
     }
 
-    /** themes/<key>/preview.png (the themes folder itself is not web-reachable). */
+    /** themes/<key>/preview.webp, the gallery picture (the themes folder itself is not web-reachable). */
     public static function themePreview(array $p): void
     {
         $key = (string) $p['key'];
-        if (!array_key_exists($key, theme_list()) || !is_file(BASE . '/themes/' . $key . '/preview.png')) {
+        if (!array_key_exists($key, theme_list()) || !is_file(BASE . '/themes/' . $key . '/preview.webp')) {
             abort(404);
         }
-        send_file(BASE . '/themes/' . $key . '/preview.png', 'image/png', $key . '.png', true, true);
+        send_file(BASE . '/themes/' . $key . '/preview.webp', 'image/webp', $key . '.webp', true, true);
     }
 }

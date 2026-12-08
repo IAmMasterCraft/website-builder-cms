@@ -20,7 +20,7 @@ function app_routes(): Router
     $r->get('/apple-touch-icon.png', [Site\Icons::class, 'root']);
     $r->get('/icons/{sig:[a-f0-9]{16}}/{file:[a-z0-9.-]+}', [Site\Icons::class, 'file']);
     $r->get('/site.webmanifest', [Site\Icons::class, 'manifest']);
-    $r->get('/theme-preview/{key:[a-z0-9-]+}.png', [Site\Feeds::class, 'themePreview']);
+    $r->get('/theme-preview/{key:[a-z0-9-]+}.webp', [Site\Feeds::class, 'themePreview']);
 
     // Media (protected originals and private variants)
     $r->get('/media/{id:\d+}/w/{w:\d+}', [Site\MediaFiles::class, 'variant']);
@@ -151,6 +151,10 @@ function app_routes(): Router
     $r->post('/admin/profile/password', [Admin\Profile::class, 'password']);
     $r->get('/admin/settings', [Admin\Settings::class, 'edit']);
     $r->post('/admin/settings', [Admin\Settings::class, 'update']);
+    // E1: site kind and switchable features (super admin)
+    $r->get('/admin/settings/features', [Admin\Features::class, 'edit']);
+    $r->post('/admin/settings/features', [Admin\Features::class, 'update']);
+    $r->post('/admin/settings/kind', [Admin\Features::class, 'kind']);
 
     $r->get('/admin/media', [Admin\Media::class, 'index']);
     $r->get('/admin/media/picker', [Admin\Media::class, 'picker']);
@@ -193,6 +197,8 @@ function app_routes(): Router
     $r->post('/admin/templates/{id:\d+}/delete', [Admin\Builder::class, 'deleteTemplate']);
     $r->get('/admin/design', [Admin\Design::class, 'edit']);
     $r->post('/admin/design', [Admin\Design::class, 'update']);
+    $r->post('/admin/design/apply', [Admin\Design::class, 'apply']);
+    $r->post('/admin/design/revert', [Admin\Design::class, 'revert']);
     $r->get('/admin/layout', [Admin\Layout::class, 'edit']);
     $r->post('/admin/layout', [Admin\Layout::class, 'update']);
 
@@ -425,10 +431,12 @@ function install_routes(): Router
 {
     $r = new Router();
     $r->get('/install', [Install\Wizard::class, 'start']);
-    $r->get('/theme-preview/{key:[a-z0-9-]+}.png', [Site\Feeds::class, 'themePreview']);
+    $r->get('/theme-preview/{key:[a-z0-9-]+}.webp', [Site\Feeds::class, 'themePreview']);
     $r->post('/install/database', [Install\Wizard::class, 'database']);
     $r->get('/install/admin', [Install\Wizard::class, 'adminForm']);
     $r->post('/install/admin', [Install\Wizard::class, 'admin']);
+    $r->get('/install/kind', [Install\Wizard::class, 'kindForm']);
+    $r->post('/install/kind', [Install\Wizard::class, 'kind']);
     $r->get('/install/theme', [Install\Wizard::class, 'themeForm']);
     $r->post('/install/theme', [Install\Wizard::class, 'theme']);
     $r->get('/install/content', [Install\Wizard::class, 'contentForm']);
