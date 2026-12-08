@@ -8,6 +8,16 @@ if (!is_file(__DIR__ . '/config.test.php')) {
     fwrite(STDERR, "Missing tests/config.test.php (copy tests/config.test.example.php).\n");
     exit(2);
 }
+// Never run against the site's own database: the tests drop every table.
+(static function (): void {
+    $test = (array) require __DIR__ . '/config.test.php';
+    $site = is_file(__DIR__ . '/../config.php') ? (array) require __DIR__ . '/../config.php' : [];
+    $key = static fn (array $c): string => strtolower((string) ($c['db']['host'] ?? '') . ':' . (string) ($c['db']['port'] ?? '') . '/' . (string) ($c['db']['name'] ?? ''));
+    if ($site !== [] && $key($test) === $key($site)) {
+        fwrite(STDERR, "tests/config.test.php points at the same database as config.php; refusing to run.\n");
+        exit(2);
+    }
+})();
 require __DIR__ . '/../src/load.php';
 $_SESSION = [];
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';

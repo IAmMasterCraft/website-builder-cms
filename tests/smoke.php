@@ -12,6 +12,16 @@ if (PHP_SAPI !== 'cli') {
 }
 define('BASE', dirname(__DIR__));
 $testConfig = require __DIR__ . '/config.test.php';
+// Never run against the site's own database: the tests drop every table.
+(static function (): void {
+    $test = (array) require __DIR__ . '/config.test.php';
+    $site = is_file(__DIR__ . '/../config.php') ? (array) require __DIR__ . '/../config.php' : [];
+    $key = static fn (array $c): string => strtolower((string) ($c['db']['host'] ?? '') . ':' . (string) ($c['db']['port'] ?? '') . '/' . (string) ($c['db']['name'] ?? ''));
+    if ($site !== [] && $key($test) === $key($site)) {
+        fwrite(STDERR, "tests/config.test.php points at the same database as config.php; refusing to run.\n");
+        exit(2);
+    }
+})();
 $port = 8099;
 $base = "http://127.0.0.1:$port";
 $tmp = sys_get_temp_dir() . '/gather-smoke-' . bin2hex(random_bytes(4));
