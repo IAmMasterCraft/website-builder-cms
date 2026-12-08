@@ -894,3 +894,10 @@ tr.is-today td { background: var(--accent-soft); }
 .exc-list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.5rem; }
 .exc-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
 .exc-list form { margin: 0; }
+
+/* E3: portfolio gallery (images and videos) */
+.gallery-add { display: grid; gap: 0; padding: 0; }
+@media (min-width: 64rem) { .gallery-add { grid-template-columns: 1fr 1fr; } .gallery-add .upload-box + .upload-box { border-left: 1px solid var(--line); } }
+.gallery-add .upload-box { grid-template-columns: 1fr; align-items: start; align-content: start; }
+.video-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; aspect-ratio: 4 / 3; align-content: center; justify-content: center; padding: 0.75rem; background: var(--panel-2); text-align: center; overflow-wrap: anywhere; }
+.video-chip a { font-size: 0.85rem; }
