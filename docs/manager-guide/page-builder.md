@@ -28,8 +28,10 @@ buttons:
    Leave it empty to make it from the title.
 3. **Start from**:
    - a **Starter** layout, a page of ready-made sections you then adjust:
-     **Home**, **About**, **Contact**, **Leaders**, **Gallery**, **Events**
-     or **Membership**;
+     **Home**, **Business home** (services and hours first), **Creator home**
+     (work, the latest issue and episodes first), **About**, **Contact**,
+     **Leaders**, **Gallery**, **Events** or **Membership**. Starters built
+     around a switched-off feature are not offered;
    - one of your own **saved templates**;
    - **Blank page**: a simple text page with a text editor (you can switch to
      sections later with **Build with sections**; the text you wrote becomes
@@ -311,8 +313,13 @@ topics**, and the **Button text**. See [Newsletter subscribers](newsletter.md).
 **Latest episodes** (while [Podcast](podcast.md) is on): the newest
 episodes of one **Show** or all, with artwork, length and date.
 
-Portfolio and Latest episodes are hidden from visitors while they have
-nothing to show.
+**Latest issue** (while [Publishing](publishing.md) is on): the newest
+published magazine issue with its cover, number and date, the start of the
+editor's note, the first **Articles to list** of its contents and a button to
+read it.
+
+Portfolio, Latest episodes and Latest issue are hidden from visitors while
+they have nothing to show.
 
 ### Contact & embeds
 

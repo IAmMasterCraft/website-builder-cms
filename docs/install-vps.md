@@ -222,8 +222,9 @@ Open `https://community.example.org/install`:
    (`https://community.example.org`), host `localhost`, port `3306`, database
    `gather`, user `gather` and the password from step 4.
 2. **Admin**: organisation name and the first super admin.
-3. **Theme**.
-4. **Content**: demo content or an empty site → **Finish installation**.
+3. **Kind of site**: charity, business or creator.
+4. **Theme**: three are suggested for the kind.
+5. **Content**: the demo for your kind of site, or an empty site → **Finish installation**.
 
 Then take the write access away again, and make `config.php` readable (but
 not writable) by the web server:
@@ -243,7 +244,7 @@ php8.3 -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'      # paste as 'app_key' (
 sudo chown deploy:www-data config.php && sudo chmod 640 config.php
 sudo -u www-data php8.3 bin/migrate
 sudo -u www-data php8.3 bin/make-admin you@example.org --name="Your Name"   # asks for the password
-sudo -u www-data php8.3 bin/demo you@example.org                            # optional demo content
+sudo -u www-data php8.3 bin/demo you@example.org --kind=charity             # optional demo content (charity, business or creator)
 ```
 
 Gather refuses to run while `app_key` is empty, `change-me`, or shorter than

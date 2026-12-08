@@ -43,14 +43,14 @@ Details: [docs/requirements.md](docs/requirements.md).
 # Option A: the web installer (needs a one-time install token you create first)
 php -r 'echo bin2hex(random_bytes(16)), PHP_EOL;' > storage/install-token   # or set GATHER_INSTALL_TOKEN
 php -S 127.0.0.1:8080 -t public public/index.php
-# open http://127.0.0.1:8080/install  (token, site address, DB details -> admin -> theme -> demo content)
+# open http://127.0.0.1:8080/install  (token, site address, DB details -> admin -> kind -> theme -> demo content)
 
 # Option B: by hand
 cp config.example.php config.php          # fill in the DB section and an app_key of 32+ characters, set 'installed' => true
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'   # a suitable app_key
 php bin/migrate
 GATHER_ADMIN_PASSWORD='choose-a-long-one' php bin/make-admin you@example.org --name="Your Name"
-php bin/demo you@example.org              # optional demo content
+php bin/demo you@example.org              # optional demo content (--kind=charity|business|creator)
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
@@ -76,7 +76,7 @@ The tests drop and recreate every table in the test database.
 |---|---|
 | `php bin/migrate [--status]` | Apply pending SQL migrations in `migrations/` |
 | `php bin/make-admin <email> [--role=super_admin\|admin] [--perm=content,events,...]` | Create or update an admin |
-| `php bin/demo <admin-email>` | Load demo content into an empty site |
+| `php bin/demo <admin-email> [--kind=...]` | Load a kind's demo content into an empty site (removable under System → Demo content) |
 | `php bin/cron [--force\|--list]` | Run due scheduled jobs: publishing, cleanup, purge of unverified sign-ups (14 days), unconfirmed newsletter sign-ups (8 days) and unopened reader sign-ins (2 days), scheduled campaigns, the email queue (per-minute limit), birthdays (daily at the configured time), job expiry, bounce mailbox, daily backups. The exact crontab line for your server is shown on Admin → System health |
 | `php bin/backup [--uploads]` | Write a database backup (and optionally an uploads zip) into `storage/backups` |
 | `php bin/restore <file.sql.gz> [--yes]` | Replace every table with a Gather backup (asks for the database name) |
@@ -98,7 +98,7 @@ public/assets/     css/, js/ (ES modules), img/ (icon + section-thumbnail sprite
                    geo/ (countries + one JSON file per country: states and local areas, from GeoNames, CC BY 4.0)
 src/geo/index.php  generated country index for validation; src/fonts/ Lato (OFL) for the generated site icon
 vendor/phpmailer/  PHPMailer 6.9.3 (LGPL 2.1, unmodified src/ files + LICENSE), loaded by src/Core/Mail/SmtpMailer.php
-demo-assets/       original demo radio media (synthesised music, speech, generated video) + the dev script that made them
+demo-assets/       original demo radio media (synthesised music, speech, generated video), demo podcast tones, credited demo photos, and the dev scripts that made the media
 migrations/        numbered SQL files (and .php data upgrades that need the app, e.g. 021)
 storage/           originals/, variants/ (private), mail/, logs/, cache/, backups/, icons/ (generated favicons)  (not web-reachable)
 docs/              Markdown guides (shown in the admin help centre and at /help; never served directly), images/ screenshots

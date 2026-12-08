@@ -26,6 +26,8 @@ any time. The kind decides:
   - business: **Book**, which leads to your Contact page;
   - creator: **Subscribe**, which leads to the newsletter sign-up page (when campaigns and newsletter are on).
 - **The three themes** suggested under [Design](design.md).
+- **The demo content** the installer offers, with its menus and home page
+  (see [Getting started](getting-started.md)).
 
 Sites installed before site kinds existed are a **Charity or association**
 with every feature on, so nothing changes for them.

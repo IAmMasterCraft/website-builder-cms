@@ -181,9 +181,12 @@ Open `https://community.example.org/install` in your browser.
      new random secret key) and creates the tables.
 2. **Admin**: your organisation's name and the first **super admin** (your
    name, email and a password of at least 10 characters).
-3. **Theme**: pick one (you can change it any time under Design).
-4. **Content**: load the demo content to explore every feature, or start
-   with an empty site. Click **Finish installation**.
+3. **Kind of site**: charity or association, business or service, or
+   creator or publisher. It sets the features that start switched on.
+4. **Theme**: the first three are suggested for your kind; you can change
+   it any time under Design.
+5. **Content**: load the demo content for your kind of site to explore it
+   (remove it later in one step), or start with an empty site. Click **Finish installation**.
 
 The installer then locks itself: `/install` returns "not found" from now on.
 

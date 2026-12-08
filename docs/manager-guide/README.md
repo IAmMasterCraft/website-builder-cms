@@ -34,6 +34,7 @@ of the menu, or the **Help** button next to a screen's title.
 
 **Getting started**
 - [First login and the dashboard](first-login.md)
+- [Getting started: your kind of site and the demo content](getting-started.md)
 - [How do I…?](how-do-i.md)
 - [The help centre](help-centre.md) (these guides inside the admin area)
 

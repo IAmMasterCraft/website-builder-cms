@@ -129,12 +129,11 @@ identity. Each links to the full explanation.
 
 ### If you started with the demo content
 
-The demo is a fictional "Harbourside Community Association" with news,
-events, albums, leaders, radio programmes, a notice, a draft campaign, two
-jobs and three demo members. Replace or delete it bit by bit. Delete the
-demo members under **Members** (open each one → **Remove member**), and the
-radio programmes under **Radio → Library** (remove them from playlists and
-the schedule first).
+The demo matches your kind of site: a community association, a cookery
+school and caterer, or a photography and publishing studio. Everything it
+added is marked **Sample** in the admin. Edit what you want to keep, then
+remove the rest in one step under **System → Demo content** (super admin).
+See [Getting started](getting-started.md).
 
 ## Good habits
 

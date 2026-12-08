@@ -43,7 +43,7 @@ cp config.example.php config.php        # fill in 'db', and 'app_key' (32+ chara
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'      # a suitable app_key
 php bin/migrate
 GATHER_ADMIN_PASSWORD='choose-a-long-one' php bin/make-admin you@example.org --name="Your Name"
-php bin/demo you@example.org            # optional demo content
+php bin/demo you@example.org            # optional demo content (add --kind=business or --kind=creator)
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
@@ -69,7 +69,7 @@ php bin/cron --list     # the jobs and how often they run
 |---|---|
 | `php bin/migrate [--status]` | Apply new database migrations (or list them) |
 | `php bin/make-admin <email> [--name="Name"] [--role=super_admin\|admin] [--perm=content,events,...]` | Create or update an admin (asks for the password, or reads `GATHER_ADMIN_PASSWORD`) |
-| `php bin/demo <admin-email>` | Load the demo content into a site with no posts yet |
+| `php bin/demo <admin-email> [--kind=charity\|business\|creator]` | Load a kind's demo content into a site with no content yet (removable under System → Demo content) |
 | `php bin/cron [--force\|--list]` | Run due scheduled jobs |
 | `php bin/backup [--uploads]` | Write a backup into `storage/backups` |
 | `php bin/restore <file.sql.gz> [--yes]` | Replace every table with a Gather backup (asks you to type the database name) |

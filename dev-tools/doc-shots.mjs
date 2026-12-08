@@ -136,6 +136,11 @@ const shots = [
   ['admin-subscribers', '/admin/subscribers', { vp: D, who: 'admin' }],
   ['admin-podcast-shows', '/admin/podcast-shows', { vp: D, who: 'admin' }],
   ['site-episode', '/podcast', { vp: D, h: 1300, follow: '.episode-row h3 a, .episode-row h2 a' }],
+  // E5: each starter home is taken from a site holding that kind's demo (bin/demo --kind=...), in a suggested theme.
+  ['site-home-charity', '/', { vp: D, h: 2400 }],
+  ['site-home-business', '/', { vp: D, h: 2400 }],
+  ['site-home-creator', '/', { vp: D, h: 2400 }],
+  ['admin-demo-content', '/admin/settings/demo', { vp: D, who: 'admin', h: 1100 }],
   ['admin-email-templates', '/admin/email-templates', { vp: D, who: 'admin', h: 1100 }],
   ['admin-email-template-edit', '/admin/email-templates/welcome_member', { vp: D, who: 'admin', h: 1200 }],
   ['admin-email-log', '/admin/email-log', { vp: D, who: 'admin' }],
