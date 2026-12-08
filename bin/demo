@@ -2,22 +2,47 @@
 <?php
 declare(strict_types=1);
 
-// Load the demo content into an installed site with no posts yet.
-//   php bin/demo <admin-email>
+// Load demo content into an installed site that has no content yet.
+//   php bin/demo <admin-email> [--kind=charity|business|creator]
+// Without --kind the demo matches the site's kind. With a different kind, the
+// site is switched to that kind and its default features first (both are put
+// back by "Remove all demo content", unless changed in between).
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 require __DIR__ . '/../src/load.php';
 
-$email = strtolower((string) ($argv[1] ?? ''));
+$email = '';
+$kind = null;
+foreach (array_slice($argv, 1) as $arg) {
+    if (str_starts_with($arg, '--kind=')) {
+        $kind = substr($arg, 7);
+    } elseif ($email === '' && !str_starts_with($arg, '--')) {
+        $email = strtolower($arg);
+    } else {
+        fwrite(STDERR, "Unknown argument: $arg\n");
+        exit(1);
+    }
+}
 $admin = q_one("SELECT id FROM users WHERE email = ? AND role IN ('super_admin','admin')", [$email]);
 if ($admin === null) {
-    fwrite(STDERR, "Usage: php bin/demo <admin-email> (the account must exist; see bin/make-admin)\n");
+    fwrite(STDERR, "Usage: php bin/demo <admin-email> [--kind=charity|business|creator]\n(the account must exist; see bin/make-admin)\n");
     exit(1);
 }
-if ((int) q_val('SELECT COUNT(*) FROM posts') > 0) {
+if ($kind !== null && !array_key_exists($kind, demo_kinds())) {
+    fwrite(STDERR, 'Unknown kind. Use one of: ' . implode(', ', array_keys(demo_kinds())) . "\n");
+    exit(1);
+}
+if (demo_present() || !demo_site_empty()) {
     fwrite(STDERR, "The site already has content; demo content is only loaded into an empty site.\n");
     exit(1);
 }
-demo_seed((int) $admin['id']);
-echo "Demo content loaded.\n";
+$kind ??= array_key_exists(site_kind(), demo_kinds()) ? site_kind() : 'charity';
+demo_tracked($kind, static function () use ($kind): void {
+    if (site_kind() !== $kind) {
+        site_kind_apply($kind, true);
+        echo 'Site kind set to ' . site_kinds()[$kind]['label'] . " with its default features.\n";
+    }
+});
+demo_load($kind, (int) $admin['id']);
+echo 'Demo content loaded: ' . demo_kinds()[$kind]['label'] . ". Remove it any time under Settings → Demo content.\n";

@@ -45,7 +45,7 @@ git archive --format=tar "$ref" | tar -x -C "$stage/gather"
 
 cd "$stage/gather"
 # Never shipped: secrets, runtime data, tests, dev tooling, developer notes.
-rm -rf config.php tests dev-tools .gitignore BUILD-NOTES.md bin/check bin/package demo-assets/make-radio-demo.php
+rm -rf config.php tests dev-tools .gitignore BUILD-NOTES.md bin/check bin/package demo-assets/make-radio-demo.php demo-assets/make-podcast-demo.php
 find storage public/uploads -mindepth 2 -type f ! -name '.gitkeep' ! -name '.htaccess' -delete 2>/dev/null || true
 find public/uploads -mindepth 1 -type f ! -name '.gitkeep' ! -name '.htaccess' -delete
 find . \( -name '._*' -o -name '.DS_Store' \) -type f -delete
