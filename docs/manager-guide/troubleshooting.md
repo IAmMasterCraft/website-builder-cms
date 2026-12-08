@@ -22,6 +22,11 @@ and `storage/logs/cron.log`.
 | A post or event did not appear at its scheduled time | Cron is not running (System health → Cron). It appears on the next visit anyway. |
 | Photos look cut off | Set the [focal point](media-library.md#focal-points). |
 | Colours hard to read | Design → **Contrast check** (see [Design](design.md)). |
+| A page you had (events, the radio, the job board…) now says "not found", or its menu item disappeared | Its feature is switched off under **System → Site kind and features**. Nothing was deleted: switch it back on (see [Site kind and features](site-kind-features.md)). |
+| A page builder section shows "its feature is switched off" | Same cause: visitors do not see that section until the feature is on again. |
+| The **Join us** button is gone from the header | Membership is off, or the site kind is not *Charity or association*. A business shows **Book** when a published page with the address `/contact` exists. |
+| You applied a theme and want the old one back | Design → **Revert to …** at the top of the screen restores the previous theme with your colours and fonts. |
+| A few letters (for example ẹ, ọ, ṣ) look slightly different in headings | That display font does not draw those letters. They are shown in the next font of the stack, so they are never missing. Choose another heading font under Design if it bothers you. |
 | The "Listen live" button is missing | The station is switched off, or nothing is on air (see [Radio](radio.md)). |
 
 ## Logging in

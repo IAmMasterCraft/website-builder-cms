@@ -192,7 +192,15 @@ check('installer validates the admin password', $r['status'] === 422 && str_cont
 check('D2: the installer guesses the currency from the country header', str_contains($admin->get('/install/admin', ['CF-IPCountry: KE'])['body'], '<option value="KES" selected>') && str_contains($admin->get('/install/admin', ['Accept-Language: en-GB,en;q=0.8'])['body'], '<option value="GBP" selected>')
     && str_contains($admin->get('/install/admin')['body'], '<option value="NGN" selected>'));
 $r = $admin->submit('/install/admin', '/install/admin', ['site_name' => 'Smoke Test Society', 'name' => 'Sam Smoke', 'email' => 'sam@example.test', 'password' => 'smoke-test-password', 'currency' => 'GBP']);
-check('installer creates the super admin', $r['status'] === 303 && $r['location'] === '/install/theme');
+check('installer creates the super admin', $r['status'] === 303 && $r['location'] === '/install/kind');
+$kindPage = $admin->get('/install/kind')['body'];
+check('E1: the installer asks the kind of site', str_contains($kindPage, 'value="charity"') && str_contains($kindPage, 'value="business"') && str_contains($kindPage, 'value="creator"'));
+$r = $admin->submit('/install/kind', '/install/kind', ['kind' => 'nonsense']);
+check('E1: an unknown kind is refused', $r['status'] === 422);
+$r = $admin->submit('/install/kind', '/install/kind', ['kind' => 'charity']);
+check('E1: the installer saves the kind and its default features', $r['status'] === 303 && $r['location'] === '/install/theme');
+$themePage = $admin->get('/install/theme')['body'];
+check('E4: the theme step offers three suggestions for the kind and all 55 themes', str_contains($themePage, 'Suggested for your kind of site') && substr_count($themePage, 'name="theme"') === 55);
 $r = $admin->submit('/install/theme', '/install/theme', ['theme' => 'civic']);
 check('installer saves the theme', $r['status'] === 303 && $r['location'] === '/install/content');
 $t = microtime(true);

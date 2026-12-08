@@ -26,6 +26,7 @@ async function login(context, email, pass) {
   await page.fill('input[name=email]', email);
   await page.fill('input[name=password]', pass);
   await Promise.all([page.waitForNavigation(), page.click('form[action="/login"] button[type=submit]')]);
+  if (new URL(page.url()).pathname === '/login') throw new Error('Login failed for ' + email + ' (still on /login)');
   await page.close();
 }
 

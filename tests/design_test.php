@@ -83,15 +83,16 @@ test('A6 hero: video field accepts public videos only; fullscreen hero flags the
     ok(page_flag('overlay_header') !== true, 'split hero keeps the solid header');
 });
 
-test('A6 themes and fonts: five themes on the shared scale, preloads for the active pair', function (): void {
-    same(['civic', 'bold', 'harvest', 'heritage', 'monochrome'], array_keys(theme_list()));
+test('A6 themes and fonts: Gather’s five themes first, on the shared scale, preloads for the active pair', function (): void {
+    same(['civic', 'bold', 'harvest', 'heritage', 'monochrome'], array_slice(array_keys(theme_list()), 0, 5));
     setting_set('site.theme', 'bold');
     setting_set('design', []);
     $css = theme_css();
     contains('--step-6', $css);
     contains('font-weight:200 800', $css, 'per-family weight range');
-    contains('font-style:italic', $css, 'Newsreader italic face');
-    same(['/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2', '/assets/fonts/instrument-sans-latin-wght-normal.woff2'], design_preload_fonts());
+    contains('font-style:italic', $css, 'Instrument Sans italic face');
+    not_contains('Newsreader', $css, 'only the active design’s faces load');
+    same(['/assets/fonts/bricolage-grotesque-wght-normal.woff2', '/assets/fonts/instrument-sans-wght-normal.woff2'], design_preload_fonts());
     foreach (design_preload_fonts() as $f) {
         ok(is_file(BASE . '/public' . $f), "$f exists");
     }

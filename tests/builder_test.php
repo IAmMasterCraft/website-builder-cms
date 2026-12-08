@@ -251,7 +251,8 @@ test('WCAG contrast maths', function (): void {
 });
 
 test('design tokens come from the theme and the admin overrides', function (): void {
-    same(['civic', 'bold', 'harvest', 'heritage', 'monochrome'], array_keys(theme_list()));
+    same(['civic', 'bold', 'harvest', 'heritage', 'monochrome'], array_slice(array_keys(theme_list()), 0, 5));
+    same(55, count(theme_list()), 'Gather’s five plus the fifty Hallmark themes (E4)');
     foreach (array_keys(theme_list()) as $key) {
         $d = theme_design_defaults($key);
         $report = design_contrast_report($d);
@@ -271,7 +272,8 @@ test('design tokens come from the theme and the admin overrides', function (): v
     $failing = array_filter(design_contrast_report($d), static fn (array $r): bool => !$r['ok']);
     same(['Accent colour as link text on the page'], array_values(array_column($failing, 'label')));
     $css = theme_css();
-    contains('@font-face{font-family:"Fraunces Variable"', $css);
+    contains('@font-face{font-family:"Playfair Display Variable"', $css, 'the overriding heading font loads');
+    not_contains('"Fraunces Variable"', $css, 'the theme heading font it replaced does not (E4: only the faces in use)');
     contains('--c-accent: #f2c94c;', $css);
     contains('/* theme: heritage */', $css);
     contains('&plain=1', theme_css_url('civic', false));

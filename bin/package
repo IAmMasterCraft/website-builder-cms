@@ -51,6 +51,15 @@ find public/uploads -mindepth 1 -type f ! -name '.gitkeep' ! -name '.htaccess' -
 find . \( -name '._*' -o -name '.DS_Store' \) -type f -delete
 printf 'commit=%s\nbuilt=%s\n' "$commit_full" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > VERSION
 
+# Size budget (E4): what the install unpacks to, and the two largest shares.
+kb() { du -sk "$1" 2>/dev/null | cut -f1; }
+unpacked=$(kb .)
+fonts=$(kb public/assets/fonts)
+previews=$(find themes -name preview.webp -exec du -k {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')
+budget_kb=${GATHER_PACKAGE_BUDGET_KB:-40960}
+printf 'size: %s KB unpacked (fonts %s KB, theme pictures %s KB); budget %s KB\n' "$unpacked" "$fonts" "$previews" "$budget_kb"
+if [ "$unpacked" -gt "$budget_kb" ]; then echo "warning: the package is over its size budget" >&2; fi
+
 cd "$stage"
 COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --exclude='._*' --exclude='.DS_Store' -czf "$ROOT/dist/$name.tar.gz" gather
 

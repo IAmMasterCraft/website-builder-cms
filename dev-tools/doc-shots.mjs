@@ -134,6 +134,8 @@ const shots = [
   ['admin-radio-schedule', '/admin/radio/schedule', { vp: D, who: 'admin', h: 1200, wait: 1200 }],
   // Admin: system
   ['admin-design', '/admin/design', { vp: D, who: 'admin', h: 1400, wait: 1500 }],
+  ['admin-design-preview', '/admin/design?try=riso', { vp: D, who: 'admin', scrollTo: '#preview', wait: 1800 }],
+  ['admin-features', '/admin/settings/features', { vp: D, who: 'admin', h: 1500 }],
   ['admin-settings', '/admin/settings', { vp: D, who: 'admin', h: 1500 }],
   ['admin-users', '/admin/users', { vp: D, who: 'admin' }],
   ['admin-profile', '/admin/profile', { vp: D, who: 'admin' }],
@@ -166,6 +168,7 @@ async function context(who, vp, extra = '') {
     await p.fill('input[name=email]', email);
     await p.fill('input[name=password]', pass);
     await Promise.all([p.waitForNavigation(), p.click('form[action="/login"] button[type=submit]')]);
+    if (new URL(p.url()).pathname === '/login') throw new Error('Login failed for ' + email + ' (still on /login)');
     if (who === 'imp') {
       // Start viewing the site as the first member in the list (read only).
       await p.goto(base + '/admin/members');

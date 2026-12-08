@@ -2105,6 +2105,331 @@ checks**, green with the local MariaDB sql_mode and with MySQL 8's default
 set globally (restored afterwards to `STRICT_TRANS_TABLES,
 ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`).
 
+## Addendum E stages 1–2 (2026-12-07/08)
+
+Stage 1 is E1: site kinds and feature switches. Stage 2 is E4: the fifty
+Hallmark themes, self-hosted fonts and the Design gallery. Stages E2
+(business), E3 (creator) and E5 (starters) are not built.
+
+### E1: what was built
+
+- `src/lib/features.php`:
+  - `site_kinds()`: charity, business, creator.
+  - `feature_registry()`: 20 features. Each lists the paths it owns
+    (public, account and admin URL prefixes), the features it needs, its
+    builder sections, permissions, cron jobs and email templates.
+  - Services, bookings, portfolio, publishing and podcast are registered
+    with `built: false`. They are never on and are not offered on the
+    Features screen. E2, E3 and E5 plug in by filling their paths and
+    setting `built`.
+  - `kind_default_features()`, `feature_on()`, `feature_guard()` and
+    `link_available()`.
+  - The per-area checks: `section_available`, `permission_available`,
+    `cron_job_available` and `email_template_available`.
+  - `kind_word()` and `kind_cta()`.
+- Off means hidden everywhere:
+  - `public/index.php` calls `feature_guard()` before routing, so every
+    route of a switched-off feature (public, account, admin, API, `.ics`)
+    answers 404.
+  - Admin sidebar, main menu and menu items, footer widgets, the account
+    menu and the sitemap leave it out. So do site search, admin search,
+    dashboard cards and quick actions, and bell counts.
+  - Builder sections and starter templates are hidden. The section picker
+    leaves them out. The builder preview shows a placeholder; visitors see
+    nothing.
+  - Section buttons that link to a switched-off feature are hidden, and so
+    are the fallback home page blocks.
+  - Admin permissions are hidden. Saving a user keeps their hidden
+    permissions.
+  - Email templates are hidden (404 in the editor), and cron jobs are
+    skipped.
+  - Data is never touched.
+- Kind and features screen: **System → Site kind and features**
+  (`/admin/settings/features`), super admin only.
+  - Kind: a radio choice, with "also switch the features to this kind's
+    defaults".
+  - Features: checkboxes. Each says what it needs ("Needs Membership"), and
+    a badge shows when a switch differs from the kind's default.
+  - Reset to the kind's defaults.
+  - Every POST checks CSRF, writes the audit log, and redirects 303.
+- Installer: a new **Kind of site** step between the admin and theme steps.
+  The theme step then offers three suggested themes for that kind.
+- `migrations/025_site_kind.sql`: `INSERT IGNORE` of `site.kind = charity`
+  and every built feature on. An existing install keeps working as before.
+- Wording: Leaders/Team, "Our leaders"/"Our team", the leaders intro and
+  "past leaders"/"former team" follow the kind. Admin labels stay plain.
+- Header call to action:
+  - charity: **Join us** (needs membership);
+  - business: **Book**, pointing to a published `/contact` page until E2
+    builds bookings;
+  - creator: none until E3 builds the newsletter.
+  - The public **Log in** link shows only when membership or comments
+    are on.
+- E1 (a): all 41 middle-dot separators in `templates/admin/**` became
+  `meta_html()` rows (`.meta-row`/`.meta-inline` spaced spans) or plain
+  punctuation. `grep '·' templates/admin` now finds 0. Middle dots outside
+  the admin templates are untouched: page titles, email subjects, the
+  System health items, audit summaries and the demo content.
+- E1 (b): the public header brand name no longer truncates.
+  - It wraps at word boundaries (`text-wrap: balance`, no ellipsis).
+  - From 64rem up it keeps a minimum width of 12.5em, so a three-word name
+    sits on two lines.
+  - Below 30rem the brand steps down to 0.94rem, the Menu button shows its
+    icon only (the label stays for screen readers), and the gaps tighten.
+  - Below 22.5rem the letter tile hides when a name is shown.
+  - Wide display faces scale the brand by `--display-scale` (see fonts).
+  - Measured: no word cut and at most two lines at 320, 360, 414, 768,
+    1024, 1280, 1440 and 1920 px in all 55 themes, for "Harbourside
+    Community Association".
+
+### E4: themes
+
+- `dev-tools/hallmark-themes/` holds the inputs, copied from the vendored
+  Hallmark skill (v2.0.0, commit 04977e15f3df) with its MIT LICENSE: the 50
+  theme files and `index.json`.
+- `dev-tools/build-hallmark-themes.php` generates `themes/<slug>/`
+  (`theme.json`, `tokens.css`, `overrides.css`). It also writes
+  `conversion.json` (per theme: adjusted, kept, lost) and `fonts-plan.json`.
+  Output is deterministic; edit the script, never the output.
+- Mapping:
+  - OKLCH tokens are converted to sRGB, gamut-mapped by reducing chroma.
+  - Paper, ink and accent map onto Gather's `--c-*` tokens.
+  - Display weight, tracking and leading are kept.
+  - The rule bar, hairlines and shadows (or none) are kept.
+  - Radius maps onto Gather's scale; a new **Square** (`none`) step was
+    added for zero-radius themes.
+  - Controls: accent-filled primaries, ghost outlines, underlined links and
+    square inputs.
+  - Photo treatment becomes a CSS filter on content photos.
+  - Motion "still" switches reveals off.
+  - Dark themes get `color-scheme: dark`, dark glass tokens and a
+    scrolled-header background.
+- Overrides use tokens only. A test rejects colour literals in any
+  `overrides.css`, and rejects tracked-caps rules.
+- Contrast: every theme's defaults pass all five Design contrast pairs (AA).
+  Adjustments are made in the mapping, never in the test.
+  - Inks are fitted to 4.5:1 on paper and paper-2.
+  - The accent gets the smallest OKLCH lightness move that reads 4.5:1 as
+    link text and under its ink.
+  - When that move is over 0.08 L, the theme's own bright accent stays the
+    fill of the primary control (`--c-highlight`). Links use a deeper
+    accent token, a fitted accent or the ink. Eleven themes work this way:
+    brutal, carnival, coral, formwork, furrow, hum, overprint, pasteup,
+    riso, sport and studio.
+  - Manifesto's accent moved +5.5 L, and its accent ink became near-black.
+  - Brand candidates are tried until the footer pairs pass. Twelve dark
+    themes use their light ink as the brand, which inverts the controls.
+  - The hover fill steps away from the ink when darkening would lose
+    contrast.
+  - Field edges reach 3:1 on paper and paper-2.
+- Lost in conversion (also in `conversion.json`):
+  - 24 themes: texture layers (grain, fibre, halftone screens) not drawn;
+  - 9 themes: print or screen effects on display type (misregistration,
+    RGB split);
+  - 13 themes: photo duotone plates, and 2 themes: tint plates. Photos get
+    the filter, not a plate.
+  - Fontshare faces were replaced with Google Fonts equivalents:
+
+    | Hallmark face | Replaced with |
+    |---|---|
+    | Switzer | Hanken Grotesk |
+    | Sentient | Newsreader |
+    | Ranade | Figtree |
+    | General Sans | Albert Sans |
+    | Gambarino | Young Serif |
+    | Chillax | Nunito |
+    | Cabinet Grotesk | Bricolage Grotesque |
+    | Boska | Fraunces |
+
+  - The material line in the gallery names the face actually used.
+- `theme.json` gains `summary` (the one-line card text), `genre`,
+  `keywords`, `paper` (light, mid or dark) and `heading_weight`. Gather's
+  five themes stay and sort first, for 55 in all.
+
+### E4: fonts
+
+- Source: https://github.com/google/fonts, a sparse clone at commit
+  4662aa00aa3c, used read-only. Each family's licence file is copied beside
+  its fonts as `LICENSE-<key>.txt`.
+- `dev-tools/build-fonts.mjs` builds the files:
+  - HarfBuzz `hb-subset` (already on the machine) subsets to Latin, Latin
+    Extended and Latin Extended Additional. That covers Yoruba ẹ ọ ṣ and
+    Vietnamese, plus punctuation, currency and arrows.
+  - `fonttools` and `woff2_compress` are not installed, and nothing was
+    installed. The script's own WOFF2 writer (null transforms, Brotli from
+    `node:zlib`) packages the subsets. Chrome's OTS sanitiser loads all 90
+    files.
+- Variable fonts are used where the repository has them (plus the italic
+  variable font when a theme uses italics). Otherwise only the static
+  weights a theme uses are kept.
+- Result: 78 families, 90 files, 5.02 MB. All are OFL 1.1 except Ultra
+  (Apache 2.0).
+- 28 families do not draw some dot-below letters, listed per face as
+  `marks_fall_back` in `themes/fonts.json`. Those letters fall back, letter
+  by letter, to the next font in the stack.
+- `design_fonts()` reads `themes/fonts.json`. The CSS family names are
+  "<Family> Variable" or "<Family> Web"; the old labels are kept for the
+  ten earlier fonts.
+- Only the active design's faces are declared in `/theme.css`. The
+  heading and body faces nearest the theme's weights are preloaded. The
+  Design preview (`?theme_preview=` and `plain=1`) declares all faces, so
+  any font can be tried live.
+- `dev-tools/measure-font-widths.mjs` records each family's advance width
+  (hb-shape, weight 700) in `fonts.json`. `design_display_scale()` turns a
+  wide heading face (over 0.54 em per character: Bungee, Ultra, Bowlby One
+  SC, the monospaces, Syne, Anybody, Silkscreen) into `--display-scale`.
+  That scales `--step-4..6` and the brand, so a 320 px phone never
+  overflows. The JS preview mirrors this.
+- The old Fontsource `*-latin(-ext)-*` files are deleted.
+- `bin/package` now prints the unpacked size, the fonts and theme-picture
+  shares, and a budget (40 MB, `GATHER_PACKAGE_BUDGET_KB`).
+
+### E4: Design gallery
+
+- `/admin/design` has three parts:
+  - **Suggested for this site**: three cards from `theme_suggest()`.
+  - **Theme gallery**:
+    - A genre filter: Editorial, Modern minimal, Atmospheric, Playful,
+      Gather originals.
+    - Search over the name, material, keywords, genre and font names.
+    - Both are GET parameters, so they work without JS. With JS the search
+      narrows the cards as you type, and a genre reloads.
+  - **Customise**: the colour, font and shape form and the contrast table,
+    beside a live preview.
+- Cards show:
+  - the preview picture (`themes/<slug>/preview.webp`, 600×375, rendered
+    from the demo content by `dev-tools/theme-previews.mjs`; 55 files,
+    about 1.4 MB). The demo home opens on a full-bleed photo, so the
+    pictures differ mostly in the header, type, buttons and photo filter;
+    the swatches show the paper;
+  - the four swatches, the name, the material line and the genre;
+  - **Preview** and **Apply**.
+- **Preview** (`?try=<slug>`) loads that theme into the Customise form, and
+  the frame shows the site's own pages in it. A **Preview page** select
+  offers Home plus the main menu's local links. Only listed pages and
+  installed themes reach the frame.
+- **Apply** (POST `/admin/design/apply`) switches to the theme with its own
+  look. It stores the previous theme and its customisations in
+  `site.theme_previous`.
+- **Revert** (POST `/admin/design/revert`) swaps them back; Revert again
+  goes forward. Saving the Customise form for a tried theme applies it and
+  also keeps the previous theme. Every POST is super-admin, CSRF-checked
+  and audited.
+- The deal (`theme_suggest`):
+  - Each Hallmark theme's keywords are scored against the kind's words
+    plus the site name, tagline and footer text. A keyword in at most two
+    themes scores 3, in at most four scores 2, otherwise 1. The match uses
+    stemmed words.
+  - +2 for the kind's genre (charity → playful, business →
+    modern-minimal, creator → editorial), otherwise −1.
+  - The second pick prefers a different paper. The third differs in paper
+    or genre.
+  - Ties break on a hash of the site name, so a site gets a stable hand.
+  - The current theme is never suggested.
+- Hallmark is credited on the Design screen, in CREDITS.md and in the
+  manager guide.
+
+### Floor fixes found by the theme sweep
+
+These are fixed in `site.css` for every theme:
+
+- Focus rings on dark bands (topbar, footer, dark, image and hero bands)
+  use `--c-dark-accent-text`, and on brand bands `--c-brand-ink`.
+- `.site-footer a.btn` keeps its button ink. The footer link colour was
+  overriding it.
+- The radio player title uses `--c-dark-ink`. It used the brand-derived
+  on-dark ink, which was dark in dark themes.
+- The glass badge uses `--c-dark` ink.
+- The join photo caption scrim is stronger.
+- The location guess uses ink on the accent tint.
+- On short desktop windows (max-height 60rem) the full-height hero title
+  widens to 17ch and caps at 9svh, and the top padding shrinks. The hero
+  CTA ends at 780 px or less at 1280×800 in all 55 themes.
+
+### Interpretations
+
+- A gallery Apply uses the theme's own colours and fonts, and the owner's
+  changes are set aside with the previous theme (Revert restores them). A
+  brand colour chosen for one theme rarely suits another; the flash says
+  so.
+- The genre filter adds "Gather originals" for the five original themes,
+  which have no Hallmark genre.
+- Theme pictures are WebP, not PNG: 1.4 MB for 55, against about 16 MB as
+  PNG. The `/theme-preview/<slug>.webp` route replaces `.png`.
+- The "one-line material description" is the material's first clause
+  (`summary`). The full material is the card's source text.
+- Business "Book" points to the contact page until E2.
+
+### Gaps
+
+- E2, E3 and E5 are not built:
+  - services, bookings, portfolio, publishing, podcast;
+  - the business and creator demo content;
+  - "Remove all demo content".
+  - The creator kind's comments need reader accounts, which come with E3.
+    Until then comments work for members, and membership is off by
+    default for creators.
+- Seven font families declare a Reserved Font Name: IBM Plex Mono, IBM
+  Plex Sans, Lora, Playfair Display, Mona Sans, Six Caps and Yeseva One.
+  The OFL FAQ treats a subset as a Modified Version. Before a public
+  release, either confirm that these subsets may keep their names, or ship
+  those seven unsubset. Lora and Playfair Display were already shipped
+  subset, from Fontsource, before E4.
+- Sloplint REFLEX items (not Floor failures):
+  - terminal and sticker: a feature tile heading runs 28 px past its box
+    at 1440 (feature headings now scale with `--display-scale`, which
+    narrowed but did not close it);
+  - sticker: one F17 warning, a heading squeezed in the projects split.
+  - newsprint's skip link and 1.06 body leading were fixed (the generator
+    now keeps body leading at 1.4 or more, and the skip link pads by em).
+- The dev tools that log in (`audit.mjs`, `doc-shots.mjs`,
+  `theme-previews.mjs`) now stop when the login fails. During this work the
+  dev admin password stopped matching (cause not found) and the previews
+  were silently rendered without `?theme_preview`; they were redone after
+  the password was reset with `bin/make-admin`.
+- The brand-name check was run with the demo name. A very long single
+  word in a wide face can still take three lines; a word is never cut.
+
+### Tests
+
+New file `tests/addendum_e_test.php`, with 15 tests:
+
+- migration 025;
+- the registry;
+- kind defaults;
+- off means 404;
+- off hides (sidebar, menus, sections, buttons, permissions, cron, emails,
+  sitemap, CTA);
+- wording;
+- the Features screen (permission, CSRF, audit);
+- hidden permissions are kept;
+- 55 themes: load, tokens complete, tokens-only overrides, AA, previews;
+- owner overrides on a Hallmark theme;
+- fonts: licences, woff2, Latin Extended Additional, active faces only,
+  preloads;
+- the gallery: filter, search, suggest;
+- the Design screen: permission, CSRF, try and preview pages;
+- apply and revert;
+- the installer theme step.
+
+Updated: the A6 theme and font tests, and the design-token test (55
+themes; only the faces in use load).
+
+New smoke checks:
+
+- the installer kind step, an unknown kind refused, and the theme step's
+  suggestions;
+- font files and licences over HTTP;
+- the active faces and preloads;
+- `/theme-preview/<slug>.webp`;
+- feature off: 404 for visitors and staff, and hidden from menus, sidebar
+  and sitemap; audit; reset;
+- gallery apply and revert; a tried theme previewed for staff only.
+
+`bin/check`: 421 tests and 752 smoke checks, 0 failed, under MariaDB's
+sql_mode and under MySQL 8's default (ONLY_FULL_GROUP_BY, NO_ZERO_DATE and
+the rest, set GLOBAL for the run and restored after).
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);

@@ -37,8 +37,44 @@ $sprite = $visitor->get('/assets/img/icons.svg')['body'];
 check('A6: Lucide sprite has the old names and the new icons', str_contains($sprite, 'Lucide v1.61.0') && str_contains($sprite, 'id="pin"') && str_contains($sprite, 'id="hand-heart"') && str_contains($sprite, 'id="whatsapp"'));
 status_is($visitor, '/assets/img/LICENSE-lucide.txt', 200, 'ISC License');
 foreach (['bricolage-grotesque', 'instrument-sans', 'newsreader'] as $font) {
-    status_is($visitor, "/assets/fonts/$font-latin-wght-normal.woff2", 200);
+    status_is($visitor, "/assets/fonts/$font-wght-normal.woff2", 200);
+    status_is($visitor, "/assets/fonts/LICENSE-$font.txt", 200, 'License');
 }
+$civicHome = $visitor->get('/')['body'];
+preg_match_all('/rel="preload" href="([^"]+\.woff2)"/', $civicHome, $pre);
+check('E4: the home page preloads only the active theme fonts (heading and body)', count($pre[1]) >= 1 && count($pre[1]) <= 2);
+$civicCss = $visitor->get('/theme.css')['body'];
+check('E4: the site stylesheet declares only the active design faces', substr_count($civicCss, '@font-face') <= 4 && !str_contains($civicCss, 'Bungee'));
+status_is($admin, '/theme-preview/riso.webp', 200);
+status_is($visitor, '/theme-preview/nope.webp', 404);
+
+// ---- E1 feature switches and E4 gallery over HTTP ---------------------------------------
+$fields = [];
+foreach (array_keys(array_filter(feature_registry(), static fn (array $f): bool => $f['built'])) as $i => $k) {
+    if ($k !== 'events') {
+        $fields["features[$i]"] = $k;
+    }
+}
+status_is($admin, '/admin/settings/features', 200, 'Site kind and features');
+$r = $admin->submit('/admin/settings/features', '/admin/settings/features', $fields);
+check('E1: saving the feature switches redirects (303)', $r['status'] === 303 && $r['location'] === '/admin/settings/features');
+check('E1: a switched-off feature answers 404 to visitors and staff', $visitor->get('/events')['status'] === 404 && $admin->get('/admin/events')['status'] === 404 && $visitor->get('/events.ics')['status'] === 404);
+$home = $visitor->get('/')['body'];
+check('E1: and leaves the site menus', !str_contains($home, 'href="/events"'), (string) (preg_match('/.{160}href="\/events".{40}/s', $home, $m) ? $m[0] : ''));
+$dash = $admin->get('/admin')['body'];
+check('E1: and the admin sidebar and dashboard', !str_contains($dash, 'href="/admin/events'), (string) (preg_match('/.{160}href="\/admin\/events.{40}/s', $dash, $m) ? $m[0] : ''));
+check('E1: and the sitemap', !str_contains($visitor->get('/sitemap.xml')['body'], '/events'));
+check('E1: the audit log records the switch', (int) q_val("SELECT COUNT(*) FROM audit_log WHERE summary LIKE 'features off: events%' OR summary LIKE 'features%off: events%'") >= 1);
+$r = $admin->submit('/admin/settings/features', '/admin/settings/features', ['reset' => '1']);
+check('E1: reset to the kind defaults brings the feature back', $r['status'] === 303 && $visitor->get('/events')['status'] === 200);
+$r = $admin->submit('/admin/design', '/admin/design/apply', ['theme' => 'riso']);
+check('E4: one-click apply from the gallery', $r['status'] === 303 && str_contains($visitor->get('/')['body'], 't=riso'));
+check('E4: the Design screen then offers Revert', str_contains($admin->get('/admin/design')['body'], 'Revert to Civic'));
+$r = $admin->submit('/admin/design', '/admin/design/revert', []);
+check('E4: Revert brings the previous theme back', $r['status'] === 303 && str_contains($visitor->get('/')['body'], 't=civic'));
+$try = $admin->get('/admin/design?try=darkroom&genre=atmospheric')['body'];
+check('E4: trying a theme previews it on the site without applying it', str_contains($try, 'src="/?theme_preview=darkroom"') && str_contains($visitor->get('/')['body'], 't=civic'));
+check('E4: the preview frame shows the tried theme to staff only', str_contains($admin->get('/?theme_preview=darkroom')['body'], 't=darkroom') && !str_contains($visitor->get('/?theme_preview=darkroom')['body'], 't=darkroom'));
 $bold = $visitor->get('/theme.css?t=bold&plain=1')['body'];
 check('A6: theme CSS has the shared scale and the Bold font pairing', str_contains($bold, '--step-6') && str_contains($bold, '"Bricolage Grotesque Variable"') && str_contains($bold, '--shadow-4'));
 check('A6: the Design screen offers the Bold theme', str_contains($admin->get('/admin/design')['body'], 'Bold'));

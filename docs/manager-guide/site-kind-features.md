@@ -1,0 +1,73 @@
+# Site kind and features *(super admin)*
+
+Gather builds three kinds of website. Its features can each be switched on
+or off. Open **Admin → System → Site kind and features**.
+
+![Site kind and features](../images/admin-features.webp)
+
+## Kind of site
+
+| Kind | For | On by default |
+|---|---|---|
+| **Charity or association** | Community groups, clubs, charities, unions, churches | Everything: membership and ID cards, dues, birthdays, messages, jobs, radio, events, gallery, downloads, leaders, awards, branches, donations, campaigns, comments |
+| **Business or service** | Shops, studios, clinics, trades, consultants | Team, gallery, downloads, campaigns. Membership, payments, birthdays, radio, jobs, awards, branches, donations and events are off |
+| **Creator or publisher** | Writers, artists, magazines, podcasters | Gallery, campaigns (newsletter), comments. Membership-type features are off |
+
+You choose the kind when you install Gather, and you can change it here at
+any time. The kind decides:
+
+- **Which features are on**, if you tick **Also switch the features to this
+  kind's defaults**. Untick it to keep your own switches.
+- **Some public wording**. For example, a charity has **Leaders** and *Our
+  leaders*; a business or creator has **Team** and *Our team*. The admin
+  screens keep their usual names.
+- **The header button**:
+  - charity: **Join us** (when membership is on);
+  - business: **Book**, which leads to your Contact page;
+  - creator: no header button.
+- **The three themes** suggested under [Design](design.md).
+
+Sites installed before site kinds existed are a **Charity or association**
+with every feature on, so nothing changes for them.
+
+## Features
+
+Tick a feature to switch it on, untick it to switch it off, then click
+**Save features**. **Reset to this kind's defaults** goes back to the
+defaults for your kind of site.
+
+When a feature is off, Gather hides it everywhere:
+
+- its pages answer "not found", including addresses visitors bookmarked;
+- its items leave the menus, the admin menu and the sitemap;
+- section buttons that point to it are hidden;
+- its page builder sections are hidden: visitors do not see them, and the
+  builder marks them "switched off";
+- its admin permissions are hidden. Admins keep them for when the feature
+  comes back;
+- its dashboard cards, quick actions and search results are hidden;
+- its email templates are hidden and its emails are not sent;
+- its scheduled jobs do not run.
+
+**Nothing is deleted.** Members, events, photos, payments and all other
+content stay in the database. Switch the feature back on and everything
+returns as it was.
+
+Some features need **Membership and ID cards**: payments and dues,
+birthdays, messages and jobs. If membership is off, they stay hidden even
+when ticked; the screen says so.
+
+Always on: pages, posts, FAQs, testimonials, the media library, menus,
+design and settings.
+
+**Coming in a later update:** services, bookings and enquiries, portfolio,
+publishing and podcasts. They will appear on this screen when they are
+ready.
+
+## Good to know
+
+- Switching a feature off does not unsubscribe anyone or cancel anything.
+  For example, dues reminders simply pause.
+- A switched-off feature's menu items stay in the menu manager, so they
+  reappear in the right place when you switch the feature back on.
+- Every change is recorded in the [audit log](audit-log.md).

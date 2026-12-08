@@ -42,17 +42,120 @@ derived from Feather, MIT). The icons we use are compiled into one SVG sprite,
 `public/assets/img/LICENSE-lucide.txt`. The social-network glyphs (Facebook, X, Instagram,
 YouTube, LinkedIn, WhatsApp) are simple outlines drawn for this project.
 
+## Themes
+
+Fifty of the themes are converted from **Hallmark** (https://github.com/nutlope/hallmark),
+MIT licence, Copyright (c) 2026 Hallmark contributors; the theme sources used, `index.json` and the
+licence are in `dev-tools/hallmark-themes/` (from the vendored Hallmark skill, v2.0.0, commit
+`04977e15f3df`). `dev-tools/build-hallmark-themes.php` turns each theme file into
+`themes/<slug>/` (Gather tokens, overrides and `theme.json`). Hallmark names a few faces from
+Fontshare, which is not in the Google Fonts repository; those are set in a near Google Fonts
+equivalent (Switzer: Hanken Grotesk, Sentient: Newsreader, Ranade: Figtree, General Sans:
+Albert Sans, Gambarino: Young Serif, Chillax: Nunito, Cabinet Grotesk: Bricolage Grotesque,
+Boska: Fraunces). The gallery pictures in `themes/*/preview.webp` are screenshots of Gather
+showing its own demo content (`dev-tools/theme-previews.mjs`). Gather's own themes (Bold,
+Civic, Harvest, Heritage, Monochrome) were written for this project.
+
 ## Fonts
 
-Self-hosted woff2 files from the Fontsource npm packages, all under the SIL Open Font
-Licence 1.1 (licence files next to the fonts in `public/assets/fonts/`):
+Every web font is self-hosted. All were downloaded once (2026-12-07) from the official
+Google Fonts repository, https://github.com/google/fonts at commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, and
+subset by `dev-tools/build-fonts.mjs` (HarfBuzz `hb-subset`, then a small WOFF2 writer in
+the script) to Latin, Latin Extended and Latin Extended Additional, so Yoruba and other
+dot-below and tone-marked letters are covered where the family draws them (families
+without those glyphs fall back letter by letter to the next font in the stack; see
+`themes/fonts.json`, `marks_fall_back`). Variable fonts are used where the repository has
+them, otherwise only the weights a theme uses. Each family's licence file sits beside the
+fonts as `public/assets/fonts/LICENSE-<family>.txt`. Gather loads only the faces of the
+active design. Beyond subsetting and repackaging the fonts are not changed, and each file
+keeps its copyright and licence notices. Seven families declare a Reserved Font Name (IBM
+Plex Mono, IBM Plex Sans, Lora, Playfair Display, Mona Sans, Six Caps, Yeseva One). The
+OFL FAQ treats a subset as a Modified Version. Before a public release, either confirm
+that these subsets may keep their names, or ship those seven families unsubset (an open
+question in BUILD-NOTES.md).
 
-| Family | Package | Designers |
-|---|---|---|
-| Bricolage Grotesque | `@fontsource-variable/bricolage-grotesque@5.3.0` | Mathieu Triay |
-| Instrument Sans | `@fontsource-variable/instrument-sans@5.3.0` | Instrument |
-| Newsreader | `@fontsource-variable/newsreader@5.3.0` | Production Type |
-| Inter, Manrope, Nunito, Source Serif 4, Lora, Fraunces, Playfair Display | `@fontsource-variable/*` (phase 3) | see each LICENSE file |
+90 files, 5.02 MB in all, for 78 families:
+
+| Family | Licence | Files | KB | Repository folder |
+|---|---|---|---|---|
+| Albert Sans | OFL 1.1 | variable | 49.0 | `albertsans` |
+| Anton | OFL 1.1 | static 400 | 32.9 | `anton` |
+| Anybody | OFL 1.1 | variable | 89.2 | `anybody` |
+| Archivo | OFL 1.1 | variable | 177.6 | `archivo` |
+| Archivo Narrow | OFL 1.1 | variable | 32.2 | `archivonarrow` |
+| Atkinson Hyperlegible Mono | OFL 1.1 | variable | 24.1 | `atkinsonhyperlegiblemono` |
+| Barlow | OFL 1.1 | static 300, 400, 500, 700 | 95.3 | `barlow` |
+| Barlow Condensed | OFL 1.1 | static 800 | 23.0 | `barlowcondensed` |
+| Big Shoulders Display | OFL 1.1 | variable | 59.3 | `bigshouldersdisplay` |
+| Bodoni Moda | OFL 1.1 | variable + italic | 126.4 | `bodonimoda` |
+| Bowlby One SC | OFL 1.1 | static 400 | 25.4 | `bowlbyonesc` |
+| Bricolage Grotesque | OFL 1.1 | variable | 186.2 | `bricolagegrotesque` |
+| Bungee | OFL 1.1 | static 400 | 23.4 | `bungee` |
+| Chakra Petch | OFL 1.1 | static 600 | 18.7 | `chakrapetch` |
+| Chivo | OFL 1.1 | variable | 55.6 | `chivo` |
+| Chivo Mono | OFL 1.1 | variable | 46.4 | `chivomono` |
+| DM Mono | OFL 1.1 | static 400, 500 | 24.8 | `dmmono` |
+| Epilogue | OFL 1.1 | variable | 64.2 | `epilogue` |
+| Familjen Grotesk | OFL 1.1 | variable | 30.4 | `familjengrotesk` |
+| Figtree | OFL 1.1 | variable | 25.9 | `figtree` |
+| Fraunces | OFL 1.1 | variable | 189.6 | `fraunces` |
+| Funnel Display | OFL 1.1 | variable | 22.9 | `funneldisplay` |
+| Funnel Sans | OFL 1.1 | variable | 22.5 | `funnelsans` |
+| Gabarito | OFL 1.1 | variable | 43.5 | `gabarito` |
+| Geist | OFL 1.1 | variable | 40.8 | `geist` |
+| Geist Mono | OFL 1.1 | variable | 33.9 | `geistmono` |
+| Geologica | OFL 1.1 | variable | 74.8 | `geologica` |
+| Golos Text | OFL 1.1 | variable | 50.2 | `golostext` |
+| Grenze | OFL 1.1 | variable | 56.5 | `grenze` |
+| Grenze Gotisch | OFL 1.1 | variable | 74.3 | `grenzegotisch` |
+| Hanken Grotesk | OFL 1.1 | variable | 48.1 | `hankengrotesk` |
+| Hedvig Letters Serif | OFL 1.1 | variable | 45.3 | `hedviglettersserif` |
+| Host Grotesk | OFL 1.1 | variable | 28.4 | `hostgrotesk` |
+| IBM Plex Mono | OFL 1.1 | static 400, 500 | 37.0 | `ibmplexmono` |
+| IBM Plex Sans | OFL 1.1 | variable | 100.5 | `ibmplexsans` |
+| Instrument Sans | OFL 1.1 | variable + italic | 162.7 | `instrumentsans` |
+| Instrument Serif | OFL 1.1 | static 400 | 20.4 | `instrumentserif` |
+| Inter | OFL 1.1 | variable | 198.9 | `inter` |
+| JetBrains Mono | OFL 1.1 | variable | 51.3 | `jetbrainsmono` |
+| Jost | OFL 1.1 | variable | 40.5 | `jost` |
+| Karla | OFL 1.1 | variable | 41.5 | `karla` |
+| League Gothic | OFL 1.1 | variable | 26.1 | `leaguegothic` |
+| Libre Caslon Display | OFL 1.1 | static 400 | 25.4 | `librecaslondisplay` |
+| Libre Franklin | OFL 1.1 | variable | 47.2 | `librefranklin` |
+| Literata | OFL 1.1 | variable | 200.6 | `literata` |
+| Lora | OFL 1.1 | variable | 53.4 | `lora` |
+| Manrope | OFL 1.1 | variable | 39.8 | `manrope` |
+| Martian Mono | OFL 1.1 | variable | 51.8 | `martianmono` |
+| Mona Sans | OFL 1.1 | variable | 137.9 | `monasans` |
+| Newsreader | OFL 1.1 | variable + italic | 443.7 | `newsreader` |
+| Nunito | OFL 1.1 | variable | 66.9 | `nunito` |
+| Onest | OFL 1.1 | variable | 60.8 | `onest` |
+| Oswald | OFL 1.1 | variable | 45.9 | `oswald` |
+| Outfit | OFL 1.1 | variable | 43.4 | `outfit` |
+| Playfair Display | OFL 1.1 | variable | 54.0 | `playfairdisplay` |
+| Prata | OFL 1.1 | static 400 | 16.1 | `prata` |
+| Public Sans | OFL 1.1 | variable | 38.8 | `publicsans` |
+| Radio Canada | OFL 1.1 | variable | 77.1 | `radiocanada` |
+| Radio Canada Big | OFL 1.1 | variable | 25.0 | `radiocanadabig` |
+| Red Hat Display | OFL 1.1 | variable | 39.3 | `redhatdisplay` |
+| Red Hat Mono | OFL 1.1 | variable | 29.0 | `redhatmono` |
+| Red Hat Text | OFL 1.1 | variable | 38.9 | `redhattext` |
+| Saira Condensed | OFL 1.1 | static 800 | 21.1 | `sairacondensed` |
+| Schibsted Grotesk | OFL 1.1 | variable | 61.5 | `schibstedgrotesk` |
+| Silkscreen | OFL 1.1 | static 700 | 3.6 | `silkscreen` |
+| Six Caps | OFL 1.1 | static 400 | 10.7 | `sixcaps` |
+| Sofia Sans | OFL 1.1 | variable | 49.6 | `sofiasans` |
+| Sofia Sans Extra Condensed | OFL 1.1 | variable | 49.7 | `sofiasansextracondensed` |
+| Source Serif 4 | OFL 1.1 | variable + italic | 398.4 | `sourceserif4` |
+| Spectral | OFL 1.1 | static 400, 500, 700, 400i | 118.9 | `spectral` |
+| Syne | OFL 1.1 | variable | 43.3 | `syne` |
+| Ultra | Apache 2.0 | static 400 | 16.5 | `ultra` |
+| Vollkorn | OFL 1.1 | variable | 79.5 | `vollkorn` |
+| Wix Madefor Display | OFL 1.1 | variable | 29.6 | `wixmadefordisplay` |
+| Wix Madefor Text | OFL 1.1 | variable | 30.1 | `wixmadefortext` |
+| Yeseva One | OFL 1.1 | static 400 | 17.7 | `yesevaone` |
+| Young Serif | OFL 1.1 | static 400 | 25.6 | `youngserif` |
+| Zilla Slab | OFL 1.1 | static 700 | 27.1 | `zillaslab` |
 
 For the generated site icon (favicon) Gather draws the initial with **Lato Regular**
 (`src/fonts/Lato-Regular.ttf`, unmodified; © 2010 Łukasz Dziedzic, Reserved Font Name
