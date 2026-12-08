@@ -32,6 +32,8 @@ final class Logos extends Section
                 ]],
             // E2: logos are shown only once the owner confirms they may be.
             ['key' => 'permission', 'type' => 'checkbox', 'label' => 'I have permission to show these logos and names', 'default' => false, 'help' => 'Required: until it is ticked the section is hidden from visitors.'],
+            // E5: demo partners are made up; the editor labels them.
+            ['key' => 'sample', 'type' => 'checkbox', 'label' => 'These are sample logos from the demo content', 'default' => false, 'help' => 'Shown with a Sample label in the editor. Replace them with your own partners and untick, or remove all demo content.'],
         ];
     }
 

@@ -66,9 +66,19 @@ function footer_cta_settings(): array
     return [
         'footer_cta' => (bool) setting('footer.cta', true),
         'footer_word' => (bool) setting('footer.wordmark', true),
-        'footer_cta_heading' => (string) setting('footer.cta_heading', 'Be part of what happens next.'),
-        'footer_cta_text' => (string) setting('footer.cta_text', 'Join as a member, volunteer an afternoon or simply come along to the next event.'),
+        'footer_cta_heading' => (string) setting('footer.cta_heading', footer_cta_defaults()[0]),
+        'footer_cta_text' => (string) setting('footer.cta_text', footer_cta_defaults()[1]),
     ];
+}
+
+/** E5: the footer strip's default heading and text follow the kind of site. @return array{0:string,1:string} */
+function footer_cta_defaults(): array
+{
+    return match (site_kind()) {
+        'business' => ['Ready when you are.', 'Send a request with the dates that suit you, and we will confirm by email.'],
+        'creator' => ['Follow along.', 'New work, issues and episodes, sent by email when they are out.'],
+        default => ['Be part of what happens next.', 'Join as a member, volunteer an afternoon or simply come along to the next event.'],
+    };
 }
 
 /**
@@ -165,6 +175,7 @@ function admin_nav(?array $user): array
             ['/admin/design', 'Design', 'palette', 'super_admin'],
             ['/admin/settings', 'Site settings', 'settings', 'super_admin'],
             ['/admin/settings/features', 'Site kind and features', 'layers', 'super_admin'],
+            ['/admin/settings/demo', 'Demo content', 'sparkles', 'super_admin'],
             ['/admin/users', 'Users and roles', 'shield', 'super_admin'],
             ['/admin/audit', 'Audit log', 'history', 'super_admin'],
             ['/admin/backups', 'Backups', 'hard-drive', 'super_admin'],

@@ -172,6 +172,7 @@ function feature_registry(): array
             'label' => 'Publishing (issues, authors)', 'built' => true,
             'help' => 'Author profiles with bylines, author pages and feeds, series, magazine issues with ordered contents, and category feeds.',
             'paths' => ['/authors', '/issues', '/series', '/feed/category', '/admin/authors', '/admin/series', '/admin/issues'],
+            'sections' => ['latest_issue'],
         ],
         'podcast' => [
             'label' => 'Podcast', 'built' => true,

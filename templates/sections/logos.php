@@ -16,6 +16,7 @@ foreach ($s['items'] as $i => $it) {
 }
 $head = ['eyebrow' => $s['eyebrow'], 'heading' => $s['heading']]; ?>
 <div class="container">
+  <?php if (!empty($s['sample']) && $d['preview']): ?><p class="badge warn tst-sample">Sample logos: demo content</p><?php endif ?>
   <?= view('sections/_head', ['s' => $head, 'h' => $h, 'layout' => 'center']) ?>
 </div>
 <?php if ($s['style'] === 'grid'): ?>

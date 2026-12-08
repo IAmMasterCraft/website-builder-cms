@@ -33,7 +33,7 @@ function builder_section_types(): array
         Sections\Faq::class, Sections\Downloads::class,
         Sections\Leaders::class, Sections\Awards::class, Sections\Directory::class, Sections\Birthdays::class, Sections\RadioPlayer::class,
         Sections\Services::class, Sections\PriceList::class, Sections\Hours::class,
-        Sections\Portfolio::class, Sections\Subscribe::class, Sections\LatestEpisodes::class,
+        Sections\Portfolio::class, Sections\Subscribe::class, Sections\LatestEpisodes::class, Sections\LatestIssue::class,
         Sections\Donate::class, Sections\Contact::class, Sections\Embed::class,
     ];
     $out = [];
@@ -718,6 +718,25 @@ function builder_starter_templates(): array
             builder_make('gallery', ['eyebrow' => 'Moments', 'layout' => 'mosaic', 'count' => 6], ['background' => 'soft']),
             builder_make('cta'),
         ]],
+        // E5: the starter homes of the business and creator demos, without the demo's words and pictures.
+        'business' => ['name' => 'Business home', 'description' => 'Services and opening hours first, then prices, the team, testimonials, questions and a booking band.', 'sections' => [
+            builder_make('hero', ['eyebrow' => '', 'layout' => 'split', 'height' => 'tall', 'heading' => 'What you do, in one line', 'text' => 'Who it is for and where you are.', 'button1_label' => 'Book', 'button1_url' => '/book', 'button2_label' => 'Services and prices', 'button2_url' => '/services']),
+            builder_make('services', ['eyebrow' => '', 'heading' => 'Services', 'count' => 3, 'link_label' => 'All services', 'link_url' => '/services'], ['background' => 'soft']),
+            builder_make('hours', ['eyebrow' => '', 'heading' => 'Opening hours', 'show_exceptions' => true]),
+            builder_make('price_list', ['eyebrow' => '', 'heading' => 'Prices'], ['background' => 'soft']),
+            builder_make('leaders', ['eyebrow' => '', 'heading' => 'The team', 'head_layout' => 'split', 'count' => 3]),
+            builder_make('testimonials', ['eyebrow' => '', 'heading' => 'What clients say'], ['background' => 'soft']),
+            builder_make('faq', ['eyebrow' => '', 'heading' => 'Good to know', 'count' => 4]),
+            builder_make('cta', ['eyebrow' => '', 'heading' => 'Ready to book?', 'text' => 'Send a request and we will confirm by email.', 'button1_label' => 'Send a request', 'button1_url' => '/book']),
+        ]],
+        'creator' => ['name' => 'Creator home', 'description' => 'Your work, the latest issue and episodes first, then the journal and a subscribe band.', 'sections' => [
+            builder_make('hero', ['eyebrow' => '', 'layout' => 'split', 'height' => 'tall', 'heading' => 'What you make, in one line', 'text' => 'Who you make it for.', 'button1_label' => 'See the work', 'button1_url' => '/portfolio', 'button2_label' => 'Read the latest issue', 'button2_url' => '/issues']),
+            builder_make('portfolio', ['eyebrow' => '', 'heading' => 'Selected work', 'count' => 3], ['background' => 'soft']),
+            builder_make('latest_issue', ['eyebrow' => '']),
+            builder_make('latest_episodes', ['eyebrow' => '', 'count' => 2], ['background' => 'soft']),
+            builder_make('latest_posts', ['eyebrow' => '', 'heading' => 'Latest writing', 'count' => 3, 'layout' => 'grid']),
+            builder_make('subscribe', ['eyebrow' => '', 'heading' => 'Get new work by email'], ['background' => 'soft']),
+        ]],
         'about' => ['name' => 'About', 'description' => 'Your story, values, milestones, numbers and leaders.', 'sections' => [
             builder_make('about_band'),
             builder_make('text_image', ['eyebrow' => 'About us', 'heading' => 'Who we are']),
@@ -785,7 +804,7 @@ function builder_template_choices(): array
 {
     $out = ['' => 'Blank page'];
     // E1: starters built around a switched-off feature are not offered.
-    $needs = ['events' => 'events', 'membership' => 'membership', 'leaders' => 'team', 'gallery' => 'gallery'];
+    $needs = ['events' => 'events', 'membership' => 'membership', 'leaders' => 'team', 'gallery' => 'gallery', 'business' => 'services', 'creator' => 'portfolio'];
     foreach (builder_starter_templates() as $k => $t) {
         if (isset($needs[$k]) && !feature_on($needs[$k])) {
             continue;
