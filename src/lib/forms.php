@@ -76,25 +76,40 @@ function form_rate_limited(string $form, int $max, int $windowSeconds): bool
     return false;
 }
 
-/** Emails a visitor can cause to one address per day, by kind (contact copy, guest event confirmation, sign-up notice). */
-const UNSOLICITED_PER_ADDRESS_DAY = ['contact_copy' => 2, 'booking_received' => 2, 'event_guest' => 3, 'signup_existing' => 2, 'newsletter_confirm' => 2, 'newsletter_manage' => 1, 'reader_sign_in' => 3];
-/** All emails visitors can aim at addresses they type, per hour, across kinds. */
-const UNSOLICITED_PER_HOUR = 60;
+/** Emails one visitor (address + IP) can cause to one address per day, by kind (contact copy, guest event confirmation, sign-up notice...). */
+const UNSOLICITED_PER_ADDRESS_DAY = ['contact_copy' => 2, 'booking_received' => 2, 'event_guest' => 3, 'signup_existing' => 2, 'newsletter_confirm' => 2, 'newsletter_manage' => 2, 'reader_sign_in' => 3];
+/** Emails one address can receive per day from every visitor together, all kinds (the looser ceiling against floods from many IPs). */
+const UNSOLICITED_ADDRESS_DAY_ALL = 10;
+/** Emails of one kind visitors can cause per hour, so one busy form cannot use up the others' sends. */
+const UNSOLICITED_KIND_PER_HOUR = 40;
+/** Emails visitors can aim at addresses they type, per hour, across kinds. */
+const UNSOLICITED_PER_HOUR = 200;
 
 /**
  * May a public form send an email of $kind to an address the visitor typed?
- * Limits per address per day and a global hourly cap, so the site cannot be
- * used to flood someone's inbox. Records the send when allowed.
+ * Caps: per address and IP per day (by kind), per address per day (all kinds
+ * and IPs, looser), per kind per hour and overall per hour, so the site cannot
+ * be used to flood someone's inbox and one abused form cannot silence the
+ * others. Only sends are counted (a refused request burns nothing), and the
+ * cap that refused is logged.
  */
 function unsolicited_mail_allowed(string $kind, string $email): bool
 {
-    $perAddress = UNSOLICITED_PER_ADDRESS_DAY[$kind] ?? 1;
-    $addressBucket = 'mailto:' . $kind . ':' . hash('sha256', strtolower(trim($email)));
-    if (rate_limited($addressBucket, $perAddress, 86400) || rate_limited('mailto-all', UNSOLICITED_PER_HOUR, 3600)) {
-        error_log('Unsolicited email (' . $kind . ') not sent: limit reached');
-        return false;
+    $addr = hash('sha256', strtolower(trim($email)));
+    $caps = [
+        'per address and visitor' => ['mailto:' . $kind . ':' . $addr . ':' . hash('sha256', client_ip()), UNSOLICITED_PER_ADDRESS_DAY[$kind] ?? 1, 86400],
+        'per address' => ['mailto-addr:' . $addr, UNSOLICITED_ADDRESS_DAY_ALL, 86400],
+        'per kind' => ['mailto-kind:' . $kind, UNSOLICITED_KIND_PER_HOUR, 3600],
+        'overall' => ['mailto-all', UNSOLICITED_PER_HOUR, 3600],
+    ];
+    foreach ($caps as $name => [$bucket, $max, $window]) {
+        if (rate_limited($bucket, $max, $window)) {
+            error_log('Unsolicited email (' . $kind . ') not sent: the ' . $name . ' limit (' . $max . ' per ' . ($window === 3600 ? 'hour' : 'day') . ') was reached');
+            return false;
+        }
     }
-    rate_hit($addressBucket);
-    rate_hit('mailto-all');
+    foreach ($caps as [$bucket]) {
+        rate_hit($bucket);
+    }
     return true;
 }
