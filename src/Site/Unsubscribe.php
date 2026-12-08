@@ -16,7 +16,13 @@ final class Unsubscribe
     {
         $email = unsubscribe_verify($p['token']);
         header('Cache-Control: no-store');
-        render('site/unsubscribe', ['title' => 'Unsubscribe', 'email' => $email, 'token' => $p['token'], 'done' => false, 'noindex' => true], 'site', $email === null ? 404 : 200);
+        render('site/unsubscribe', ['title' => 'Unsubscribe', 'email' => $email, 'token' => $p['token'], 'done' => false, 'noindex' => true, 'subscriber' => self::subscriberOnly($email)], 'site', $email === null ? 404 : 200);
+    }
+
+    /** E3: the address is a newsletter subscriber without an account (their way back is the preference centre, not /account). */
+    private static function subscriberOnly(?string $email): bool
+    {
+        return $email !== null && q_val('SELECT id FROM users WHERE email = ?', [$email]) === null && subscriber_find_by_email($email) !== null;
     }
 
     public static function confirm(array $p): void
@@ -33,6 +39,6 @@ final class Unsubscribe
             echo "Unsubscribed\n";
             return;
         }
-        render('site/unsubscribe', ['title' => 'Unsubscribed', 'email' => $email, 'token' => $p['token'], 'done' => true, 'noindex' => true]);
+        render('site/unsubscribe', ['title' => 'Unsubscribed', 'email' => $email, 'token' => $p['token'], 'done' => true, 'noindex' => true, 'subscriber' => self::subscriberOnly($email)]);
     }
 }
