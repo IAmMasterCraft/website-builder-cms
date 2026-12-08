@@ -22,6 +22,8 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <?= favicon_head_tags() ?>
 <link rel="alternate" type="application/rss+xml" title="<?= e($c['site_name']) ?> news" href="/feed.xml">
+<?php foreach ($feeds ?? [] as $feedTitle => $feedHref): ?><link rel="alternate" type="application/rss+xml" title="<?= e((string) $feedTitle) ?>" href="<?= e((string) $feedHref) ?>">
+<?php endforeach ?>
 <?php foreach (design_preload_fonts() as $font): ?><link rel="preload" href="<?= e($font) ?>" as="font" type="<?= str_ends_with($font, '.ttf') ? 'font/ttf' : 'font/woff2' ?>" crossorigin>
 <?php endforeach ?><?php foreach (head_preloads() as $tag): ?><?= $tag ?>
 <?php endforeach ?><link rel="stylesheet" href="<?= e($c['theme_css']) ?>">

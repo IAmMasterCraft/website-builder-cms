@@ -10,6 +10,7 @@ $feature = !empty($feature); ?>
   <div class="card-body">
     <div class="card-meta">
       <span><?= icon('calendar') ?><time datetime="<?= e(iso_date($post['publish_at'])) ?>"><?= e(fmt_date($post['publish_at'])) ?></time></span>
+      <?php if (($post['byline'] ?? '') !== ''): ?><span class="byline"><?= icon('user') ?><?= e($post['byline']) ?></span><?php endif ?>
       <?php if ($post['visibility'] === 'members'): ?><span class="lock"><?= icon('lock') ?> <?= e(t('members.only')) ?></span><?php endif ?>
     </div>
     <<?= $h ?>><a href="<?= e(post_url($post)) ?>"><?= e($post['title']) ?></a></<?= $h ?>>

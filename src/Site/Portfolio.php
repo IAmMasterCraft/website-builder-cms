@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+namespace Site;
+
+/** E3: the portfolio grid (discipline filters are plain links) and one page per project. */
+final class Portfolio
+{
+    public static function index(array $p): void
+    {
+        $disciplines = [];
+        foreach (portfolio_disciplines(true) as $d) {
+            $disciplines[(string) $d['slug']] = (string) $d['name'];
+        }
+        $discipline = query_param('discipline');
+        if ($discipline !== '' && !isset($disciplines[$discipline])) {
+            $discipline = '';
+        }
+        render('site/portfolio_index', [
+            'title' => $discipline !== '' ? 'Portfolio: ' . $disciplines[$discipline] : 'Portfolio',
+            'meta_description' => 'Selected work and case studies.',
+            'projects' => portfolio_published($discipline), 'disciplines' => $disciplines, 'discipline' => $discipline,
+            'canonical' => '/portfolio' . ($discipline !== '' ? '?discipline=' . rawurlencode($discipline) : ''),
+        ]);
+    }
+
+    public static function show(array $p): void
+    {
+        $project = q_one("SELECT * FROM portfolio_projects WHERE slug = ? AND status = 'published'", [$p['slug']]);
+        $preview = false;
+        if ($project === null && is_staff(current_user())) {
+            $project = q_one('SELECT * FROM portfolio_projects WHERE slug = ?', [$p['slug']]);
+            $preview = $project !== null;
+        }
+        if ($project === null) {
+            abort(404);
+        }
+        $project = portfolio_attach_disciplines([$project])[0];
+        $cover = media_find($project['cover_media_id'] ? (int) $project['cover_media_id'] : null);
+        [$prev, $next] = portfolio_neighbours($project);
+        render('site/portfolio_show', [
+            'title' => trim((string) ($project['seo_title'] ?? '')) !== '' ? (string) $project['seo_title'] : (string) $project['title'],
+            'meta_description' => excerpt(trim((string) ($project['seo_description'] ?? '')) !== '' ? (string) $project['seo_description'] : (string) ($project['summary'] ?? ''), 160),
+            'project' => $project, 'cover' => $cover, 'items' => portfolio_items((int) $project['id']), 'prev' => $prev, 'next' => $next,
+            'is_preview' => $preview, 'canonical' => portfolio_url($project), 'og_image' => $cover ? media_url($cover, 1600) : null,
+        ]);
+    }
+}

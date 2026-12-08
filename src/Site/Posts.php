@@ -27,6 +27,7 @@ final class Posts
         $tag = slugify(query_param('tag'));
         $pg = paging(9);
         $result = posts_public($base, ['when' => $when, 'category' => $category, 'tag' => $tag], $pg['per'], $pg['offset'], $viewer);
+        $result['rows'] = posts_with_bylines($result['rows']);
         media_preload(array_column($result['rows'], 'cover_media_id'));
         engagement_preload('post', array_map('intval', array_column($result['rows'], 'id')));
         $categories = [];
@@ -50,6 +51,7 @@ final class Posts
             'tag_name' => $tagName,
             'query' => array_filter(['when' => $when, 'category' => $category, 'tag' => $tag]),
             'canonical' => '/' . $base,
+            'feeds' => $category !== '' && isset($categories[$category]) ? [$categories[$category] . ' feed' => '/feed/category/' . $category . '.xml'] : [],
         ]);
     }
 
@@ -73,25 +75,37 @@ final class Posts
         }
         $locked = $row['visibility'] === 'members' && !viewer_is_member($viewer);
         $post = post_load_extra($row);
-        $related = q_all(
+        $publishing = feature_on('publishing');
+        // E3: with publishing on, related posts are ranked (series, shared tags, category).
+        $related = $publishing ? related_posts($row, $viewer, 3) : q_all(
             'SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.base FROM posts p JOIN categories c ON c.id = p.category_id
              WHERE c.base = ? AND p.id <> ? AND ' . published_sql('p') . ' AND ' . visibility_sql('p', $viewer) . ' ORDER BY p.publish_at DESC LIMIT 4',
             [$base, $row['id']]
         );
+        $authors = $publishing ? (post_authors_map([(int) $row['id']])[(int) $row['id']] ?? []) : [];
+        $series = $publishing && $row['series_id'] !== null ? q_one('SELECT * FROM series WHERE id = ?', [(int) $row['series_id']]) : null;
+        $seriesPosts = $series !== null ? series_posts((int) $series['id'], $viewer) : [];
+        $issue = $publishing && $row['issue_id'] !== null ? q_one("SELECT * FROM issues WHERE id = ? AND status = 'published'", [(int) $row['issue_id']]) : null;
         $cover = media_find($row['cover_media_id'] ? (int) $row['cover_media_id'] : null);
         engagement_preload('post', array_merge([(int) $row['id']], array_map('intval', array_column($related, 'id'))));
         $commentError = $_SESSION['comment_error'] ?? null;
         unset($_SESSION['comment_error']);
         render('site/post_show', [
             'viewer' => $viewer,
-            'thread' => !$locked && (int) $row['allow_comments'] && viewer_is_member($viewer) ? comment_thread('post', (int) $row['id'], $viewer) : [],
+            'thread' => !$locked && (int) $row['allow_comments'] && viewer_can_engage($viewer) ? comment_thread('post', (int) $row['id'], $viewer) : [],
             'comment_error' => is_array($commentError) ? $commentError : null,
             'title' => $row['seo_title'] ?: $row['title'],
             'meta_description' => $row['seo_description'] ?: excerpt($row['summary'] ?: $row['body'], 300),
             'post' => $post,
             'locked' => $locked,
             'cover' => $cover,
-            'related' => $related,
+            'related' => posts_with_bylines($related),
+            'related_ranked' => $publishing,
+            'authors' => $authors,
+            'series' => $series,
+            'series_posts' => $seriesPosts,
+            'issue' => $issue,
+            'subscribe_box' => newsletter_on() && $row['status'] === 'published',
             'share_url' => base_url(post_url($row)),
             'canonical' => post_url($row),
             'og_image' => $cover ? media_url($cover, 1600) : null,

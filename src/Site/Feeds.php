@@ -13,7 +13,7 @@ final class Feeds
         );
         header('Content-Type: application/rss+xml; charset=utf-8');
         header('Cache-Control: public, max-age=600');
-        echo rss_feed($posts, (string) setting('site.name'), (string) setting('site.tagline'));
+        echo rss_feed(posts_with_bylines($posts), (string) setting('site.name'), (string) setting('site.tagline'));
     }
 
     public static function eventsIcs(array $p): void
