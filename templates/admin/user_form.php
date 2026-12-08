@@ -4,7 +4,7 @@ $granted = array_values(array_filter((array) ($values['permissions'] ?? []), 'is
 $lockRole = $is_me || $last_super;
 ?>
 <div class="page-head"><div><p class="crumbs"><a href="/admin/users">Users and roles</a> /</p><h1><?= $user ? e((string) $user['display_name']) : 'New admin' ?></h1>
-  <?php if ($user): ?><p class="muted">Created <?= e(fmt_date((string) $user['created_at'])) ?> · last login <?= $user['last_login_at'] ? e(fmt_datetime((string) $user['last_login_at'])) : 'never' ?></p><?php endif ?></div></div>
+  <?php if ($user): ?><?= meta_html(['Created ' . e(fmt_date((string) $user['created_at'])), 'last login ' . ($user['last_login_at'] ? e(fmt_datetime((string) $user['last_login_at'])) : 'never')], 'meta-row muted', 'p') ?><?php endif ?></div></div>
 <?= form_errors_html($errors) ?>
 <div class="form-layout">
   <form class="panel" method="post" action="/admin/users<?= $user ? '/' . (int) $user['id'] : '' ?>" novalidate>

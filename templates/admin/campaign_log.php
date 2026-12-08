@@ -4,7 +4,7 @@ $all = (int) $counts['queued'] + (int) $counts['sending'] + (int) $counts['sent'
 ?>
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/campaigns">Campaigns</a> / <a href="/admin/campaigns/<?= (int) $c['id'] ?>"><?= e($c['subject']) ?></a></p><h1>Delivery log</h1>
-    <p><?= e(audience_label(audience_decode($c['audience']))) ?><?= $c['queued_at'] ? ' · queued ' . e(fmt_datetime($c['queued_at'])) : '' ?><?= $c['completed_at'] ? ' · finished ' . e(fmt_datetime($c['completed_at'])) : '' ?></p></div>
+    <?= meta_html([e(audience_label(audience_decode($c['audience']))), $c['queued_at'] ? 'queued ' . e(fmt_datetime($c['queued_at'])) : '', $c['completed_at'] ? 'finished ' . e(fmt_datetime($c['completed_at'])) : ''], 'meta-row', 'p') ?></div>
   <?php if ($counts['retryable'] > 0): ?>
     <form method="post" action="/admin/campaigns/<?= (int) $c['id'] ?>/retry"><?= csrf_field() ?><button class="btn" type="submit"><?= icon('mail') ?> Retry <?= (int) $counts['retryable'] ?> failed</button>
       <p class="hint muted small-text">Only recipients the mail server never accepted. Sends interrupted by a crash are not retried, so nobody gets the campaign twice.</p></form>

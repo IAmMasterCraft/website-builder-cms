@@ -13,13 +13,13 @@ foreach (\Admin\Jobs::TABS as $k => $l) { $tabs[$k] = [$l, $counts[$k] ?? 0]; }
         <li>
           <div class="mod-head">
             <div><h2 class="h3"><?= e($j['title']) ?></h2>
-              <p class="muted small-text"><?= e($j['organisation']) ?><?= $j['location'] !== '' ? ' · ' . e($j['location']) : '' ?> · <?= e(JOB_TYPES[$j['job_type']] ?? '') ?><?= (int) $j['is_remote'] ? ' · remote' : '' ?><?= $j['closing_date'] ? ' · closes ' . e((new DateTimeImmutable($j['closing_date']))->format('j M Y')) : '' ?></p>
-              <p class="small-text">Posted by <strong><?= e($j['poster'] ?? 'Former member') ?></strong> on <?= e(fmt_date($j['created_at'], 'j M Y, H:i')) ?><?= $j['expires_at'] && $j['status'] === 'published' ? ' · expires ' . e(fmt_date($j['expires_at'])) : '' ?></p></div>
+              <?= meta_html([e($j['organisation']), $j['location'] !== '' ? e($j['location']) : '', e(JOB_TYPES[$j['job_type']] ?? ''), (int) $j['is_remote'] ? 'remote' : '', $j['closing_date'] ? 'closes ' . e((new DateTimeImmutable($j['closing_date']))->format('j M Y')) : ''], 'meta-row muted small-text', 'p') ?>
+              <p class="small-text">Posted by <strong><?= e($j['poster'] ?? 'Former member') ?></strong> on <?= e(fmt_date($j['created_at'], 'j M Y, H:i')) ?><?= $j['expires_at'] && $j['status'] === 'published' ? '; expires ' . e(fmt_date($j['expires_at'])) : '' ?></p></div>
             <span class="badge <?= e(['published' => 'published', 'pending' => 'scheduled', 'rejected' => 'bad', 'expired' => 'draft'][$j['status']] ?? '') ?>"><?= e($j['status']) ?></span>
           </div>
           <details class="mod-details"><summary>Description and how to apply</summary>
             <p class="message-body"><?= nl2br(e((string) $j['description'])) ?></p>
-            <p class="small-text"><?= $j['salary_text'] !== '' ? 'Salary: ' . e($j['salary_text']) . ' · ' : '' ?>Apply: <?= e((string) ($j['apply_url'] ?? $j['apply_email'] ?? '')) ?></p>
+            <?= meta_html([$j['salary_text'] !== '' ? 'Salary: ' . e($j['salary_text']) : '', 'Apply: ' . e((string) ($j['apply_url'] ?? $j['apply_email'] ?? ''))], 'meta-row small-text', 'p') ?>
           </details>
           <?php if ($j['reject_reason'] !== '' && $j['status'] === 'rejected'): ?><p class="small-text muted">Reason given: <?= e($j['reject_reason']) ?></p><?php endif ?>
           <?php if (isset($reports[(int) $j['id']])): ?>

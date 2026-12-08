@@ -34,7 +34,7 @@ $pages = (int) ceil($total / $per);
       </tr>
     <?php endforeach ?>
     </tbody></table></div>
-  <div class="pager"><span class="tabular"><?= e(pluralise($total, 'entry', 'entries')) ?><?= $pages > 1 ? ' · page ' . $page . ' of ' . $pages : '' ?></span><span class="btn-row">
+  <div class="pager"><?= meta_html([e(pluralise($total, 'entry', 'entries')), $pages > 1 ? 'page ' . $page . ' of ' . $pages : ''], 'meta-inline tabular') ?><span class="btn-row">
     <?php if ($page > 1): ?><a class="btn small ghost" href="<?= e(url_with('/admin/audit', $query, ['page' => $page - 1])) ?>">Previous</a><?php endif ?>
     <?php if ($page < $pages): ?><a class="btn small ghost" href="<?= e(url_with('/admin/audit', $query, ['page' => $page + 1])) ?>">Next</a><?php endif ?>
   </span></div>

@@ -2,7 +2,7 @@
 <div class="pay-admin">
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/payments/all">Payments</a> /</p><h1><?= e(member_full_name($m)) ?></h1>
-    <p><span class="tabular"><?= e((string) $m['member_number']) ?></span> · fee status <?= e((string) ($m['membership_fee_status'] ?? 'not set')) ?><?= $m['card_valid_until'] ? ' · card valid until ' . e(fmt_date((string) $m['card_valid_until'])) : '' ?></p></div>
+    <?= meta_html(['<span class="tabular">' . e((string) $m['member_number']) . '</span>', 'fee status ' . e((string) ($m['membership_fee_status'] ?? 'not set')), $m['card_valid_until'] ? 'card valid until ' . e(fmt_date((string) $m['card_valid_until'])) : ''], 'meta-row', 'p') ?></div>
   <div class="actions">
     <a class="btn accent" href="/admin/payments/record?member=<?= (int) $m['id'] ?>"><?= icon('plus') ?> Record a payment</a>
     <?php if (user_can(current_user(), 'members')): ?><a class="btn ghost" href="/admin/members/<?= (int) $m['id'] ?>"><?= icon('user') ?> Member page</a><?php endif ?>
@@ -19,7 +19,7 @@
     <?php foreach ($charges as $c): ?>
       <tr id="charge-<?= (int) $c['id'] ?>">
         <td><a href="/admin/payments/items/<?= (int) $c['item_id'] ?>"><?= e($c['item_name']) ?></a><?= $c['item_status'] !== 'open' ? ' <span class="badge">' . e($c['item_status']) . '</span>' : '' ?>
-          <?php foreach ($charge_events[(int) $c['id']] ?? [] as $ev): ?><br><span class="muted small-text"><?= e(fmt_date((string) $ev['created_at'])) ?> · <?= e(str_replace('_', ' ', (string) $ev['event_type'])) ?> by <?= e((string) ($ev['display_name'] ?? 'System')) ?>: <?= e((string) $ev['note']) ?></span><?php endforeach ?></td>
+          <?php foreach ($charge_events[(int) $c['id']] ?? [] as $ev): ?><br><span class="muted small-text"><?= e(fmt_date((string) $ev['created_at'])) ?>: <?= e(str_replace('_', ' ', (string) $ev['event_type'])) ?> by <?= e((string) ($ev['display_name'] ?? 'System')) ?>: <?= e((string) $ev['note']) ?></span><?php endforeach ?></td>
         <td class="tabular"><?= e(money((int) $c['amount_minor'])) ?></td>
         <td class="tabular"><?= e(money((int) $c['paid_minor'])) ?></td>
         <td class="tabular"><?= e(money(payment_charge_balance($c))) ?></td>

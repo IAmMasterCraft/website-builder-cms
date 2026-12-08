@@ -4,7 +4,7 @@ $loc = $filters['loc'] !== '' ? geo_filter_decode($filters['loc']) : null;
 $pages = (int) ceil($total / $per);
 ?>
 <div class="page-head">
-  <div><h1>Members</h1><p class="tabular"><?= e(pluralise($counts['active'], 'active member')) ?> · <?= e((string) $counts['unverified']) ?> awaiting email verification<?= $counts['deletion'] ? ' · <a href="/admin/members?status=deletion">' . e(pluralise($counts['deletion'], 'deletion request')) . '</a>' : '' ?></p></div>
+  <div><h1>Members</h1><?= meta_html([e(pluralise($counts['active'], 'active member')), e((string) $counts['unverified']) . ' awaiting email verification', $counts['deletion'] ? '<a href="/admin/members?status=deletion">' . e(pluralise($counts['deletion'], 'deletion request')) . '</a>' : ''], 'meta-row tabular', 'p') ?></div>
   <div class="actions">
     <a class="btn ghost" href="<?= e(url_with('/admin/members.csv', $query, [])) ?>"><?= icon('download') ?> Export CSV</a>
     <a class="btn ghost" href="/admin/members/import"><?= icon('upload') ?> Import CSV</a>
@@ -58,7 +58,7 @@ $pages = (int) ceil($total / $per);
       </table>
     </div>
     <div class="pager">
-      <span class="tabular"><?= e(pluralise($total, 'member')) ?><?= $pages > 1 ? ' · page ' . $page . ' of ' . $pages : '' ?></span>
+      <?= meta_html([e(pluralise($total, 'member')), $pages > 1 ? 'page ' . $page . ' of ' . $pages : ''], 'meta-inline tabular') ?>
       <span class="btn-row">
         <button class="btn small ghost" type="submit"><?= icon('file') ?> Print selected cards</button>
         <a class="btn small ghost" href="<?= e(url_with('/admin/members/cards', $query, [])) ?>" target="_blank" rel="noopener">Print all filtered cards</a>

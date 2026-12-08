@@ -5,7 +5,7 @@ $catOpts = ['0' => 'No category'];
 foreach ($categories as $c) { $catOpts[(string) $c['id']] = $c['name']; }
 ?>
 <div class="page-head"><div><p class="crumbs"><a href="/admin/radio">Radio library</a></p><h1><?= e($r['title']) ?></h1>
-  <p><span class="badge"><?= e($r['kind']) ?></span> <?= e($r['original_name']) ?> · <?= e(number_format($r['size'] / 1048576, 1)) ?> MB · length <strong class="tabular"><?= e(radio_fmt_duration($r['duration'] !== null ? (float) $r['duration'] : null)) ?></strong></p></div>
+  <?= meta_html(['<span class="badge">' . e($r['kind']) . '</span> ' . e($r['original_name']), e(number_format($r['size'] / 1048576, 1)) . ' MB', 'length <strong class="tabular">' . e(radio_fmt_duration($r['duration'] !== null ? (float) $r['duration'] : null)) . '</strong>'], 'meta-row', 'p') ?></div>
   <div class="actions"><form method="post" action="/admin/radio/media/<?= (int) $r['id'] ?>/delete" data-confirm="Delete “<?= e($r['title']) ?>” and its file?"><?= csrf_field() ?><button class="btn danger-ghost" type="submit"<?= $usage ? ' disabled title="In use"' : '' ?>><?= icon('trash') ?> Delete</button></form></div></div>
 <?= form_errors_html($errors) ?>
 <?php if ($r['duration'] === null): ?><div class="notice-box">The length of this programme is unknown, so it cannot be scheduled. Press “Measure duration” below: your browser reads it from the file.</div><?php endif ?>

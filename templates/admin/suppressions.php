@@ -26,7 +26,7 @@ $pct = static fn (float $r): string => number_format($r * 100, 2) . '%';
     <tbody>
     <?php if (!$rows): ?><tr><td colspan="5" class="empty-row">No suppressed addresses.</td></tr><?php endif ?>
     <?php foreach ($rows as $r): ?>
-      <tr><td><?= e($r['email']) ?><?php if ($r['user_id']): ?><br><span class="muted small-text"><?= e((string) $r['display_name']) ?><?= $r['role'] === 'member' ? ' · member' : '' ?></span><?php endif ?></td>
+      <tr><td><?= e($r['email']) ?><?php if ($r['user_id']): ?><br><span class="muted small-text"><?= e((string) $r['display_name']) ?><?= $r['role'] === 'member' ? ' (member)' : '' ?></span><?php endif ?></td>
         <td><span class="badge <?= e($badge[$r['reason']] ?? '') ?>"><?= e($labels[$r['reason']] ?? $r['reason']) ?></span><?= $r['source'] !== '' ? '<br><span class="muted small-text">via ' . e($r['source']) . '</span>' : '' ?></td>
         <td class="small-text"><?= e($r['detail']) ?><?= (int) $r['events'] > 1 ? '<br><span class="muted">' . (int) $r['events'] . ' events</span>' : '' ?></td>
         <td class="tabular"><?= e(fmt_date($r['created_at'], 'j M Y')) ?></td>
@@ -63,7 +63,7 @@ $pct = static fn (float $r): string => number_format($r * 100, 2) . '%';
     <tbody><?php foreach ($events as $ev): ?>
       <tr><td class="tabular"><?= e(fmt_date($ev['created_at'], 'j M, H:i')) ?></td><td><?= e($ev['email']) ?></td>
         <td><span class="badge <?= e(['hard' => 'bad', 'complaint' => 'bad', 'block' => 'warn', 'soft' => 'scheduled'][$ev['type']] ?? '') ?>"><?= e($ev['type']) ?></span></td>
-        <td class="small-text"><?= e(trim($ev['status_code'] . ' ' . $ev['detail'])) ?></td><td class="small-text"><?= e($ev['source']) ?><?= $ev['review'] !== '' ? ' · ' . e(['pending' => 'to review', 'applied' => 'applied by an admin', 'dismissed' => 'dismissed'][$ev['review']] ?? $ev['review']) : '' ?></td></tr>
+        <td class="small-text"><?= e(trim($ev['status_code'] . ' ' . $ev['detail'])) ?></td><td class="small-text"><?= meta_html([e($ev['source']), $ev['review'] !== '' ? e(['pending' => 'to review', 'applied' => 'applied by an admin', 'dismissed' => 'dismissed'][$ev['review']] ?? $ev['review']) : ''], 'meta-inline') ?></td></tr>
     <?php endforeach ?></tbody></table></div>
 </section>
 <?php endif ?>

@@ -7,7 +7,7 @@ $name = geo_country_name($cc);
     <label for="loc-country">Country</label>
     <select id="loc-country" name="country"><?php foreach (geo_countries() as $code => $label): ?><option value="<?= e($code) ?>"<?= $code === $cc ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select>
     <button class="btn small ghost" type="submit">Show</button>
-    <span class="muted tabular"><?= e(pluralise(count($admin1), 'first-level division')) ?> · <?= e(pluralise(array_sum($counts), 'local area')) ?> bundled · <?= e(pluralise($members_using, 'member')) ?> with a location here</span>
+    <?= meta_html([e(pluralise(count($admin1), 'first-level division')), e(pluralise(array_sum($counts), 'local area')) . ' bundled', e(pluralise($members_using, 'member')) . ' with a location here'], 'meta-inline muted tabular') ?>
   </form>
 </div>
 <div class="form-layout">
@@ -52,7 +52,7 @@ $name = geo_country_name($cc);
       <?php if (!$custom): ?><p class="muted">None for <?= e($name) ?> yet.</p><?php else: ?>
       <ul class="area-list">
         <?php foreach ($custom as $c): ?>
-          <li><strong><?= e($c['name']) ?></strong> <span class="muted">· <?= e($admin1[$c['admin1_code']] ?? $c['admin1_code']) ?> · <?= e(pluralise((int) $c['used'], 'member')) ?></span>
+          <li><?= meta_html(['<strong>' . e($c['name']) . '</strong>', '<span class="muted">' . e($admin1[$c['admin1_code']] ?? $c['admin1_code']) . '</span>', '<span class="muted">' . e(pluralise((int) $c['used'], 'member')) . '</span>'], 'meta-inline') ?>
             <?php if ((int) $c['used'] === 0): ?><form class="inline-form" method="post" action="/admin/locations/areas/<?= (int) $c['id'] ?>/delete" data-confirm="Remove “<?= e($c['name']) ?>” from the list?"><?= csrf_field() ?><button class="btn tiny danger-ghost" type="submit">Remove<span class="sr-only"> <?= e($c['name']) ?></span></button></form><?php endif ?>
           </li>
         <?php endforeach ?>

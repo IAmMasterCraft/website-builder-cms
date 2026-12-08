@@ -6,7 +6,7 @@ $back = $target['admin_url'] !== null && $can_members ? $target['admin_url'] : '
   <div>
     <?php if ($target['admin_url'] !== null && $can_members): ?><p class="crumbs"><a href="<?= e($isGroup ? '/admin/groups' : '/admin/members') ?>"><?= $isGroup ? 'Groups' : 'Members' ?></a> / <a href="<?= e($target['admin_url']) ?>"><?= e($target['name']) ?></a> /</p><?php endif ?>
     <h1>Log in as <?= e($target['name']) ?></h1>
-    <p><?= $target['number'] !== '' ? '<span class="tabular">' . e($target['number']) . '</span> · ' : '' ?><span class="badge <?= e($target['status']) ?>"><?= e($target['status']) ?></span><?= $can_members ? ' · ' . e($target['email']) : '' ?></p>
+    <?= meta_html([$target['number'] !== '' ? '<span class="tabular">' . e($target['number']) . '</span>' : '', '<span class="badge ' . e($target['status']) . '">' . e($target['status']) . '</span>', $can_members ? e($target['email']) : ''], 'meta-row', 'p') ?>
   </div>
 </div>
 <div class="form-layout">

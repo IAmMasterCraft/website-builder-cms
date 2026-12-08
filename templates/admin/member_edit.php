@@ -5,7 +5,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
   <div>
     <p class="crumbs"><a href="/admin/members">Members</a> /</p>
     <h1><?= e(member_full_name($m)) ?></h1>
-    <p><span class="badge <?= e($m['status']) ?>"><?= e($m['status']) ?></span> <?= $m['member_number'] ? '<span class="tabular">' . e($m['member_number']) . '</span>' : 'No number yet' ?> · joined <?= e(fmt_date((string) $m['joined'])) ?><?= $m['last_login_at'] ? ' · last login ' . e(fmt_date((string) $m['last_login_at'])) : '' ?></p>
+    <?= meta_html(['<span class="badge ' . e($m['status']) . '">' . e($m['status']) . '</span> ' . ($m['member_number'] ? '<span class="tabular">' . e($m['member_number']) . '</span>' : 'No number yet'), 'joined ' . e(fmt_date((string) $m['joined'])), $m['last_login_at'] ? 'last login ' . e(fmt_date((string) $m['last_login_at'])) : ''], 'meta-row', 'p') ?>
   </div>
   <div class="actions">
     <?php if ($m['member_number']): ?><a class="btn ghost" href="/admin/members/<?= (int) $m['id'] ?>/card" target="_blank" rel="noopener"><?= icon('award') ?> View / print card</a><?php endif ?>
@@ -52,7 +52,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
     </div></section>
     <?php if ($m['member_number']): ?>
     <section class="panel"><div class="panel-head"><h2>ID card</h2></div><div class="panel-body fields">
-      <p class="hint">Card code <code><?= e((string) $m['card_code']) ?></code><?php if ($verify_url): ?> · <a href="<?= e(parse_url($verify_url, PHP_URL_PATH) ?: '/') ?>" target="_blank" rel="noopener">check page</a><?php endif ?></p>
+      <p class="hint">Card code <code><?= e((string) $m['card_code']) ?></code><?php if ($verify_url): ?>. Open its <a href="<?= e(parse_url($verify_url, PHP_URL_PATH) ?: '/') ?>" target="_blank" rel="noopener">check page</a><?php endif ?></p>
       <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/card-code" data-confirm="Create a new card code? The QR code on the member’s current card will stop working."><?= csrf_field() ?><button class="btn small ghost" type="submit">Regenerate card code</button></form>
       <p class="hint">Set the expiry date in the profile form.</p>
     </div></section>
@@ -61,7 +61,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
       <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/notes"><?= csrf_field() ?>
         <div class="field"><label for="note-body">Add a note</label><textarea id="note-body" name="body" rows="3" maxlength="2000"></textarea></div>
         <button class="btn small" type="submit">Add note</button></form>
-      <?php if ($notes): ?><ul class="note-list"><?php foreach ($notes as $n): ?><li><p><?= nl2br(e($n['body']), false) ?></p><span class="muted"><?= e($n['author'] ?? 'Unknown') ?> · <?= e(fmt_datetime((string) $n['created_at'])) ?></span></li><?php endforeach ?></ul><?php else: ?><p class="muted">No notes yet. Only staff see notes.</p><?php endif ?>
+      <?php if ($notes): ?><ul class="note-list"><?php foreach ($notes as $n): ?><li><p><?= nl2br(e($n['body']), false) ?></p><?= meta_html([e($n['author'] ?? 'Unknown'), e(fmt_datetime((string) $n['created_at']))], 'meta-inline muted') ?></li><?php endforeach ?></ul><?php else: ?><p class="muted">No notes yet. Only staff see notes.</p><?php endif ?>
     </div></section>
     <form class="panel panel-body" method="post" action="/admin/members/<?= (int) $m['id'] ?>/delete" data-confirm="Remove this member permanently?">
       <?= csrf_field() ?>

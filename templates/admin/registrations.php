@@ -1,6 +1,6 @@
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/events">Events</a> / <a href="/admin/events/<?= (int) $event['id'] ?>/edit"><?= e($event['title']) ?></a> /</p><h1>Registrations</h1>
-    <p class="tabular"><?= (int) $totals['registered'] ?> registered · <?= (int) $totals['attended'] ?> checked in · <?= (int) $totals['cancelled'] ?> cancelled<?= $event['capacity'] !== null ? ' · capacity ' . (int) $event['capacity'] : '' ?></p></div>
+    <?= meta_html([(int) $totals['registered'] . ' registered', (int) $totals['attended'] . ' checked in', (int) $totals['cancelled'] . ' cancelled', $event['capacity'] !== null ? 'capacity ' . (int) $event['capacity'] : ''], 'meta-row tabular', 'p') ?></div>
   <div class="actions"><a class="btn ghost" href="/admin/events/<?= (int) $event['id'] ?>/registrations.csv"><?= icon('download') ?> Export CSV</a></div>
 </div>
 <div class="panel"><div class="table-wrap">

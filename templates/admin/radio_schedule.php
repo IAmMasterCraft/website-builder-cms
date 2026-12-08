@@ -18,7 +18,7 @@ $formValues = $values + ['start' => (new DateTimeImmutable('now', $tz))->modify(
 <?php if ($enabled): ?>
   <p class="now-strip"><span class="rp-dot<?= $now['status'] === 'offline' ? ' off' : '' ?>" aria-hidden="true"></span>
     <?php if ($now['media']): ?>Now: <strong><?= e($now['media']['title']) ?></strong> (<?= $now['status'] === 'loop' ? 'loop' : 'scheduled' ?>, <?= e(radio_fmt_duration((float) $now['remaining'])) ?> left)<?php else: ?>Off air<?php endif ?>
-    <?php if ($now['next']): ?> · Next: <strong><?= e($now['next']['title']) ?></strong> in <?= e(radio_fmt_duration((float) $now['next']['starts_in'])) ?><?php endif ?></p>
+    <?php if ($now['next']): ?>. Next: <strong><?= e($now['next']['title']) ?></strong> in <?= e(radio_fmt_duration((float) $now['next']['starts_in'])) ?><?php endif ?></p>
 <?php endif ?>
 
 <section class="panel schedule-panel">

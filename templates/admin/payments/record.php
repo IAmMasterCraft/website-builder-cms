@@ -13,7 +13,7 @@ $err = static fn (string $k): ?string => $errors[$k] ?? null;
     </form>
     <?php if ($q !== ''): ?>
       <?php if (!$matches): ?><p class="muted">No member matches “<?= e($q) ?>”.</p><?php else: ?>
-        <ul class="area-list"><?php foreach ($matches as $m): ?><li><a class="btn small ghost" href="/admin/payments/record?member=<?= (int) $m['id'] ?>"><?= e(member_full_name($m)) ?></a> <span class="muted tabular"><?= e((string) $m['member_number']) ?> · <?= e($m['email']) ?></span><?= $m['status'] !== 'active' ? ' <span class="badge warn">' . e($m['status']) . '</span>' : '' ?></li><?php endforeach ?></ul>
+        <ul class="area-list"><?php foreach ($matches as $m): ?><li><a class="btn small ghost" href="/admin/payments/record?member=<?= (int) $m['id'] ?>"><?= e(member_full_name($m)) ?></a> <?= meta_html([e((string) $m['member_number']), e($m['email'])], 'meta-inline muted tabular') ?><?= $m['status'] !== 'active' ? ' <span class="badge warn">' . e($m['status']) . '</span>' : '' ?></li><?php endforeach ?></ul>
       <?php endif ?>
     <?php endif ?>
   </div></section>
@@ -27,7 +27,7 @@ $err = static fn (string $k): ?string => $errors[$k] ?? null;
       <div class="field"><label for="rf-target">What was it for?</label>
         <select id="rf-target" name="target" data-pay-target<?= $err('target') ? ' aria-invalid="true" aria-describedby="rf-target-err"' : '' ?>>
           <option value="">Choose…</option>
-          <?php if ($choices['charges']): ?><optgroup label="What the member owes"><?php foreach ($choices['charges'] as $c): $bal = payment_charge_balance($c); ?><option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null)) ?>" data-balance="<?= e(money($bal)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?> · <?= e(money($bal)) ?> to pay</option><?php endforeach ?></optgroup><?php endif ?>
+          <?php if ($choices['charges']): ?><optgroup label="What the member owes"><?php foreach ($choices['charges'] as $c): $bal = payment_charge_balance($c); ?><option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null)) ?>" data-balance="<?= e(money($bal)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?>: <?= e(money($bal)) ?> to pay</option><?php endforeach ?></optgroup><?php endif ?>
           <?php if ($choices['optional']): ?><optgroup label="Other open items"><?php foreach ($choices['optional'] as $i): ?><option value="i<?= (int) $i['id'] ?>" data-amount="<?= e(money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null)) ?>" data-part="<?= (int) $i['allow_part'] ?>"<?= $v('target') === 'i' . $i['id'] ? ' selected' : '' ?>><?= e($i['name']) ?></option><?php endforeach ?></optgroup><?php endif ?>
           <optgroup label="Something else"><option value="other"<?= $v('target') === 'other' ? ' selected' : '' ?>>Other (say what below)</option></optgroup>
         </select><?php if ($err('target')): ?><p class="error" id="rf-target-err"><?= e($err('target')) ?></p><?php endif ?></div>

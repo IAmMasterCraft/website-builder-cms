@@ -4,7 +4,7 @@ $action = $n ? '/admin/notices/' . (int) $n['id'] : '/admin/notices';
 $published = $n && $n['status'] === 'published';
 ?>
 <div class="page-head"><div><p class="crumbs"><a href="/admin/notices">Notices</a></p><h1><?= $n ? e($n['title']) : 'New notice' ?></h1>
-  <?php if ($n): ?><p><span class="badge <?= $published ? 'published' : 'draft' ?>"><?= e($n['status']) ?></span><?= $published ? ' · read by ' . (int) $reads . ' of ' . count($reach['recipients']) : '' ?><?= $n['emailed_at'] ? ' · email copies queued ' . e(fmt_datetime($n['emailed_at'])) : '' ?></p><?php endif ?></div>
+  <?php if ($n): ?><?= meta_html(['<span class="badge ' . ($published ? 'published' : 'draft') . '">' . e($n['status']) . '</span>', $published ? 'read by ' . (int) $reads . ' of ' . count($reach['recipients']) : '', $n['emailed_at'] ? 'email copies queued ' . e(fmt_datetime($n['emailed_at'])) : ''], 'meta-row', 'p') ?><?php endif ?></div>
   <?php if ($n): ?><div class="actions"><form method="post" action="/admin/notices/<?= (int) $n['id'] ?>/delete" data-confirm="Delete this notice?"><?= csrf_field() ?><button class="btn danger-ghost" type="submit"><?= icon('trash') ?> Delete</button></form></div><?php endif ?>
 </div>
 <?= form_errors_html($errors) ?>

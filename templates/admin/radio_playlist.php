@@ -4,7 +4,7 @@ foreach ($library as $l) { $opts[(string) $l['id']] = $l['title'] . ($l['artist'
 $last = count($items) - 1;
 ?>
 <div class="page-head"><div><p class="crumbs"><a href="/admin/radio/playlists">Playlists</a></p><h1><?= e($pl['name']) ?></h1>
-  <p><?= e(pluralise(count($items), 'item')) ?> · total <strong class="tabular"><?= e(radio_fmt_duration($duration)) ?></strong><?= $is_loop ? ' · <span class="badge ok">fallback loop</span>' : '' ?><?= $slots ? ' · <span class="badge members">' . e(pluralise($slots, 'schedule slot')) . '</span>' : '' ?></p></div>
+  <?= meta_html([e(pluralise(count($items), 'item')), 'total <strong class="tabular">' . e(radio_fmt_duration($duration)) . '</strong>', $is_loop ? '<span class="badge ok">fallback loop</span>' : '', $slots ? '<span class="badge members">' . e(pluralise($slots, 'schedule slot')) . '</span>' : ''], 'meta-row', 'p') ?></div>
   <div class="actions"><form method="post" action="/admin/radio/playlists/<?= (int) $pl['id'] ?>/delete" data-confirm="Delete this playlist?"><?= csrf_field() ?><button class="btn danger-ghost" type="submit"<?= $slots || $is_loop ? ' disabled title="Scheduled or used as the loop"' : '' ?>><?= icon('trash') ?> Delete</button></form></div></div>
 <?php if ($slots): ?><p class="notice-box">This playlist is scheduled. If a change makes it longer, the slot must still fit before the next show, or the change is refused.</p><?php endif ?>
 <form method="post" action="/admin/radio/playlists/<?= (int) $pl['id'] ?>">

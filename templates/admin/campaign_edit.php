@@ -11,7 +11,7 @@ $statusLabel = ['draft' => 'Draft', 'scheduled' => 'Scheduled', 'sending' => 'Se
     <p><span class="badge <?= e(['sent' => 'ok', 'sending' => 'members', 'scheduled' => 'scheduled'][$c['status']] ?? 'draft') ?>"><?= e($statusLabel) ?></span>
       <?php if ($c['status'] === 'scheduled'): ?> for <strong class="tabular"><?= e(fmt_datetime($c['send_at'])) ?></strong><?php endif ?>
       <?php if ($c['essential']): ?> <span class="badge warn">Essential notice</span><?php endif ?>
-      <?php if (!$editable): ?> · <?= (int) $counts['sent'] ?> of <?= (int) $c['recipient_count'] ?> delivered<?= $counts['failed'] ? ', ' . (int) $counts['failed'] . ' failed' : '' ?><?php endif ?>
+      <?php if (!$editable): ?>, <?= (int) $counts['sent'] ?> of <?= (int) $c['recipient_count'] ?> delivered<?= $counts['failed'] ? ', ' . (int) $counts['failed'] . ' failed' : '' ?><?php endif ?>
       <span class="save-state muted" data-save-state aria-live="polite"></span></p></div>
   <div class="actions">
     <?php if ((int) $c['recipient_count'] > 0): ?><a class="btn ghost" href="/admin/campaigns/<?= (int) $c['id'] ?>/log"><?= icon('clock') ?> Delivery log</a><?php endif ?>

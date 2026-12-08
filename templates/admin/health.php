@@ -3,7 +3,7 @@ $label = ['ok' => 'OK', 'warn' => 'Check', 'bad' => 'Problem'];
 $badge = ['ok' => 'ok', 'warn' => 'warn', 'bad' => 'bad'];
 ?>
 <div class="page-head"><div><h1>System health</h1>
-  <p class="tabular"><?= (int) $summary['ok'] ?> OK · <?= (int) $summary['warn'] ?> to check · <?= (int) $summary['bad'] ?> problem<?= $summary['bad'] === 1 ? '' : 's' ?></p></div>
+  <?= meta_html([(int) $summary['ok'] . ' OK', (int) $summary['warn'] . ' to check', (int) $summary['bad'] . ' problem' . ($summary['bad'] === 1 ? '' : 's')], 'meta-row tabular', 'p') ?></div>
   <div class="actions"><a class="btn ghost" href="/admin/settings/email#test"><?= icon('mail') ?> Send a test email</a><a class="btn ghost" href="/admin/backups"><?= icon('download') ?> Backups</a></div></div>
 <?php if ($summary['bad'] > 0): ?><div class="flash error" role="alert"><?= icon('alert') ?><span>Some checks failed. Fix the items marked “Problem”.</span></div><?php endif ?>
 <div class="health-grid">

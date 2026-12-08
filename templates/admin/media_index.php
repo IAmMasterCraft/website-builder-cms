@@ -1,5 +1,5 @@
 <?php $query = array_filter(['q' => $q, 'kind' => $kind, 'folder' => $folder]); $pages = (int) ceil($total / $per); ?>
-<div class="page-head"><div><h1>Media library</h1><p class="tabular"><?= e(pluralise($total, 'file')) ?> · images are resized to 400/800/1600 px WebP automatically</p></div></div>
+<div class="page-head"><div><h1>Media library</h1><p class="tabular"><?= e(pluralise($total, 'file')) ?>. Images are resized to 400/800/1600 px WebP automatically.</p></div></div>
 <div class="panel">
   <form class="upload-box" method="post" action="/admin/media/upload" enctype="multipart/form-data">
     <?= csrf_field() ?>
@@ -19,7 +19,7 @@
       <?php foreach ($rows as $m): ?>
         <li class="media-item">
           <div class="thumb"><?= $m['kind'] === 'image' ? img_html($m, '10rem', '', '', true, 400) : e(strtoupper(pathinfo((string) $m['path'], PATHINFO_EXTENSION))) ?></div>
-          <div class="meta"><a href="/admin/media/<?= (int) $m['id'] ?>"><?= e($m['title'] ?: $m['original_name']) ?></a><span class="tabular"><?= e(number_format($m['size'] / 1024, 0)) ?> KB<?= $m['width'] ? ' · ' . (int) $m['width'] . '×' . (int) $m['height'] : '' ?><?= $m['visibility'] !== 'public' ? ' · ' . e($m['visibility']) : '' ?></span></div>
+          <div class="meta"><a href="/admin/media/<?= (int) $m['id'] ?>"><?= e($m['title'] ?: $m['original_name']) ?></a><?= meta_html([e(number_format($m['size'] / 1024, 0)) . ' KB', $m['width'] ? (int) $m['width'] . '×' . (int) $m['height'] : '', $m['visibility'] !== 'public' ? e($m['visibility']) : ''], 'meta-inline tabular') ?></div>
         </li>
       <?php endforeach ?>
     </ul>

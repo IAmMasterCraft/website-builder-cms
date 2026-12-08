@@ -10,8 +10,7 @@ foreach (\Admin\Comments::TABS as $k => $l) { $tabs[$k] = [$l, $counts[$k] ?? 0]
     <?php foreach ($rows as $c): $url = $c['item_slug'] ? '/' . $c['item_base'] . '/' . $c['item_slug'] . '#comment-' . (int) $c['id'] : null; ?>
       <li>
         <div class="mod-head">
-          <p class="small-text"><strong><?= e(comment_author_name($c)) ?></strong> on <?= $url ? '<a href="' . e($url) . '" target="_blank" rel="noopener">' . e($c['item_title']) . '</a>' : e((string) ($c['item_title'] ?? 'a deleted item')) ?>
-            · <time datetime="<?= e(iso_date($c['created_at'])) ?>"><?= e(fmt_date($c['created_at'], 'j M, H:i')) ?></time><?= $c['edited_at'] ? ' · edited' : '' ?><?= $c['parent_id'] ? ' · reply' : '' ?></p>
+          <?= meta_html(['<strong>' . e(comment_author_name($c)) . '</strong> on ' . ($url ? '<a href="' . e($url) . '" target="_blank" rel="noopener">' . e($c['item_title']) . '</a>' : e((string) ($c['item_title'] ?? 'a deleted item'))), '<time datetime="' . e(iso_date($c['created_at'])) . '">' . e(fmt_date($c['created_at'], 'j M, H:i')) . '</time>', $c['edited_at'] ? 'edited' : '', $c['parent_id'] ? 'reply' : ''], 'meta-row small-text', 'p') ?>
           <?php if ($c['status'] === 'hidden'): ?>
             <span class="badge bad"><?= $c['hidden_reason'] === 'reports' ? 'hidden after reports' : 'hidden' ?></span>
           <?php else: ?><span class="badge published">published</span><?php endif ?>

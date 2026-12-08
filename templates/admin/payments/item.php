@@ -7,7 +7,7 @@ $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
 <div class="pay-admin">
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/payments/items">Dues and items</a> /</p><h1><?= e($item['name']) ?> <span class="badge"><?= e($item['status']) ?></span></h1>
-    <p><?= e(PAYMENT_ITEM_KINDS[$item['item_kind']] ?? '') ?> · <?= e(money($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null)) ?> · <?= e(payment_item_applies_label($item)) ?><?= $item['due_date'] !== null ? ' · due ' . e((new DateTimeImmutable((string) $item['due_date']))->format('j M Y')) : '' ?><?= (int) $item['counts_as_dues'] ? ' · counts as membership dues' : '' ?></p></div>
+    <?= meta_html([e(PAYMENT_ITEM_KINDS[$item['item_kind']] ?? ''), e(money($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null)), e(payment_item_applies_label($item)), $item['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $item['due_date']))->format('j M Y')) : '', (int) $item['counts_as_dues'] ? 'counts as membership dues' : ''], 'meta-row', 'p') ?></div>
   <div class="actions">
     <?php if ($item['status'] !== 'open'): ?><form method="post" action="/admin/payments/items/<?= (int) $item['id'] ?>/status"><?= csrf_field() ?><input type="hidden" name="status" value="open"><button class="btn accent" type="submit"><?= icon('check') ?> <?= $item['status'] === 'draft' ? 'Open for payments' : 'Re-open' ?></button></form>
     <?php else: ?><form method="post" action="/admin/payments/items/<?= (int) $item['id'] ?>/status" data-confirm="Close this item? Members can no longer report payments for it."><?= csrf_field() ?><input type="hidden" name="status" value="closed"><button class="btn ghost" type="submit">Close</button></form><?php endif ?>

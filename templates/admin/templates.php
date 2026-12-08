@@ -11,7 +11,7 @@
         <tr>
           <td class="title-cell"><?= e($r['name']) ?></td>
           <td><span class="badge"><?= $r['kind'] === 'page' ? 'Page' : 'Section' ?></span></td>
-          <td><?= e((string) $r['count']) ?> · <span class="muted"><?= e($r['types']) ?></span></td>
+          <td><?= meta_html([e((string) $r['count']), '<span class="muted">' . e($r['types']) . '</span>'], 'meta-inline') ?></td>
           <td><?= e($r['author'] ?? '—') ?><br><span class="muted tabular"><?= e(fmt_date((string) $r['created_at'])) ?></span></td>
           <td class="actions-cell">
             <form method="post" action="/admin/templates/<?= (int) $r['id'] ?>/delete" data-confirm="Delete the template “<?= e($r['name']) ?>”? Pages already built with it are not changed.">

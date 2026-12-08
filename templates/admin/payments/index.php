@@ -1,7 +1,7 @@
 <?php /** Pending queue. @var array $rows @var array $dups @var int $pending @var int $needs_info @var ?string $next @var bool $first_page @var bool $emails_on @var array $settings */ ?>
 <div class="pay-admin">
 <div class="page-head">
-  <div><h1>Payments</h1><p class="tabular"><?= e(pluralise($pending, 'payment report')) ?> waiting for review, oldest first<?= $needs_info ? ' · <a href="/admin/payments/all?status=needs_info">' . e(pluralise($needs_info, 'question')) . ' waiting for the member</a>' : '' ?></p></div>
+  <div><h1>Payments</h1><?= meta_html([e(pluralise($pending, 'payment report')) . ' waiting for review, oldest first', $needs_info ? '<a href="/admin/payments/all?status=needs_info">' . e(pluralise($needs_info, 'question')) . ' waiting for the member</a>' : ''], 'meta-row tabular', 'p') ?></div>
   <div class="actions"><a class="btn ghost" href="/admin/payments/record"><?= icon('plus') ?> Record a payment</a><a class="btn ghost" href="/admin/payments/items"><?= icon('tag') ?> Dues and items</a></div>
 </div>
 <div class="pay-queue-page">
@@ -16,7 +16,7 @@
           <div>
             <h2><a href="/admin/payments/<?= (int) $p['id'] ?>"><?= e(payment_member_label($p)) ?></a> <span class="muted tabular"><?= e((string) ($p['member_number'] ?? '')) ?></span></h2>
             <p><strong class="tabular"><?= e(money((int) $p['amount_minor'], (string) $p['currency'])) ?></strong> for <?= e(payment_what($p)) ?><?= view('admin/payments/_balance', ['p' => $p]) ?></p>
-            <p class="small-text">Paid <?= e((new DateTimeImmutable((string) $p['paid_on']))->format('j M Y')) ?> · <?= e(PAYMENT_METHODS[$p['method']] ?? $p['method']) ?><?= $p['reference'] !== '' ? ' · ref <span class="tabular">' . e($p['reference']) . '</span>' : ' · no reference' ?><?= $p['payer_name'] !== '' ? ' · paid by ' . e($p['payer_name']) : '' ?></p>
+            <?= meta_html(['Paid ' . e((new DateTimeImmutable((string) $p['paid_on']))->format('j M Y')), e(PAYMENT_METHODS[$p['method']] ?? $p['method']), $p['reference'] !== '' ? 'ref <span class="tabular">' . e($p['reference']) . '</span>' : 'no reference', $p['payer_name'] !== '' ? 'paid by ' . e($p['payer_name']) : ''], 'meta-row small-text', 'p') ?>
             <p class="small-text muted"><?= $p['recorded_by'] !== null ? 'Recorded by ' . e((string) $p['recorder_name']) : 'Reported' ?> <?= e(fmt_date((string) $p['created_at'], 'j M, H:i')) ?></p>
             <?= view('admin/payments/_dups', ['dups' => $dups[(int) $p['id']] ?? []]) ?>
           </div>
