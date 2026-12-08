@@ -31,7 +31,7 @@ $proof = function () use ($avatars, $proofText, $proofCount): string {
     }
     $multi = count($slides) > 1 && !$video;
     $floatTitle = trim((string) ($s['float_title'] ?? ''));
-    $floatUrl = safe_url((string) ($s['float_url'] ?? ''));
+    $floatUrl = safe_url((string) ($s['float_url'] ?? '')); $floatUrl = link_available($floatUrl) ? $floatUrl : '';
     $floatIcon = array_key_exists((string) ($s['float_icon'] ?? ''), icon_options()) ? (string) $s['float_icon'] : 'calendar';
     ?>
   <div class="hero-stage<?= !empty($s['kenburns']) ? ' kenburns' : '' ?>" data-hero-stage<?= !empty($s['autoplay']) ? ' data-autoplay' : '' ?> aria-hidden="true">

@@ -6,6 +6,9 @@
  */
 $heading = trim((string) ($s['heading'] ?? ''));
 $linkUrl = safe_url((string) ($s['link_url'] ?? '')) ?: (string) ($fallbackUrl ?? '');
+if (!link_available($linkUrl)) {
+    $linkUrl = '';
+}
 $linkLabel = trim((string) ($s['link_label'] ?? ''));
 $eyebrow = trim((string) ($s['eyebrow'] ?? ''));
 $intro = trim((string) ($s['intro'] ?? ''));

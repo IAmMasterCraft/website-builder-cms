@@ -4,7 +4,7 @@ $style = in_array($s['style'] ?? 'cards', ['cards', 'reveal', 'minimal'], true) 
 <div class="container">
   <?= view('sections/_head', ['s' => $s, 'h' => $h]) ?>
   <ul class="features cols-<?= e($s['columns']) ?> is-<?= e($style) ?>" data-reveal-group>
-    <?php foreach ($s['cards'] as $n => $card): $url = safe_url($card['link_url'] ?? ''); $ic = array_key_exists($card['icon'] ?? '', icon_options()) ? $card['icon'] : 'heart'; $m = $d['media'][$n] ?? null; ?>
+    <?php foreach ($s['cards'] as $n => $card): $url = safe_url($card['link_url'] ?? ''); $url = link_available($url) ? $url : ''; $ic = array_key_exists($card['icon'] ?? '', icon_options()) ? $card['icon'] : 'heart'; $m = $d['media'][$n] ?? null; ?>
       <?php if ($style === 'reveal'): ?>
         <li class="feature reveal-card" data-reveal>
           <?php if ($m): ?><figure class="rc-media" aria-hidden="true"><?= img_html($m, '(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 100vw', '', '', true, 800) ?></figure><?php endif ?>

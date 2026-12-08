@@ -2,7 +2,7 @@
 <div class="container">
   <?= view('sections/_head', ['s' => $s, 'h' => $h]) ?>
   <ul class="tiers" data-reveal-group>
-    <?php foreach ($s['items'] as $t): $ic = (string) ($t['icon'] ?? ''); $url = safe_url((string) ($t['button_url'] ?? '')); $featured = !empty($t['featured']); ?>
+    <?php foreach ($s['items'] as $t): $ic = (string) ($t['icon'] ?? ''); $url = safe_url((string) ($t['button_url'] ?? '')); $url = link_available($url) ? $url : ''; $featured = !empty($t['featured']); ?>
       <li class="tier<?= $featured ? ' is-featured' : '' ?>" data-reveal>
         <div class="tier-top">
           <?php if ($ic !== '' && array_key_exists($ic, icon_options())): ?><span class="icon-tile soft" aria-hidden="true"><?= icon($ic) ?></span><?php else: ?><span></span><?php endif ?>

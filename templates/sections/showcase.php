@@ -13,7 +13,7 @@ $uid = 'sc-' . substr(md5(json_encode($s['items']) . ($s['heading'] ?? '')), 0, 
     </div>
   </div>
   <ol class="sc-cards">
-    <?php foreach ($s['items'] as $i => $it): $m = $d['media'][$i] ?? null; $ic = (string) ($it['icon'] ?? ''); $url = safe_url((string) ($it['link_url'] ?? '')); ?>
+    <?php foreach ($s['items'] as $i => $it): $m = $d['media'][$i] ?? null; $ic = (string) ($it['icon'] ?? ''); $url = safe_url((string) ($it['link_url'] ?? '')); $url = link_available($url) ? $url : ''; ?>
       <li class="sc-card" id="<?= e($uid . '-' . ($i + 1)) ?>">
         <?= $m ? img_html($m, '(min-width: 64rem) 48rem, 100vw', '', '', true, 1600) : '' ?>
         <div class="sc-top">
