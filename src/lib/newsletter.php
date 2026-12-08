@@ -119,19 +119,20 @@ function newsletter_subscribe(array $v, string $source, ?int $now = null): strin
         return 'limited';
     }
     $token = bin2hex(random_bytes(32));
-    $fields = ['first_name' => mb_substr($v['first_name'], 0, 80), 'status' => 'pending', 'source' => mb_substr($source, 0, 120), 'confirm_hash' => hash('sha256', $token),
-        'confirm_sent_at' => $nowSql, 'consent_ip' => mb_substr(client_ip(), 0, 45), 'unsubscribed_at' => null];
+    $first = mb_substr($v['first_name'], 0, 80);
+    $source = mb_substr($source, 0, 120);
+    $ip = mb_substr(client_ip(), 0, 45);
     if ($sub === null) {
-        $id = db_insert('subscribers', $fields + ['email' => $v['email']]);
+        $id = db_insert('subscribers', ['email' => $v['email'], 'first_name' => $first, 'status' => 'pending', 'source' => $source, 'confirm_hash' => hash('sha256', $token),
+            'confirm_sent_at' => $nowSql, 'consent_ip' => $ip]);
+        subscriber_set_topics($id, $topics);
     } else {
-        // A pending or unsubscribed address signs up again: a fresh link; nothing changes until it is opened.
-        $id = (int) $sub['id'];
-        if ($v['first_name'] === '') {
-            unset($fields['first_name']);
-        }
-        db_update('subscribers', $id, $fields);
+        // L6: a pending or unsubscribed address signs up again. Anyone can type
+        // an address, so nothing on the record changes until the new link is
+        // opened: the new name, topics and consent wait on the row.
+        db_update('subscribers', (int) $sub['id'], ['confirm_hash' => hash('sha256', $token), 'confirm_sent_at' => $nowSql,
+            'pending_changes' => json_encode(['first_name' => $first, 'topics' => $topics, 'source' => $source, 'consent_ip' => $ip], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
     }
-    subscriber_set_topics($id, $topics);
     send_template_mail($v['email'], $v['first_name'], 'newsletter_confirm', [
         'first_name' => $v['first_name'] !== '' ? $v['first_name'] : 'there',
         'confirm_url' => base_url('/newsletter/confirm/' . $token),
@@ -148,7 +149,7 @@ function newsletter_confirm_find(string $token, ?int $now = null): ?array
         return null;
     }
     $since = gmdate('Y-m-d H:i:s', ($now ?? time()) - NEWSLETTER_CONFIRM_DAYS * 86400);
-    return q_one("SELECT * FROM subscribers WHERE confirm_hash = ? AND status = 'pending' AND confirm_sent_at > ?", [hash('sha256', $token), $since]);
+    return q_one('SELECT * FROM subscribers WHERE confirm_hash = ? AND confirm_sent_at > ?', [hash('sha256', $token), $since]);
 }
 
 /** Opening the link: the subscriber becomes active and their own earlier opt-out is lifted. */
@@ -158,30 +159,62 @@ function newsletter_confirm(string $token, ?int $now = null): ?array
     if ($sub === null) {
         return null;
     }
-    q("UPDATE subscribers SET status = 'active', confirm_hash = NULL, confirmed_at = ? WHERE id = ?", [gmdate('Y-m-d H:i:s', $now ?? time()), $sub['id']]);
+    // L3: the link is spent by one conditional update, so two clicks at once confirm once.
+    $spent = q("UPDATE subscribers SET status = 'active', confirm_hash = NULL, confirmed_at = ?, unsubscribed_at = NULL WHERE id = ? AND confirm_hash = ?",
+        [gmdate('Y-m-d H:i:s', $now ?? time()), $sub['id'], hash('sha256', $token)])->rowCount();
+    if ($spent !== 1) {
+        return null;
+    }
+    $pending = json_decode((string) ($sub['pending_changes'] ?? ''), true);
+    if (is_array($pending)) {
+        $fields = ['pending_changes' => null, 'source' => (string) ($pending['source'] ?? $sub['source']), 'consent_ip' => (string) ($pending['consent_ip'] ?? $sub['consent_ip'])];
+        if (($pending['first_name'] ?? '') !== '') {
+            $fields['first_name'] = (string) $pending['first_name'];
+        }
+        db_update('subscribers', (int) $sub['id'], $fields);
+        subscriber_set_topics((int) $sub['id'], newsletter_topic_ids(array_map('strval', (array) ($pending['topics'] ?? []))));
+    }
     email_resubscribe((string) $sub['email']);
+    // M1: links sent before this sign-up (perhaps to someone else's copy) stop working.
+    email_token_rotate((string) $sub['email']);
     return q_one('SELECT * FROM subscribers WHERE id = ?', [$sub['id']]);
 }
 
 // ---- Preference centre ----------------------------------------------------------
 
+/** The preference-centre link token: signed with the address's secret (M1), so deleting or re-confirming revokes it. */
 function newsletter_prefs_token(string $email): string
 {
     $email = strtolower(trim($email));
-    return b64url($email) . '.' . substr(app_sign('newsletter-prefs|' . $email), 0, 32);
+    return b64url($email) . '.' . substr(app_sign('newsletter-prefs|' . $email . '|' . email_token_secret($email)), 0, 32);
 }
 
 function newsletter_prefs_verify(string $token): ?string
 {
-    if (!preg_match('/^([A-Za-z0-9_-]{4,300})\.([a-f0-9]{32})$/', $token, $m)) {
+    $parts = email_token_parts($token);
+    if ($parts === null) {
         return null;
     }
-    $email = b64url_decode($m[1]);
-    if ($email === null || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    [$email, $sig] = $parts;
+    $secret = email_token_secret_find($email);
+    if ($secret === null) {
         return null;
     }
-    $email = strtolower($email);
-    return hash_equals(substr(app_sign('newsletter-prefs|' . $email), 0, 32), $m[2]) ? $email : null;
+    return hash_equals(substr(app_sign('newsletter-prefs|' . $email . '|' . $secret['secret']), 0, 32), $sig) ? $email : null;
+}
+
+/**
+ * M1: "email me a link to manage my preferences" (from the unsubscribe page).
+ * Sent only to a newsletter subscriber, within the unsolicited-mail limits;
+ * the visitor sees the same answer either way.
+ */
+function newsletter_send_manage_link(string $email): bool
+{
+    $sub = subscriber_find_by_email($email);
+    if ($sub === null || !unsolicited_mail_allowed('newsletter_manage', $email)) {
+        return false;
+    }
+    return send_template_mail($email, (string) $sub['first_name'], 'newsletter_manage', ['first_name' => $sub['first_name'] !== '' ? $sub['first_name'] : 'there', 'preferences_url' => newsletter_prefs_url($email)]);
 }
 
 function newsletter_prefs_url(string $email): string
@@ -229,6 +262,8 @@ function subscriber_delete(int $id): void
     }
     db_tx(static function () use ($sub): void {
         q('DELETE FROM subscribers WHERE id = ?', [$sub['id']]);
+        // M1: preference and unsubscribe links already sent stop working.
+        email_token_rotate((string) $sub['email']);
         if (q_val('SELECT id FROM users WHERE email = ?', [$sub['email']]) === null) {
             q("UPDATE campaign_recipients SET name = '', first_name = '' WHERE email = ? AND user_id IS NULL", [$sub['email']]);
             // Anything still waiting in the queue for them is not sent.
@@ -241,6 +276,8 @@ function subscriber_delete(int $id): void
 function newsletter_cleanup(?int $now = null): int
 {
     $before = gmdate('Y-m-d H:i:s', ($now ?? time()) - (NEWSLETTER_CONFIRM_DAYS + 1) * 86400);
+    // A re-sign-up never confirmed: its waiting changes and link lapse (L6).
+    q("UPDATE subscribers SET confirm_hash = NULL, pending_changes = NULL WHERE status <> 'pending' AND (confirm_hash IS NOT NULL OR pending_changes IS NOT NULL) AND confirm_sent_at < ?", [$before]);
     return q("DELETE FROM subscribers WHERE status = 'pending' AND confirmed_at IS NULL AND COALESCE(confirm_sent_at, created_at) < ?", [$before])->rowCount();
 }
 

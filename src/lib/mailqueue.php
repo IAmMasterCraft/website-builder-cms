@@ -380,14 +380,48 @@ function b64url_decode(string $s): ?string
     return $d === false ? null : $d;
 }
 
-function unsubscribe_token(string $email): string
+// ---- Per-address link secrets (security review M1) ------------------------------
+//
+// Unsubscribe and newsletter preference links are HMACs of the address and a
+// random secret kept per address. Replacing the secret (when a subscriber is
+// deleted or signs up again) revokes every link sent before. The table is
+// keyed by a keyed hash of the address, so an erased subscriber's address is
+// not kept in clear.
+
+function email_token_key(string $email): string
 {
-    $email = strtolower(trim($email));
-    return b64url($email) . '.' . substr(app_sign('unsubscribe|' . $email), 0, 32);
+    return app_sign('email-token-key|' . strtolower(trim($email)));
 }
 
-/** The email address a token was made for, or null when the signature is wrong. */
-function unsubscribe_verify(string $token): ?string
+/** @return array{secret:string, legacy_ok:bool}|null the address's secret, without creating one */
+function email_token_secret_find(string $email): ?array
+{
+    $row = q_one('SELECT secret, legacy_ok FROM email_token_secrets WHERE email_hash = ?', [email_token_key($email)]);
+    return $row === null ? null : ['secret' => (string) $row['secret'], 'legacy_ok' => (int) $row['legacy_ok'] === 1];
+}
+
+/** The address's secret, created on first use. */
+function email_token_secret(string $email): string
+{
+    $found = email_token_secret_find($email);
+    if ($found !== null) {
+        return $found['secret'];
+    }
+    q('INSERT IGNORE INTO email_token_secrets (email_hash, secret) VALUES (?, ?)', [email_token_key($email), bin2hex(random_bytes(32))]);
+    return (string) email_token_secret_find($email)['secret'];
+}
+
+/** A new secret: every unsubscribe and preference link sent to the address before stops working. */
+function email_token_rotate(string $email): void
+{
+    q(
+        'INSERT INTO email_token_secrets (email_hash, secret, legacy_ok) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE secret = VALUES(secret), legacy_ok = 0',
+        [email_token_key($email), bin2hex(random_bytes(32))]
+    );
+}
+
+/** [address, signature] from a "b64url(address).signature" link token, or null. @return array{0:string, 1:string}|null */
+function email_token_parts(string $token): ?array
 {
     if (!preg_match('/^([A-Za-z0-9_-]{4,300})\.([a-f0-9]{32})$/', $token, $m)) {
         return null;
@@ -396,11 +430,35 @@ function unsubscribe_verify(string $token): ?string
     if ($email === null || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return null;
     }
-    $email = strtolower($email);
-    // Links in emails sent before the signing key was split keep working.
-    $ok = hash_equals(substr(app_sign('unsubscribe|' . $email), 0, 32), $m[2])
-        || hash_equals(substr(app_sign_legacy('unsubscribe|' . $email), 0, 32), $m[2]);
-    return $ok ? $email : null;
+    return [strtolower($email), $m[2]];
+}
+
+function unsubscribe_token(string $email): string
+{
+    $email = strtolower(trim($email));
+    return b64url($email) . '.' . substr(app_sign('unsubscribe|' . $email . '|' . email_token_secret($email)), 0, 32);
+}
+
+/** The email address a token was made for, or null when the signature is wrong or revoked. */
+function unsubscribe_verify(string $token): ?string
+{
+    $parts = email_token_parts($token);
+    if ($parts === null) {
+        return null;
+    }
+    [$email, $sig] = $parts;
+    $secret = email_token_secret_find($email);
+    if ($secret !== null && hash_equals(substr(app_sign('unsubscribe|' . $email . '|' . $secret['secret']), 0, 32), $sig)) {
+        return $email;
+    }
+    // Links in emails sent before per-address secrets (and before the signing
+    // key was split) keep working until the address's secret is replaced.
+    if ($secret === null || $secret['legacy_ok']) {
+        $ok = hash_equals(substr(app_sign('unsubscribe|' . $email), 0, 32), $sig)
+            || hash_equals(substr(app_sign_legacy('unsubscribe|' . $email), 0, 32), $sig);
+        return $ok ? $email : null;
+    }
+    return null;
 }
 
 function unsubscribe_url(string $email): string

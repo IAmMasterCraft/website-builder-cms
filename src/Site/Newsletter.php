@@ -123,6 +123,7 @@ final class Newsletter
 
     public static function export(array $p): void
     {
+        csrf_check();
         [$email, $sub] = self::prefsSubject($p);
         if ($sub === null) {
             abort(404);

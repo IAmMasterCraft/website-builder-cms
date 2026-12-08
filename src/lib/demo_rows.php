@@ -20,6 +20,7 @@ declare(strict_types=1);
 const DEMO_UNTRACKED = [
     'schema_migrations', 'settings', 'demo_rows', 'demo_settings', 'audit_log', 'rate_hits', 'login_attempts', 'email_queue',
     'email_events', 'impersonations', 'user_tokens', 'password_resets', 'number_sequences', 'receipt_sequences', 'issued_numbers',
+    'email_token_secrets', 'reader_requests',
 ];
 
 /** Rows here never keep a demo row: they are logs or history that follow their parent. */

@@ -10,7 +10,8 @@
         <h1>You are unsubscribed</h1>
         <p><strong><?= e($email) ?></strong> will no longer receive newsletters, campaigns or notice emails from <?= e(setting('site.name')) ?>. Important account emails (like password resets) still arrive.</p>
         <?php if (!empty($subscriber)): ?>
-          <p class="muted">Changed your mind? <a href="/newsletter">Sign up again</a> and confirm the email we send. You can also <a href="<?= e(newsletter_prefs_url($email)) ?>">download or delete your data</a>.</p>
+          <p class="muted">Changed your mind? <a href="/newsletter">Sign up again</a> and confirm the email we send. To download or delete your data, we can email you a link to your preferences.</p>
+          <form method="post" action="/unsubscribe/<?= e($token) ?>/manage-link"><?= csrf_field() ?><button class="btn ghost" type="submit"><?= icon('mail') ?> Email me a link to manage my preferences</button></form>
         <?php else: ?>
           <p class="muted">Changed your mind? Log in and switch “News and event updates” back on in <a href="/account/preferences">your email preferences</a>.</p>
         <?php endif ?>
@@ -19,7 +20,10 @@
         <h1>Unsubscribe?</h1>
         <p>Stop newsletters, campaigns and notice emails from <?= e(setting('site.name')) ?> to <strong><?= e($email) ?></strong>.</p>
         <form method="post" action="/unsubscribe/<?= e($token) ?>"><?= csrf_field() ?><button class="btn accent" type="submit">Yes, unsubscribe me</button></form>
-        <?php if (!empty($subscriber)): ?><p class="muted">Prefer fewer emails? <a href="<?= e(newsletter_prefs_url($email)) ?>">Choose your topics</a> instead.</p><?php endif ?>
+        <?php if (!empty($subscriber)): ?>
+          <p class="muted">Prefer fewer emails? We can email you a link where you choose your topics instead.</p>
+          <form method="post" action="/unsubscribe/<?= e($token) ?>/manage-link"><?= csrf_field() ?><button class="btn ghost" type="submit"><?= icon('mail') ?> Email me a link to manage my preferences</button></form>
+        <?php endif ?>
       <?php endif ?>
     </div>
   </div>

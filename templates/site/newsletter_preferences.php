@@ -31,7 +31,7 @@ $base = '/newsletter/preferences/' . $token; ?>
         <h2 class="h4">Your data</h2>
         <p>We keep your email, first name, topics, when and where you signed up, and which newsletters we sent you.</p>
         <div class="btn-row">
-          <a class="btn ghost" href="<?= e($base) ?>/export"><?= icon('download') ?> Download my data</a>
+          <form method="post" action="<?= e($base) ?>/export"><?= csrf_field() ?><button class="btn ghost" type="submit"><?= icon('download') ?> Download my data</button></form>
           <form method="post" action="<?= e($base) ?>/delete" data-confirm="Delete everything we hold about this address?"><?= csrf_field() ?><button class="btn ghost" type="submit"><?= icon('trash') ?> Delete my data</button></form>
         </div>
         <?php if ($sub['status'] === 'unsubscribed'): ?><p class="hint muted">After deleting, we keep only a note that this address asked not to be emailed, so it is never added by mistake.</p><?php endif ?>

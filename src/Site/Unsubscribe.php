@@ -25,6 +25,25 @@ final class Unsubscribe
         return $email !== null && q_val('SELECT id FROM users WHERE email = ?', [$email]) === null && subscriber_find_by_email($email) !== null;
     }
 
+    /**
+     * M1: the unsubscribe page never shows the preference link itself (anyone
+     * holding a forwarded email could use it); it emails the link to the
+     * address instead. The same answer whether or not it was sent.
+     */
+    public static function manageLink(array $p): void
+    {
+        csrf_check();
+        $email = unsubscribe_verify($p['token']);
+        if ($email === null) {
+            abort(404);
+        }
+        if (self::subscriberOnly($email)) {
+            newsletter_send_manage_link($email);
+        }
+        flash('If this address is on our newsletter list, a link to manage your preferences is on its way to it.');
+        redirect('/newsletter');
+    }
+
     public static function confirm(array $p): void
     {
         $email = unsubscribe_verify($p['token']);

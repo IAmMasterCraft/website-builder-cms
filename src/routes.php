@@ -90,6 +90,7 @@ function app_routes(): Router
     $unsub = '{token:[A-Za-z0-9_-]{4,300}\.[a-f0-9]{32}}';
     $r->get('/unsubscribe/' . $unsub, [Site\Unsubscribe::class, 'show']);
     $r->post('/unsubscribe/' . $unsub, [Site\Unsubscribe::class, 'confirm']);
+    $r->post('/unsubscribe/' . $unsub . '/manage-link', [Site\Unsubscribe::class, 'manageLink']);
     // A5: bounce/complaint webhooks from sending providers (signed; CSRF-exempt, see EmailWebhooks)
     $r->post('/webhooks/email/{provider:ses|mailgun|postmark|sendgrid|brevo}', [Site\EmailWebhooks::class, 'receive']);
     $r->post('/account/notices/read', [Account\Account::class, 'noticesRead']);
@@ -159,7 +160,7 @@ function app_routes(): Router
     $r->get($prefs, [Site\Newsletter::class, 'preferences']);
     $r->post($prefs, [Site\Newsletter::class, 'savePreferences']);
     $r->post($prefs . '/unsubscribe', [Site\Newsletter::class, 'unsubscribe']);
-    $r->get($prefs . '/export', [Site\Newsletter::class, 'export']);
+    $r->post($prefs . '/export', [Site\Newsletter::class, 'export']); // M1: POST with CSRF, never a plain link
     $r->post($prefs . '/delete', [Site\Newsletter::class, 'delete']);
     $r->get('/podcast', [Site\Podcast::class, 'index']);
     $r->get('/podcast/{show:[a-z0-9][a-z0-9-]*}', [Site\Podcast::class, 'showPage']);
