@@ -26,6 +26,7 @@ final class Messages
             if (is_staff($user)) {
                 redirect('/admin/messages');
             }
+            reader_away($user);
             if ($user['status'] !== 'active') {
                 flash('Please verify your email first: open the link we sent you, or send a new one below.', 'info');
                 redirect('/account');

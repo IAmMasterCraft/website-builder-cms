@@ -1,6 +1,7 @@
 <?php
 /** @var string $type @var int $id @var ?array $viewer @var string $return @var ?array $error @var array $thread @var int $count */
-$isMember = viewer_is_member($viewer);
+$isMember = viewer_can_engage($viewer);
+$readers = reader_signin_on();
 $renderComment = static function (array $c, bool $isReply) use ($viewer, $isMember, $return, $type, $id, $error): string {
     if ($c['deleted_at'] !== null) {
         return '<article class="comment is-deleted" id="comment-' . (int) $c['id'] . '"><p class="comment-body muted">[deleted]</p></article>';
@@ -62,8 +63,13 @@ $renderComment = static function (array $c, bool $isReply) use ($viewer, $isMemb
 <section class="comments" id="comments" aria-labelledby="comments-title">
   <h2 id="comments-title"><?= icon('help') ?> Comments <span class="muted tabular">(<?= (int) $count ?>)</span></h2>
   <?php if (!$isMember): ?>
+    <?php if ($readers): ?>
+    <div class="notice"><p><?= $count > 0 ? 'Readers are talking about this. ' : '' ?>Sign in with your email to comment: we send you a link, no password needed.</p>
+      <?php if ($viewer === null): ?><p class="btn-row"><a class="btn small" href="/comments/sign-in?return=<?= e(rawurlencode($return . '#comments')) ?>">Sign in to comment</a></p><?php else: ?><p>Your account cannot comment here.</p><?php endif ?></div>
+    <?php else: ?>
     <div class="notice"><p><?= $count > 0 ? 'Members are talking about this. ' : '' ?>Comments are for members.</p>
-      <?php if ($viewer === null): ?><p class="btn-row"><a class="btn small" href="/login?next=<?= e(rawurlencode($return . '#comments')) ?>">Log in</a> <a class="btn small ghost" href="/join">Become a member</a></p><?php else: ?><p>Verify your email to join the conversation.</p><?php endif ?></div>
+      <?php if ($viewer === null): ?><p class="btn-row"><a class="btn small" href="/login?next=<?= e(rawurlencode($return . '#comments')) ?>">Log in</a><?php if (feature_on('membership')): ?> <a class="btn small ghost" href="/join">Become a member</a><?php endif ?></p><?php else: ?><p>Verify your email to join the conversation.</p><?php endif ?></div>
+    <?php endif ?>
   <?php else: ?>
     <?php if ($thread): ?>
       <ol class="comment-list">

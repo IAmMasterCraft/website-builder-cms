@@ -3,7 +3,7 @@ $count = engagement_counts($type, $id)['likes'];
 $liked = user_liked($viewer['id'] ?? null, $type, $id);
 $label ??= 'Like';
 ?>
-<?php if (viewer_is_member($viewer)): ?>
+<?php if (viewer_can_engage($viewer)): ?>
   <form class="like-form" method="post" action="/like" id="like-<?= e($type) ?>-<?= (int) $id ?>" data-like>
     <?= csrf_field() ?><input type="hidden" name="item_type" value="<?= e($type) ?>"><input type="hidden" name="item_id" value="<?= (int) $id ?>"><input type="hidden" name="return" value="<?= e($return) ?>">
     <button class="like-btn" type="submit" aria-pressed="<?= $liked ? 'true' : 'false' ?>"><?= icon('heart') ?><span class="like-label"><?= $liked ? 'Liked' : e($label) ?></span><span class="like-count tabular" data-like-count><?= (int) $count ?></span><span class="sr-only"> likes</span></button>

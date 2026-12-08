@@ -18,6 +18,7 @@ final class Account
         if (is_staff($user)) {
             redirect('/admin');
         }
+        reader_away($user);
         return $user;
     }
 

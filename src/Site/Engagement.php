@@ -26,7 +26,7 @@ final class Engagement
             }
             redirect('/login?next=' . rawurlencode(safe_redirect_target(input('return'), '/')));
         }
-        if (!viewer_is_member($user)) {
+        if (!viewer_can_engage($user)) {
             self::wantsJson() ? json_out(['error' => 'Please verify your email first.'], 403) : abort(403, 'Please verify your email first.');
         }
         return $user;
