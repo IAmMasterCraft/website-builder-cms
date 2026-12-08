@@ -59,22 +59,25 @@ Civic, Harvest, Heritage, Monochrome) were written for this project.
 ## Fonts
 
 Every web font is self-hosted. All were downloaded once (2026-12-07) from the official
-Google Fonts repository, https://github.com/google/fonts at commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, and
-subset by `dev-tools/build-fonts.mjs` (HarfBuzz `hb-subset`, then a small WOFF2 writer in
-the script) to Latin, Latin Extended and Latin Extended Additional, so Yoruba and other
-dot-below and tone-marked letters are covered where the family draws them (families
-without those glyphs fall back letter by letter to the next font in the stack; see
-`themes/fonts.json`, `marks_fall_back`). Variable fonts are used where the repository has
-them, otherwise only the weights a theme uses. Each family's licence file sits beside the
+Google Fonts repository, https://github.com/google/fonts at commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, by
+`dev-tools/build-fonts.mjs`. Variable fonts are used where the repository has them,
+otherwise only the weights a theme uses. Each family's licence file sits beside the
 fonts as `public/assets/fonts/LICENSE-<family>.txt`. Gather loads only the faces of the
-active design. Beyond subsetting and repackaging the fonts are not changed, and each file
-keeps its copyright and licence notices. Seven families declare a Reserved Font Name (IBM
-Plex Mono, IBM Plex Sans, Lora, Playfair Display, Mona Sans, Six Caps, Yeseva One). The
-OFL FAQ treats a subset as a Modified Version. Before a public release, either confirm
-that these subsets may keep their names, or ship those seven families unsubset (an open
-question in BUILD-NOTES.md).
+active design.
 
-90 files, 5.02 MB in all, for 78 families:
+Most families are subset (HarfBuzz `hb-subset`, then a small WOFF2 writer in the script)
+to Latin, Latin Extended and Latin Extended Additional, so Yoruba and other dot-below and
+tone-marked letters are covered where the family draws them; families without those
+glyphs fall back letter by letter to the next font in the stack (see `themes/fonts.json`,
+`marks_fall_back`). Subsetting and repackaging are permitted by the SIL Open Font Licence
+1.1 and the Apache Licence 2.0, and each file keeps its copyright and licence notices.
+
+9 families declare a Reserved Font Name: Bowlby One SC (Bowlby Bowlby One and Bowlby One SC); IBM Plex Mono (Plex); IBM Plex Sans (Plex); Lora (Lora); Mona Sans (Mona); Playfair Display (Playfair Display); Saira Condensed (Saira); Six Caps (Six Caps SixCaps); Yeseva One (Yeseva). Under the OFL a subset is a
+Modified Version, which may not use a reserved name, so these families are **not** subset
+or re-encoded: their published TrueType files are shipped byte for byte (the SHA-256 of
+each is recorded in `themes/fonts.json` and checked by the tests) and served as `.ttf`.
+
+90 files, 6.46 MB in all, for 78 families:
 
 | Family | Licence | Files | KB | Repository folder |
 |---|---|---|---|---|
@@ -88,7 +91,7 @@ question in BUILD-NOTES.md).
 | Barlow Condensed | OFL 1.1 | static 800 | 23.0 | `barlowcondensed` |
 | Big Shoulders Display | OFL 1.1 | variable | 59.3 | `bigshouldersdisplay` |
 | Bodoni Moda | OFL 1.1 | variable + italic | 126.4 | `bodonimoda` |
-| Bowlby One SC | OFL 1.1 | static 400 | 25.4 | `bowlbyonesc` |
+| Bowlby One SC | OFL 1.1 | static 400, unmodified .ttf | 53.9 | `bowlbyonesc` |
 | Bricolage Grotesque | OFL 1.1 | variable | 186.2 | `bricolagegrotesque` |
 | Bungee | OFL 1.1 | static 400 | 23.4 | `bungee` |
 | Chakra Petch | OFL 1.1 | static 600 | 18.7 | `chakrapetch` |
@@ -111,8 +114,8 @@ question in BUILD-NOTES.md).
 | Hanken Grotesk | OFL 1.1 | variable | 48.1 | `hankengrotesk` |
 | Hedvig Letters Serif | OFL 1.1 | variable | 45.3 | `hedviglettersserif` |
 | Host Grotesk | OFL 1.1 | variable | 28.4 | `hostgrotesk` |
-| IBM Plex Mono | OFL 1.1 | static 400, 500 | 37.0 | `ibmplexmono` |
-| IBM Plex Sans | OFL 1.1 | variable | 100.5 | `ibmplexsans` |
+| IBM Plex Mono | OFL 1.1 | static 400, 500, unmodified .ttf | 265.9 | `ibmplexmono` |
+| IBM Plex Sans | OFL 1.1 | variable, unmodified .ttf | 524.7 | `ibmplexsans` |
 | Instrument Sans | OFL 1.1 | variable + italic | 162.7 | `instrumentsans` |
 | Instrument Serif | OFL 1.1 | static 400 | 20.4 | `instrumentserif` |
 | Inter | OFL 1.1 | variable | 198.9 | `inter` |
@@ -123,16 +126,16 @@ question in BUILD-NOTES.md).
 | Libre Caslon Display | OFL 1.1 | static 400 | 25.4 | `librecaslondisplay` |
 | Libre Franklin | OFL 1.1 | variable | 47.2 | `librefranklin` |
 | Literata | OFL 1.1 | variable | 200.6 | `literata` |
-| Lora | OFL 1.1 | variable | 53.4 | `lora` |
+| Lora | OFL 1.1 | variable, unmodified .ttf | 207.2 | `lora` |
 | Manrope | OFL 1.1 | variable | 39.8 | `manrope` |
 | Martian Mono | OFL 1.1 | variable | 51.8 | `martianmono` |
-| Mona Sans | OFL 1.1 | variable | 137.9 | `monasans` |
+| Mona Sans | OFL 1.1 | variable, unmodified .ttf | 341.0 | `monasans` |
 | Newsreader | OFL 1.1 | variable + italic | 443.7 | `newsreader` |
 | Nunito | OFL 1.1 | variable | 66.9 | `nunito` |
 | Onest | OFL 1.1 | variable | 60.8 | `onest` |
 | Oswald | OFL 1.1 | variable | 45.9 | `oswald` |
 | Outfit | OFL 1.1 | variable | 43.4 | `outfit` |
-| Playfair Display | OFL 1.1 | variable | 54.0 | `playfairdisplay` |
+| Playfair Display | OFL 1.1 | variable, unmodified .ttf | 293.7 | `playfairdisplay` |
 | Prata | OFL 1.1 | static 400 | 16.1 | `prata` |
 | Public Sans | OFL 1.1 | variable | 38.8 | `publicsans` |
 | Radio Canada | OFL 1.1 | variable | 77.1 | `radiocanada` |
@@ -140,10 +143,10 @@ question in BUILD-NOTES.md).
 | Red Hat Display | OFL 1.1 | variable | 39.3 | `redhatdisplay` |
 | Red Hat Mono | OFL 1.1 | variable | 29.0 | `redhatmono` |
 | Red Hat Text | OFL 1.1 | variable | 38.9 | `redhattext` |
-| Saira Condensed | OFL 1.1 | static 800 | 21.1 | `sairacondensed` |
+| Saira Condensed | OFL 1.1 | static 800, unmodified .ttf | 94.3 | `sairacondensed` |
 | Schibsted Grotesk | OFL 1.1 | variable | 61.5 | `schibstedgrotesk` |
 | Silkscreen | OFL 1.1 | static 700 | 3.6 | `silkscreen` |
-| Six Caps | OFL 1.1 | static 400 | 10.7 | `sixcaps` |
+| Six Caps | OFL 1.1 | static 400, unmodified .ttf | 45.3 | `sixcaps` |
 | Sofia Sans | OFL 1.1 | variable | 49.6 | `sofiasans` |
 | Sofia Sans Extra Condensed | OFL 1.1 | variable | 49.7 | `sofiasansextracondensed` |
 | Source Serif 4 | OFL 1.1 | variable + italic | 398.4 | `sourceserif4` |
@@ -153,7 +156,7 @@ question in BUILD-NOTES.md).
 | Vollkorn | OFL 1.1 | variable | 79.5 | `vollkorn` |
 | Wix Madefor Display | OFL 1.1 | variable | 29.6 | `wixmadefordisplay` |
 | Wix Madefor Text | OFL 1.1 | variable | 30.1 | `wixmadefortext` |
-| Yeseva One | OFL 1.1 | static 400 | 17.7 | `yesevaone` |
+| Yeseva One | OFL 1.1 | static 400, unmodified .ttf | 105.5 | `yesevaone` |
 | Young Serif | OFL 1.1 | static 400 | 25.6 | `youngserif` |
 | Zilla Slab | OFL 1.1 | static 700 | 27.1 | `zillaslab` |
 

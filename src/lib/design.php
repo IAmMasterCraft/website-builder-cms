@@ -10,8 +10,9 @@ declare(strict_types=1);
 
 /**
  * Curated fonts. Self-hosted families come from themes/fonts.json (built by
- * dev-tools/build-fonts.mjs from the Google Fonts repository: woff2 in
- * public/assets/fonts, Latin + Latin Extended + Latin Extended Additional);
+ * dev-tools/build-fonts.mjs from the Google Fonts repository: woff2 subsets in
+ * public/assets/fonts, Latin + Latin Extended + Latin Extended Additional, and
+ * the published .ttf, unmodified, for families with a Reserved Font Name);
  * system stacks download nothing.
  * @return array<string, array{label:string, stack:string, files:?string, kind:string, family?:string, faces?:list<array>, licence?:string}>
  */
@@ -116,14 +117,16 @@ function design_font_faces(?array $keys = null): string
         }
         foreach ($f['faces'] as $face) {
             $file = (string) $face['file'];
-            if (!preg_match('/^[a-z0-9-]+\.woff2$/', $file)) {
+            if (!preg_match('/^[a-z0-9-]+\.(woff2|ttf)$/', $file, $ext)) {
                 continue;
             }
+            // Reserved-font-name families are served unmodified as TrueType.
+            $format = $ext[1] === 'ttf' ? 'truetype' : 'woff2';
             $weight = preg_match('/^\d{3}( \d{3})?$/', (string) $face['weight']) ? (string) $face['weight'] : '400';
             $style = $face['style'] === 'italic' ? 'italic' : 'normal';
             $src = !empty($face['variable'])
-                ? sprintf('url(/assets/fonts/%s) format("woff2-variations"),url(/assets/fonts/%s) format("woff2")', $file, $file)
-                : sprintf('url(/assets/fonts/%s) format("woff2")', $file);
+                ? sprintf('url(/assets/fonts/%1$s) format("%2$s-variations"),url(/assets/fonts/%1$s) format("%2$s")', $file, $format)
+                : sprintf('url(/assets/fonts/%s) format("%s")', $file, $format);
             $css .= sprintf("@font-face{font-family:\"%s\";font-style:%s;font-display:swap;font-weight:%s;src:%s;unicode-range:%s}\n", $f['family'], $style, $weight, $src, FONT_UNICODE_RANGE);
         }
     }

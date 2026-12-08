@@ -12,6 +12,10 @@
 //   - wraps it as WOFF2 (our own encoder below: null-transformed tables,
 //     Brotli from Node's zlib), so no new tool is installed;
 //   - copies the family's licence file beside it (LICENSE-<key>.txt).
+// A family whose licence declares a Reserved Font Name is NOT subset or
+// re-encoded: the OFL counts a subset as a Modified Version, which may not
+// keep that name. Its published .ttf files are copied byte for byte (checked
+// by SHA-256) and served as TrueType.
 // Writes public/assets/fonts/*.woff2 and themes/fonts.json (the registry read
 // by design_fonts()). Nothing inside the checkout is executed: the fonts are
 // only read as data and passed to hb-subset/hb-shape as file arguments.
@@ -22,6 +26,7 @@
 //   node dev-tools/build-fonts.mjs <dir>
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { brotliCompressSync, constants as Z } from 'node:zlib';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -138,6 +143,9 @@ for (const fam of PLAN.families) {
   const meta = readFileSync(join(dir, 'METADATA.pb'), 'utf8');
   const category = (meta.match(/category: "([A-Z_]+)"/) || [])[1] || 'SANS_SERIF';
   const licenceFile = Object.keys(LICENCES).find((f) => files.includes(f));
+  // The names reserved in the copyright header (before the licence text itself).
+  const header = licenceFile ? readFileSync(join(dir, licenceFile), 'utf8').split(/This Font Software is licensed/)[0] : '';
+  const rfn = /reserved\s+font\s+names?/i.test(header) ? header.replace(/\s+/g, ' ').replace(/^.*?reserved font names?\s*/i, '').replace(/[.\s]+$/, '') : null;
   const stem = files.find((f) => f.endsWith('.ttf'))?.replace(/(-[A-Za-z]+)?(\[.*\])?\.ttf$/, '') ?? '';
   const vfNormal = files.find((f) => f.includes('[') && !/-Italic\[/.test(f));
   const vfItalic = files.find((f) => /-Italic\[/.test(f));
@@ -170,17 +178,20 @@ for (const fam of PLAN.families) {
   const faces = [];
   for (const job of jobs) {
     const tmp = join(work, `${fam.key}-${job.style}-${job.weight ?? 'v'}.ttf`);
-    subset(join(dir, job.src), tmp);
+    if (rfn) copyFileSync(join(dir, job.src), tmp); else subset(join(dir, job.src), tmp);
     const gaps = missing(tmp);
     if (gaps.includes('U+00E9')) problems.push(`${fam.family} ${job.src}: no é`);
     const ttf = readFileSync(tmp);
     const ax = axes(ttf);
     const weight = job.variable ? (ax.wght ? `${ax.wght[0]} ${ax.wght[2]}` : '400') : String(job.weight);
-    const name = job.variable ? `${fam.key}-wght-${job.style}.woff2` : `${fam.key}-${job.weight}-${job.style}.woff2`;
-    const data = woff2(ttf);
+    const ext = rfn ? 'ttf' : 'woff2';
+    const name = job.variable ? `${fam.key}-wght-${job.style}.${ext}` : `${fam.key}-${job.weight}-${job.style}.${ext}`;
+    const data = rfn ? ttf : woff2(ttf);
+    const sha = (b) => createHash('sha256').update(b).digest('hex');
+    if (rfn && sha(data) !== sha(readFileSync(join(dir, job.src)))) problems.push(`${fam.family} ${job.src}: copy differs from the published file`);
     writeFileSync(join(OUT, name), data);
     totalBytes += data.length;
-    faces.push({ marks_fall_back: gaps, file: name, style: job.style, weight, variable: job.variable, axes: Object.keys(ax), bytes: data.length, from: job.src });
+    faces.push({ marks_fall_back: gaps, file: name, format: rfn ? 'truetype' : 'woff2', style: job.style, weight, variable: job.variable, axes: Object.keys(ax), bytes: data.length, from: job.src, ...(rfn ? { unmodified: true, sha256: sha(data) } : {}) });
   }
   if (licenceFile) copyFileSync(join(dir, licenceFile), join(OUT, `LICENSE-${fam.key}.txt`));
   registry[fam.key] = {
@@ -188,6 +199,7 @@ for (const fam of PLAN.families) {
     category,
     licence: LICENCES[licenceFile] ?? 'unknown',
     licence_file: `LICENSE-${fam.key}.txt`,
+    reserved_font_name: rfn,
     source: `https://github.com/google/fonts/tree/${commit}/${dir.slice(SRC.length + 1)}`,
     roles: fam.roles,
     themes: fam.themes,
@@ -197,5 +209,5 @@ for (const fam of PLAN.families) {
 }
 rmSync(work, { recursive: true, force: true });
 writeFileSync(join(ROOT, 'themes/fonts.json'), JSON.stringify({ source: 'https://github.com/google/fonts', commit, unicodes: UNICODES, families: registry }, null, 1) + '\n');
-console.log(`${Object.keys(registry).length} families, ${(totalBytes / 1024 / 1024).toFixed(2)} MB of woff2`);
+console.log(`${Object.keys(registry).length} families, ${(totalBytes / 1024 / 1024).toFixed(2)} MB (woff2 subsets, plus unmodified TrueType for reserved font names)`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
