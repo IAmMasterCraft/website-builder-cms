@@ -89,9 +89,14 @@ final class Bookings
         return mb_substr(trim(str_replace("\r\n", "\n", is_string($_POST[$key] ?? null) ? $_POST[$key] : '')), 0, $max);
     }
 
-    private static function sentFlash(bool $ok, string $done, string $email): void
+    /** L8: the message matches what happened to the email ('sent', 'queued' for a retry, or 'not_sent'). */
+    private static function sentFlash(string $outcome, string $done, string $email): void
     {
-        flash($ok ? $done . ' The email went to ' . $email . '.' : $done . ' The email could not be sent right away; it will be retried automatically.', $ok ? 'success' : 'info');
+        match ($outcome) {
+            'sent' => flash($done . ' The email went to ' . $email . '.'),
+            'queued' => flash($done . ' The email could not be sent right away; it will be retried automatically.', 'info'),
+            default => flash($done . ' The email to ' . $email . ' could not be sent (the address is refusing mail or bounced before). Please contact them another way.', 'error'),
+        };
     }
 
     public static function reply(array $p): void

@@ -82,7 +82,19 @@ function ics_calendar(array $events, string $calendarName): string
 
 function xml_e(string $s): string
 {
-    return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return htmlspecialchars(xml_clean($s), ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** L9: drop characters XML 1.0 does not allow (control characters other than tab, LF and CR), which would make feed readers reject the whole feed. */
+function xml_clean(string $s): string
+{
+    return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', $s) ?? preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $s) ?? '';
+}
+
+/** CDATA block with the text cleaned and any "]]>" split. */
+function xml_cdata(string $s): string
+{
+    return '<![CDATA[' . str_replace(']]>', ']]]]><![CDATA[>', xml_clean($s)) . ']]>';
 }
 
 /** RSS 2.0 for posts; $self is the feed's own path (E3: author and category feeds), $link the page it mirrors. */

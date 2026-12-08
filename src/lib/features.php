@@ -138,14 +138,14 @@ function feature_registry(): array
             'help' => 'Email campaigns to members and newsletter subscribers, the newsletter sign-up with double opt-in, topics and a preference centre, and the subscribe section.',
             'paths' => ['/admin/campaigns', '/account/newsletter', '/newsletter', '/admin/subscribers', '/admin/newsletter-topics'],
             'sections' => ['subscribe'],
-            'cron' => ['campaigns_due', 'newsletter_cleanup'],
+            'cron' => ['campaigns_due'], // newsletter_cleanup runs even while this is off (L7: retention)
             'emails' => ['newsletter_'],
         ],
         'comments' => [
             'label' => 'Comments and likes', 'built' => true,
             'help' => 'Likes on posts and downloads, comments on posts, and the comment reports queue. Without memberships, readers sign in with an email link to comment.',
             'paths' => ['/like', '/comments', '/admin/comments'],
-            'cron' => ['readers_cleanup'],
+            // readers_cleanup runs even while comments are off (L7: retention).
             'emails' => ['comment_', 'reader_'],
         ],
         'services' => [
@@ -159,7 +159,7 @@ function feature_registry(): array
             'help' => 'Booking and enquiry requests that the business confirms by email: the request form, the bookings inbox, confirmations with a calendar file, and the export.',
             'paths' => ['/book', '/admin/bookings', '/admin/settings/bookings'],
             'permissions' => ['bookings'],
-            'cron' => ['booking_notices', 'booking_retention'],
+            'cron' => ['booking_notices'], // booking_retention runs even while this is off (L7)
             'emails' => ['booking_'],
         ],
         'portfolio' => [

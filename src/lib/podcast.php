@@ -92,7 +92,7 @@ function episode_audio(array $ep): ?array
         }
     }
     $url = trim((string) ($ep['audio_url'] ?? ''));
-    if ($url !== '' && preg_match('#^https?://[^\s"<>]+$#i', $url)) {
+    if ($url !== '' && preg_match('#^https://[^\s"<>]+$#i', $url)) { // podcast apps need https
         return ['url' => $url, 'length' => (int) ($ep['audio_length'] ?? 0), 'type' => (string) ($ep['audio_type'] ?: 'audio/mpeg')];
     }
     return null;
@@ -141,6 +141,9 @@ function episode_validate(array $data, array $input, array &$errors, ?array $exi
 {
     $hasUpload = !empty($data['audio_media_id']);
     $hasUrl = !empty($data['audio_url']);
+    if ($hasUrl && !preg_match('#^https://[^\s"<>]+$#i', trim((string) $data['audio_url']))) {
+        $errors['audio_url'] = 'Use a secure link that starts with https:// (podcast apps refuse plain http).';
+    }
     if (!$hasUpload && !$hasUrl && in_array($data['status'] ?? 'draft', ['published', 'scheduled'], true)) {
         $errors['audio_media_id'] = 'Upload the episode’s audio or paste a link to it before publishing.';
     }
@@ -232,7 +235,7 @@ function podcast_feed_xml(array $show, array $episodes): string
             . '<pubDate>' . gmdate(DATE_RSS, strtotime((string) ($ep['publish_at'] ?: $ep['created_at']) . ' UTC')) . "</pubDate>\n"
             . '<enclosure url="' . xml_e($audio['url']) . '" length="' . max(0, $audio['length']) . '" type="' . xml_e($audio['type']) . '"/>' . "\n"
             . '<description>' . xml_e($plain) . "</description>\n"
-            . ($notes !== '' ? '<content:encoded><![CDATA[' . str_replace(']]>', ']]]]><![CDATA[>', $notes) . "]]></content:encoded>\n" : '')
+            . ($notes !== '' ? '<content:encoded>' . xml_cdata($notes) . "</content:encoded>\n" : '')
             . ($ep['duration_seconds'] !== null ? '<itunes:duration>' . (int) $ep['duration_seconds'] . "</itunes:duration>\n" : '')
             . ($ep['season'] !== null ? '<itunes:season>' . (int) $ep['season'] . "</itunes:season>\n" : '')
             . ($ep['episode_number'] !== null ? '<itunes:episode>' . (int) $ep['episode_number'] . "</itunes:episode>\n" : '')

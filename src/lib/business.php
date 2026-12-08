@@ -448,9 +448,10 @@ function booking_validate(array $in, ?DateTimeImmutable $now = null): array
     $v = [
         'kind' => ($in['kind'] ?? '') === 'enquiry' ? 'enquiry' : 'booking',
         'service' => trim((string) ($in['service'] ?? '')),
-        'name' => trim((string) ($in['name'] ?? '')),
+        // L8: one-line fields lose CR, LF and tabs here, so they can never break a mail header or a CSV row.
+        'name' => trim(preg_replace('/[\r\n\t]+/', ' ', (string) ($in['name'] ?? '')) ?? ''),
         'email' => strtolower(trim((string) ($in['email'] ?? ''))),
-        'phone' => trim((string) ($in['phone'] ?? '')),
+        'phone' => trim(preg_replace('/[\r\n\t]+/', ' ', (string) ($in['phone'] ?? '')) ?? ''),
         'message' => trim(str_replace("\r\n", "\n", (string) ($in['message'] ?? ''))),
         'consent' => ($in['consent'] ?? '') === '1',
         'send_copy' => ($in['send_copy'] ?? '') === '1',
@@ -602,7 +603,8 @@ function booking_ics(array $b): string
  * confirmed or declined. The template wraps the admin's message; a
  * confirmation carries the .ics file. Returns whether it went out now.
  */
-function booking_send(array $b, string $action, string $message, array $user, string $subject = ''): bool
+/** Send a reply, confirmation or decline. Returns 'sent', 'queued' (will be retried) or 'not_sent'. */
+function booking_send(array $b, string $action, string $message, array $user, string $subject = ''): string
 {
     $template = ['reply' => 'booking_reply', 'confirmed' => 'booking_confirmed', 'declined' => 'booking_declined'][$action] ?? throw new InvalidArgumentException('Unknown action');
     $vars = booking_mail_vars($b) + ['message' => $message, 'reply' => $message, 'sender' => (string) $user['display_name'], 'subject' => $subject !== '' ? $subject : 'Your request ' . $b['ref']];
@@ -627,7 +629,12 @@ function booking_send(array $b, string $action, string $message, array $user, st
         }
     }
     db_insert('booking_events', ['booking_id' => (int) $b['id'], 'user_id' => (int) $user['id'], 'event_type' => $action, 'subject' => mb_substr($parts['subject'], 0, 250), 'body' => $message !== '' ? $message : null]);
-    return $ok;
+    if ($ok) {
+        return 'sent';
+    }
+    // L8: say what really happens. A temporary failure waits in the queue for a retry; a refused or undeliverable address does not.
+    $last = q_one("SELECT status FROM email_queue WHERE to_email = ? AND kind = 'reply' ORDER BY id DESC LIMIT 1", [strtolower((string) $b['email'])]);
+    return isset($msg) && $last !== null && $last['status'] === 'queued' ? 'queued' : 'not_sent';
 }
 
 /** Admins who answer bookings (super admins and admins with the permission), optionally only those who want the emails. */
