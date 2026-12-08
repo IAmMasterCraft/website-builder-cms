@@ -1,0 +1,47 @@
+{
+    "name": "Dose",
+    "description": "Warm morning paper with a fibre grain and window light, translucent tinted plastic, green-black ink, Schibsted Grotesk over Instrument Sans with DM Mono pharmacy labels, moulded controls, one pharmacy green",
+    "summary": "Warm morning paper with a fibre grain and window light",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "health",
+        "medication",
+        "pharmacy",
+        "care",
+        "carer",
+        "family",
+        "reminders",
+        "schedule",
+        "app",
+        "mobile",
+        "medicine",
+        "patients",
+        "clinic",
+        "prescription",
+        "tracking",
+        "calm",
+        "trust",
+        "routine",
+        "elderly",
+        "parents"
+    ],
+    "heading_weight": 700,
+    "paper": "light",
+    "swatches": [
+        "#faf7ef",
+        "#0c1c16",
+        "#00764c",
+        "#d4f0e0"
+    ],
+    "design": {
+        "brand": "#0c1c16",
+        "accent": "#00764c",
+        "surface": "#faf7ef",
+        "heading_font": "schibsted-grotesk",
+        "body_font": "instrument-sans",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "dm-mono"
+    }
+}

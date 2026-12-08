@@ -1,0 +1,48 @@
+/* Hallmark · Dose (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #0c1c16;
+  --c-accent: #00764c;
+  --c-highlight: #00764c;
+  --c-highlight-strong: #006340;
+  --c-highlight-ink: #f8fdfa;
+  --c-ink: #0c1c16;
+  --c-ink-soft: #26342f;
+  --c-muted: #54655d;
+  --c-surface: #faf7ef;
+  --c-surface-2: #e9f8ef;
+  --c-surface-3: #d4f0e0;
+  --c-line: #cbd6c9;
+  --c-input-border: #808c82;
+  --c-field-edge: #808c82;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #dfe6d9;
+  --c-warn: #8a5a00;
+  --c-warn-soft: #ede4d2;
+  --c-danger: #b42318;
+  --c-danger-soft: #f2ded5;
+  --c-dark: #0c1c16;
+  --c-dark-2: #24322c;
+  --c-dark-accent-text: #389473;
+  --c-glow: #00764c;
+  --c-light: #faf7ef;
+  --light-rgb: 250 247 239;
+  --scrim-rgb: 7 17 13;
+  --glass-dark-solid: #1f2e27;
+  --shadow-rgb: 12 28 22;
+  --heading-weight: 700;
+  --heading-tracking: -0.03em;
+  --heading-leading: 1.02;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  --display-leading: 1.02;
+  --body-leading: 1.5;
+  --hairline: #cbd6c9;
+  --rule-bar: 2px;
+  --c-rule-strong: #0c1c16;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(0.85) contrast(0.94);
+  --shadow-2: 0 1px 2px rgb(31 51 42 / 0.08), 0 24px 48px -24px rgb(10 85 61 / 0.35);
+  --shadow-3: 0 1px 2px rgb(31 51 42 / 0.08), 0 24px 48px -24px rgb(10 85 61 / 0.35);
+}

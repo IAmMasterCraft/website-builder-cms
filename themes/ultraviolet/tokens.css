@@ -1,0 +1,48 @@
+/* Hallmark · Ultraviolet (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #131019;
+  --c-accent: #6b2ae3;
+  --c-highlight: #6b2ae3;
+  --c-highlight-strong: #5a23bf;
+  --c-highlight-ink: #f6f4fb;
+  --c-ink: #131019;
+  --c-ink-soft: #2b2636;
+  --c-muted: #5c5270;
+  --c-surface: #f0ecfa;
+  --c-surface-2: #e7e1f6;
+  --c-surface-3: #ded6ef;
+  --c-line: #cec5e1;
+  --c-input-border: #857e92;
+  --c-field-edge: #857e92;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #d6dce3;
+  --c-warn: #825500;
+  --c-warn-soft: #e4dadc;
+  --c-danger: #b42318;
+  --c-danger-soft: #e9d4df;
+  --c-dark: #131019;
+  --c-dark-2: #292630;
+  --c-dark-accent-text: #9263ea;
+  --c-glow: #6b2ae3;
+  --c-light: #f0ecfa;
+  --light-rgb: 240 236 250;
+  --scrim-rgb: 11 10 15;
+  --glass-dark-solid: #25222b;
+  --shadow-rgb: 19 16 25;
+  --heading-weight: 500;
+  --heading-tracking: -0.03em;
+  --heading-leading: 1.05;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-leading: 1.05;
+  --body-leading: 1.55;
+  --hairline: #cec5e1;
+  --rule-bar: 2px;
+  --c-rule-strong: #a295cb;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: grayscale(1) contrast(1.1);
+  --shadow-2: 0 1px 2px rgb(19 16 25 / 0.06);
+  --shadow-3: 0 1px 2px rgb(19 16 25 / 0.06);
+}

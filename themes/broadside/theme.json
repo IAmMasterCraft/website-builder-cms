@@ -1,0 +1,47 @@
+{
+    "name": "Broadside",
+    "description": "Grained buff stock, near-black ink, Six Caps and Bevan wood capitals over Archivo Narrow, ink rules at one point or five, one vermilion",
+    "summary": "Grained buff stock, near-black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "auction",
+        "sale",
+        "market",
+        "fair",
+        "event",
+        "one night",
+        "announcement",
+        "town",
+        "notice",
+        "poster",
+        "bill",
+        "lots",
+        "machinery",
+        "tools",
+        "festival",
+        "fete",
+        "hammer",
+        "date",
+        "venue",
+        "tickets"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#ece4d0",
+        "#15100e",
+        "#c12b09",
+        "#d8cdb4"
+    ],
+    "design": {
+        "brand": "#15100e",
+        "accent": "#c12b09",
+        "surface": "#ece4d0",
+        "heading_font": "six-caps",
+        "body_font": "archivo-narrow",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "archivo-narrow"
+    }
+}

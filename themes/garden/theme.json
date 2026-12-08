@@ -1,0 +1,49 @@
+{
+    "name": "Garden",
+    "description": "Warm oat paper, deep green ink, Vollkorn 600 with old-style figures over Hanken Grotesk, hairlines and soft moss or clay tints, daylight photographs in true colour, one leaf-green signal",
+    "summary": "Warm oat paper, deep green ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "farm",
+        "apiary",
+        "honey",
+        "cidery",
+        "orchard",
+        "pick your own",
+        "apples",
+        "seed",
+        "nursery",
+        "herbalist",
+        "botanical",
+        "tea",
+        "preserves",
+        "single-origin",
+        "seasonal",
+        "harvest",
+        "small-maker",
+        "csa",
+        "provenance",
+        "grown",
+        "field",
+        "homestead"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f7f1df",
+        "#072311",
+        "#1f6a19",
+        "#e3dac2"
+    ],
+    "design": {
+        "brand": "#072311",
+        "accent": "#1f6a19",
+        "surface": "#f7f1df",
+        "heading_font": "vollkorn",
+        "body_font": "hanken-grotesk",
+        "radius": "sharp",
+        "button": "pill",
+        "outlier_font": "newsreader"
+    }
+}

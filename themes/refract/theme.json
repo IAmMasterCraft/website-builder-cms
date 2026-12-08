@@ -1,0 +1,50 @@
+{
+    "name": "Refract",
+    "description": "Sunlit white plaster with real light falling across it, water caustics or prism dispersion rendered live, deep pool-blue ink, Funnel Display at a light weight over Funnel Sans, clear surfaces that cast tinted shadows, one water signal",
+    "summary": "Sunlit white plaster with real light falling across it",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "pool",
+        "lido",
+        "swim",
+        "spa",
+        "hotel",
+        "resort",
+        "water",
+        "skincare",
+        "sunscreen",
+        "eyewear",
+        "glass",
+        "optics",
+        "light",
+        "daylight",
+        "architecture",
+        "interiors",
+        "studio",
+        "wellness",
+        "bathhouse",
+        "summer",
+        "clean",
+        "calm",
+        "product launch",
+        "hardware"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#faf9f5",
+        "#0e1f2c",
+        "#006c95",
+        "#ebeae4"
+    ],
+    "design": {
+        "brand": "#0e1f2c",
+        "accent": "#006c95",
+        "surface": "#faf9f5",
+        "heading_font": "funnel-display",
+        "body_font": "funnel-sans",
+        "radius": "round",
+        "button": "pill"
+    }
+}

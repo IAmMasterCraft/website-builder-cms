@@ -1,0 +1,50 @@
+/* Hallmark · Sport (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #000a29;
+  --c-accent: #000a29;
+  --c-highlight: #c8e928;
+  --c-highlight-strong: #a8c422;
+  --c-highlight-ink: #000a29;
+  --c-ink: #000a29;
+  --c-ink-soft: #071a36;
+  --c-muted: #5b646f;
+  --c-surface: #f6f9fc;
+  --c-surface-2: #ebeff2;
+  --c-surface-3: #dfe3e7;
+  --c-line: #b4b8bc;
+  --c-input-border: #757b89;
+  --c-field-edge: #757b89;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #dbe7e5;
+  --c-warn: #8a5a00;
+  --c-warn-soft: #e9e6de;
+  --c-danger: #b42318;
+  --c-danger-soft: #eedfe1;
+  --c-dark: #000a29;
+  --c-dark-2: #19223e;
+  --c-dark-accent-text: #767b8b;
+  --c-glow: #000a29;
+  --c-light: #f6f9fc;
+  --light-rgb: 246 249 252;
+  --scrim-rgb: 0 6 25;
+  --glass-dark-solid: #141d3a;
+  --shadow-rgb: 0 10 41;
+  --heading-weight: 800;
+  --heading-tracking: -0.015em;
+  --heading-leading: 1.02;
+  --display-weight: 800;
+  --display-tracking: -0.015em;
+  --display-leading: 1.02;
+  --body-leading: 1.6;
+  --hairline: #b4b8bc;
+  --rule-bar: 2px;
+  --c-rule-strong: #273e5c;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: grayscale(1) contrast(1.2);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: 0 12px 32px -16px rgb(var(--shadow-rgb) / 0.3);
+}

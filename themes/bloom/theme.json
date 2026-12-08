@@ -1,0 +1,51 @@
+{
+    "name": "Bloom",
+    "description": "Warm off-white paper with grain and a generated working grid, two quiet terracotta blooms, warm umber ink, Figtree with one roman Young Serif figure, rubber and cased parts lit from above, part tones on rounded clips",
+    "summary": "Warm off-white paper with grain and a generated working grid",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "generative",
+        "ai creative",
+        "music",
+        "song",
+        "video",
+        "image",
+        "voice",
+        "art",
+        "make",
+        "create",
+        "compose",
+        "render",
+        "imagine",
+        "prompt",
+        "creative studio",
+        "playground",
+        "expressive",
+        "warm",
+        "daylight",
+        "consumer creative",
+        "portrait",
+        "headshot",
+        "selfie",
+        "retouch"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f9f4ee",
+        "#221510",
+        "#af4529",
+        "#ebe1d8"
+    ],
+    "design": {
+        "brand": "#221510",
+        "accent": "#af4529",
+        "surface": "#f9f4ee",
+        "heading_font": "figtree",
+        "body_font": "figtree",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "young-serif"
+    }
+}

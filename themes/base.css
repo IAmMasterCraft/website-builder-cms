@@ -9,9 +9,9 @@
   --step-1: clamp(1.17rem, 1.1rem + 0.35vw, 1.4rem);
   --step-2: clamp(1.4rem, 1.27rem + 0.65vw, 1.85rem);
   --step-3: clamp(1.72rem, 1.48rem + 1.2vw, 2.55rem);
-  --step-4: clamp(2.05rem, 1.65rem + 2vw, 3.45rem);
-  --step-5: clamp(2.4rem, 1.75rem + 3.25vw, 4.4rem);
-  --step-6: clamp(2.75rem, 1.8rem + 4.75vw, 5.25rem);
+  --step-4: calc(clamp(2.05rem, 1.65rem + 2vw, 3.45rem) * var(--display-scale, 1));
+  --step-5: calc(clamp(2.4rem, 1.75rem + 3.25vw, 4.4rem) * var(--display-scale, 1));
+  --step-6: calc(clamp(2.75rem, 1.8rem + 4.75vw, 5.25rem) * var(--display-scale, 1));
   --heading-weight: 650;
   --heading-tracking: -0.025em;
   --heading-leading: 1.08;

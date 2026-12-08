@@ -1,0 +1,46 @@
+{
+    "name": "Ribbon",
+    "description": "Warm off-white or blue-black night, Instrument Sans at a quiet weight over Figtree, machined parts lit from above, the hour drawn as light on a generated canvas, one signal",
+    "summary": "Warm off-white or blue-black night",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "sleep",
+        "sound",
+        "soundscape",
+        "audio",
+        "night",
+        "rest",
+        "calm",
+        "wellness",
+        "meditation",
+        "white noise",
+        "ambient",
+        "listen",
+        "headphones",
+        "wind down",
+        "bedtime",
+        "quiet",
+        "breathing",
+        "app",
+        "subscription"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#fcf9f3",
+        "#13110f",
+        "#035f5c",
+        "#eae5db"
+    ],
+    "design": {
+        "brand": "#13110f",
+        "accent": "#035f5c",
+        "surface": "#fcf9f3",
+        "heading_font": "instrument-sans",
+        "body_font": "figtree",
+        "radius": "round",
+        "button": "pill",
+        "outlier_font": "jetbrains-mono"
+    }
+}

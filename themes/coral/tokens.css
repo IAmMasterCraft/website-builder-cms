@@ -1,0 +1,48 @@
+/* Hallmark · Coral (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #1d1614;
+  --c-accent: #bb3d31;
+  --c-highlight: #ef8b7b;
+  --c-highlight-strong: #c97567;
+  --c-highlight-ink: #1d1614;
+  --c-ink: #1d1614;
+  --c-ink-soft: #312926;
+  --c-muted: #615955;
+  --c-surface: #f8f4f1;
+  --c-surface-2: #f1ece8;
+  --c-surface-3: #e8e1dd;
+  --c-line: #d9d3cf;
+  --c-input-border: #85807d;
+  --c-field-edge: #85807d;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #dde3db;
+  --c-warn: #8a5a00;
+  --c-warn-soft: #ebe2d4;
+  --c-danger: #b42318;
+  --c-danger-soft: #f0dbd7;
+  --c-dark: #1d1614;
+  --c-dark-2: #332c2a;
+  --c-dark-accent-text: #ca685e;
+  --c-glow: #bb3d31;
+  --c-light: #f8f4f1;
+  --light-rgb: 248 244 241;
+  --scrim-rgb: 17 13 12;
+  --glass-dark-solid: #2f2826;
+  --shadow-rgb: 29 22 20;
+  --heading-weight: 600;
+  --heading-tracking: -0.03em;
+  --heading-leading: 1.02;
+  --display-weight: 600;
+  --display-tracking: -0.03em;
+  --display-leading: 1.02;
+  --body-leading: 1.6;
+  --hairline: #d9d3cf;
+  --rule-bar: 2px;
+  --c-rule-strong: #c7bfba;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(0.65) contrast(0.97) sepia(0.08);
+  --shadow-2: 0 1px 2px rgb(26 20 19 / 0.05);
+  --shadow-3: 0 1px 2px rgb(26 20 19 / 0.05);
+}

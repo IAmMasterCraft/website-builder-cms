@@ -1,0 +1,54 @@
+/* Hallmark · Terminal (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #e1f1de;
+  --c-accent: #7ef473;
+  --c-highlight: #7ef473;
+  --c-highlight-strong: #93f689;
+  --c-highlight-ink: #040b05;
+  --c-ink: #e1f1de;
+  --c-ink-soft: #b2cdaf;
+  --c-muted: #769676;
+  --c-surface: #040805;
+  --c-surface-2: #080f0a;
+  --c-surface-3: #101a12;
+  --c-line: #1d2a1f;
+  --c-input-border: #627062;
+  --c-field-edge: #627062;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #6fd19a;
+  --c-success-soft: #172c20;
+  --c-warn: #f0c060;
+  --c-warn-soft: #2e2915;
+  --c-danger: #ff8a7a;
+  --c-danger-soft: #311f1a;
+  --c-dark: #030604;
+  --c-dark-2: #191e1a;
+  --c-dark-accent-text: #7ef473;
+  --c-glow: #7ef473;
+  --c-light: #e1f1de;
+  --light-rgb: 225 241 222;
+  --scrim-rgb: 2 3 2;
+  --glass-dark-solid: #151915;
+  --glass-light: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  --glass-light-solid: #080f0a;
+  --glass-light-line: rgb(var(--light-rgb) / 0.16);
+  --shadow-rgb: 1 2 2;
+  --heading-weight: 500;
+  --heading-tracking: -0.02em;
+  --heading-leading: 1.12;
+  --display-weight: 500;
+  --display-tracking: -0.02em;
+  --display-leading: 1.12;
+  --body-leading: 1.6;
+  --hairline: #1d2a1f;
+  --rule-bar: 2px;
+  --c-rule-strong: #334934;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: grayscale(1) contrast(1.2);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: 0 12px 32px -16px rgb(var(--shadow-rgb) / 0.3);
+  color-scheme: dark;
+}

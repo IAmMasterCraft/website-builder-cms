@@ -1,0 +1,45 @@
+{
+    "name": "Squeeze",
+    "description": "Forest-green paper with real chroma, warm white ink, Gabarito 800 heads and figures over Manrope, soft rounded tiles a step lighter or deeper, fruit photographed bright and close, juicy peach controls",
+    "summary": "Forest-green paper with real chroma",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "fruit",
+        "food box",
+        "grocer",
+        "market",
+        "delivery",
+        "weekly",
+        "seasonal",
+        "farm shop",
+        "subscription",
+        "produce",
+        "veg box",
+        "cheerful",
+        "family",
+        "treats",
+        "stall",
+        "orchard",
+        "local",
+        "fresh"
+    ],
+    "heading_weight": 800,
+    "paper": "dark",
+    "swatches": [
+        "#075930",
+        "#fdfcf8",
+        "#ffb47f",
+        "#004425"
+    ],
+    "design": {
+        "brand": "#fdfcf8",
+        "accent": "#ffb47f",
+        "surface": "#075930",
+        "heading_font": "gabarito",
+        "body_font": "manrope",
+        "radius": "round",
+        "button": "pill",
+        "outlier_font": "gabarito"
+    }
+}

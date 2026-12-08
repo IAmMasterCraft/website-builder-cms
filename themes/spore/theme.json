@@ -1,0 +1,46 @@
+{
+    "name": "Spore",
+    "description": "Coffee-ground black with a warm grain, parchment ink, Young Serif over Instrument Sans, soft pills and grained wells, photographs lit by lamps and candles, one oyster pink",
+    "summary": "Coffee-ground black with a warm grain",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "grower",
+        "mushroom",
+        "fungi",
+        "farm",
+        "food",
+        "producer",
+        "fermentation",
+        "wine",
+        "natural wine",
+        "wine bar",
+        "bottle shop",
+        "cellar",
+        "preserves",
+        "dark",
+        "culture",
+        "night market",
+        "harvest",
+        "subscription",
+        "small batch"
+    ],
+    "heading_weight": 400,
+    "paper": "dark",
+    "swatches": [
+        "#0f0a06",
+        "#efe7d8",
+        "#e89f92",
+        "#271d17"
+    ],
+    "design": {
+        "brand": "#f7f3ec",
+        "accent": "#e89f92",
+        "surface": "#0f0a06",
+        "heading_font": "young-serif",
+        "body_font": "instrument-sans",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "instrument-sans"
+    }
+}

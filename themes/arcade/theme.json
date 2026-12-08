@@ -1,0 +1,45 @@
+{
+    "name": "Arcade",
+    "description": "Aubergine CRT ground, lilac-white ink, Bungee capitals split in RGB over Chivo, Silkscreen figures, hard offset shadows, ember and acid signals",
+    "summary": "Aubergine CRT ground, lilac-white ink",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "game",
+        "indie",
+        "game studio",
+        "launch party",
+        "demo night",
+        "hackathon",
+        "festival",
+        "meetup",
+        "retro",
+        "pixel",
+        "arcade",
+        "nostalgia",
+        "synth",
+        "lo-fi",
+        "toy",
+        "zine",
+        "club night",
+        "loud"
+    ],
+    "heading_weight": 400,
+    "paper": "dark",
+    "swatches": [
+        "#0f0415",
+        "#f2ecf5",
+        "#f55600",
+        "#24162c"
+    ],
+    "design": {
+        "brand": "#f2ecf5",
+        "accent": "#f55600",
+        "surface": "#0f0415",
+        "heading_font": "bungee",
+        "body_font": "chivo",
+        "radius": "sharp",
+        "button": "square",
+        "outlier_font": "silkscreen"
+    }
+}

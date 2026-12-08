@@ -1,0 +1,46 @@
+{
+    "name": "Editorial",
+    "description": "Warm white uncoated stock, printed black ink with a cool tilt, Bricolage Grotesque condensed at 800 over Source Serif 4, square corners, a heavy ink rule over 1px hairlines, one printer's green",
+    "summary": "Warm white uncoated stock, printed black ink with a cool tilt",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "magazine",
+        "editorial",
+        "feature",
+        "culture",
+        "fashion",
+        "design annual",
+        "interview",
+        "longform",
+        "publication",
+        "issue",
+        "contemporary",
+        "art direction",
+        "profile",
+        "lookbook",
+        "brand story",
+        "journal",
+        "considered",
+        "travel",
+        "city guide",
+        "guide"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#f7f5f0",
+        "#0c0d12",
+        "#007439",
+        "#e5e1d9"
+    ],
+    "design": {
+        "brand": "#0c0d12",
+        "accent": "#007439",
+        "surface": "#f7f5f0",
+        "heading_font": "bricolage-grotesque",
+        "body_font": "source-serif-4",
+        "radius": "none",
+        "button": "square"
+    }
+}

@@ -1,0 +1,48 @@
+{
+    "name": "Dusk",
+    "description": "A real landscape at the turn of the light behind the hero, slate below it, the product in smoked glass with a lit top edge, Wix Madefor Display at a quiet weight over Wix Madefor Text, bone wells for light surfaces, one periwinkle signal and one apricot",
+    "summary": "A real landscape at the turn of the light behind the hero",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "treasury",
+        "banking",
+        "fintech",
+        "payments",
+        "reconciliation",
+        "ledger",
+        "accounting",
+        "close",
+        "month end",
+        "audit",
+        "balance",
+        "cash management",
+        "payouts",
+        "settlement",
+        "compliance",
+        "controller",
+        "bookkeeping",
+        "finance team",
+        "invoicing",
+        "payroll",
+        "overnight",
+        "automation"
+    ],
+    "heading_weight": 500,
+    "paper": "dark",
+    "swatches": [
+        "#0e1017",
+        "#f4f1ed",
+        "#a0b0f4",
+        "#1e212a"
+    ],
+    "design": {
+        "brand": "#f4f1ed",
+        "accent": "#a0b0f4",
+        "surface": "#0e1017",
+        "heading_font": "wix-madefor-display",
+        "body_font": "wix-madefor-text",
+        "radius": "rounded",
+        "button": "pill"
+    }
+}

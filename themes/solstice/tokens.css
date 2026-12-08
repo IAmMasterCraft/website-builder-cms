@@ -1,0 +1,50 @@
+/* Hallmark · Solstice (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #3a1e0e;
+  --c-accent: #c9212e;
+  --c-highlight: #c9212e;
+  --c-highlight-strong: #a91c27;
+  --c-highlight-ink: #fbf4e6;
+  --c-ink: #3a1e0e;
+  --c-ink-soft: #523525;
+  --c-muted: #78553c;
+  --c-surface: #f6e9d5;
+  --c-surface-2: #fbf4e6;
+  --c-surface-3: #ecd8b6;
+  --c-line: #e0c69f;
+  --c-input-border: #937b60;
+  --c-field-edge: #937b60;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #dbd9c2;
+  --c-warn: #825500;
+  --c-warn-soft: #e9d8bb;
+  --c-danger: #b42318;
+  --c-danger-soft: #eed1be;
+  --c-dark: #3a1e0e;
+  --c-dark-2: #4d3222;
+  --c-dark-accent-text: #dc6f78;
+  --c-glow: #c9212e;
+  --c-light: #f6e9d5;
+  --light-rgb: 246 233 213;
+  --scrim-rgb: 35 18 8;
+  --glass-dark-solid: #492e1e;
+  --shadow-rgb: 58 30 14;
+  --heading-weight: 400;
+  --heading-tracking: -0.005em;
+  --heading-leading: 1.0;
+  --display-weight: 400;
+  --display-tracking: -0.005em;
+  --display-leading: 1.0;
+  --body-leading: 1.55;
+  --hairline: #e0c69f;
+  --rule-bar: 2px;
+  --c-rule-strong: #3a1e0e;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: sepia(0.28) saturate(0.94) brightness(0.96);
+  --shadow-2: 10px 10px 0 #ecd8b6;
+  --shadow-3: 10px 10px 0 #ecd8b6;
+  --shadow-1: none;
+  --shadow-4: 10px 10px 0 #ecd8b6;
+}

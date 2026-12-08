@@ -1,0 +1,46 @@
+{
+    "name": "Halftone",
+    "description": "Butter-cream stock, brown-black ink, Ultra over Chivo, three-pixel ink rules and square wells, one vermilion printed solid and through a dot screen, photographs in full colour",
+    "summary": "Butter-cream stock, brown-black ink",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "drinks",
+        "soda",
+        "food brand",
+        "print shop",
+        "zine",
+        "magazine",
+        "record label",
+        "packaging",
+        "campaign",
+        "label",
+        "bottle",
+        "can",
+        "screen print",
+        "bold",
+        "one colour",
+        "retail",
+        "craft",
+        "loud",
+        "fruit",
+        "snack"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f9f3db",
+        "#2d160f",
+        "#cb2900",
+        "#e5d5ab"
+    ],
+    "design": {
+        "brand": "#2d160f",
+        "accent": "#cb2900",
+        "surface": "#f9f3db",
+        "heading_font": "ultra",
+        "body_font": "chivo",
+        "radius": "none",
+        "button": "pill"
+    }
+}

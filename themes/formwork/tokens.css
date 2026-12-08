@@ -1,0 +1,50 @@
+/* Hallmark · Formwork (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #111114;
+  --c-accent: #111114;
+  --c-highlight: #f65311;
+  --c-highlight-strong: #f7682e;
+  --c-highlight-ink: #111114;
+  --c-ink: #111114;
+  --c-ink-soft: #2a2926;
+  --c-muted: #34312d;
+  --c-surface: #adaaa5;
+  --c-surface-2: #9e9b95;
+  --c-surface-3: #8f8c85;
+  --c-line: #8f8c85;
+  --c-input-border: #4d4c48;
+  --c-field-edge: #4d4c48;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #0f3f24;
+  --c-success-soft: #9ba298;
+  --c-warn: #4b3100;
+  --c-warn-soft: #a9a091;
+  --c-danger: #67150f;
+  --c-danger-soft: #ae9a94;
+  --c-dark: #111114;
+  --c-dark-2: #272729;
+  --c-dark-accent-text: #7f7f80;
+  --c-glow: #111114;
+  --c-light: #ebeae9;
+  --light-rgb: 235 234 233;
+  --scrim-rgb: 10 10 12;
+  --glass-dark-solid: #222225;
+  --shadow-rgb: 17 17 20;
+  --heading-weight: 700;
+  --heading-tracking: -0.005em;
+  --heading-leading: 1.0;
+  --display-weight: 700;
+  --display-tracking: -0.005em;
+  --display-leading: 1.0;
+  --body-leading: 1.5;
+  --hairline: #8f8c85;
+  --rule-bar: 3px;
+  --c-rule-strong: #111114;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(0) contrast(1.35) brightness(1.08);
+  --shadow-2: 6px 6px 0 #111114;
+  --shadow-3: 6px 6px 0 #111114;
+  --shadow-1: none;
+  --shadow-4: 6px 6px 0 #111114;
+}

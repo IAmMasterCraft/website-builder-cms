@@ -1,0 +1,48 @@
+{
+    "name": "Blueprint",
+    "description": "Prussian-blue sheet, white line ink, Chakra Petch capitals over IBM Plex Sans with mono measurements, square double keylines and dimension strings, photographs printed as cyanotypes, the white line as the only signal",
+    "summary": "Prussian-blue sheet, white line ink",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "architecture",
+        "architect",
+        "engineering",
+        "construction",
+        "structural",
+        "interiors",
+        "planning",
+        "surveying",
+        "cad",
+        "drafting",
+        "fabrication",
+        "prefab",
+        "developer",
+        "technical",
+        "spec",
+        "permit",
+        "renovation",
+        "build",
+        "drawings",
+        "architecture studio",
+        "timber"
+    ],
+    "heading_weight": 600,
+    "paper": "dark",
+    "swatches": [
+        "#0d3970",
+        "#eef6fd",
+        "#eef6fd",
+        "#012352"
+    ],
+    "design": {
+        "brand": "#eef6fd",
+        "accent": "#eef6fd",
+        "surface": "#0d3970",
+        "heading_font": "chakra-petch",
+        "body_font": "ibm-plex-sans",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "ibm-plex-mono"
+    }
+}

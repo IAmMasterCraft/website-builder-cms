@@ -1,0 +1,47 @@
+{
+    "name": "Solstice",
+    "description": "Cream paper, warm brown ink, Yeseva One over Archivo and Archivo Narrow, gold hairlines and hard paper shadows, photographs in low warm light, one vermilion signal",
+    "summary": "Cream paper, warm brown ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "farm",
+        "orchard",
+        "cider",
+        "perry",
+        "winery",
+        "harvest",
+        "seasonal",
+        "food",
+        "almanac",
+        "produce",
+        "vineyard",
+        "calendar",
+        "market",
+        "craft drink",
+        "label",
+        "bottle",
+        "rural",
+        "slow",
+        "sun",
+        "midsummer"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f6e9d5",
+        "#3a1e0e",
+        "#c9212e",
+        "#ecd8b6"
+    ],
+    "design": {
+        "brand": "#3a1e0e",
+        "accent": "#c9212e",
+        "surface": "#f6e9d5",
+        "heading_font": "yeseva-one",
+        "body_font": "archivo",
+        "radius": "none",
+        "button": "pill",
+        "outlier_font": "archivo-narrow"
+    }
+}

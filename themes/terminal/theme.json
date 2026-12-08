@@ -1,0 +1,45 @@
+{
+    "name": "Terminal",
+    "description": "A near-black ground with a green cast in three lightness steps, pale phosphor ink and one bright phosphor signal with a dim wash of itself, every glyph Martian Mono with heads wide and text narrow, and pictures printed in the page's own glyphs: a photograph rendered as a grid of characters taken from the product's own text, dim cells small, bright cells full, stirred by the cursor",
+    "summary": "A near-black ground with a green cast in three lightness steps",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "cli",
+        "terminal",
+        "shell",
+        "command-line",
+        "tui",
+        "self-hosted",
+        "open-source",
+        "binary",
+        "ssh",
+        "sysadmin",
+        "devops",
+        "homelab",
+        "install script",
+        "package manager",
+        "repl",
+        "dotfiles",
+        "developer tool",
+        "phosphor"
+    ],
+    "heading_weight": 500,
+    "paper": "dark",
+    "swatches": [
+        "#040805",
+        "#e1f1de",
+        "#7ef473",
+        "#101a12"
+    ],
+    "design": {
+        "brand": "#e1f1de",
+        "accent": "#7ef473",
+        "surface": "#040805",
+        "heading_font": "martian-mono",
+        "body_font": "martian-mono",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "martian-mono"
+    }
+}

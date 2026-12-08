@@ -1,0 +1,49 @@
+{
+    "name": "Midnight",
+    "description": "Midnight-blue ground to every edge, cool white ink, Mona Sans expanded at 300 over its normal width, square-cut surfaces in lightness steps, photographs as moonlight, one azure signal",
+    "summary": "Midnight-blue ground to every edge",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "render",
+        "3d",
+        "animation",
+        "vfx",
+        "film",
+        "video",
+        "frames",
+        "pipeline",
+        "generative",
+        "ai tool",
+        "model playground",
+        "dark mode",
+        "nocturnal",
+        "late-night",
+        "after-hours",
+        "overnight",
+        "moody",
+        "cinematic",
+        "cerebral",
+        "calm",
+        "technical",
+        "midnight"
+    ],
+    "heading_weight": 300,
+    "paper": "dark",
+    "swatches": [
+        "#02071d",
+        "#e7f0f9",
+        "#6bcbf7",
+        "#0f1c37"
+    ],
+    "design": {
+        "brand": "#e7f0f9",
+        "accent": "#6bcbf7",
+        "surface": "#02071d",
+        "heading_font": "mona-sans",
+        "body_font": "mona-sans",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "mona-sans"
+    }
+}

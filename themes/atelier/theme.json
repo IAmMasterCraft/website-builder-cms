@@ -1,0 +1,51 @@
+{
+    "name": "Atelier",
+    "description": "Limewash paper under a slow luminous air, deep umber ink, Newsreader light over Hanken Grotesk, cotton card stock with fibre and pressed type, hairlines, matted prints in warm daylight, one cool slate signal",
+    "summary": "Limewash paper under a slow luminous air",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "fashion",
+        "atelier",
+        "couture",
+        "fragrance",
+        "gallery",
+        "exhibition",
+        "museum",
+        "ceramics",
+        "furniture",
+        "homeware",
+        "architecture",
+        "design studio",
+        "lookbook",
+        "collection",
+        "craft",
+        "small-batch",
+        "made by hand",
+        "brand story",
+        "luxury",
+        "object",
+        "hotel",
+        "boutique hotel",
+        "hospitality",
+        "stay"
+    ],
+    "heading_weight": 300,
+    "paper": "light",
+    "swatches": [
+        "#f1ece6",
+        "#1c110a",
+        "#264d71",
+        "#ded6cd"
+    ],
+    "design": {
+        "brand": "#1c110a",
+        "accent": "#264d71",
+        "surface": "#f1ece6",
+        "heading_font": "newsreader",
+        "body_font": "hanken-grotesk",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "hanken-grotesk"
+    }
+}

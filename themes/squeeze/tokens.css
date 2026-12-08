@@ -1,0 +1,52 @@
+/* Hallmark · Squeeze (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #fdfcf8;
+  --c-accent: #ffb47f;
+  --c-highlight: #ffb47f;
+  --c-highlight-strong: #f68953;
+  --c-highlight-ink: #4a2010;
+  --c-ink: #fdfcf8;
+  --c-ink-soft: #e9eddf;
+  --c-muted: #d1e4d4;
+  --c-surface: #075930;
+  --c-surface-2: #1b6b3e;
+  --c-surface-3: #004425;
+  --c-line: #3c8256;
+  --c-input-border: #96bba2;
+  --c-field-edge: #96bba2;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #b7e8cb;
+  --c-success-soft: #1a6f43;
+  --c-warn: #f7d798;
+  --c-warn-soft: #316c39;
+  --c-danger: #ffc0b8;
+  --c-danger-soft: #34623d;
+  --c-dark: #053e22;
+  --c-dark-2: #1e5137;
+  --c-dark-accent-text: #ffb47f;
+  --c-glow: #ffb47f;
+  --c-light: #fdfcf8;
+  --light-rgb: 253 252 248;
+  --scrim-rgb: 3 36 19;
+  --glass-dark-solid: #194d33;
+  --glass-light: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  --glass-light-solid: #1b6b3e;
+  --glass-light-line: rgb(var(--light-rgb) / 0.16);
+  --shadow-rgb: 2 27 14;
+  --heading-weight: 800;
+  --heading-tracking: -0.025em;
+  --heading-leading: 1.0;
+  --display-weight: 800;
+  --display-tracking: -0.025em;
+  --display-leading: 1.0;
+  --body-leading: 1.55;
+  --hairline: #3c8256;
+  --rule-bar: 2px;
+  --c-rule-strong: #fdfcf8;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(1.06) contrast(1.04);
+  --shadow-2: 0 14px 32px -16px rgb(0 33 18 / 0.5);
+  --shadow-3: 0 14px 32px -16px rgb(0 33 18 / 0.5);
+  color-scheme: dark;
+}

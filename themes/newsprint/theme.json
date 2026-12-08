@@ -1,0 +1,45 @@
+{
+    "name": "Newsprint",
+    "description": "Pale newsprint stock, warm black ink, Zilla Slab heads over a Spectral body with Libre Franklin agate for listed figures, justified columns under hairline column rules, a double rule, one dried-brick signal",
+    "summary": "Pale newsprint stock, warm black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "newspaper",
+        "broadsheet",
+        "journalism",
+        "publication",
+        "magazine",
+        "newsletter",
+        "local news",
+        "op-ed",
+        "opinion",
+        "essay",
+        "longform",
+        "column",
+        "reportage",
+        "press",
+        "gazette",
+        "review",
+        "dispatch",
+        "literary"
+    ],
+    "heading_weight": 700,
+    "paper": "light",
+    "swatches": [
+        "#eeebe3",
+        "#130e0a",
+        "#8c2f1f",
+        "#d9d4c8"
+    ],
+    "design": {
+        "brand": "#130e0a",
+        "accent": "#8c2f1f",
+        "surface": "#eeebe3",
+        "heading_font": "zilla-slab",
+        "body_font": "spectral",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "libre-franklin"
+    }
+}

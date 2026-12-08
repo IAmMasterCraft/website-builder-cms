@@ -1,0 +1,45 @@
+{
+    "name": "Rim",
+    "description": "Warm black paper, warm off-white ink, Hanken Grotesk 500 with Geist Mono for every measurement, square hairline surfaces, the earth photographed straight down, an orange signal and a sky-blue second",
+    "summary": "Warm black paper, warm off-white ink",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "space",
+        "satellite",
+        "earth observation",
+        "orbit",
+        "imagery",
+        "ground station",
+        "telemetry",
+        "hardware",
+        "schedule",
+        "utc",
+        "infrastructure",
+        "mission",
+        "sensor",
+        "monitoring",
+        "instrument",
+        "night",
+        "dark",
+        "measured"
+    ],
+    "heading_weight": 500,
+    "paper": "dark",
+    "swatches": [
+        "#030201",
+        "#efebe4",
+        "#f97c3d",
+        "#010100"
+    ],
+    "design": {
+        "brand": "#efebe4",
+        "accent": "#f97c3d",
+        "surface": "#030201",
+        "heading_font": "hanken-grotesk",
+        "body_font": "hanken-grotesk",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "geist-mono"
+    }
+}

@@ -1,0 +1,52 @@
+{
+    "name": "Wayfind",
+    "description": "Cool grey paper, blue-black ink, Chivo Mono throughout, square 2px ink borders, ink plates, cobalt for what is live, amber for figures on ink",
+    "summary": "Cool grey paper, blue-black ink",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "transit",
+        "metro",
+        "rail",
+        "station",
+        "wayfinding",
+        "departures",
+        "timetable",
+        "live",
+        "map",
+        "commute",
+        "city",
+        "platform",
+        "signage",
+        "logistics",
+        "status",
+        "operations",
+        "schedule",
+        "mobility",
+        "travel",
+        "trip",
+        "journey",
+        "itinerary",
+        "booking",
+        "flights",
+        "airport"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#edf0f4",
+        "#0a0d13",
+        "#2055e1",
+        "#fcfeff"
+    ],
+    "design": {
+        "brand": "#0a0d13",
+        "accent": "#2055e1",
+        "surface": "#edf0f4",
+        "heading_font": "chivo-mono",
+        "body_font": "chivo-mono",
+        "radius": "none",
+        "button": "pill",
+        "outlier_font": "chivo-mono"
+    }
+}

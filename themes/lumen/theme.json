@@ -1,0 +1,46 @@
+{
+    "name": "Lumen",
+    "description": "Violet-black ground, near-white ink, lowercase Instrument Serif heads a step large over Geist and Geist Mono, hairline wells, a faint blueprint grid, one molten brass signal and one rose verb",
+    "summary": "Violet-black ground, near-white ink",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "inference",
+        "model",
+        "llm",
+        "ai tool",
+        "agent",
+        "voice",
+        "synthesis",
+        "api",
+        "gpu",
+        "serverless",
+        "runtime",
+        "tokens",
+        "latency",
+        "open models",
+        "developer",
+        "research lab",
+        "ml platform",
+        "dev tools",
+        "premium"
+    ],
+    "heading_weight": 400,
+    "paper": "dark",
+    "swatches": [
+        "#060510",
+        "#f3f0f8",
+        "#ffa752",
+        "#161324"
+    ],
+    "design": {
+        "brand": "#f3f0f8",
+        "accent": "#ffa752",
+        "surface": "#060510",
+        "heading_font": "instrument-serif",
+        "body_font": "geist",
+        "radius": "soft",
+        "button": "pill",
+        "outlier_font": "geist-mono"
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "name": "Piste",
+    "description": "Snow-white paper, cold near-black ink, Barlow Condensed 800 caps over Barlow, square edges on 2px ink rules, one cobalt for signal and field",
+    "summary": "Snow-white paper, cold near-black ink",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "ski",
+        "mountain",
+        "resort",
+        "snow",
+        "winter",
+        "outdoor",
+        "sport",
+        "trail",
+        "lift",
+        "race",
+        "alpine",
+        "tickets",
+        "season pass",
+        "conditions",
+        "weather",
+        "club",
+        "active",
+        "bold"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#f8fafe",
+        "#0a0d12",
+        "#1f50f5",
+        "#dde1e8"
+    ],
+    "design": {
+        "brand": "#0a0d12",
+        "accent": "#1f50f5",
+        "surface": "#f8fafe",
+        "heading_font": "barlow-condensed",
+        "body_font": "barlow",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "barlow-condensed"
+    }
+}

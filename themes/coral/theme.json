@@ -1,0 +1,46 @@
+{
+    "name": "Coral",
+    "description": "Warm grey paper and a felt desk, cotton stationery lit from the left, Albert Sans throughout with Geist Mono figures, letterpress card controls, coral pressed into the stock for the one settled state",
+    "summary": "Warm grey paper and a felt desk",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "saas",
+        "platform",
+        "billing",
+        "payments",
+        "invoicing",
+        "dashboard",
+        "b2b",
+        "startup",
+        "product",
+        "pricing",
+        "analytics",
+        "fintech",
+        "workflow",
+        "team",
+        "onboarding",
+        "trust",
+        "warm",
+        "human",
+        "calm"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f8f4f1",
+        "#1d1614",
+        "#ef8b7b",
+        "#e8e1dd"
+    ],
+    "design": {
+        "brand": "#1d1614",
+        "accent": "#bb3d31",
+        "surface": "#f8f4f1",
+        "heading_font": "albert-sans",
+        "body_font": "albert-sans",
+        "radius": "soft",
+        "button": "pill",
+        "outlier_font": "geist-mono"
+    }
+}

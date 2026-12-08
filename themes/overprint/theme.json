@@ -1,0 +1,47 @@
+{
+    "name": "Overprint",
+    "description": "Grey newsprint stock, near-black ink, wide heavy Anybody capitals over Archivo, flat square fills, a teal pass and an orange pass that print moss where they cross, photographs pulled through one pass",
+    "summary": "Grey newsprint stock, near-black ink",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "venue",
+        "gigs",
+        "live music",
+        "festival",
+        "music",
+        "label",
+        "print studio",
+        "bar",
+        "club",
+        "poster",
+        "tickets",
+        "events",
+        "nightlife",
+        "two-colour",
+        "screenprint",
+        "punk",
+        "zine",
+        "loud",
+        "listings",
+        "door"
+    ],
+    "heading_weight": 900,
+    "paper": "light",
+    "swatches": [
+        "#e6e3d9",
+        "#120f0c",
+        "#00a1b7",
+        "#cdc7b8"
+    ],
+    "design": {
+        "brand": "#120f0c",
+        "accent": "#007080",
+        "surface": "#e6e3d9",
+        "heading_font": "anybody",
+        "body_font": "archivo",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "archivo-narrow"
+    }
+}

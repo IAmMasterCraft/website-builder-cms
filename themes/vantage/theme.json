@@ -1,0 +1,48 @@
+{
+    "name": "Vantage",
+    "description": "Blue-black ground, a live point cloud of the real thing as the hero's light, a sweep that lights it, pale steel ink, Geologica with sharpened corners at a light weight, hairline frames with corner ticks, one lime signal for what was found",
+    "summary": "Blue-black ground, a live point cloud of the real thing as the hero's light",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "lidar",
+        "scan",
+        "survey",
+        "mapping",
+        "3d",
+        "spatial",
+        "point cloud",
+        "robotics",
+        "autonomy",
+        "drone",
+        "construction",
+        "digital twin",
+        "geospatial",
+        "measurement",
+        "sensor",
+        "inspection",
+        "engineering",
+        "heritage",
+        "digitisation",
+        "infrastructure",
+        "reality capture",
+        "terrain"
+    ],
+    "heading_weight": 300,
+    "paper": "dark",
+    "swatches": [
+        "#04090c",
+        "#ebeff2",
+        "#bcf053",
+        "#111a1f"
+    ],
+    "design": {
+        "brand": "#ebeff2",
+        "accent": "#bcf053",
+        "surface": "#04090c",
+        "heading_font": "geologica",
+        "body_font": "geologica",
+        "radius": "sharp",
+        "button": "pill"
+    }
+}

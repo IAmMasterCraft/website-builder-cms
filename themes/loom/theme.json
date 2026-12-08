@@ -1,0 +1,46 @@
+{
+    "name": "Loom",
+    "description": "Ecru paper with sand steps, warm near-black ink, Libre Caslon Display heads and prices over Hanken Grotesk, thin rules and one ink rule, cloth photographed close in window light, one deep indigo",
+    "summary": "Ecru paper with sand steps, warm near-black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "weaving",
+        "textile",
+        "linen",
+        "wool",
+        "weaving studio",
+        "cloth",
+        "craft",
+        "atelier",
+        "handmade",
+        "natural",
+        "indigo",
+        "fabric",
+        "by the metre",
+        "workshop",
+        "maker",
+        "slow",
+        "commission",
+        "interiors",
+        "samples"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f4f0e6",
+        "#1d1713",
+        "#1d3172",
+        "#d9ccb7"
+    ],
+    "design": {
+        "brand": "#1d1713",
+        "accent": "#1d3172",
+        "surface": "#f4f0e6",
+        "heading_font": "libre-caslon-display",
+        "body_font": "hanken-grotesk",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "dm-mono"
+    }
+}

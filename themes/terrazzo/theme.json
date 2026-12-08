@@ -1,0 +1,47 @@
+{
+    "name": "Terrazzo",
+    "description": "Off-white paper, white card surfaces ruled in ink over a hard offset, wide Syne heads over Onest, JetBrains Mono for codes and millimetres, surfaces photographed flat-on in true colour, rust the one signal",
+    "summary": "Off-white paper, white card surfaces ruled in ink over a hard offset",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "materials",
+        "library",
+        "architects",
+        "samples",
+        "catalogue",
+        "surfaces",
+        "stone",
+        "timber",
+        "terrazzo",
+        "ceramic",
+        "tile",
+        "interiors",
+        "interiors studio",
+        "showroom",
+        "specification",
+        "swatches",
+        "supplier",
+        "drawer",
+        "photography",
+        "tactile"
+    ],
+    "heading_weight": 700,
+    "paper": "light",
+    "swatches": [
+        "#f5f1eb",
+        "#0f0d0b",
+        "#b14420",
+        "#dbd5cc"
+    ],
+    "design": {
+        "brand": "#0f0d0b",
+        "accent": "#b14420",
+        "surface": "#f5f1eb",
+        "heading_font": "syne",
+        "body_font": "onest",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "jetbrains-mono"
+    }
+}

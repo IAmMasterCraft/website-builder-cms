@@ -1,0 +1,45 @@
+{
+    "name": "Ultraviolet",
+    "description": "Lavender paper or a violet-black night, Outfit set lowercase over Onest, hairline pills, one saturated violet in two strengths, photographs pulled into the violet",
+    "summary": "Lavender paper or a violet-black night",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "music",
+        "audio",
+        "stems",
+        "remix",
+        "dj",
+        "producer",
+        "player",
+        "streaming",
+        "tempo",
+        "playlist",
+        "creator",
+        "app",
+        "consumer",
+        "lowercase",
+        "violet",
+        "sound",
+        "beats",
+        "recording studio"
+    ],
+    "heading_weight": 500,
+    "paper": "light",
+    "swatches": [
+        "#f0ecfa",
+        "#131019",
+        "#6b2ae3",
+        "#ded6ef"
+    ],
+    "design": {
+        "brand": "#131019",
+        "accent": "#6b2ae3",
+        "surface": "#f0ecfa",
+        "heading_font": "outfit",
+        "body_font": "onest",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "jetbrains-mono"
+    }
+}

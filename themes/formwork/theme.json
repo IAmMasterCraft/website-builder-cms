@@ -1,0 +1,45 @@
+{
+    "name": "Formwork",
+    "description": "Warm grey concrete paper with a speck grain, near-black ink, Oswald capitals over Archivo, square cast edges and hard shadows, hard black-and-white photographs of poured concrete, one safety orange signal",
+    "summary": "Warm grey concrete paper with a speck grain",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "construction",
+        "concrete",
+        "skatepark",
+        "contractor",
+        "civil",
+        "landscape",
+        "foundry",
+        "industrial",
+        "fabrication",
+        "workshop",
+        "engineering",
+        "cast",
+        "welded",
+        "builders",
+        "hardware",
+        "tools",
+        "site",
+        "heavy"
+    ],
+    "heading_weight": 700,
+    "paper": "mid",
+    "swatches": [
+        "#adaaa5",
+        "#111114",
+        "#f65311",
+        "#8f8c85"
+    ],
+    "design": {
+        "brand": "#111114",
+        "accent": "#111114",
+        "surface": "#adaaa5",
+        "heading_font": "oswald",
+        "body_font": "archivo",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "archivo-narrow"
+    }
+}

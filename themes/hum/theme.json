@@ -1,0 +1,47 @@
+{
+    "name": "Hum",
+    "description": "Grained cream paper pulled toward pear-yellow, torn paper edges with a pale fibre core, card-stock controls that press down, blue-black ink, Nunito throughout, three accents that never blend and a mint for growth",
+    "summary": "Grained cream paper pulled toward pear-yellow",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "daily",
+        "habit",
+        "streak",
+        "practice",
+        "learning",
+        "reading",
+        "curiosity",
+        "mood",
+        "energy",
+        "friendship",
+        "community",
+        "kids",
+        "family",
+        "parents",
+        "school",
+        "game",
+        "puzzle",
+        "creative",
+        "playful",
+        "alive"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f7f5ec",
+        "#12161c",
+        "#f7d21a",
+        "#e6e1d1"
+    ],
+    "design": {
+        "brand": "#12161c",
+        "accent": "#0065b0",
+        "surface": "#f7f5ec",
+        "heading_font": "nunito",
+        "body_font": "nunito",
+        "radius": "round",
+        "button": "pill",
+        "outlier_font": "geist-mono"
+    }
+}

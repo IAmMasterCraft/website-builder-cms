@@ -1,0 +1,47 @@
+{
+    "name": "Paste-up",
+    "description": "Kraft board, a fibre wash, near-black toner, League Gothic capitals over a Newsreader galley, white copy paper on paper lifts, hard ink offsets, one sheet of fluorescent yellow",
+    "summary": "Kraft board, a fibre wash",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "zine",
+        "fair",
+        "market",
+        "festival",
+        "print fair",
+        "book fair",
+        "exhibitors",
+        "punk",
+        "diy",
+        "collective",
+        "gig",
+        "poster",
+        "workshop",
+        "night market",
+        "flea",
+        "indie",
+        "community",
+        "launch",
+        "loud",
+        "photocopy",
+        "flyer"
+    ],
+    "heading_weight": 400,
+    "paper": "mid",
+    "swatches": [
+        "#c4a179",
+        "#130e0b",
+        "#ecf423",
+        "#f7f5ef"
+    ],
+    "design": {
+        "brand": "#130e0b",
+        "accent": "#130e0b",
+        "surface": "#c4a179",
+        "heading_font": "league-gothic",
+        "body_font": "newsreader",
+        "radius": "none",
+        "button": "pill"
+    }
+}

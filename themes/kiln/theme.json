@@ -1,0 +1,45 @@
+{
+    "name": "Kiln",
+    "description": "Near-black ground, cream ink, Fraunces over Geist, smoked wells, photographs lit by the work, a heat ramp that marks temperature, one ember signal",
+    "summary": "Near-black ground, cream ink",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "kiln",
+        "ceramics",
+        "pottery",
+        "firing",
+        "glaze",
+        "heat",
+        "temperature",
+        "ceramics studio",
+        "craft",
+        "sensor",
+        "monitor",
+        "hardware",
+        "iot",
+        "warmth",
+        "dark",
+        "glow",
+        "schedule",
+        "workshop"
+    ],
+    "heading_weight": 500,
+    "paper": "dark",
+    "swatches": [
+        "#0b0605",
+        "#f2eadd",
+        "#fe6a00",
+        "#221814"
+    ],
+    "design": {
+        "brand": "#f2eadd",
+        "accent": "#fe6a00",
+        "surface": "#0b0605",
+        "heading_font": "fraunces",
+        "body_font": "geist",
+        "radius": "round",
+        "button": "pill",
+        "outlier_font": "geist-mono"
+    }
+}

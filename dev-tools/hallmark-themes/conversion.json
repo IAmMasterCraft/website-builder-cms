@@ -1,0 +1,596 @@
+{
+    "almanac": {
+        "adjusted": [],
+        "kept": [
+            "outlier face IBM Plex Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "accent-filled primary control",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "arcade": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#f2ecf5) for the footer contrast checks"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Silkscreen on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads"
+        ],
+        "lost": [
+            "photo tint plates (tint accent) drawn as a grey photograph",
+            "texture layer (grain, halftone or screen) not drawn",
+            "print or screen effects on display type"
+        ]
+    },
+    "atelier": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Hanken Grotesk on figures, dates and prices",
+            "hard offset shadows on cards"
+        ],
+        "lost": [
+            "Sentient (not in the Google Fonts repository) set in Newsreader",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "bloom": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Young Serif on figures, dates and prices"
+        ],
+        "lost": [
+            "Ranade (not in the Google Fonts repository) set in Figtree",
+            "Gambarino (not in the Google Fonts repository) set in Young Serif",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "blueprint": {
+        "adjusted": [],
+        "kept": [
+            "outlier face IBM Plex Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper-3 ink) drawn as a grey photograph"
+        ]
+    },
+    "broadside": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Archivo Narrow on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "photo duotone plates (duotone ink paper) drawn as a grey photograph",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "brutal": {
+        "adjusted": [
+            "accent #f2e309 kept as the fill of the primary control under its own ink; links and accent text in the ink (#040302)"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Libre Franklin on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "accent-filled primary control",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "photo duotone plates (duotone ink paper) drawn as a grey photograph",
+            "print or screen effects on display type"
+        ]
+    },
+    "carnival": {
+        "adjusted": [
+            "accent #f5ce00 kept as the fill of the primary control under its own ink; links and accent text in the deeper accent token (#8a0012)"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Golos Text on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn",
+            "print or screen effects on display type"
+        ]
+    },
+    "cobalt": {
+        "adjusted": [],
+        "kept": [
+            "outlier face JetBrains Mono on figures, dates and prices"
+        ],
+        "lost": [
+            "photo duotone plates (duotone graphite paper) drawn as a grey photograph",
+            "print or screen effects on display type"
+        ]
+    },
+    "console": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#eceff2) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Atkinson Hyperlegible Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper-3 ink) drawn as a grey photograph"
+        ]
+    },
+    "coral": {
+        "adjusted": [
+            "accent #ef8b7b kept as the fill of the primary control under its own ink; links and accent text in the deeper accent token (#bb3d31)"
+        ],
+        "kept": [
+            "outlier face Geist Mono on figures, dates and prices",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "General Sans (not in the Google Fonts repository) set in Albert Sans",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "darkroom": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 3 (#f4f2ee) for the footer contrast checks"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Barlow on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "dose": {
+        "adjusted": [],
+        "kept": [
+            "outlier face DM Mono on figures, dates and prices"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "dusk": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#f4f1ed) for the footer contrast checks"
+        ],
+        "kept": [
+            "hard offset shadows on cards"
+        ],
+        "lost": [
+            "print or screen effects on display type"
+        ]
+    },
+    "editorial": {
+        "adjusted": [],
+        "kept": [
+            "display axes wdth, opsz",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "formwork": {
+        "adjusted": [
+            "accent #f65311 kept as the fill of the primary control under its own ink; links and accent text in the ink (#111114)"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Archivo Narrow on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "furrow": {
+        "adjusted": [
+            "accent #fc6b33 kept as the fill of the primary control under its own ink; links and accent text in the accent at lightness 55.5% (#c24200)"
+        ],
+        "kept": [
+            "outlier face Red Hat Mono on figures, dates and prices",
+            "firm rule under section heads",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "garden": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Newsreader on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "grid": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Radio Canada Big on figures, dates and prices",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": [
+            "photo duotone plates (duotone ink paper-2) drawn as a grey photograph"
+        ]
+    },
+    "halftone": {
+        "adjusted": [],
+        "kept": [
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn",
+            "print or screen effects on display type"
+        ]
+    },
+    "hedgerow": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 3 (#f7f3ec) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face IBM Plex Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "hum": {
+        "adjusted": [
+            "accent #f7d21a kept as the fill of the primary control under its own ink; links and accent text in the deeper accent token (#0065b0)"
+        ],
+        "kept": [
+            "outlier face Geist Mono on figures, dates and prices",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "Chillax (not in the Google Fonts repository) set in Nunito",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "ink": {
+        "adjusted": [],
+        "kept": [
+            "outlier face IBM Plex Mono on figures, dates and prices",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "kiln": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#f2eadd) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Geist Mono on figures, dates and prices"
+        ],
+        "lost": [
+            "Boska (not in the Google Fonts repository) set in Fraunces"
+        ]
+    },
+    "loom": {
+        "adjusted": [],
+        "kept": [
+            "outlier face DM Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "lumen": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#f3f0f8) for the footer contrast checks"
+        ],
+        "kept": [
+            "lowercase display heads",
+            "outlier face Geist Mono on figures, dates and prices"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper ink-2) drawn as a grey photograph"
+        ]
+    },
+    "manifesto": {
+        "adjusted": [
+            "accent lightness +5.5 (56.0% to 61.5%) for 4.5:1 as link text on the paper and under its ink",
+            "accent-ink replaced by near-black for 4.5:1 on the accent",
+            "brand (controls and bands) set to candidate 2 (#f3eee4) for the footer contrast checks"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Public Sans on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper ink) drawn as a grey photograph"
+        ]
+    },
+    "midnight": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#e7f0f9) for the footer contrast checks"
+        ],
+        "kept": [
+            "wide display stretch",
+            "outlier face Mona Sans on figures, dates and prices"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper ink-2) drawn as a grey photograph"
+        ]
+    },
+    "newsprint": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Libre Franklin on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "overprint": {
+        "adjusted": [
+            "accent #00a1b7 kept as the fill of the primary control under its own ink; links and accent text in the accent at lightness 50.0% (#007080)"
+        ],
+        "kept": [
+            "wide display stretch",
+            "uppercase display heads",
+            "outlier face Archivo Narrow on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "pasteup": {
+        "adjusted": [
+            "accent #ecf423 kept as the fill of the primary control under its own ink; links and accent text in the ink (#130e0b)"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "hard offset shadows on cards",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "piste": {
+        "adjusted": [],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Barlow Condensed on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "refract": {
+        "adjusted": [],
+        "kept": [],
+        "lost": [
+            "print or screen effects on display type"
+        ]
+    },
+    "ribbon": {
+        "adjusted": [],
+        "kept": [
+            "outlier face JetBrains Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "rim": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#efebe4) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Geist Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": [
+            "Switzer (not in the Google Fonts repository) set in Hanken Grotesk"
+        ]
+    },
+    "riso": {
+        "adjusted": [
+            "accent #fe419d kept as the fill of the primary control under its own ink; links and accent text in the accent at lightness 57.5% (#d8017d)"
+        ],
+        "kept": [
+            "flat surfaces: rules instead of shadows",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "Cabinet Grotesk (not in the Google Fonts repository) set in Bricolage Grotesque",
+            "photo duotone plates (duotone ink paper-2) drawn as a grey photograph",
+            "texture layer (grain, halftone or screen) not drawn",
+            "print or screen effects on display type"
+        ]
+    },
+    "solstice": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Archivo Narrow on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "specimen": {
+        "adjusted": [],
+        "kept": [
+            "display axes opsz",
+            "outlier face Geist Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "photo duotone plates (duotone ink paper) drawn as a grey photograph"
+        ]
+    },
+    "spore": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 3 (#f7f3ec) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Instrument Sans on figures, dates and prices"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "sport": {
+        "adjusted": [
+            "accent #c8e928 kept as the fill of the primary control under its own ink; links and accent text in the ink (#000a29)"
+        ],
+        "kept": [
+            "uppercase display heads",
+            "outlier face JetBrains Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads",
+            "accent-filled primary control",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "photo duotone plates (duotone ink paper) drawn as a grey photograph"
+        ]
+    },
+    "squeeze": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#fdfcf8) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Gabarito on figures, dates and prices",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "sticker": {
+        "adjusted": [],
+        "kept": [
+            "uppercase display heads",
+            "outlier face Sofia Sans on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads"
+        ],
+        "lost": []
+    },
+    "studio": {
+        "adjusted": [
+            "accent #e97219 kept as the fill of the primary control under its own ink; links and accent text in the accent at lightness 56.0% (#b65400)"
+        ],
+        "kept": [
+            "outlier face Sofia Sans Extra Condensed on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn",
+            "print or screen effects on display type"
+        ]
+    },
+    "terminal": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#e1f1de) for the footer contrast checks"
+        ],
+        "kept": [
+            "outlier face Martian Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": [
+            "photo duotone plates (duotone paper accent) drawn as a grey photograph",
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "terrazzo": {
+        "adjusted": [],
+        "kept": [
+            "outlier face JetBrains Mono on figures, dates and prices",
+            "hard offset shadows on cards",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "ultraviolet": {
+        "adjusted": [],
+        "kept": [
+            "lowercase display heads",
+            "outlier face JetBrains Mono on figures, dates and prices",
+            "accent-filled primary control"
+        ],
+        "lost": [
+            "photo tint plates (tint accent) drawn as a grey photograph"
+        ]
+    },
+    "vantage": {
+        "adjusted": [
+            "brand (controls and bands) set to candidate 2 (#ebeff2) for the footer contrast checks"
+        ],
+        "kept": [
+            "display axes SHRP",
+            "flat surfaces: rules instead of shadows"
+        ],
+        "lost": []
+    },
+    "vellum": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Grenze on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "accent-filled primary control",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    },
+    "wayfind": {
+        "adjusted": [],
+        "kept": [
+            "outlier face Chivo Mono on figures, dates and prices",
+            "firm rule under section heads",
+            "still pages: no scroll reveal or hover lift"
+        ],
+        "lost": []
+    },
+    "werkstatt": {
+        "adjusted": [],
+        "kept": [
+            "uppercase display heads",
+            "outlier face JetBrains Mono on figures, dates and prices",
+            "flat surfaces: rules instead of shadows",
+            "firm rule under section heads"
+        ],
+        "lost": [
+            "texture layer (grain, halftone or screen) not drawn"
+        ]
+    }
+}

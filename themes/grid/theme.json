@@ -1,0 +1,47 @@
+{
+    "name": "Grid",
+    "description": "White poster stock, blue-black ink, Radio Canada Big 700 in sentence case over Radio Canada, flat fields of ultramarine and one Swiss red mark, no strokes",
+    "summary": "White poster stock, blue-black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "identity",
+        "brand system",
+        "wayfinding",
+        "signage",
+        "design studio",
+        "type specimen",
+        "editorial grid",
+        "institution",
+        "museum",
+        "archive",
+        "index",
+        "directory",
+        "systems",
+        "modular",
+        "swiss",
+        "grotesque",
+        "manual",
+        "programme",
+        "poster",
+        "collection"
+    ],
+    "heading_weight": 700,
+    "paper": "light",
+    "swatches": [
+        "#f8f7f3",
+        "#0f141e",
+        "#1f40be",
+        "#e2dfda"
+    ],
+    "design": {
+        "brand": "#0f141e",
+        "accent": "#1f40be",
+        "surface": "#f8f7f3",
+        "heading_font": "radio-canada-big",
+        "body_font": "radio-canada",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "radio-canada-big"
+    }
+}

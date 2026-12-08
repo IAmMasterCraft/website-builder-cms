@@ -1,0 +1,45 @@
+{
+    "name": "Sport",
+    "description": "Cool concrete paper, blue-black ink, uppercase Saira Condensed over Albert Sans, condensed figures and mono times, two-weight rules, one volt fill",
+    "summary": "Cool concrete paper, blue-black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "running",
+        "marathon",
+        "race",
+        "training",
+        "fitness",
+        "gym",
+        "team",
+        "league",
+        "fixtures",
+        "standings",
+        "scoreboard",
+        "athletics",
+        "performance",
+        "splits",
+        "sportswear",
+        "club",
+        "match",
+        "tournament"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#f6f9fc",
+        "#000a29",
+        "#c8e928",
+        "#dfe3e7"
+    ],
+    "design": {
+        "brand": "#000a29",
+        "accent": "#000a29",
+        "surface": "#f6f9fc",
+        "heading_font": "saira-condensed",
+        "body_font": "albert-sans",
+        "radius": "sharp",
+        "button": "rounded",
+        "outlier_font": "jetbrains-mono"
+    }
+}

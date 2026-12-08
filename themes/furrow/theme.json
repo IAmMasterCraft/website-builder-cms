@@ -1,0 +1,48 @@
+{
+    "name": "Furrow",
+    "description": "Warm manila paper, near-black ink in rules, a generated survey map in sienna contours and slate water, Red Hat Display 600 over Red Hat Text with Red Hat Mono figures, moulded 6px keys, a waterproof notebook card, one tangerine signal and a grass green for what is in date",
+    "summary": "Warm manila paper, near-black ink in rules",
+    "source": "hallmark",
+    "genre": "modern-minimal",
+    "keywords": [
+        "farm",
+        "agriculture",
+        "land",
+        "field",
+        "livestock",
+        "sheep",
+        "cattle",
+        "crop",
+        "records",
+        "compliance",
+        "inspection",
+        "fleet",
+        "field service",
+        "rural",
+        "contractor",
+        "hectares",
+        "yard",
+        "outdoors",
+        "seasonal",
+        "working",
+        "units"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f5f1ea",
+        "#14110f",
+        "#fc6b33",
+        "#e9e4d9"
+    ],
+    "design": {
+        "brand": "#14110f",
+        "accent": "#c24200",
+        "surface": "#f5f1ea",
+        "heading_font": "red-hat-display",
+        "body_font": "red-hat-text",
+        "radius": "soft",
+        "button": "rounded",
+        "outlier_font": "red-hat-mono"
+    }
+}

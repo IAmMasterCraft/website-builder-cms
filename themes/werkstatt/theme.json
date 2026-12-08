@@ -1,0 +1,45 @@
+{
+    "name": "Werkstatt",
+    "description": "Warm putty ground with a lighter well, near-black ink, Jost 700 capitals and numerals over Karla, square 2px and 3px ink rules that box cells, flat ultramarine, vermilion and yellow primaries",
+    "summary": "Warm putty ground with a lighter well",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "school",
+        "programme",
+        "workshop",
+        "maker",
+        "course",
+        "bootcamp",
+        "academy",
+        "apply",
+        "admissions",
+        "tuition",
+        "timetable",
+        "bauhaus",
+        "craft",
+        "design education",
+        "design school",
+        "residency",
+        "cohort",
+        "prospectus"
+    ],
+    "heading_weight": 700,
+    "paper": "mid",
+    "swatches": [
+        "#d2c9b9",
+        "#14110e",
+        "#1949c5",
+        "#e2dccf"
+    ],
+    "design": {
+        "brand": "#14110e",
+        "accent": "#1949c5",
+        "surface": "#d2c9b9",
+        "heading_font": "jost",
+        "body_font": "karla",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "jetbrains-mono"
+    }
+}

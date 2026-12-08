@@ -1,0 +1,42 @@
+{
+    "name": "Studio",
+    "description": "Cool studio-white proof paper with an ink dot grid and grain, blue-black ink, Hedvig Letters Serif heads over Geist, crop marks on every printed piece, orange construction guides, the work photographed in true colour, one cadmium-orange signal",
+    "summary": "Cool studio-white proof paper with an ink dot grid and grain",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "design studio",
+        "creative studio",
+        "branding",
+        "brand identity",
+        "art direction",
+        "agency",
+        "portfolio",
+        "case study",
+        "selected work",
+        "editorial design",
+        "typography",
+        "creative direction",
+        "graphic design",
+        "considered",
+        "curatorial"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f1f7f8",
+        "#030e1a",
+        "#e97219",
+        "#d8e2e4"
+    ],
+    "design": {
+        "brand": "#030e1a",
+        "accent": "#b65400",
+        "surface": "#f1f7f8",
+        "heading_font": "hedvig-letters-serif",
+        "body_font": "geist",
+        "radius": "sharp",
+        "button": "rounded",
+        "outlier_font": "sofia-sans-extra-condensed"
+    }
+}

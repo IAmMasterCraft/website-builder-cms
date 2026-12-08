@@ -1,0 +1,45 @@
+{
+    "name": "Brutal",
+    "description": "Near-white poster stock, near-black ink as 3px rules, boxed cells and solid fills, uppercase Libre Franklin 900 over its 400, zero radius, one acid-yellow fill",
+    "summary": "Near-white poster stock, near-black ink as 3px rules",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "brutalist",
+        "raw",
+        "bold",
+        "high-contrast",
+        "statement",
+        "agency",
+        "design studio",
+        "portfolio",
+        "streetwear",
+        "drop",
+        "zine",
+        "type-forward",
+        "graphic design",
+        "poster",
+        "festival",
+        "collective",
+        "no-nonsense",
+        "uncompromising"
+    ],
+    "heading_weight": 900,
+    "paper": "light",
+    "swatches": [
+        "#f8f7f2",
+        "#040302",
+        "#f2e309",
+        "#dedcd7"
+    ],
+    "design": {
+        "brand": "#040302",
+        "accent": "#040302",
+        "surface": "#f8f7f2",
+        "heading_font": "libre-franklin",
+        "body_font": "libre-franklin",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "libre-franklin"
+    }
+}

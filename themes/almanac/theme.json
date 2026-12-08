@@ -1,0 +1,46 @@
+{
+    "name": "Almanac",
+    "description": "Cool slate stock with a pale printed sheet, blue-black ink, Hanken Grotesk heads over Newsreader prose with mono figures, two rule weights and square corners, one chart magenta",
+    "summary": "Cool slate stock with a pale printed sheet",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "almanac",
+        "yearbook",
+        "field guide",
+        "reference",
+        "handbook",
+        "manual",
+        "index",
+        "catalogue",
+        "encyclopedia",
+        "data",
+        "figures",
+        "tables",
+        "statistics",
+        "research",
+        "dataset",
+        "records",
+        "directory",
+        "glossary",
+        "specifications"
+    ],
+    "heading_weight": 600,
+    "paper": "mid",
+    "swatches": [
+        "#c4cbd2",
+        "#060e15",
+        "#970d63",
+        "#aeb5bb"
+    ],
+    "design": {
+        "brand": "#060e15",
+        "accent": "#970d63",
+        "surface": "#c4cbd2",
+        "heading_font": "hanken-grotesk",
+        "body_font": "newsreader",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "ibm-plex-mono"
+    }
+}

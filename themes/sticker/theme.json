@@ -1,0 +1,46 @@
+{
+    "name": "Sticker",
+    "description": "Warm off-white paper, warm black ink, Bowlby One SC over Sofia Sans, white die-cut borders on hard offset shadows, hot pink, lime and ink fills set with type",
+    "summary": "Warm off-white paper, warm black ink",
+    "source": "hallmark",
+    "genre": "playful",
+    "keywords": [
+        "stickers",
+        "print",
+        "merch",
+        "shop",
+        "maker",
+        "creator",
+        "diy",
+        "craft",
+        "vinyl",
+        "packaging",
+        "labels",
+        "small business",
+        "ecommerce",
+        "fun",
+        "loud",
+        "pink",
+        "cut",
+        "ship",
+        "order"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f5f0e7",
+        "#1b1813",
+        "#d3036a",
+        "#fffdf8"
+    ],
+    "design": {
+        "brand": "#1b1813",
+        "accent": "#d3036a",
+        "surface": "#f5f0e7",
+        "heading_font": "bowlby-one-sc",
+        "body_font": "sofia-sans",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "sofia-sans"
+    }
+}

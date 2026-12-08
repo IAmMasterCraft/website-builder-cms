@@ -1,0 +1,47 @@
+{
+    "name": "Hedgerow",
+    "description": "Deep leaf-green paper, cream ink, Prata heads over Manrope, low-key photographs in true colour, square flat surfaces with pill controls, one chartreuse signal with a moss strength for cream",
+    "summary": "Deep leaf-green paper, cream ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "distillery",
+        "gin",
+        "brewery",
+        "forager",
+        "botanicals",
+        "nature reserve",
+        "walking",
+        "trail",
+        "seeds",
+        "plants",
+        "nursery",
+        "hedge",
+        "countryside",
+        "field guide",
+        "provenance",
+        "harvest",
+        "batch",
+        "seasonal",
+        "map",
+        "miles"
+    ],
+    "heading_weight": 400,
+    "paper": "dark",
+    "swatches": [
+        "#032615",
+        "#eee7d8",
+        "#cae430",
+        "#143423"
+    ],
+    "design": {
+        "brand": "#f7f3ec",
+        "accent": "#cae430",
+        "surface": "#032615",
+        "heading_font": "prata",
+        "body_font": "manrope",
+        "radius": "none",
+        "button": "pill",
+        "outlier_font": "ibm-plex-mono"
+    }
+}

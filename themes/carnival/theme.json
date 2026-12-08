@@ -1,0 +1,45 @@
+{
+    "name": "Carnival",
+    "description": "Tinted paper, deep warm ink, Big Shoulders Display 800 capitals set poster-large over Golos Text, 2px rules, a hard 4px ink shadow, two accents that compete as whole fields",
+    "summary": "Tinted paper, deep warm ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "record label",
+        "podcast",
+        "comedy",
+        "indie",
+        "zine",
+        "poster",
+        "illustrator",
+        "games",
+        "hot sauce",
+        "merch",
+        "streetwear",
+        "cassette",
+        "vinyl",
+        "live show",
+        "festival",
+        "loud",
+        "maximalist",
+        "scrappy"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#ffddca",
+        "#2a0004",
+        "#f5ce00",
+        "#e7b8a7"
+    ],
+    "design": {
+        "brand": "#2a0004",
+        "accent": "#8a0012",
+        "surface": "#ffddca",
+        "heading_font": "big-shoulders-display",
+        "body_font": "golos-text",
+        "radius": "sharp",
+        "button": "rounded",
+        "outlier_font": "golos-text"
+    }
+}

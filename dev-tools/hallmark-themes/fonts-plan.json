@@ -1,0 +1,1296 @@
+{
+    "substitutes": {
+        "Switzer": "Hanken Grotesk",
+        "Sentient": "Newsreader",
+        "Ranade": "Figtree",
+        "General Sans": "Albert Sans",
+        "Gambarino": "Young Serif",
+        "Chillax": "Nunito",
+        "Cabinet Grotesk": "Bricolage Grotesque",
+        "Boska": "Fraunces"
+    },
+    "families": [
+        {
+            "family": "Albert Sans",
+            "key": "albert-sans",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body"
+            ],
+            "themes": [
+                "coral",
+                "sport"
+            ]
+        },
+        {
+            "family": "Anton",
+            "key": "anton",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "manifesto"
+            ]
+        },
+        {
+            "family": "Anybody",
+            "key": "anybody",
+            "normal": [
+                900
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "overprint"
+            ]
+        },
+        {
+            "family": "Archivo",
+            "key": "archivo",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "formwork",
+                "overprint",
+                "solstice"
+            ]
+        },
+        {
+            "family": "Archivo Narrow",
+            "key": "archivo-narrow",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "broadside",
+                "formwork",
+                "overprint",
+                "solstice"
+            ]
+        },
+        {
+            "family": "Atkinson Hyperlegible Mono",
+            "key": "atkinson-hyperlegible-mono",
+            "normal": [
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "console"
+            ]
+        },
+        {
+            "family": "Barlow",
+            "key": "barlow",
+            "normal": [
+                300,
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "darkroom",
+                "piste"
+            ]
+        },
+        {
+            "family": "Barlow Condensed",
+            "key": "barlow-condensed",
+            "normal": [
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "outlier"
+            ],
+            "themes": [
+                "piste"
+            ]
+        },
+        {
+            "family": "Big Shoulders Display",
+            "key": "big-shoulders-display",
+            "normal": [
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "carnival"
+            ]
+        },
+        {
+            "family": "Bodoni Moda",
+            "key": "bodoni-moda",
+            "normal": [
+                400,
+                900
+            ],
+            "italic": [
+                400
+            ],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "specimen"
+            ]
+        },
+        {
+            "family": "Bowlby One SC",
+            "key": "bowlby-one-sc",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "sticker"
+            ]
+        },
+        {
+            "family": "Bricolage Grotesque",
+            "key": "bricolage-grotesque",
+            "normal": [
+                400,
+                500,
+                700,
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "curated"
+            ],
+            "themes": [
+                "editorial",
+                "riso"
+            ]
+        },
+        {
+            "family": "Bungee",
+            "key": "bungee",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "arcade"
+            ]
+        },
+        {
+            "family": "Chakra Petch",
+            "key": "chakra-petch",
+            "normal": [
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "blueprint"
+            ]
+        },
+        {
+            "family": "Chivo",
+            "key": "chivo",
+            "normal": [
+                400,
+                500,
+                700,
+                900
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "arcade",
+                "halftone"
+            ]
+        },
+        {
+            "family": "Chivo Mono",
+            "key": "chivo-mono",
+            "normal": [
+                400,
+                500,
+                700,
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "wayfind"
+            ]
+        },
+        {
+            "family": "DM Mono",
+            "key": "dm-mono",
+            "normal": [
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "dose",
+                "loom"
+            ]
+        },
+        {
+            "family": "Epilogue",
+            "key": "epilogue",
+            "normal": [
+                400,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body"
+            ],
+            "themes": [
+                "ink"
+            ]
+        },
+        {
+            "family": "Familjen Grotesk",
+            "key": "familjen-grotesk",
+            "normal": [
+                500,
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "cobalt"
+            ]
+        },
+        {
+            "family": "Figtree",
+            "key": "figtree",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body"
+            ],
+            "themes": [
+                "bloom",
+                "ribbon"
+            ]
+        },
+        {
+            "family": "Fraunces",
+            "key": "fraunces",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "curated"
+            ],
+            "themes": [
+                "kiln"
+            ]
+        },
+        {
+            "family": "Funnel Display",
+            "key": "funnel-display",
+            "normal": [
+                300,
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "refract"
+            ]
+        },
+        {
+            "family": "Funnel Sans",
+            "key": "funnel-sans",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "refract"
+            ]
+        },
+        {
+            "family": "Gabarito",
+            "key": "gabarito",
+            "normal": [
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "outlier"
+            ],
+            "themes": [
+                "squeeze"
+            ]
+        },
+        {
+            "family": "Geist",
+            "key": "geist",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "kiln",
+                "lumen",
+                "specimen",
+                "studio"
+            ]
+        },
+        {
+            "family": "Geist Mono",
+            "key": "geist-mono",
+            "normal": [
+                400,
+                500,
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "coral",
+                "hum",
+                "kiln",
+                "lumen",
+                "rim",
+                "specimen"
+            ]
+        },
+        {
+            "family": "Geologica",
+            "key": "geologica",
+            "normal": [
+                200,
+                300,
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body"
+            ],
+            "themes": [
+                "vantage"
+            ]
+        },
+        {
+            "family": "Golos Text",
+            "key": "golos-text",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "carnival"
+            ]
+        },
+        {
+            "family": "Grenze",
+            "key": "grenze",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "vellum"
+            ]
+        },
+        {
+            "family": "Grenze Gotisch",
+            "key": "grenze-gotisch",
+            "normal": [
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "vellum"
+            ]
+        },
+        {
+            "family": "Hanken Grotesk",
+            "key": "hanken-grotesk",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "almanac",
+                "atelier",
+                "garden",
+                "loom",
+                "rim",
+                "vellum"
+            ]
+        },
+        {
+            "family": "Hedvig Letters Serif",
+            "key": "hedvig-letters-serif",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "studio"
+            ]
+        },
+        {
+            "family": "Host Grotesk",
+            "key": "host-grotesk",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body"
+            ],
+            "themes": [
+                "console"
+            ]
+        },
+        {
+            "family": "IBM Plex Mono",
+            "key": "ibm-plex-mono",
+            "normal": [
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "almanac",
+                "blueprint",
+                "hedgerow",
+                "ink"
+            ]
+        },
+        {
+            "family": "IBM Plex Sans",
+            "key": "ibm-plex-sans",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "blueprint",
+                "cobalt"
+            ]
+        },
+        {
+            "family": "Instrument Sans",
+            "key": "instrument-sans",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [
+                400
+            ],
+            "roles": [
+                "body",
+                "display",
+                "outlier",
+                "curated"
+            ],
+            "themes": [
+                "dose",
+                "ribbon",
+                "spore"
+            ]
+        },
+        {
+            "family": "Instrument Serif",
+            "key": "instrument-serif",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "lumen"
+            ]
+        },
+        {
+            "family": "Inter",
+            "key": "inter",
+            "normal": [
+                400,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "curated"
+            ],
+            "themes": []
+        },
+        {
+            "family": "JetBrains Mono",
+            "key": "jetbrains-mono",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "cobalt",
+                "ribbon",
+                "sport",
+                "terrazzo",
+                "ultraviolet",
+                "werkstatt"
+            ]
+        },
+        {
+            "family": "Jost",
+            "key": "jost",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "werkstatt"
+            ]
+        },
+        {
+            "family": "Karla",
+            "key": "karla",
+            "normal": [
+                400,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "werkstatt"
+            ]
+        },
+        {
+            "family": "League Gothic",
+            "key": "league-gothic",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "pasteup"
+            ]
+        },
+        {
+            "family": "Libre Caslon Display",
+            "key": "libre-caslon-display",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "loom"
+            ]
+        },
+        {
+            "family": "Libre Franklin",
+            "key": "libre-franklin",
+            "normal": [
+                400,
+                500,
+                700,
+                900
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "brutal",
+                "newsprint"
+            ]
+        },
+        {
+            "family": "Literata",
+            "key": "literata",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "riso"
+            ]
+        },
+        {
+            "family": "Lora",
+            "key": "lora",
+            "normal": [
+                400,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "curated"
+            ],
+            "themes": []
+        },
+        {
+            "family": "Manrope",
+            "key": "manrope",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "curated"
+            ],
+            "themes": [
+                "hedgerow",
+                "squeeze"
+            ]
+        },
+        {
+            "family": "Martian Mono",
+            "key": "martian-mono",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "terminal"
+            ]
+        },
+        {
+            "family": "Mona Sans",
+            "key": "mona-sans",
+            "normal": [
+                300,
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "midnight"
+            ]
+        },
+        {
+            "family": "Newsreader",
+            "key": "newsreader",
+            "normal": [
+                300,
+                400,
+                500,
+                700
+            ],
+            "italic": [
+                400
+            ],
+            "roles": [
+                "body",
+                "display",
+                "outlier",
+                "curated"
+            ],
+            "themes": [
+                "almanac",
+                "atelier",
+                "garden",
+                "pasteup"
+            ]
+        },
+        {
+            "family": "Nunito",
+            "key": "nunito",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "body",
+                "curated"
+            ],
+            "themes": [
+                "hum"
+            ]
+        },
+        {
+            "family": "Onest",
+            "key": "onest",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "terrazzo",
+                "ultraviolet"
+            ]
+        },
+        {
+            "family": "Oswald",
+            "key": "oswald",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "formwork"
+            ]
+        },
+        {
+            "family": "Outfit",
+            "key": "outfit",
+            "normal": [
+                300,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "ultraviolet"
+            ]
+        },
+        {
+            "family": "Playfair Display",
+            "key": "playfair-display",
+            "normal": [
+                400,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "curated"
+            ],
+            "themes": []
+        },
+        {
+            "family": "Prata",
+            "key": "prata",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "hedgerow"
+            ]
+        },
+        {
+            "family": "Public Sans",
+            "key": "public-sans",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "manifesto"
+            ]
+        },
+        {
+            "family": "Radio Canada",
+            "key": "radio-canada",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "grid"
+            ]
+        },
+        {
+            "family": "Radio Canada Big",
+            "key": "radio-canada-big",
+            "normal": [
+                400,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "outlier"
+            ],
+            "themes": [
+                "grid"
+            ]
+        },
+        {
+            "family": "Red Hat Display",
+            "key": "red-hat-display",
+            "normal": [
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "furrow"
+            ]
+        },
+        {
+            "family": "Red Hat Mono",
+            "key": "red-hat-mono",
+            "normal": [
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "furrow"
+            ]
+        },
+        {
+            "family": "Red Hat Text",
+            "key": "red-hat-text",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "furrow"
+            ]
+        },
+        {
+            "family": "Saira Condensed",
+            "key": "saira-condensed",
+            "normal": [
+                800
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "sport"
+            ]
+        },
+        {
+            "family": "Schibsted Grotesk",
+            "key": "schibsted-grotesk",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "dose"
+            ]
+        },
+        {
+            "family": "Silkscreen",
+            "key": "silkscreen",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "outlier"
+            ],
+            "themes": [
+                "arcade"
+            ]
+        },
+        {
+            "family": "Six Caps",
+            "key": "six-caps",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "broadside"
+            ]
+        },
+        {
+            "family": "Sofia Sans",
+            "key": "sofia-sans",
+            "normal": [
+                400,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body",
+                "outlier"
+            ],
+            "themes": [
+                "sticker"
+            ]
+        },
+        {
+            "family": "Sofia Sans Extra Condensed",
+            "key": "sofia-sans-extra-condensed",
+            "normal": [
+                200,
+                400,
+                500
+            ],
+            "italic": [],
+            "roles": [
+                "display",
+                "outlier"
+            ],
+            "themes": [
+                "darkroom",
+                "studio"
+            ]
+        },
+        {
+            "family": "Source Serif 4",
+            "key": "source-serif-4",
+            "normal": [
+                400,
+                700
+            ],
+            "italic": [
+                400
+            ],
+            "roles": [
+                "body",
+                "curated"
+            ],
+            "themes": [
+                "editorial"
+            ]
+        },
+        {
+            "family": "Spectral",
+            "key": "spectral",
+            "normal": [
+                400,
+                500,
+                700
+            ],
+            "italic": [
+                400
+            ],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "newsprint"
+            ]
+        },
+        {
+            "family": "Syne",
+            "key": "syne",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "terrazzo"
+            ]
+        },
+        {
+            "family": "Ultra",
+            "key": "ultra",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "halftone"
+            ]
+        },
+        {
+            "family": "Vollkorn",
+            "key": "vollkorn",
+            "normal": [
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "garden"
+            ]
+        },
+        {
+            "family": "Wix Madefor Display",
+            "key": "wix-madefor-display",
+            "normal": [
+                400,
+                500,
+                600
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "dusk"
+            ]
+        },
+        {
+            "family": "Wix Madefor Text",
+            "key": "wix-madefor-text",
+            "normal": [
+                400,
+                500,
+                600,
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "body"
+            ],
+            "themes": [
+                "dusk"
+            ]
+        },
+        {
+            "family": "Yeseva One",
+            "key": "yeseva-one",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "solstice"
+            ]
+        },
+        {
+            "family": "Young Serif",
+            "key": "young-serif",
+            "normal": [
+                400
+            ],
+            "italic": [],
+            "roles": [
+                "outlier",
+                "display"
+            ],
+            "themes": [
+                "bloom",
+                "spore"
+            ]
+        },
+        {
+            "family": "Zilla Slab",
+            "key": "zilla-slab",
+            "normal": [
+                700
+            ],
+            "italic": [],
+            "roles": [
+                "display"
+            ],
+            "themes": [
+                "newsprint"
+            ]
+        }
+    ]
+}

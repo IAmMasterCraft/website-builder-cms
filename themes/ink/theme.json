@@ -1,0 +1,45 @@
+{
+    "name": "Ink",
+    "description": "White paper, a black with no hue, Epilogue 700 over Epilogue 400, hairline rules and state pills, one teal that means in",
+    "summary": "White paper, a black with no hue",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "library",
+        "lending",
+        "community",
+        "civic",
+        "notice board",
+        "catalogue",
+        "rota",
+        "volunteer",
+        "non-profit",
+        "neighbourhood",
+        "borrow",
+        "tools",
+        "repair",
+        "membership",
+        "events",
+        "local",
+        "competent",
+        "monochrome"
+    ],
+    "heading_weight": 700,
+    "paper": "light",
+    "swatches": [
+        "#fefdfb",
+        "#0d0d0d",
+        "#00736c",
+        "#ecebe7"
+    ],
+    "design": {
+        "brand": "#0d0d0d",
+        "accent": "#00736c",
+        "surface": "#fefdfb",
+        "heading_font": "epilogue",
+        "body_font": "epilogue",
+        "radius": "rounded",
+        "button": "pill",
+        "outlier_font": "ibm-plex-mono"
+    }
+}

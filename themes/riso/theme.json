@@ -1,0 +1,41 @@
+{
+    "name": "Riso",
+    "description": "Bright uncoated stock and no black, a medium blue drum for every word, a fluorescent pink drum for the fills, purple where they cross, Bricolage Grotesque 800 over Literata, grain, one word a hair out of register",
+    "summary": "Bright uncoated stock and no black",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "risograph",
+        "riso",
+        "print studio",
+        "print fair",
+        "zine",
+        "small press",
+        "poster",
+        "art book",
+        "spot colour",
+        "two colour",
+        "indie press",
+        "diy",
+        "handmade",
+        "prints",
+        "open studio"
+    ],
+    "heading_weight": 800,
+    "paper": "light",
+    "swatches": [
+        "#f8f5ed",
+        "#1a3c9f",
+        "#fe419d",
+        "#ffb0cd"
+    ],
+    "design": {
+        "brand": "#1a3c9f",
+        "accent": "#d8017d",
+        "surface": "#f8f5ed",
+        "heading_font": "bricolage-grotesque",
+        "body_font": "literata",
+        "radius": "sharp",
+        "button": "rounded"
+    }
+}

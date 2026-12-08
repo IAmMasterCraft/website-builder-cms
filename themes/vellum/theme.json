@@ -1,0 +1,47 @@
+{
+    "name": "Vellum",
+    "description": "Parchment paper, a long tan fibre wash on bands, umber ink, Grenze Gotisch heads over Hanken Grotesk with Grenze roman for statements, hairline and double rules, one ultramarine pigment",
+    "summary": "Parchment paper, a long tan fibre wash on bands",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "roastery",
+        "coffee",
+        "bakery",
+        "wine",
+        "cellar",
+        "apothecary",
+        "bookshop",
+        "press",
+        "letterpress",
+        "guild",
+        "heritage",
+        "artisan",
+        "manuscript",
+        "parchment",
+        "edition",
+        "tasting",
+        "vintage",
+        "craft",
+        "old world",
+        "slow"
+    ],
+    "heading_weight": 600,
+    "paper": "light",
+    "swatches": [
+        "#f3eada",
+        "#261a12",
+        "#2942ab",
+        "#decfb7"
+    ],
+    "design": {
+        "brand": "#261a12",
+        "accent": "#2942ab",
+        "surface": "#f3eada",
+        "heading_font": "grenze-gotisch",
+        "body_font": "hanken-grotesk",
+        "radius": "sharp",
+        "button": "rounded",
+        "outlier_font": "grenze"
+    }
+}

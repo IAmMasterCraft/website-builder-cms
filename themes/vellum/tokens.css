@@ -1,0 +1,50 @@
+/* Hallmark · Vellum (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #261a12;
+  --c-accent: #2942ab;
+  --c-highlight: #2942ab;
+  --c-highlight-strong: #223790;
+  --c-highlight-ink: #f5eee0;
+  --c-ink: #261a12;
+  --c-ink-soft: #3a2d24;
+  --c-muted: #62554a;
+  --c-surface: #f3eada;
+  --c-surface-2: #e9dcc7;
+  --c-surface-3: #decfb7;
+  --c-line: #bcab96;
+  --c-input-border: #887868;
+  --c-field-edge: #887868;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #d9dac7;
+  --c-warn: #825500;
+  --c-warn-soft: #e6d9c0;
+  --c-danger: #b42318;
+  --c-danger-soft: #ebd2c3;
+  --c-dark: #261a12;
+  --c-dark-2: #3b2f26;
+  --c-dark-accent-text: #7484c8;
+  --c-glow: #2942ab;
+  --c-light: #f3eada;
+  --light-rgb: 243 234 218;
+  --scrim-rgb: 23 16 11;
+  --glass-dark-solid: #362b22;
+  --shadow-rgb: 38 26 18;
+  --heading-weight: 600;
+  --heading-tracking: -0.01em;
+  --heading-leading: 0.92;
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+  --display-leading: 0.92;
+  --body-leading: 1.55;
+  --hairline: #bcab96;
+  --rule-bar: 2px;
+  --c-rule-strong: #261a12;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: sepia(0.28) saturate(0.94) contrast(1.06);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: 0 12px 32px -16px rgb(var(--shadow-rgb) / 0.3);
+}

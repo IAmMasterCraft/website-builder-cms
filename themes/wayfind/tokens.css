@@ -1,0 +1,48 @@
+/* Hallmark · Wayfind (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #0a0d13;
+  --c-accent: #2055e1;
+  --c-highlight: #2055e1;
+  --c-highlight-strong: #1b47bd;
+  --c-highlight-ink: #fcfeff;
+  --c-ink: #0a0d13;
+  --c-ink-soft: #282b32;
+  --c-muted: #565b64;
+  --c-surface: #edf0f4;
+  --c-surface-2: #dde2e7;
+  --c-surface-3: #fcfeff;
+  --c-line: #b9bec5;
+  --c-input-border: #7c8087;
+  --c-field-edge: #7c8087;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #17663a;
+  --c-success-soft: #d3dfde;
+  --c-warn: #825500;
+  --c-warn-soft: #e1ded7;
+  --c-danger: #b42318;
+  --c-danger-soft: #e6d7da;
+  --c-dark: #0a0d13;
+  --c-dark-2: #21242a;
+  --c-dark-accent-text: #517ae8;
+  --c-glow: #2055e1;
+  --c-light: #edf0f4;
+  --light-rgb: 237 240 244;
+  --scrim-rgb: 6 8 11;
+  --glass-dark-solid: #1c1f25;
+  --shadow-rgb: 10 13 19;
+  --heading-weight: 800;
+  --heading-tracking: -0.03em;
+  --heading-leading: 0.98;
+  --display-weight: 800;
+  --display-tracking: -0.03em;
+  --display-leading: 0.98;
+  --body-leading: 1.55;
+  --hairline: #b9bec5;
+  --rule-bar: 2px;
+  --c-rule-strong: #0a0d13;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(0.88) contrast(1.1);
+  --shadow-2: 0 24px 40px -24px rgb(1 2 3 / 0.6);
+  --shadow-3: 0 24px 40px -24px rgb(1 2 3 / 0.6);
+}

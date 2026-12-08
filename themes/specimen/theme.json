@@ -1,0 +1,43 @@
+{
+    "name": "Specimen",
+    "description": "Warm oat paper, warm near-black ink, razor-hairline Bodoni Moda over Geist, square 1px rules, one ink-blue signal that also draws the metric guides",
+    "summary": "Warm oat paper, warm near-black ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "typography",
+        "type specimen",
+        "foundry",
+        "letterform",
+        "portfolio",
+        "editorial",
+        "magazine",
+        "essay",
+        "type studio",
+        "agency",
+        "brand story",
+        "print",
+        "publication",
+        "craft",
+        "considered",
+        "literary"
+    ],
+    "heading_weight": 400,
+    "paper": "light",
+    "swatches": [
+        "#f9f3e8",
+        "#130e0a",
+        "#144bb7",
+        "#e4d9ca"
+    ],
+    "design": {
+        "brand": "#130e0a",
+        "accent": "#144bb7",
+        "surface": "#f9f3e8",
+        "heading_font": "bodoni-moda",
+        "body_font": "geist",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "geist-mono"
+    }
+}

@@ -1,0 +1,54 @@
+/* Hallmark · Hedgerow (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #f7f3ec;
+  --c-accent: #cae430;
+  --c-highlight: #cae430;
+  --c-highlight-strong: #ddf18a;
+  --c-highlight-ink: #012111;
+  --c-ink: #eee7d8;
+  --c-ink-soft: #b2c8b5;
+  --c-muted: #88a48d;
+  --c-surface: #032615;
+  --c-surface-2: #001b0d;
+  --c-surface-3: #143423;
+  --c-line: #224230;
+  --c-input-border: #697c6b;
+  --c-field-edge: #697c6b;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #6fd19a;
+  --c-success-soft: #16452d;
+  --c-warn: #f0c060;
+  --c-warn-soft: #2e4223;
+  --c-danger: #ff8a7a;
+  --c-danger-soft: #303827;
+  --c-dark: #021b0f;
+  --c-dark-2: #1a2f23;
+  --c-dark-accent-text: #cae430;
+  --c-glow: #cae430;
+  --c-light: #eee7d8;
+  --light-rgb: 238 231 216;
+  --scrim-rgb: 1 15 8;
+  --glass-dark-solid: #152b1f;
+  --glass-light: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  --glass-light-solid: #001b0d;
+  --glass-light-line: rgb(var(--light-rgb) / 0.16);
+  --shadow-rgb: 1 11 6;
+  --heading-weight: 400;
+  --heading-tracking: -0.005em;
+  --heading-leading: 1.08;
+  --display-weight: 400;
+  --display-tracking: -0.005em;
+  --display-leading: 1.08;
+  --body-leading: 1.6;
+  --hairline: #224230;
+  --rule-bar: 2px;
+  --c-rule-strong: #eee7d8;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: saturate(0.9) contrast(1.08) brightness(0.92);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: 0 12px 32px -16px rgb(var(--shadow-rgb) / 0.3);
+  color-scheme: dark;
+}

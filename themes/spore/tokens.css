@@ -1,0 +1,52 @@
+/* Hallmark · Spore (MIT, see dev-tools/hallmark-themes/LICENSE), converted by
+   dev-tools/build-hallmark-themes.php. Generated: edit the script, not this file. */
+:root {
+  --c-brand: #f7f3ec;
+  --c-accent: #e89f92;
+  --c-highlight: #e89f92;
+  --c-highlight-strong: #f6c3ba;
+  --c-highlight-ink: #0f0a06;
+  --c-ink: #efe7d8;
+  --c-ink-soft: #d3c9bb;
+  --c-muted: #9d9388;
+  --c-surface: #0f0a06;
+  --c-surface-2: #19120e;
+  --c-surface-3: #271d17;
+  --c-line: #372f28;
+  --c-input-border: #776f66;
+  --c-field-edge: #776f66;
+  --c-header-bg: color-mix(in srgb, var(--c-surface) 94%, transparent);
+  --c-success: #6fd19a;
+  --c-success-soft: #202e21;
+  --c-warn: #f0c060;
+  --c-warn-soft: #382b16;
+  --c-danger: #ff8a7a;
+  --c-danger-soft: #3a211b;
+  --c-dark: #0b0704;
+  --c-dark-2: #221d19;
+  --c-dark-accent-text: #e89f92;
+  --c-glow: #e89f92;
+  --c-light: #efe7d8;
+  --light-rgb: 239 231 216;
+  --scrim-rgb: 6 4 2;
+  --glass-dark-solid: #1d1915;
+  --glass-light: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  --glass-light-solid: #19120e;
+  --glass-light-line: rgb(var(--light-rgb) / 0.16);
+  --shadow-rgb: 5 3 2;
+  --heading-weight: 400;
+  --heading-tracking: -0.012em;
+  --heading-leading: 1.02;
+  --display-weight: 400;
+  --display-tracking: -0.012em;
+  --display-leading: 1.02;
+  --body-leading: 1.55;
+  --hairline: #372f28;
+  --rule-bar: 2px;
+  --c-rule-strong: #efe7d8;
+  --font-outlier: var(--font-outlier-face, var(--font-body));
+  --photo-filter: sepia(0.28) saturate(0.94) contrast(1.06) brightness(0.96);
+  --shadow-2: 0 16px 40px rgb(3 1 1 / 0.4);
+  --shadow-3: 0 16px 40px rgb(3 1 1 / 0.4);
+  color-scheme: dark;
+}

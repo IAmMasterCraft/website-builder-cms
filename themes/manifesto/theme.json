@@ -1,0 +1,47 @@
+{
+    "name": "Manifesto",
+    "description": "Warm near-black ground, warm off-white ink, Anton capitals at poster size leaded tight over a quiet Public Sans body, hairlines, a heavy ink bar and square edges, one fighting red",
+    "summary": "Warm near-black ground, warm off-white ink",
+    "source": "hallmark",
+    "genre": "editorial",
+    "keywords": [
+        "manifesto",
+        "statement",
+        "declaration",
+        "principles",
+        "beliefs",
+        "mission",
+        "movement",
+        "protest",
+        "cause",
+        "campaign",
+        "petition",
+        "activism",
+        "advocacy",
+        "rights",
+        "values",
+        "take a stand",
+        "bold launch",
+        "defiant",
+        "punk",
+        "record label"
+    ],
+    "heading_weight": 400,
+    "paper": "dark",
+    "swatches": [
+        "#0a0704",
+        "#f3eee4",
+        "#ef2c28",
+        "#1f1915"
+    ],
+    "design": {
+        "brand": "#f3eee4",
+        "accent": "#ef2c28",
+        "surface": "#0a0704",
+        "heading_font": "anton",
+        "body_font": "public-sans",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "public-sans"
+    }
+}

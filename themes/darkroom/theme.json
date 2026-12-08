@@ -1,0 +1,52 @@
+{
+    "name": "Darkroom",
+    "description": "Warm print-black ground, a fine light grain, fibre-white ink, hairline Sofia Sans Extra Condensed capitals over Barlow, zero radius, black-and-white photographs printed deeper than the ground, one amber safelight",
+    "summary": "Warm print-black ground, a fine light grain",
+    "source": "hallmark",
+    "genre": "atmospheric",
+    "keywords": [
+        "photographer",
+        "photography",
+        "film",
+        "analogue",
+        "darkroom",
+        "prints",
+        "portfolio",
+        "exhibition",
+        "gallery",
+        "edition",
+        "commission",
+        "cinematographer",
+        "negative",
+        "archive",
+        "monochrome",
+        "lab",
+        "moody",
+        "black and white",
+        "night",
+        "print shop",
+        "travel",
+        "places",
+        "landscape",
+        "portrait",
+        "photo studio"
+    ],
+    "heading_weight": 200,
+    "paper": "dark",
+    "swatches": [
+        "#090604",
+        "#e9e4dc",
+        "#ec8d38",
+        "#1b1613"
+    ],
+    "design": {
+        "brand": "#f4f2ee",
+        "accent": "#ec8d38",
+        "surface": "#090604",
+        "heading_font": "sofia-sans-extra-condensed",
+        "body_font": "barlow",
+        "radius": "none",
+        "button": "square",
+        "outlier_font": "barlow"
+    }
+}
