@@ -26,7 +26,7 @@ $links = [
   <div class="container account-layout">
     <nav class="account-nav" aria-label="Account">
       <ul>
-        <?php foreach ($links as [$key, $href, $label, $ic, $show]): if (!$show) { continue; } ?>
+        <?php foreach ($links as [$key, $href, $label, $ic, $show]): if (!$show || !feature_path_on($href)) { continue; } ?>
           <li><a href="<?= e($href) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= icon($ic) ?> <?= e($label) ?><?php if ($key === 'notices' && !empty($unread_notices)): ?> <span class="count-pill tabular"><?= (int) $unread_notices ?><span class="sr-only"> unread</span></span><?php endif ?><?php if ($key === 'messages'): ?> <span class="count-pill tabular" data-dm-badge data-dm-src="/account/messages/unread"<?= empty($unread_messages) ? ' hidden' : '' ?>><?= (int) ($unread_messages ?? 0) ?></span><span class="sr-only" data-dm-badge-label><?= empty($unread_messages) ? '' : ', ' . e(pluralise((int) $unread_messages, 'unread message')) ?></span><?php endif ?></a></li>
         <?php endforeach ?>
       </ul>

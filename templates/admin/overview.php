@@ -1,20 +1,24 @@
 <?php /** @var array $counts @var ?array $birthdays (null without the members permission) @var array $activity @var bool $activity_all @var array $user */
 $cards = [
-    ['Active members', $counts['members_active'], 'users', null, false],
-    ['Awaiting email verification', $counts['members_unverified'], 'mail', null, false],
-    ['New members this week', $counts['members_new_week'], 'user', null, false],
-    ['Upcoming events', $counts['events_upcoming'], 'calendar', user_can($user, 'events') ? '/admin/events?when=upcoming' : null, false],
-    ['Registrations this week', $counts['registrations_week'], 'ticket', user_can($user, 'events') ? '/admin/events' : null, false],
-    ['Published posts', $counts['posts_published'], 'pen', user_can($user, 'content') ? '/admin/posts' : null, false],
+    ['Active members', $counts['members_active'], 'users', null, 'membership'],
+    ['Awaiting email verification', $counts['members_unverified'], 'mail', null, 'membership'],
+    ['New members this week', $counts['members_new_week'], 'user', null, 'membership'],
+    ['Upcoming events', $counts['events_upcoming'], 'calendar', user_can($user, 'events') ? '/admin/events?when=upcoming' : null, 'events'],
+    ['Registrations this week', $counts['registrations_week'], 'ticket', user_can($user, 'events') ? '/admin/events' : null, 'events'],
+    ['Published posts', $counts['posts_published'], 'pen', user_can($user, 'content') ? '/admin/posts' : null, null],
 ];
 $attention = [
-    ['Unread messages', $counts['messages_unread'], 'inbox', user_can($user, 'communications') ? '/admin/inbox?show=unread' : null],
-    ['Reported comments', $counts['comments_pending'], 'help', user_can($user, 'content') ? '/admin/comments' : null],
-    ['Jobs awaiting approval', $counts['jobs_pending'], 'flag', user_can($user, 'jobs') ? '/admin/jobs' : null],
-    ['Team inbox (unread)', $counts['team_unread'], 'message', user_can($user, 'messages') ? '/admin/messages/team?show=unread' : null],
-    ['Reported messages', $counts['message_reports'], 'flag', user_can($user, 'messages') ? '/admin/messages/reports' : null],
-    ['Scheduled items', $counts['scheduled'], 'clock', null],
+    ['Unread messages', $counts['messages_unread'], 'inbox', user_can($user, 'communications') ? '/admin/inbox?show=unread' : null, null],
+    ['Reported comments', $counts['comments_pending'], 'help', user_can($user, 'content') ? '/admin/comments' : null, 'comments'],
+    ['Jobs awaiting approval', $counts['jobs_pending'], 'flag', user_can($user, 'jobs') ? '/admin/jobs' : null, 'jobs'],
+    ['Team inbox (unread)', $counts['team_unread'], 'message', user_can($user, 'messages') ? '/admin/messages/team?show=unread' : null, 'messages'],
+    ['Reported messages', $counts['message_reports'], 'flag', user_can($user, 'messages') ? '/admin/messages/reports' : null, 'messages'],
+    ['Scheduled items', $counts['scheduled'], 'clock', null, null],
 ];
+// E1: cards of switched-off features are left out.
+$featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
+$cards = array_filter($cards, $featureOn);
+$attention = array_filter($attention, $featureOn);
 $hour = (int) (new DateTimeImmutable('now', site_tz()))->format('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 ?>
@@ -35,12 +39,12 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
       <div class="panel-head"><h2 id="qa-title">Quick actions</h2></div>
       <div class="panel-body quick-actions">
         <?php if (user_can($user, 'content')): ?><a href="/admin/posts/new"><?= icon('pen') ?> New post</a><?php endif ?>
-        <?php if (user_can($user, 'events')): ?><a href="/admin/events/new"><?= icon('calendar') ?> New event</a><?php endif ?>
+        <?php if (user_can($user, 'events') && feature_on('events')): ?><a href="/admin/events/new"><?= icon('calendar') ?> New event</a><?php endif ?>
         <?php if (user_can($user, 'pages_menus')): ?><a href="/admin/pages/new"><?= icon('file') ?> New page</a><?php endif ?>
-        <?php if (user_can($user, 'gallery_media')): ?><a href="/admin/albums/new"><?= icon('image') ?> New album</a><a href="/admin/media"><?= icon('upload') ?> Upload media</a><?php endif ?>
+        <?php if (user_can($user, 'gallery_media')): ?><?php if (feature_on('gallery')): ?><a href="/admin/albums/new"><?= icon('image') ?> New album</a><?php endif ?><a href="/admin/media"><?= icon('upload') ?> Upload media</a><?php endif ?>
         <?php if (user_can($user, 'pages_menus')): ?><a href="/admin/menus"><?= icon('menu') ?> Edit menus</a><?php endif ?>
-        <?php if (user_can($user, 'communications')): ?><a href="/admin/campaigns"><?= icon('mail') ?> New campaign</a><a href="/admin/notices/new"><?= icon('bell') ?> New notice</a><?php endif ?>
-        <?php if (user_can($user, 'radio')): ?><a href="/admin/radio#upload"><?= icon('radio') ?> Upload to radio</a><?php endif ?>
+        <?php if (user_can($user, 'communications')): ?><?php if (feature_on('campaigns')): ?><a href="/admin/campaigns"><?= icon('mail') ?> New campaign</a><?php endif ?><?php if (feature_on('membership')): ?><a href="/admin/notices/new"><?= icon('bell') ?> New notice</a><?php endif ?><?php endif ?>
+        <?php if (user_can($user, 'radio') && feature_on('radio')): ?><a href="/admin/radio#upload"><?= icon('radio') ?> Upload to radio</a><?php endif ?>
       </div>
     </section>
     <section class="panel" aria-labelledby="act-title">

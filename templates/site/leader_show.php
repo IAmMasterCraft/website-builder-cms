@@ -1,5 +1,5 @@
 <?php $labels = leader_social_networks(); ?>
-<?= view('partials/page_hero', ['heading' => $leader['name'], 'intro' => $leader['role_title'], 'crumbs' => ['Leaders' => '/leaders', $group['name'] => '/leaders/' . $group['slug'], $leader['name'] => null]]) ?>
+<?= view('partials/page_hero', ['heading' => $leader['name'], 'intro' => $leader['role_title'], 'crumbs' => [kind_word('leaders') => '/leaders', $group['name'] => '/leaders/' . $group['slug'], $leader['name'] => null]]) ?>
 <section class="section">
   <div class="container profile">
     <div class="profile-photo"><?= $photo ? img_html($photo, '(min-width: 48rem) 18rem, 100vw', 'Photo of ' . $leader['name'], '', false, 800) : '<span class="avatar-fallback" aria-hidden="true">' . e(mb_substr($leader['name'], 0, 1)) . '</span>' ?></div>

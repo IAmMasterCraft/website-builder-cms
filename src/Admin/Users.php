@@ -19,7 +19,7 @@ final class Users
         $status = query_param('status');
         render('admin/users_index', [
             'title' => 'Users and roles', 'rows' => staff_list($q, $status), 'q' => $q, 'status' => $status,
-            'me' => $me, 'super_count' => active_super_admin_count(), 'perms' => admin_permissions(),
+            'me' => $me, 'super_count' => active_super_admin_count(), 'perms' => admin_permissions_visible(),
         ], 'admin');
     }
 
@@ -46,7 +46,7 @@ final class Users
         render('admin/user_form', [
             'title' => $user ? 'Edit ' . $user['display_name'] : 'New admin', 'values' => $values, 'errors' => $errors, 'user' => $user,
             'is_me' => $user !== null && $me !== null && (int) $me['id'] === (int) $user['id'],
-            'perms' => admin_permissions(), 'roles' => STAFF_ROLES, 'recent' => $recent,
+            'perms' => admin_permissions_visible(), 'roles' => STAFF_ROLES, 'recent' => $recent,
             'last_super' => $user !== null && $user['role'] === 'super_admin' && $user['status'] === 'active' && active_super_admin_count() <= 1,
         ], 'admin', $status);
     }
@@ -74,6 +74,8 @@ final class Users
         $u = self::staff($p);
         $isMe = (int) $me['id'] === (int) $u['id'];
         $in = $_POST + ['permissions' => $_POST['permissions'] ?? []];
+        // E1: permissions of switched-off features are not shown, so they are kept as they were.
+        $in['permissions'] = array_merge((array) $in['permissions'], array_values(array_diff($u['permissions'] ?? [], array_keys(admin_permissions_visible()))));
         if ($isMe) {
             // Your own role and status stay as they are (another super admin can change them).
             $in['role'] = $u['role'];

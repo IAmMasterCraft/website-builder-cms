@@ -2,7 +2,9 @@
 /** @var array $page @var array $config @var array $revisions @var bool $unpublished @var string $public_url */
 $groups = [];
 foreach (builder_section_types() as $key => $class) {
-    $groups[$class::GROUP][$key] = $class;
+    if (section_available($key)) { // E1: sections of switched-off features are not offered
+        $groups[$class::GROUP][$key] = $class;
+    }
 }
 $statusLabel = match (true) {
     $page['status'] === 'draft' => 'Draft page',
@@ -88,7 +90,7 @@ $statusLabel = match (true) {
                   <strong class="tabular"><?= e(fmt_date((string) $r['updated_at'], 'j M Y, H:i')) ?></strong>
                   <?php if ($r['is_live']): ?><span class="badge ok">Live</span><?php endif ?>
                   <?php if ($r['is_draft']): ?><span class="badge warn">Current draft</span><?php endif ?>
-                  <br><span class="muted"><?= e($r['author'] ?? 'Unknown') ?><?= $r['note'] !== '' ? ' · ' . e($r['note']) : '' ?></span>
+                  <br><?= meta_html([e($r['author'] ?? 'Unknown'), $r['note'] !== '' ? e($r['note']) : ''], 'meta-inline muted') ?>
                 </div>
                 <div class="revision-actions">
                   <a class="btn small ghost" href="/admin/pages/<?= (int) $page['id'] ?>/preview?revision=<?= (int) $r['id'] ?>" target="_blank" rel="noopener">Preview<span class="sr-only"> version from <?= e(fmt_date((string) $r['updated_at'], 'j M Y, H:i')) ?></span></a>

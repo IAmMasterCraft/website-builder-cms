@@ -34,6 +34,12 @@ function admin_permissions(): array
     ];
 }
 
+/** E1: the permission keys offered on the Users screen (those of switched-off features are hidden, rows kept). */
+function admin_permissions_visible(): array
+{
+    return array_filter(admin_permissions(), static fn (string $k): bool => permission_available($k), ARRAY_FILTER_USE_KEY);
+}
+
 function hash_password(string $password): string
 {
     $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;

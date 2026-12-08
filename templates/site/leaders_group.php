@@ -1,4 +1,4 @@
-<?= view('partials/page_hero', ['heading' => $group['name'] . ($past ? ': past leaders' : ''), 'intro' => $group['description'], 'crumbs' => ['Leaders' => '/leaders', $group['name'] => null]]) ?>
+<?= view('partials/page_hero', ['heading' => $group['name'] . ($past ? ': ' . kind_word('past_leaders') : ''), 'intro' => $group['description'], 'crumbs' => [kind_word('leaders') => '/leaders', $group['name'] => null]]) ?>
 <section class="section">
   <div class="container">
     <div class="filter-bar">
@@ -8,7 +8,7 @@
       <?php if ($past_count > 0 || $past): ?>
       <nav class="filters" aria-label="Term">
         <a class="chip" href="/leaders/<?= e($group['slug']) ?>"<?= !$past ? ' aria-current="true"' : '' ?>>Current</a>
-        <a class="chip" href="/leaders/<?= e($group['slug']) ?>?term=past"<?= $past ? ' aria-current="true"' : '' ?>>Past leaders</a>
+        <a class="chip" href="/leaders/<?= e($group['slug']) ?>?term=past"<?= $past ? ' aria-current="true"' : '' ?>><?= e(ucfirst(kind_word('past_leaders'))) ?></a>
       </nav>
       <?php endif ?>
     </div>

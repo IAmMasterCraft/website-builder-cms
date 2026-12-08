@@ -62,7 +62,7 @@ final class Dashboard
         $cron = setting('cron.last_run');
         // D1: birthday card with Today / This week / This month tabs (?bday=week|month, works without JS).
         $birthdays = null;
-        if (user_can($user, 'members') || birthday_is_recipient($user)) {
+        if (feature_on('birthdays') && (user_can($user, 'members') || birthday_is_recipient($user))) {
             $tab = in_array(query_param('bday'), ['week', 'month'], true) ? query_param('bday') : 'today';
             $today = (new \DateTimeImmutable('now', site_tz()))->setTime(0, 0);
             $birthdays = [
@@ -74,7 +74,7 @@ final class Dashboard
             'title' => 'Overview',
             'counts' => self::counts(),
             'birthdays' => $birthdays,
-            'payments' => user_can($user, 'payments') ? payment_dashboard() : null,
+            'payments' => user_can($user, 'payments') && feature_on('payments') ? payment_dashboard() : null,
             'activity' => $activity,
             'activity_all' => $all,
             'user' => $user,
@@ -91,7 +91,7 @@ final class Dashboard
         if ($q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
             foreach (content_types() as $key => $type) {
-                if (!user_can($user, $type['permission'])) {
+                if (!user_can($user, $type['permission']) || !feature_path_on('/admin/' . $key)) {
                     continue;
                 }
                 foreach (q_all('SELECT id, ' . db_ident($type['title']) . ' AS t FROM ' . db_ident($type['table']) . ' WHERE ' . db_ident($type['title']) . ' LIKE ? ORDER BY id DESC LIMIT 10', [$like]) as $r) {

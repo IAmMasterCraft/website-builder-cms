@@ -5,8 +5,8 @@
       <h1 id="hero-title"><?= e(setting('site.name')) ?></h1>
       <?= lead_in_html('Welcome', (string) setting('site.tagline'), ' class="lede"') ?>
       <div class="hero-actions">
-        <a class="btn highlight" href="/events">See what’s on</a>
-        <a class="btn on-dark" href="/join">Become a member</a>
+        <?php if (feature_on('events')): ?><a class="btn highlight" href="/events">See what’s on</a><?php endif ?>
+        <?php if (feature_on('membership')): ?><a class="btn on-dark" href="/join">Become a member</a><?php endif ?>
       </div>
     </div>
     <?php if ($hero_image): ?>
@@ -17,13 +17,14 @@
 
 <section class="section tight soft" aria-label="At a glance">
   <div class="container stats">
-    <div class="stat"><strong><?= (int) $stats['events'] ?></strong><span>events organised</span></div>
-    <div class="stat"><strong><?= (int) $stats['branches'] ?></strong><span>local branches</span></div>
-    <div class="stat"><strong><?= (int) $stats['groups'] ?></strong><span>affiliated groups</span></div>
-    <div class="stat"><strong><?= (int) $stats['photos'] ?></strong><span>photos shared</span></div>
+    <?php if (feature_on('events')): ?><div class="stat"><strong><?= (int) $stats['events'] ?></strong><span>events organised</span></div><?php endif ?>
+    <?php if (feature_on('branches')): ?><div class="stat"><strong><?= (int) $stats['branches'] ?></strong><span>local branches</span></div>
+    <div class="stat"><strong><?= (int) $stats['groups'] ?></strong><span>affiliated groups</span></div><?php endif ?>
+    <?php if (feature_on('gallery')): ?><div class="stat"><strong><?= (int) $stats['photos'] ?></strong><span>photos shared</span></div><?php endif ?>
   </div>
 </section>
 
+<?php if (feature_on('events')): ?>
 <section class="section" aria-labelledby="events-title">
   <div class="container">
     <div class="section-head">
@@ -37,6 +38,7 @@
     <?php endif ?>
   </div>
 </section>
+<?php endif ?>
 
 <section class="section soft" aria-labelledby="news-title">
   <div class="container">
@@ -52,7 +54,7 @@
   </div>
 </section>
 
-<?php if ($albums): ?>
+<?php if ($albums && feature_on('gallery')): ?>
 <section class="section" aria-labelledby="gallery-title">
   <div class="container">
     <div class="section-head">
@@ -71,6 +73,7 @@
 </section>
 <?php endif ?>
 
+<?php if (feature_on('membership')): ?>
 <section class="section tight">
   <div class="container">
     <div class="cta-band">
@@ -79,3 +82,4 @@
     </div>
   </div>
 </section>
+<?php endif ?>

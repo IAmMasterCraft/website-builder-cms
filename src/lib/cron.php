@@ -6,7 +6,13 @@ declare(strict_types=1);
  * Each job: an interval in minutes ('every') or a local time of day
  * ('daily_at', site time zone), and a function name. Backups run daily when switched on.
  */
+/** Every job (E1: jobs of switched-off features are left out, so they neither run nor show as stale). */
 function cron_jobs(): array
+{
+    return array_filter(cron_jobs_all(), static fn (string $name): bool => cron_job_available($name), ARRAY_FILTER_USE_KEY);
+}
+
+function cron_jobs_all(): array
 {
     return [
         'publish_scheduled' => ['every' => 1, 'run' => 'cron_publish_scheduled'],
@@ -188,6 +194,9 @@ function cron_run(?int $now = null, bool $force = false, ?array $jobs = null): a
             $last = (array) setting('cron.jobs', []);
             $failed = (array) setting('cron.failed', []);
             foreach ($jobs ?? cron_jobs() as $name => $job) {
+                if (!cron_job_available($name)) {
+                    continue; // E1: feature switched off
+                }
                 if (!$force && !cron_is_due($job, isset($last[$name]) ? (int) $last[$name] : null, $now, null, isset($failed[$name]) ? (int) $failed[$name] : null)) {
                     continue;
                 }

@@ -30,7 +30,7 @@ function menu_list_targets(): array
         'calendar' => ['Event calendar', '/events/calendar'],
         'gallery' => ['Gallery', '/gallery'],
         'downloads' => ['Downloads', '/downloads'],
-        'leaders' => ['Leaders', '/leaders'],
+        'leaders' => [kind_word('leaders'), '/leaders'],
         'awards' => ['Awards', '/awards'],
         'faq' => ['FAQ', '/faq'],
         'branches' => ['Branches', '/branches'],
@@ -119,7 +119,8 @@ function menu_tree(string $location, string $currentPath = '/'): array
             continue;
         }
         $href = menu_item_href($item);
-        if ($href === null) {
+        // E1: items pointing at a switched-off feature are hidden (kept in the menu manager).
+        if ($href === null || (str_starts_with($href, '/') && !feature_path_on((string) parse_url($href, PHP_URL_PATH)))) {
             continue;
         }
         $node = [

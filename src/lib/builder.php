@@ -451,6 +451,13 @@ function builder_render(array $sections, array $ctx): string
         if ($class === null || (!empty($s['hidden']) && !$preview)) {
             continue;
         }
+        if (!section_available((string) $s['type'])) {
+            // E1: the section's feature is switched off: kept in the page, not shown.
+            if ($preview) {
+                $html .= view('sections/_wrap', ['section' => $s, 'settings' => [], 'style' => $class::defaultStyle(), 'inner' => '<div class="container"><p class="blk-empty">' . e($class::LABEL) . ': its feature is switched off under Site kind and features (hidden from visitors).</p></div>', 'preview' => true]);
+            }
+            continue;
+        }
         $settings = (is_array($s['settings'] ?? null) ? $s['settings'] : []) + $class::defaults();
         $style = (is_array($s['style'] ?? null) ? $s['style'] : []) + $class::defaultStyle();
         $sctx = $ctx + ['heading_tag' => 'h2'];
@@ -747,7 +754,8 @@ function builder_template_sections(string $choice): ?array
 {
     if (preg_match('/^starter:([a-z]+)$/', $choice, $m)) {
         $t = builder_starter_templates()[$m[1]] ?? null;
-        return $t !== null ? builder_fresh_ids($t['sections']) : null;
+        // E1: sections of switched-off features are left out of a new page.
+        return $t !== null ? builder_fresh_ids(array_values(array_filter($t['sections'], static fn (array $s): bool => section_available((string) $s['type'])))) : null;
     }
     if (preg_match('/^saved:(\d+)$/', $choice, $m)) {
         $json = q_val("SELECT sections FROM section_templates WHERE id = ? AND kind = 'page'", [(int) $m[1]]);
@@ -759,7 +767,12 @@ function builder_template_sections(string $choice): ?array
 function builder_template_choices(): array
 {
     $out = ['' => 'Blank page'];
+    // E1: starters built around a switched-off feature are not offered.
+    $needs = ['events' => 'events', 'membership' => 'membership', 'leaders' => 'team', 'gallery' => 'gallery'];
     foreach (builder_starter_templates() as $k => $t) {
+        if (isset($needs[$k]) && !feature_on($needs[$k])) {
+            continue;
+        }
         $out['starter:' . $k] = 'Starter: ' . $t['name'];
     }
     foreach (q_all("SELECT id, name FROM section_templates WHERE kind = 'page' ORDER BY name") as $t) {

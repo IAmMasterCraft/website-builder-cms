@@ -1,0 +1,367 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Addendum E1: site kinds and switchable features.
+ *
+ * The site kind (charity, business, creator) only sets defaults: which features
+ * are on, the wording of a few public labels and the suggested themes. A feature
+ * that is off hides its routes (404), menu items, admin sidebar links, builder
+ * sections, permissions, dashboard cards, email templates and cron jobs. Its data
+ * stays in the database and comes back when the feature is switched on again.
+ *
+ * Settings: 'site.kind' (string) and 'features' (feature key => bool; a key
+ * missing from the stored map takes the kind's default).
+ */
+
+/** @return array<string, array{label:string, summary:string}> */
+function site_kinds(): array
+{
+    return [
+        'charity' => ['label' => 'Charity or association', 'summary' => 'Members, ID cards, dues, events, news, radio and a community around them.'],
+        'business' => ['label' => 'Business or service', 'summary' => 'Services, bookings and enquiries, your team, a gallery, FAQs and testimonials.'],
+        'creator' => ['label' => 'Creator or publisher', 'summary' => 'A portfolio, publishing with authors and issues, a podcast and a newsletter.'],
+    ];
+}
+
+function site_kind(): string
+{
+    $k = (string) setting('site.kind', 'charity');
+    return array_key_exists($k, site_kinds()) ? $k : 'charity';
+}
+
+/**
+ * Every feature. 'built' => false marks features of later stages (E2, E3): they
+ * are registered so kinds can name them, but stay off and hidden until built.
+ * 'paths' are URL prefixes (public, account and admin) the feature owns; the
+ * longest matching prefix decides, so /admin/members/birthdays belongs to
+ * birthdays although /admin/members belongs to membership. 'requires' names
+ * features that must be on as well.
+ * @return array<string, array{label:string, help:string, built:bool, paths:list<string>, requires?:list<string>, sections?:list<string>, permissions?:list<string>, cron?:list<string>, emails?:list<string>}>
+ */
+function feature_registry(): array
+{
+    return [
+        'membership' => [
+            'label' => 'Membership and ID cards', 'built' => true,
+            'help' => 'Sign-up, member numbers, digital ID cards and the public card check, members admin, custom fields, notices to members, and logging in as a member.',
+            'paths' => ['/join', '/verify', '/account/card', '/account/notices', '/admin/members', '/admin/custom-fields', '/admin/locations', '/admin/settings/membership', '/admin/impersonate', '/admin/notices'],
+            'permissions' => ['members', 'impersonate', 'essential_notices'],
+            'cron' => ['purge_unverified'],
+            'emails' => ['verify_email', 'welcome_', 'signup_existing', 'impersonation_notice'],
+        ],
+        'payments' => [
+            'label' => 'Payments and dues', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Members report payments, admins confirm them; dues items, receipts and reports.',
+            'paths' => ['/account/payments', '/verify-receipt', '/admin/payments', '/admin/settings/payments'],
+            'permissions' => ['payments'],
+            'cron' => ['payment_charges', 'payment_notices', 'payment_reminders', 'payment_retention', 'payment_reconcile'],
+            'emails' => ['payment_'],
+        ],
+        'birthdays' => [
+            'label' => 'Birthdays', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Birthday greetings to members, birthday notices for admins and the birthday celebrants section.',
+            'paths' => ['/admin/members/birthdays', '/admin/settings/birthdays'],
+            'sections' => ['birthdays'],
+            'cron' => ['birthdays'],
+            'emails' => ['birthday_'],
+        ],
+        'messages' => [
+            'label' => 'Messages', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Direct messages between members and with the team, the Team inbox and reported messages.',
+            'paths' => ['/account/messages', '/admin/messages', '/admin/settings/messages'],
+            'permissions' => ['messages'],
+            'cron' => ['message_digests', 'message_retention'],
+            'emails' => ['message_'],
+        ],
+        'jobs' => [
+            'label' => 'Jobs', 'built' => true, 'requires' => ['membership'],
+            'help' => 'A jobs board members can post to, with approval and expiry.',
+            'paths' => ['/jobs', '/account/jobs', '/admin/jobs'],
+            'permissions' => ['jobs'],
+            'cron' => ['job_expiry'],
+            'emails' => ['job_'],
+        ],
+        'radio' => [
+            'label' => 'Radio', 'built' => true,
+            'help' => 'An online radio station with a schedule, playlists and an on-demand library.',
+            'paths' => ['/radio', '/api/radio', '/admin/radio'],
+            'sections' => ['radio_player'],
+            'permissions' => ['radio'],
+        ],
+        'events' => [
+            'label' => 'Events', 'built' => true,
+            'help' => 'Events with registration, tickets, a calendar and calendar files.',
+            'paths' => ['/events', '/account/events', '/admin/events'],
+            'sections' => ['upcoming_events', 'event_calendar'],
+            'permissions' => ['events'],
+            'emails' => ['event_'],
+        ],
+        'gallery' => [
+            'label' => 'Gallery', 'built' => true,
+            'help' => 'Photo albums and the gallery section. The media library itself is always on.',
+            'paths' => ['/gallery', '/admin/albums'],
+            'sections' => ['gallery'],
+        ],
+        'downloads' => [
+            'label' => 'Downloads', 'built' => true,
+            'help' => 'Files visitors or members can download, with counters.',
+            'paths' => ['/downloads', '/account/downloads', '/admin/downloads'],
+            'sections' => ['downloads'],
+        ],
+        'team' => [
+            'label' => 'Team and leaders', 'built' => true,
+            'help' => 'People profiles in groups, past leaders, and the leaders or team section.',
+            'paths' => ['/leaders', '/admin/leaders', '/admin/leader-groups'],
+            'sections' => ['leaders'],
+        ],
+        'awards' => [
+            'label' => 'Awards', 'built' => true,
+            'help' => 'Awards by year and the awards section.',
+            'paths' => ['/awards', '/admin/awards'],
+            'sections' => ['awards'],
+        ],
+        'branches' => [
+            'label' => 'Branches and groups', 'built' => true,
+            'help' => 'Branches, affiliated groups with their own logins, and the directory section.',
+            'paths' => ['/branches', '/groups', '/join/group', '/admin/branches', '/admin/groups'],
+            'sections' => ['directory'],
+        ],
+        'donations' => [
+            'label' => 'Donations', 'built' => true,
+            'help' => 'Donation details, the donate section and the donate footer widget.',
+            'paths' => [],
+            'sections' => ['donate'],
+        ],
+        'campaigns' => [
+            'label' => 'Campaigns and newsletter', 'built' => true,
+            'help' => 'Email campaigns to members and subscribers, and the newsletter opt-in.',
+            'paths' => ['/admin/campaigns', '/account/newsletter'],
+            'cron' => ['campaigns_due'],
+        ],
+        'comments' => [
+            'label' => 'Comments and likes', 'built' => true,
+            'help' => 'Likes on posts and downloads, comments on posts, and the comment reports queue.',
+            'paths' => ['/like', '/comments', '/admin/comments'],
+            'emails' => ['comment_'],
+        ],
+        'services' => ['label' => 'Services', 'built' => false, 'help' => 'Services with prices, opening hours and a price list.', 'paths' => []],
+        'bookings' => ['label' => 'Bookings and enquiries', 'built' => false, 'help' => 'Booking and enquiry requests the business confirms by email.', 'paths' => []],
+        'portfolio' => ['label' => 'Portfolio', 'built' => false, 'help' => 'Projects and case studies with filters.', 'paths' => []],
+        'publishing' => ['label' => 'Publishing (issues, authors)', 'built' => false, 'help' => 'Authors, series and magazine issues.', 'paths' => []],
+        'podcast' => ['label' => 'Podcast', 'built' => false, 'help' => 'Shows, episodes and a podcast feed.', 'paths' => []],
+    ];
+}
+
+/** The features on by default for a kind (E1). @return array<string,bool> */
+function kind_default_features(string $kind): array
+{
+    $on = match ($kind) {
+        // Business: services, bookings, team, gallery, campaigns, downloads (FAQ and
+        // testimonials are always available); events and every membership-type feature off.
+        'business' => ['services', 'bookings', 'team', 'gallery', 'campaigns', 'downloads'],
+        // Creator: portfolio, publishing, podcast, newsletter, gallery, comments.
+        'creator' => ['portfolio', 'publishing', 'podcast', 'campaigns', 'gallery', 'comments'],
+        // Charity or association: everything Gather did before Addendum E.
+        default => array_keys(array_filter(feature_registry(), static fn (array $f): bool => $f['built'])),
+    };
+    $out = [];
+    foreach (array_keys(feature_registry()) as $k) {
+        $out[$k] = in_array($k, $on, true);
+    }
+    return $out;
+}
+
+/** The stored switches over the kind's defaults (what the Features screen shows). @return array<string,bool> */
+function feature_switches(): array
+{
+    $stored = setting('features', []);
+    $out = kind_default_features(site_kind());
+    foreach (is_array($stored) ? $stored : [] as $k => $v) {
+        if (is_string($k) && array_key_exists($k, $out) && is_bool($v)) {
+            $out[$k] = $v;
+        }
+    }
+    return $out;
+}
+
+/** Is a feature usable right now: built, switched on, and what it needs is on too. */
+function feature_on(string $key): bool
+{
+    $reg = feature_registry();
+    if (!isset($reg[$key]) || !$reg[$key]['built']) {
+        return false;
+    }
+    $sw = feature_switches();
+    if (!($sw[$key] ?? false)) {
+        return false;
+    }
+    foreach ($reg[$key]['requires'] ?? [] as $dep) {
+        if (!feature_on($dep)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/** The feature that owns a URL path (longest prefix), or null when it is always on. */
+function feature_for_path(string $path): ?string
+{
+    $best = null;
+    $len = 0;
+    foreach (feature_registry() as $key => $f) {
+        foreach ($f['paths'] as $p) {
+            if (($path === $p || str_starts_with($path, $p . '/') || str_starts_with($path, $p . '.')) && strlen($p) > $len) {
+                $best = $key;
+                $len = strlen($p);
+            }
+        }
+    }
+    return $best;
+}
+
+/** Is this path reachable (its feature on, or it belongs to none)? /join/group needs membership too. */
+function feature_path_on(string $path): bool
+{
+    $f = feature_for_path($path);
+    if ($f === null) {
+        return true;
+    }
+    if ($f === 'branches' && str_starts_with($path, '/join/') && !feature_on('membership')) {
+        return false;
+    }
+    return feature_on($f);
+}
+
+/** Front controller check: a switched-off feature's routes answer 404. */
+function feature_guard(string $path): void
+{
+    if (!feature_path_on($path)) {
+        throw new Core\HttpException(404);
+    }
+}
+
+/** Builder section type => feature (types not listed are always available). */
+function feature_for_section(string $type): ?string
+{
+    foreach (feature_registry() as $key => $f) {
+        if (in_array($type, $f['sections'] ?? [], true)) {
+            return $key;
+        }
+    }
+    return null;
+}
+
+function section_available(string $type): bool
+{
+    $f = feature_for_section($type);
+    return $f === null || feature_on($f);
+}
+
+/** Admin permission key => feature that must be on for it to show. */
+function permission_available(string $perm): bool
+{
+    foreach (feature_registry() as $key => $f) {
+        if (in_array($perm, $f['permissions'] ?? [], true)) {
+            return feature_on($key);
+        }
+    }
+    return true;
+}
+
+/** Cron job => is its feature on? */
+function cron_job_available(string $job): bool
+{
+    foreach (feature_registry() as $key => $f) {
+        if (in_array($job, $f['cron'] ?? [], true)) {
+            return feature_on($key);
+        }
+    }
+    return true;
+}
+
+/** Email template key => is its feature on? Entries ending in "_" are prefixes. */
+function email_template_available(string $templateKey): bool
+{
+    foreach (feature_registry() as $key => $f) {
+        foreach ($f['emails'] ?? [] as $e) {
+            if ($templateKey === $e || (str_ends_with($e, '_') && str_starts_with($templateKey, $e))) {
+                return feature_on($key);
+            }
+        }
+    }
+    return true;
+}
+
+/**
+ * Public wording that follows the site kind (E1). Admin labels stay plain.
+ */
+function kind_word(string $key): string
+{
+    $words = [
+        'leaders' => ['charity' => 'Leaders', 'business' => 'Team', 'creator' => 'Team'],
+        'leaders_heading' => ['charity' => 'Our leaders', 'business' => 'Our team', 'creator' => 'The team'],
+        'leaders_intro' => ['charity' => 'The volunteers who guide the organisation, elected by members every year.', 'business' => 'The people you will work with.', 'creator' => 'The people behind the work.'],
+        'past_leaders' => ['charity' => 'past leaders', 'business' => 'former team', 'creator' => 'former team'],
+    ];
+    return $words[$key][site_kind()] ?? $words[$key]['charity'] ?? $key;
+}
+
+/**
+ * The header's call to action for the kind: "Join us" (sign-up), "Book" (the
+ * contact page until bookings arrive in a later stage), "Subscribe" (from the
+ * newsletter stage). Null when the kind has nothing to point at.
+ * @return array{label:string, href:string, long:string}|null
+ */
+function kind_cta(): ?array
+{
+    return match (site_kind()) {
+        'business' => q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null
+            ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null,
+        'creator' => null,
+        default => feature_on('membership') ? ['label' => 'Join us', 'href' => '/join', 'long' => 'Become a member'] : null,
+    };
+}
+
+/** Show the public "Log in" link: members can sign up, or readers comment. */
+function public_login_visible(): bool
+{
+    return feature_on('membership') || feature_on('comments');
+}
+
+/**
+ * Apply a kind: store it and (optionally) its default features. Content is never
+ * deleted; switching features off only hides them.
+ */
+function site_kind_apply(string $kind, bool $withDefaults): void
+{
+    if (!array_key_exists($kind, site_kinds())) {
+        throw new InvalidArgumentException('Unknown site kind');
+    }
+    setting_set('site.kind', $kind);
+    if ($withDefaults) {
+        setting_set('features', kind_default_features($kind));
+    }
+}
+
+/** Themes suggested for a kind (E4 gallery): Hallmark keywords that fit it. @return list<string> */
+function kind_theme_words(string $kind): array
+{
+    return match ($kind) {
+        'business' => ['service', 'studio', 'clinic', 'shop', 'booking', 'local', 'consulting', 'agency', 'restaurant', 'cafe', 'salon', 'trades', 'practice', 'pricing'],
+        'creator' => ['magazine', 'journal', 'podcast', 'portfolio', 'writer', 'publisher', 'newsletter', 'essay', 'artist', 'photographer', 'studio', 'blog', 'editorial', 'music'],
+        default => ['community', 'charity', 'association', 'nonprofit', 'volunteer', 'members', 'club', 'neighbourhood', 'festival', 'events', 'church', 'school', 'union', 'society'],
+    };
+}
+
+/**
+ * Should a link the owner placed (a section button) still show? Links to this
+ * site's pages of a switched-off feature are hidden with it; other links stay.
+ */
+function link_available(string $url): bool
+{
+    if (!str_starts_with($url, '/') || str_starts_with($url, '//')) {
+        return true;
+    }
+    return feature_path_on((string) parse_url($url, PHP_URL_PATH));
+}

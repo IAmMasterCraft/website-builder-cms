@@ -1,5 +1,5 @@
 <?php /** @var array $groups @var array $people */ ?>
-<?= view('partials/page_hero', ['heading' => 'Our leaders', 'intro' => 'The volunteers who guide the organisation, elected by members every year.', 'crumbs' => ['Leaders' => null]]) ?>
+<?= view('partials/page_hero', ['heading' => kind_word('leaders_heading'), 'intro' => kind_word('leaders_intro'), 'crumbs' => [kind_word('leaders') => null]]) ?>
 <?php if ($groups): foreach ($groups as $i => $g): $list = $people[(int) $g['id']] ?? []; ?>
 <section class="section<?= $i % 2 === 1 ? ' soft' : '' ?>" aria-labelledby="group-<?= (int) $g['id'] ?>">
   <div class="container">

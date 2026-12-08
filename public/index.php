@@ -63,6 +63,8 @@ try {
         // B2: the one central check while an admin views the site as a member
         // (expiry, revoked admin session, restricted actions).
         impersonation_guard($method, $path);
+        // E1: a switched-off feature's pages, actions and admin screens answer 404.
+        feature_guard($path);
         $match = app_routes()->match($method, $path);
     }
     [$class, $action] = $match['handler'];

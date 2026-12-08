@@ -4,7 +4,8 @@ $buttons = [];
 foreach ([1, 2] as $i) {
     $label = trim((string) ($s["button{$i}_label"] ?? ''));
     $url = safe_url((string) ($s["button{$i}_url"] ?? ''));
-    if ($label !== '' && $url !== '') {
+    // E1: a button to a switched-off feature is hidden with it.
+    if ($label !== '' && $url !== '' && link_available($url)) {
         $buttons[] = [$label, $url, $i === 1 ? $first : $second];
     }
 }

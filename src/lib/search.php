@@ -36,6 +36,12 @@ function site_search(string $query, ?array $viewer = null, int $limit = 40): arr
             'cols' => 'd.title, d.summary, d.body', 'label' => 'Download',
         ],
     ];
+    // E1: events and downloads leave the results while their feature is off.
+    foreach (['event' => 'events', 'download' => 'downloads'] as $type => $feature) {
+        if (!feature_on($feature)) {
+            unset($sources[$type]);
+        }
+    }
     $results = [];
     $useFulltext = mb_strlen($query) >= 3;
     foreach ($sources as $type => $src) {

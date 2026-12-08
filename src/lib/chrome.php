@@ -7,6 +7,9 @@ function default_main_menu(): array
     $out = [];
     foreach (['home', 'news', 'events', 'gallery', 'leaders', 'downloads'] as $k) {
         [$label, $href] = menu_list_targets()[$k];
+        if (!feature_path_on($href)) {
+            continue; // E1
+        }
         $out[] = ['label' => $label, 'href' => $href, 'new_tab' => false, 'active' => menu_is_active($href, request_path()), 'children' => []];
     }
     return $out;
@@ -43,7 +46,10 @@ function site_chrome(): array
         'listen_live' => listen_live_visible(),
         'footer_about' => (string) setting('site.footer_about', ''),
         'footer_cta' => footer_cta_settings(),
-        'donate_links' => donate_links(),
+        'donate_links' => feature_on('donations') ? donate_links() : [],
+        // E1: the header call to action and log-in link follow the kind and features.
+        'cta' => kind_cta(),
+        'show_login' => public_login_visible(),
         'user' => current_user(),
         'path' => $path,
         'flash' => flash(),
@@ -139,6 +145,7 @@ function admin_nav(?array $user): array
         ['system', 'System', 'settings', [
             ['/admin/design', 'Design', 'palette', 'super_admin'],
             ['/admin/settings', 'Site settings', 'settings', 'super_admin'],
+            ['/admin/settings/features', 'Site kind and features', 'layers', 'super_admin'],
             ['/admin/users', 'Users and roles', 'shield', 'super_admin'],
             ['/admin/audit', 'Audit log', 'history', 'super_admin'],
             ['/admin/backups', 'Backups', 'hard-drive', 'super_admin'],
@@ -149,7 +156,8 @@ function admin_nav(?array $user): array
     foreach ($groups as [$key, $label, $groupIcon, $links]) {
         $visible = [];
         foreach ($links as [$href, $text, $icon, $perm]) {
-            if ($perm === null || user_can($user, $perm)) {
+            // E1: links of switched-off features disappear (their pages answer 404).
+            if (($perm === null || user_can($user, $perm)) && feature_path_on($href)) {
                 // D2: the pending payments count shows as a badge on its link.
                 $badge = $href === '/admin/payments' ? payment_pending_count() : 0;
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
@@ -189,13 +197,14 @@ function admin_chrome(): array
 {
     $user = current_user();
     $unread = (int) q_val('SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL');
-    $pendingComments = comments_reported_count();
-    $pendingJobs = (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'");
-    $messageReports = user_can($user, 'messages') ? msg_reports_open_count() : 0;
+    // E1: switched-off features add nothing to the bell.
+    $pendingComments = feature_on('comments') ? comments_reported_count() : 0;
+    $pendingJobs = feature_on('jobs') ? (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") : 0;
+    $messageReports = user_can($user, 'messages') && feature_on('messages') ? msg_reports_open_count() : 0;
     // D1: "N birthdays today" for the people who receive the birthday notices.
-    $birthdays = birthday_is_recipient($user) ? birthday_count('today') : 0;
+    $birthdays = feature_on('birthdays') && birthday_is_recipient($user) ? birthday_count('today') : 0;
     // D2: payment reports waiting for review (one indexed COUNT per request).
-    $payments = user_can($user, 'payments') ? payment_pending_count() : 0;
+    $payments = user_can($user, 'payments') && feature_on('payments') ? payment_pending_count() : 0;
     $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
@@ -209,7 +218,7 @@ function admin_chrome(): array
         'notification_detail' => $detail,
         'notification_label' => admin_notification_label($detail),
         // C3: unread direct messages (own, plus the Team inbox with the messages permission).
-        'messages_unread' => $user !== null ? msg_admin_badge($user) : 0,
+        'messages_unread' => $user !== null && feature_on('messages') ? msg_admin_badge($user) : 0,
     ];
 }
 
@@ -291,11 +300,17 @@ function footer_blocks(string $path, array $social): array
                 $b['title'] = $c['title'] !== '' ? $c['title'] : 'Follow us';
                 break;
             case 'donate':
+                if (!feature_on('donations')) {
+                    continue 2; // E1
+                }
                 $b['links'] = donate_links();
                 $b['title'] = $c['title'] !== '' ? $c['title'] : 'Support us';
                 $b['text'] = $c['text'] !== '' ? $c['text'] : 'Your donation keeps our community activities going.';
                 break;
             case 'join':
+                if (!feature_on('membership')) {
+                    continue 2; // E1
+                }
                 $b['title'] = $c['title'] !== '' ? $c['title'] : 'Become a member';
                 $b['text'] = $c['text'] !== '' ? $c['text'] : 'Join us for events, news and a digital member card.';
                 break;

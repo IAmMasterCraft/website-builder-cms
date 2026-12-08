@@ -10,7 +10,8 @@ final class EmailTemplates
 {
     private static function def(string $key): array
     {
-        if (!isset(email_template_defs()[$key])) {
+        // E1: templates of switched-off features are hidden.
+        if (!isset(email_template_defs()[$key]) || !email_template_available($key)) {
             abort(404);
         }
         return email_template($key);
@@ -21,6 +22,9 @@ final class EmailTemplates
         require_permission('communications');
         $groups = [];
         foreach (array_keys(email_template_defs()) as $key) {
+            if (!email_template_available($key)) {
+                continue;
+            }
             $t = email_template($key);
             $groups[$t['group']][] = $t;
         }
