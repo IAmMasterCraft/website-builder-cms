@@ -64,12 +64,12 @@ test('E1 migration 025: an existing install is a charity with every pre-E featur
     contains('INSERT IGNORE', $sql, 'never overwrites a kind already chosen');
 });
 
-test('E1 registry: twenty features, the three later ones unbuilt and never on (services and bookings built in E2), dependencies on membership', function (): void {
+test('E1 registry: twenty features, all built (services and bookings in E2; portfolio, publishing and podcast in E3), dependencies on membership', function (): void {
     $reg = feature_registry();
     same(20, count($reg));
-    same(['portfolio', 'publishing', 'podcast'], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
+    same([], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
     setting_set('features', ['portfolio' => true, 'podcast' => true] + kind_default_features('charity'));
-    ok(!feature_on('portfolio') && !feature_on('podcast'), 'switching an unbuilt feature on does nothing');
+    ok(feature_on('portfolio') && feature_on('podcast') && !feature_on('publishing'), 'the E3 features follow their switches on a charity site');
     setting_set('features', ['membership' => false] + kind_default_features('charity'));
     foreach (['payments', 'birthdays', 'messages', 'jobs'] as $dep) {
         ok(!feature_on($dep), "$dep needs membership");
@@ -80,7 +80,7 @@ test('E1 registry: twenty features, the three later ones unbuilt and never on (s
 
 test('E1 kind defaults: charity = today, business and creator = the spec lists; kind change keeps content', function (): void {
     $on = static fn (string $kind): array => array_keys(array_filter(kind_default_features($kind)));
-    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2 features stay off)');
+    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2 and E3 features stay off)');
     same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings'], $on('business'));
     same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast'], $on('creator'));
     $eventId = fixture_content('events', ['title' => 'Kept while hidden', 'start_at' => local_in('+3 days'), 'status' => 'published']);
@@ -181,7 +181,7 @@ test('E1 Features screen: super admin only, CSRF, audit, kind with or without de
     $html = e_get(\Admin\Features::class, 'edit', '/admin/settings/features');
     contains('action="/admin/settings/kind"', $html);
     contains('name="features[]" value="events"', $html);
-    not_contains('value="podcast"', $html, 'unbuilt features are not offered yet');
+    contains('name="features[]" value="podcast"', $html, 'E3 features are offered');
     request('POST', '/admin/settings/features', ['features' => ['gallery']]);
     same(419, throws(HttpException::class, fn () => \Admin\Features::update([]))->status, 'no token');
     $before = (int) q_val('SELECT COUNT(*) FROM audit_log');
