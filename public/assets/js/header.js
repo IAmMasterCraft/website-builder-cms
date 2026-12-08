@@ -19,7 +19,53 @@ export function initHeader() {
   // Mobile menu: full-screen overlay with staggered links.
   const toggle = header.querySelector('.nav-toggle');
   const nav = document.getElementById('site-nav');
-  const mobile = window.matchMedia('(max-width: 63.99rem)');
+  // The bar is used on wide screens when the name, the menu and the actions fit
+  // on one row; otherwise the Menu button opens the overlay (.is-compact).
+  const wide = window.matchMedia('(min-width: 64rem)');
+  const mobile = { get matches() { return !wide.matches || header.classList.contains('is-compact'); } };
+  const fits = () => {
+    const box = (el) => el?.getBoundingClientRect();
+    const items = [...(nav?.querySelectorAll(':scope > ul > li') ?? [])].map(box).filter((b) => b && b.width);
+    if (!items.length) return true;
+    const brand = box(header.querySelector('.brand'));
+    const name = header.querySelector('.brand-name');
+    const nameBox = box(name);
+    const actions = box(header.querySelector('.header-actions'));
+    const row = header.querySelector('.container');
+    const brandRight = Math.max(brand?.right ?? 0, nameBox?.right ?? 0);
+    const gap = 8;
+    if (brandRight + gap > items[0].left) return false;
+    if (actions && items[items.length - 1].right + gap > actions.left) return false;
+    if (items.some((b) => Math.abs(b.top - items[0].top) > 2)) return false;
+    if (row && row.scrollWidth > row.clientWidth + 1) return false;
+    if (name && nameBox) {
+      const lh = parseFloat(getComputedStyle(name).lineHeight) || 20;
+      if (nameBox.height > lh * 2.5) return false;
+    }
+    return true;
+  };
+  let wasCompact = null;
+  const layout = () => {
+    document.documentElement.classList.toggle('wide', wide.matches);
+    header.classList.remove('is-compact');
+    const compact = wide.matches && !fits();
+    header.classList.toggle('is-compact', compact);
+    const now = mobile.matches;
+    if (wasCompact !== null && wasCompact !== now) setOpen(false);
+    wasCompact = now;
+    // With the menu button (phones, compact bar) a long name in a wide face can
+    // still need three lines next to the buttons: step it down (smaller, then
+    // without the initial mark, then smaller again) until it fits in two.
+    header.classList.remove('brand-tight', 'brand-tighter', 'brand-tightest');
+    const name = header.querySelector('.brand-name');
+    const lines = () => { const lh = parseFloat(getComputedStyle(name).lineHeight) || 20; return name.getBoundingClientRect().height / lh; };
+    if (now && name && lines() > 2.5) {
+      for (const step of ['brand-tight', 'brand-tighter', 'brand-tightest']) {
+        header.classList.add(step);
+        if (lines() <= 2.5) break;
+      }
+    }
+  };
   const label = toggle?.querySelector('.nav-toggle-label');
   const setOpen = (open, focusToggle = false) => {
     if (!toggle || !nav) return;
@@ -48,8 +94,14 @@ export function initHeader() {
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    mobile.addEventListener('change', () => { if (!mobile.matches) setOpen(false); });
   }
+  layout();
+  let pending = false;
+  window.addEventListener('resize', () => {
+    if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; layout(); }); }
+  });
+  wide.addEventListener('change', layout);
+  document.fonts?.ready.then(layout);
 
   // Submenus: disclosure buttons; Escape and outside clicks close them.
   const subs = [...header.querySelectorAll('.site-nav .has-sub')];
