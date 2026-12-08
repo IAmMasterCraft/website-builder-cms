@@ -9,7 +9,8 @@ Permission: **content**.
 Members can comment on posts that allow it (tick **Allow comments** on the
 post; see [Posts](posts.md)). Comments:
 
-- are for **logged-in, verified members only**;
+- are for **logged-in, verified members** (or, on a site without memberships,
+  for [readers who sign in with their email](#reader-accounts));
 - are **published straight away**, with no approval needed;
 - are plain text (no links or formatting), with one level of replies;
 - can be edited by their author for **15 minutes** and deleted at any time;
@@ -50,6 +51,41 @@ decide. Each member can report up to 10 comments a day.
 
 Reported comments are counted on the dashboard's **Needs attention** and in
 the bell at the top.
+
+## Reader accounts
+
+A site without memberships (for example a creator or publisher, where
+**Comments** is on and **Membership and ID cards** is off) still needs to know
+who is commenting. There, Gather uses light **reader accounts**:
+
+1. Under a post, a visitor clicks **Sign in with your email**, gives the name
+   to show with their comments and their email address.
+2. Gather emails them a sign-in link. It works once, for 24 hours. Opening it
+   shows a **Sign in** button (so email scanners cannot use the link), and
+   then they are signed in and can comment, reply, like and report.
+3. Next time they ask for a new link the same way. There is no password.
+
+Reader accounts:
+
+- never see members-only posts or pages, and have no member account pages;
+  **My account** takes them to a small page where they can change their name,
+  sign out or **delete their account** (their name, email and the text of
+  their comments are removed);
+- are activated only when the link is opened: accounts whose link is never
+  opened are removed after 2 days;
+- cannot be used to enter a member or admin account. If someone asks for a
+  link with an address that already has one, Gather emails "log in with your
+  password" instead;
+- count towards automatic hiding like members (active for 7 days or more).
+
+The form has the usual spam protection (a hidden trap field, a time check
+and limits per address and per connection), and the answer on screen is the
+same whether or not the address was already known. The two emails are
+**Reader sign-in link** and **Reader sign-in for an existing account** in the
+Comments group of [Email templates](email-templates.md).
+
+When **Membership** is on, comments stay members-only and reader sign-in is
+not offered.
 
 ## Tips
 

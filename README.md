@@ -2,9 +2,12 @@
 
 A self-hosted community website builder and CMS in plain PHP 8.2+ (no
 framework, no Composer at runtime) for charities, diaspora unions, clubs and
-alumni bodies: a page builder with 29 section types, news and events with
-registration, galleries, membership with digital ID cards, newsletters with
-bounce handling, a job board and an online radio station. Admins work in a
+alumni bodies, small businesses, and creators and publishers: a page builder
+with 35 section types, news and events with registration, galleries,
+membership with digital ID cards, newsletters with bounce handling, a job
+board and an online radio station; services, opening hours and booking
+requests; a portfolio, authors, series and magazine issues, a newsletter for
+subscribers without accounts, and podcasts with a feed for podcast apps. Admins work in a
 grouped, collapsible sidebar, can view the site as a member to help them
 (time-limited and audited), and have the whole manual built in as a
 searchable help centre. It runs on ordinary shared hosting (cPanel, Plesk),
@@ -74,7 +77,7 @@ The tests drop and recreate every table in the test database.
 | `php bin/migrate [--status]` | Apply pending SQL migrations in `migrations/` |
 | `php bin/make-admin <email> [--role=super_admin\|admin] [--perm=content,events,...]` | Create or update an admin |
 | `php bin/demo <admin-email>` | Load demo content into an empty site |
-| `php bin/cron [--force\|--list]` | Run due scheduled jobs: publishing, cleanup, purge of unverified sign-ups (14 days), scheduled campaigns, the email queue (per-minute limit), birthdays (daily at the configured time), job expiry, bounce mailbox, daily backups. The exact crontab line for your server is shown on Admin → System health |
+| `php bin/cron [--force\|--list]` | Run due scheduled jobs: publishing, cleanup, purge of unverified sign-ups (14 days), unconfirmed newsletter sign-ups (8 days) and unopened reader sign-ins (2 days), scheduled campaigns, the email queue (per-minute limit), birthdays (daily at the configured time), job expiry, bounce mailbox, daily backups. The exact crontab line for your server is shown on Admin → System health |
 | `php bin/backup [--uploads]` | Write a database backup (and optionally an uploads zip) into `storage/backups` |
 | `php bin/restore <file.sql.gz> [--yes]` | Replace every table with a Gather backup (asks for the database name) |
 | `bin/check` | Lint, secrets check, tests and smoke test |

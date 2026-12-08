@@ -56,6 +56,11 @@ of the menu, or the **Help** button next to a screen's title.
 - [FAQs](faqs.md)
 - [Branches and groups](branches-groups.md)
 
+**Portfolio and publishing**
+- [Portfolio](portfolio.md)
+- [Publishing: authors, series and issues](publishing.md)
+- [Podcast](podcast.md)
+
 **Business**
 - [Services and opening hours](services-hours.md)
 - [Bookings and enquiries](bookings.md)
@@ -70,6 +75,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Messages, Team inbox and reported messages](messages.md)
 - [Notices](notices.md)
 - [Campaigns (newsletters) and essential notices](campaigns.md)
+- [Newsletter subscribers](newsletter.md)
 - [Email templates](email-templates.md)
 - [Inbox](inbox.md)
 - [Email settings, delivery log and suppression list](email-settings.md)

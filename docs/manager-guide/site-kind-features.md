@@ -11,7 +11,7 @@ or off. Open **Admin → System → Site kind and features**.
 |---|---|---|
 | **Charity or association** | Community groups, clubs, charities, unions, churches | Everything: membership and ID cards, dues, birthdays, messages, jobs, radio, events, gallery, downloads, leaders, awards, branches, donations, campaigns, comments |
 | **Business or service** | Shops, studios, clinics, trades, consultants | Team, gallery, downloads, campaigns. Membership, payments, birthdays, radio, jobs, awards, branches, donations and events are off |
-| **Creator or publisher** | Writers, artists, magazines, podcasters | Gallery, campaigns (newsletter), comments. Membership-type features are off |
+| **Creator or publisher** | Writers, artists, magazines, podcasters | Portfolio, publishing, podcast, gallery, campaigns and newsletter, comments. Membership-type features are off |
 
 You choose the kind when you install Gather, and you can change it here at
 any time. The kind decides:
@@ -24,7 +24,7 @@ any time. The kind decides:
 - **The header button**:
   - charity: **Join us** (when membership is on);
   - business: **Book**, which leads to your Contact page;
-  - creator: no header button.
+  - creator: **Subscribe**, which leads to the newsletter sign-up page (when campaigns and newsletter are on).
 - **The three themes** suggested under [Design](design.md).
 
 Sites installed before site kinds existed are a **Charity or association**
@@ -65,8 +65,15 @@ default for a business, and off for a charity or association until you tick
 them (see [Services and opening hours](services-hours.md) and
 [Bookings and enquiries](bookings.md)).
 
-**Coming in a later update:** portfolio, publishing and podcasts. They will appear on this screen when they are
-ready.
+**Portfolio**, **Publishing** and **Podcast** are on by default for a creator
+or publisher, and off for the other kinds until you tick them (see
+[Portfolio](portfolio.md), [Publishing](publishing.md) and
+[Podcast](podcast.md)). The newsletter for people without an account is part
+of **Campaigns and newsletter** (see [Newsletter subscribers](newsletter.md)).
+
+When **Comments** is on and **Membership** is off, readers comment with a
+**reader account**: they give a name and an email and sign in with a link
+(see [Comments](comments.md#reader-accounts)).
 
 ## Good to know
 

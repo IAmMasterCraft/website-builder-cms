@@ -296,6 +296,24 @@ address, phone, email and an **Open in a map** link. Choose one
 
 Each is hidden from visitors while it has nothing to show.
 
+### Creator
+
+**Portfolio** (while [Portfolio](portfolio.md) is on): projects as a grid
+of cover images with client, year and disciplines. Choose a **Discipline** or
+all, **Featured projects only** (the newest projects are shown while none are
+featured) and **How many to show**.
+
+**Subscribe** (while Campaigns and newsletter is on): a newsletter sign-up
+form with your heading and text. **Layout**: text beside the form or centred.
+Choose whether to **Ask for a first name** and to **Let people choose
+topics**, and the **Button text**. See [Newsletter subscribers](newsletter.md).
+
+**Latest episodes** (while [Podcast](podcast.md) is on): the newest
+episodes of one **Show** or all, with artwork, length and date.
+
+Portfolio and Latest episodes are hidden from visitors while they have
+nothing to show.
+
 ### Contact & embeds
 
 **Donate**: how to give. **Use the bank details and links from Site

@@ -39,6 +39,7 @@ Mail transport** should say SMTP; see [Email settings](email-settings.md)).
   | **People registered for an event** | Including guests who registered |
   | **Group accounts** | Affiliated organisations |
   | **Admins** | Your admin team (handy for internal updates) |
+  | **Newsletter subscribers** | People who signed up for the newsletter and confirmed: all, or those who chose one topic (see [Newsletter subscribers](newsletter.md)) |
 
   The box shows the number of recipients and how many are left out.
   Members only receive bulk email when **News and event updates** is on in

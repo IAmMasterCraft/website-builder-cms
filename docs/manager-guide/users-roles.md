@@ -3,6 +3,10 @@
 **Admin → Users and roles** manages the people who can use the admin area.
 Members and group accounts are managed under [Members](members.md) and
 [Groups](branches-groups.md).
+Reader accounts (people who sign in with an email link to comment on a site
+without memberships) and newsletter subscribers are not users of the admin
+area: see [Comments](comments.md#reader-accounts) and
+[Newsletter subscribers](newsletter.md).
 
 ![Users and roles](../images/admin-users.webp)
 

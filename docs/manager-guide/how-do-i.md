@@ -39,6 +39,16 @@ for example **Radio** for Library, Playlists and Schedule).
 | …add a frequently asked question? | Admin → **FAQ**. See [FAQs](faqs.md) |
 | …list a local branch? | Admin → **Branches**. See [Branches and groups](branches-groups.md) |
 
+## Portfolio, publishing and podcast
+
+| How do I… | Where |
+|---|---|
+| …add a project to the portfolio? | Admin → **Portfolio and publishing** → **Portfolio** → **New project**, then **Gallery**. See [Portfolio](portfolio.md) |
+| …show a YouTube or Vimeo video on a project? | The project → **Gallery** → **Add a video**. See [the gallery](portfolio.md#the-gallery) |
+| …give a post one or more bylines? | Admin → **Authors** → **New author**, then tick **Authors** on the post. See [Publishing](publishing.md#authors) |
+| …put together a magazine issue? | Admin → **Magazine issues** → **New issue**; on each post choose the **Issue** and its position. See [Magazine issues](publishing.md#magazine-issues) |
+| …publish a podcast episode? | Admin → **Podcast shows** → the show → **Add episode**. See [Podcast](podcast.md) |
+| …get my podcast into Apple Podcasts or Spotify? | Submit the feed address shown on the show's page. See [The feed](podcast.md#the-feed) |
 ## Members
 
 | How do I… | Where |
@@ -72,6 +82,8 @@ for example **Radio** for Library, Playlists and Schedule).
 | How do I… | Where |
 |---|---|
 | …send a newsletter? | Admin → **Campaigns** → **New campaign**. See [Campaigns](campaigns.md) |
+| …let people sign up for the newsletter without an account? | A **Subscribe** section, the **/newsletter** page and the box under posts. See [Newsletter subscribers](newsletter.md) |
+| …send a newsletter to subscribers of one topic? | A campaign to **Newsletter subscribers** and the topic. See [Sending a newsletter](newsletter.md#sending-a-newsletter) |
 | …send the AGM notice to every member? | A campaign with **Essential membership notice** ticked. See [essential notices](campaigns.md#essential-membership-notices) |
 | …post an announcement on members' dashboards? | Admin → **Notices** → **New notice**. See [Notices](notices.md) |
 | …message a member, or a group of members? | Admin → **Messages** → **New message**. See [Messages](messages.md) |
