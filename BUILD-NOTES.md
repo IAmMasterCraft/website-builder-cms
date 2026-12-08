@@ -2374,11 +2374,7 @@ These are fixed in `site.css` for every theme:
 
 ### Gaps
 
-- E5 is not built (E2 and E3 are, see below):
-  - the business and creator demo content;
-  - "Remove all demo content".
-    Until then comments work for members, and membership is off by
-    default for creators.
+- E5 was built after this stage, see "Addendum E stage 5, E5" below.
 - Sloplint REFLEX items (not Floor failures):
   - terminal and sticker: a feature tile heading runs 28 px past its box
     at 1440 (feature headings now scale with `--display-scale`, which
@@ -2838,6 +2834,151 @@ charity or business. The creator header action is **Subscribe** (to
   desktop, 375 px and dark; /comments/sign-in with memberships off: 0
   serious or critical.
 - `bin/package` (from the E3 commits): 37308 KB unpacked, under the 40960 KB budget.
+
+## Addendum E stage 5, E5: starters and demo content (2026-12-08)
+
+### E5: what was built
+
+- **Installer**: kind → three suggested themes (unchanged from E1/E4) →
+  "Start with demo content?" now describes and loads the demo of the
+  chosen kind (`demo_load()`), only into an empty site.
+- **Three demo sets** (`src/lib/demo.php`, `src/lib/demo_kinds.php`):
+  - charity: the existing Harbourside demo, with a new nine-section home
+    and its made-up figures removed (see below);
+  - business, *Quayside Kitchen* (a cookery school and caterer, chosen
+    because the credited photos show food and shared tables): six
+    services with fixed, from, range and on-request prices; one location
+    with weekly hours and a closed day ahead; a team of three with the
+    services each offers; three booking requests (new, replied,
+    confirmed) with their history; four questions; an album; sample
+    testimonials; Home, About, Prices and Contact pages; menus;
+  - creator, *Tidewater Studio*: five portfolio projects in three
+    disciplines (galleries from the credited photos, no video embeds so
+    the demo needs no outside service); two authors; five articles with
+    bylines, two in a series, three in issue No. 1 in order; a podcast
+    show with two episodes; two newsletter topics and three subscribers
+    (two active, one pending; not accounts); Home, About and Contact
+    pages; menus.
+- **Podcast audio**: `demo-assets/make-podcast-demo.php` (dev only, left
+  out of packages) synthesises two short tone sequences with silence and
+  encodes them with macOS `afconvert` (AAC, about 48 KB each). Nothing was
+  downloaded. Durations are read from the files (`demo_mp4_duration`). The
+  show notes and transcripts say the audio is tones, not a recording.
+- **Recording what the demo created** (migration 030, `src/lib/demo_rows.php`):
+  `demo_tracked()` snapshots every table (highest id, or primary keys for
+  tables without an id) and the settings, runs the loader, then writes
+  every new row to `demo_rows` and every changed setting (with its old
+  value) to `demo_settings`. It records even when a loader stops half way.
+  Tables with `is_sample` get it set on demo rows.
+- **"Remove all demo content"**, Super admin → System → Demo content
+  (`/admin/settings/demo`): lists what the demo added, then (CSRF,
+  confirmation tick, audited, 303) deletes the recorded rows in
+  foreign-key order and their media files, and puts changed settings
+  back unless the owner changed them since. Demo rows that the owner's
+  content still uses are kept and stay labelled: foreign keys from
+  non-demo rows (worked out from `information_schema`), comments and
+  likes on demo items, menu items pointing at demo pages or items, and
+  media used in non-demo page sections, rich text or settings
+  (`media_references()` now says which table and row uses a file). Logs
+  and history (audit log, mail queue, page revisions, campaign
+  recipients...) never keep demo rows. A second removal clears what is
+  no longer used.
+- **Sample labels in the admin**: a Sample badge on demo rows in every
+  content list and at the top of their edit pages, in the bookings inbox
+  and the subscribers list; demo testimonials are sample testimonials
+  (hidden from visitors, as in E2); the Logos section has a new *These
+  are sample logos* setting, shown as a Sample label in the editor
+  preview, ticked on every demo Logos section.
+- **Starter home pages** (6 to 9 sections; counted by tests):
+  - charity (9): hero, upcoming events, programmes, live numbers, news,
+    sample quotes, gallery, sample partners, join band;
+  - business (8): hero, services, opening hours, price list, team,
+    sample testimonials, questions, booking band;
+  - creator (7): hero, portfolio, **Latest issue** (new section),
+    latest episodes, journal, about the studio, subscribe.
+  The business and creator layouts are also page-builder starters
+  (**Business home**, **Creator home**) for sites without the demo.
+- **Latest issue** section (`src/Sections/LatestIssue.php`, Creator group,
+  gated by Publishing): newest published issue with cover, number and
+  date, editor's note excerpt, first articles with bylines, a read button.
+- **Footer strip wording follows the kind** when the owner has not set
+  their own (business: "Ready when you are."; creator: "Follow along.").
+- **bin/demo** takes `--kind=charity|business|creator`; with a kind
+  other than the site's, it switches the kind and default features first
+  (recorded too, so removal puts them back).
+- Docs: `docs/manager-guide/getting-started.md` (per kind, demo
+  contents, samples, removal, command line), updates to first-login,
+  site-kind-features, page-builder, the install guides and
+  local-development; four screenshots (the three starter homes and the
+  Demo content screen).
+
+### E5 interpretations
+
+- "No invented statistics anywhere": the charity demo lost its typed-in
+  figures (members, volunteer hours, years, parcels, "86 people joined";
+  two post summaries with counts). Number bands now use the counts the
+  site computes (events, branches, groups, photos). Prices and dates are
+  not statistics and stay.
+- "Every demo testimonial, logo and figure labelled sample": testimonials
+  and logos are labelled; with no typed-in figures left, there are no
+  figures to label. Every other demo row is labelled too.
+- Sample logos stay visible to visitors once their permission tick is
+  set (the demo sets it), as before; only testimonials are hidden from
+  visitors, as E2 decided.
+- The demo is loaded only into an empty site (no pages, posts, services
+  or projects). Its menus go to their locations only where the site has
+  none; otherwise they are added unassigned.
+- Updates the demo makes to rows that existed before it (none in the
+  three loaders) would not be undone; only created rows and changed
+  settings are tracked.
+- Sites that loaded the charity demo before E5 have nothing recorded, so
+  the Demo content screen shows no demo for them.
+
+### E5 gaps
+
+- Sections that point at a specific demo item by id (an album, a
+  location, a show) fall back to "any" when that item is removed; the
+  owner's sections are not edited.
+- Removing the demo does not delete booking or subscriber emails already
+  sent by the demo, because the demo sends none.
+- Starter layouts per kind will change once Addendum F (layout variety)
+  is built.
+
+### E5 checks
+
+- `tests/addendum_e5_test.php`: 5 tests. One per kind runs the installer
+  path (kind, three suggested themes, the demo described on the content
+  step, a 6 to 9 section home led by the right sections, no invented
+  figures), checks the kind's content (business: prices of every kind,
+  hours with an exception, team with services, bookings and their events,
+  Sample badges in the admin; creator: projects, two authors, an issue
+  with contents, two episodes with generated audio and a valid feed,
+  subscribers that are not accounts; charity: nine sections, sample logos
+  shown only in the preview) and removes it, comparing every non-demo row
+  before and after. One test covers removal with the owner's content
+  using demo rows (kept), owner-changed settings (kept), super admin only,
+  CSRF, the confirmation tick and the audit entry; one covers the admin
+  screen, sidebar, help page and `bin/demo --kind`.
+  `tests/smoke_addendum_e5.php`: 8 checks over HTTP (installer demo
+  recorded, Sample badge, 419 without CSRF, nothing removed without the
+  tick, removal audited, site name restored, public pages still 200).
+- The A6 smoke checks and the radio check were updated for the
+  nine-section charity home (no split metrics, about band, process,
+  showcase, avatar stack or mini player on it any more).
+- `bin/check`: 465 tests and 832 smoke checks, 0 failed, under MariaDB's
+  sql_mode and again under MySQL 8's default sql_mode (global sql_mode
+  restored afterwards). `bin/check` now prints the names of failing tests
+  and smoke checks, not only the totals.
+- Sloplint (`--render`) on each starter home in its three suggested
+  themes: business in dose, coral and wayfind; creator in specimen,
+  newsprint and editorial; charity in ink, werkstatt and hum: 0 FAIL
+  (REFLEX 39b and 72 notes only in wayfind). Fixes from the sweep: the
+  business hero heading shortened so the call to action sits above the
+  fold in wayfind; a larger title and cover for Latest issue; the creator
+  hero uses a photo no project repeats.
+- axe (desktop, 375 px, dark, public and admin pages of each demo):
+  business 26 runs, creator 28, charity 17: 0 serious or critical.
+- `bin/package` (from the E5 commits): 37944 KB unpacked, under the 40960 KB budget.
 
 ## Known gaps / next steps
 
