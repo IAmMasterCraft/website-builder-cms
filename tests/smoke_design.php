@@ -14,13 +14,14 @@ $r = (new Browser($base))->get('/');
 $h = $r['body'];
 check('A6: home opens with a full-height photo hero and a transparent header over it', str_contains($h, 'hero-full') && str_contains($h, 'data-hero-stage') && str_contains($h, 'site-header sticky is-overlay'));
 check('A6: the first hero photo and the two fonts are preloaded', (bool) preg_match('/<link rel="preload" as="image" imagesrcset="[^"]+400w/', $h) && substr_count($h, 'as="font" type="font/woff2" crossorigin') === 2);
-foreach (['blk-stats', 'blk-logos', 'blk-split-metrics', 'blk-features', 'blk-about-band', 'blk-upcoming-events', 'blk-process', 'blk-showcase', 'blk-latest-posts', 'blk-gallery', 'blk-cta'] as $cls) {
+// E5: the charity starter home has nine sections; the split metrics, about band, process and showcase are no longer on it.
+foreach (['blk-stats', 'blk-logos', 'blk-features', 'blk-upcoming-events', 'blk-latest-posts', 'blk-gallery', 'blk-cta'] as $cls) {
     check("A6: demo home shows $cls", str_contains($h, $cls));
 }
-check('A6: hero slider controls, avatar stack and floating card are rendered', str_contains($h, 'class="hero-dots"') && str_contains($h, 'avatar-stack') && str_contains($h, 'class="hero-float"'));
+check('A6: hero slider controls and floating card are rendered (E5: no invented proof count, so no avatar stack)', str_contains($h, 'class="hero-dots"') && !str_contains($h, 'avatar-stack') && str_contains($h, 'class="hero-float"'));
+check('A6: feature cards reveal on scroll', str_contains($h, 'reveal-card'));
 check('A6: stats band uses icon tiles; counters count up from their text', str_contains($h, 'stats is-band') && str_contains($h, 'class="icon-tile"') && str_contains($h, 'data-count'));
 check('A6: logo marquee duplicates its track for screen readers only once', substr_count($h, 'class="marquee-track"') === 2 && str_contains($h, 'aria-hidden="true" inert'));
-check('A6: reveal cards and numbered showcase markup', str_contains($h, 'reveal-card') && str_contains($h, 'class="sc-num"'));
 // E2: the demo's quotes are sample testimonials, never shown to visitors; real ones with permission are.
 check('E2: the demo home hides its sample testimonials from visitors', !str_contains($h, 'blk-testimonials') && !str_contains($h, 'Sample: hidden from visitors'));
 $realQuotes = [db_insert('testimonials', ['quote' => 'A real quote for the smoke test.', 'name' => 'Real One', 'permission' => 1, 'status' => 'published']),

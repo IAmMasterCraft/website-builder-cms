@@ -223,7 +223,8 @@ check('post cards show like and comment counts', str_contains($r['body'], 'card-
 // ---- Radio ---------------------------------------------------------------------------------
 setting_set('header.listen_live', true);
 $home = (new Browser($base))->get('/');
-check('demo station is on: "Listen live" in the header and the mini player on the home page', str_contains($home['body'], 'Listen live') && str_contains($home['body'], 'data-radio-player'));
+// E5: the nine-section starter home no longer carries the mini player; the radio page does.
+check('demo station is on: "Listen live" in the header and the player on the radio page', str_contains($home['body'], 'Listen live') && str_contains((new Browser($base))->get('/radio')['body'], 'data-radio-player'));
 $r = (new Browser($base))->get('/radio');
 check('/radio has the live player and the on-demand library', $r['status'] === 200 && str_contains($r['body'], 'data-radio-player') && str_contains($r['body'], 'Harbour Morning') && str_contains($r['body'], '<audio controls'));
 status_is(new Browser($base), '/radio?category=news', 200, 'Community notices');

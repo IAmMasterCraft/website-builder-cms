@@ -14,7 +14,7 @@ function builder_fixture_page(?int $userId = null, array $extra = []): int
 test('every section type renders with its default settings', function (): void {
     act_as(null);
     $sections = array_map('builder_new_section', array_keys(builder_section_types()));
-    same(35, count($sections), 'section types from the spec (21), the eight A6 design sections, the three E2 business sections and the three E3 creator sections');
+    same(36, count($sections), 'section types from the spec (21), the eight A6 design sections, the three E2 business sections, the three E3 creator sections and the E5 Latest issue');
     foreach ($sections as $s) {
         [$clean, $errors] = builder_validate_settings($s['type'], $s['settings']);
         same([], $errors, 'defaults of ' . $s['type'] . ' validate');
@@ -197,7 +197,7 @@ test('optimistic lock: a stale editor gets "edited by X at hh:mm"', function ():
 
 test('starter page templates validate and new pages can start from them', function (): void {
     $starters = builder_starter_templates();
-    same(['home', 'about', 'contact', 'leaders', 'gallery', 'events', 'membership'], array_keys($starters));
+    same(['home', 'business', 'creator', 'about', 'contact', 'leaders', 'gallery', 'events', 'membership'], array_keys($starters));
     foreach ($starters as $k => $t) {
         [$clean, $errors] = builder_validate_sections($t['sections']);
         same([], $errors, "starter $k");
