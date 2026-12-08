@@ -9,35 +9,84 @@ declare(strict_types=1);
  */
 
 /**
- * Curated fonts. 'files' are self-hosted variable woff2 files in
- * public/assets/fonts (latin + latin-ext); system stacks download nothing.
- * @return array<string, array{label:string, stack:string, files:?string, kind:string, weights?:string, italic?:bool}>
+ * Curated fonts. Self-hosted families come from themes/fonts.json (built by
+ * dev-tools/build-fonts.mjs from the Google Fonts repository: woff2 in
+ * public/assets/fonts, Latin + Latin Extended + Latin Extended Additional);
+ * system stacks download nothing.
+ * @return array<string, array{label:string, stack:string, files:?string, kind:string, family?:string, faces?:list<array>, licence?:string}>
  */
 function design_fonts(): array
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     $sans = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
     $serif = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif';
-    return [
-        'bricolage-grotesque' => ['label' => 'Bricolage Grotesque (bold display grotesk)', 'stack' => '"Bricolage Grotesque Variable", ' . $sans, 'files' => 'bricolage-grotesque', 'kind' => 'sans', 'weights' => '200 800'],
-        'instrument-sans' => ['label' => 'Instrument Sans (crisp text sans)', 'stack' => '"Instrument Sans Variable", ' . $sans, 'files' => 'instrument-sans', 'kind' => 'sans', 'weights' => '400 700'],
-        'newsreader'     => ['label' => 'Newsreader (editorial serif)', 'stack' => '"Newsreader Variable", ' . $serif, 'files' => 'newsreader', 'kind' => 'serif', 'weights' => '200 800', 'italic' => true],
-        'inter'          => ['label' => 'Inter (clean sans)', 'stack' => '"Inter Variable", ' . $sans, 'files' => 'inter', 'kind' => 'sans'],
-        'manrope'        => ['label' => 'Manrope (modern sans)', 'stack' => '"Manrope Variable", ' . $sans, 'files' => 'manrope', 'kind' => 'sans'],
-        'nunito'         => ['label' => 'Nunito (friendly rounded)', 'stack' => '"Nunito Variable", ui-rounded, ' . $sans, 'files' => 'nunito', 'kind' => 'rounded'],
-        'source-serif-4' => ['label' => 'Source Serif 4 (readable serif)', 'stack' => '"Source Serif 4 Variable", ' . $serif, 'files' => 'source-serif-4', 'kind' => 'serif'],
-        'lora'           => ['label' => 'Lora (warm serif)', 'stack' => '"Lora Variable", ' . $serif, 'files' => 'lora', 'kind' => 'serif'],
-        'fraunces'       => ['label' => 'Fraunces (characterful serif)', 'stack' => '"Fraunces Variable", ' . $serif, 'files' => 'fraunces', 'kind' => 'serif'],
-        'playfair-display' => ['label' => 'Playfair Display (editorial serif)', 'stack' => '"Playfair Display Variable", ' . $serif, 'files' => 'playfair-display', 'kind' => 'serif'],
+    $mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    // Labels Gather used before the theme gallery (kept so owners recognise them).
+    $labels = [
+        'bricolage-grotesque' => 'Bricolage Grotesque (bold display grotesk)',
+        'instrument-sans' => 'Instrument Sans (crisp text sans)',
+        'newsreader' => 'Newsreader (editorial serif)',
+        'inter' => 'Inter (clean sans)',
+        'manrope' => 'Manrope (modern sans)',
+        'nunito' => 'Nunito (friendly rounded)',
+        'source-serif-4' => 'Source Serif 4 (readable serif)',
+        'lora' => 'Lora (warm serif)',
+        'fraunces' => 'Fraunces (characterful serif)',
+        'playfair-display' => 'Playfair Display (editorial serif)',
+    ];
+    $kinds = ['SANS_SERIF' => ['sans', 'sans'], 'SERIF' => ['serif', 'serif'], 'DISPLAY' => ['display', 'display'], 'MONOSPACE' => ['mono', 'monospace'], 'HANDWRITING' => ['display', 'script']];
+    $out = [];
+    $file = BASE . '/themes/fonts.json';
+    $registry = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+    foreach ((array) ($registry['families'] ?? []) as $key => $f) {
+        if (!is_string($key) || !preg_match('/^[a-z0-9-]+$/', $key) || !is_array($f) || !is_array($f['faces'] ?? null) || $f['faces'] === []) {
+            continue;
+        }
+        [$kind, $word] = $kinds[$f['category'] ?? ''] ?? ['sans', 'sans'];
+        $variable = (bool) ($f['faces'][0]['variable'] ?? false);
+        $family = $f['family'] . ($variable ? ' Variable' : ' Web');
+        $fallback = match ($kind) { 'serif' => $serif, 'mono' => $mono, default => $sans };
+        $out[$key] = [
+            'label' => $labels[$key] ?? $f['family'] . ' (' . $word . ')',
+            'stack' => '"' . $family . '", ' . $fallback,
+            'files' => $key,
+            'kind' => $kind,
+            'family' => $family,
+            'faces' => $f['faces'],
+            'licence' => (string) ($f['licence'] ?? ''),
+            'width' => (float) ($f['width'] ?? 0.5),
+        ];
+    }
+    uasort($out, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+    $out += [
         'system-sans'    => ['label' => 'System sans (no download)', 'stack' => $sans, 'files' => null, 'kind' => 'sans'],
         'system-serif'   => ['label' => 'System serif (no download)', 'stack' => $serif, 'files' => null, 'kind' => 'serif'],
         'system-rounded' => ['label' => 'System rounded (no download)', 'stack' => 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", ' . $sans, 'files' => null, 'kind' => 'rounded'],
+        'system-mono'    => ['label' => 'System monospace (no download)', 'stack' => $mono, 'files' => null, 'kind' => 'mono'],
     ];
+    return $cache = $out;
+}
+
+/**
+ * How much a heading face scales display text: faces wider than the ones the layout
+ * was tuned with (advance per character over 0.54 em, measured at weight 700 by
+ * dev-tools/measure-font-widths.mjs) step down in proportion, never below 0.72.
+ */
+function design_display_scale(string $fontKey): float
+{
+    $w = (float) (design_fonts()[$fontKey]['width'] ?? 0.5);
+    $scale = $w > 0 ? 0.54 / $w : 1.0;
+    return $scale >= 0.97 ? 1.0 : round(max(0.72, $scale), 3);
 }
 
 /** Corner radius scales: [s, m, l, xl]. */
 function design_radius_scales(): array
 {
     return [
+        'none'    => ['label' => 'Square', 'values' => [0, 0, 0, 0]],
         'sharp'   => ['label' => 'Sharp', 'values' => [0, 2, 4, 6]],
         'soft'    => ['label' => 'Soft', 'values' => [4, 6, 10, 14]],
         'rounded' => ['label' => 'Rounded', 'values' => [6, 10, 16, 24]],
@@ -50,29 +99,41 @@ function design_button_styles(): array
     return ['pill' => 'Pill', 'rounded' => 'Rounded corners', 'square' => 'Square'];
 }
 
-/** @font-face rules for every self-hosted font (browsers only fetch the ones used). */
-function design_font_faces(): string
+/** Unicode coverage of every self-hosted file (one file per face). */
+const FONT_UNICODE_RANGE = 'U+0000-024F,U+0250-02FF,U+0300-036F,U+1D00-1DBF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2100-2122,U+2190-2193,U+2212,U+2215,U+2C60-2C7F,U+A720-A7FF,U+FB00-FB06,U+FEFF,U+FFFD';
+
+/**
+ * @font-face rules for the given font keys (null = every self-hosted font,
+ * used by the Design screen's previews, where any font may be tried).
+ * @param list<string>|null $keys
+ */
+function design_font_faces(?array $keys = null): string
 {
-    $latin = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-    $latinExt = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
     $css = '';
-    foreach (design_fonts() as $f) {
-        if ($f['files'] === null) {
+    foreach (design_fonts() as $key => $f) {
+        if ($f['files'] === null || ($keys !== null && !in_array($key, $keys, true))) {
             continue;
         }
-        $family = trim(explode(',', $f['stack'])[0], '" ');
-        $styles = !empty($f['italic']) ? ['normal', 'italic'] : ['normal'];
-        foreach ($styles as $style) {
-            foreach (['latin-ext' => $latinExt, 'latin' => $latin] as $subset => $range) {
-                $file = $f['files'] . '-' . $subset . '-wght-' . $style . '.woff2';
-                $css .= sprintf(
-                    "@font-face{font-family:\"%s\";font-style:%s;font-display:swap;font-weight:%s;src:url(/assets/fonts/%s) format(\"woff2-variations\"),url(/assets/fonts/%s) format(\"woff2\");unicode-range:%s}\n",
-                    $family, $style, $f['weights'] ?? '100 900', $file, $file, $range
-                );
+        foreach ($f['faces'] as $face) {
+            $file = (string) $face['file'];
+            if (!preg_match('/^[a-z0-9-]+\.woff2$/', $file)) {
+                continue;
             }
+            $weight = preg_match('/^\d{3}( \d{3})?$/', (string) $face['weight']) ? (string) $face['weight'] : '400';
+            $style = $face['style'] === 'italic' ? 'italic' : 'normal';
+            $src = !empty($face['variable'])
+                ? sprintf('url(/assets/fonts/%s) format("woff2-variations"),url(/assets/fonts/%s) format("woff2")', $file, $file)
+                : sprintf('url(/assets/fonts/%s) format("woff2")', $file);
+            $css .= sprintf("@font-face{font-family:\"%s\";font-style:%s;font-display:swap;font-weight:%s;src:%s;unicode-range:%s}\n", $f['family'], $style, $weight, $src, FONT_UNICODE_RANGE);
         }
     }
     return $css;
+}
+
+/** Font keys a design uses (heading, body and the theme's figure face). @return list<string> */
+function design_font_keys(array $d): array
+{
+    return array_values(array_unique(array_filter([$d['heading_font'] ?? '', $d['body_font'] ?? '', $d['outlier_font'] ?? ''], static fn (string $k): bool => $k !== '')));
 }
 
 // ---- Colour maths -------------------------------------------------------------
@@ -131,12 +192,19 @@ function best_ink(string $bg, string $dark = '#111111', string $light = '#ffffff
     return contrast_ratio($bg, $light) >= contrast_ratio($bg, $dark) ? $light : $dark;
 }
 
-/** Darken $fg (towards black) until it reaches $target contrast on $bg. */
+/** Is this a dark ground (light text reads better on it)? */
+function is_dark_ground(string $hex): bool
+{
+    return relative_luminance($hex) < 0.18;
+}
+
+/** Darken $fg (towards black; towards white on a dark ground) until it reaches $target contrast on $bg. */
 function ensure_contrast(string $fg, string $bg, float $target = 4.5): string
 {
+    $towards = is_dark_ground($bg) ? '#ffffff' : '#000000';
     $c = $fg;
     for ($i = 0; $i < 20 && contrast_ratio($c, $bg) < $target; $i++) {
-        $c = color_mix($c, '#000000', 0.1);
+        $c = color_mix($c, $towards, 0.1);
     }
     return $c;
 }
@@ -156,6 +224,8 @@ function theme_design_defaults(string $theme): array
         'body_font' => array_key_exists((string) ($d['body_font'] ?? ''), design_fonts()) ? (string) $d['body_font'] : 'inter',
         'radius' => array_key_exists((string) ($d['radius'] ?? ''), design_radius_scales()) ? (string) $d['radius'] : 'rounded',
         'button' => array_key_exists((string) ($d['button'] ?? ''), design_button_styles()) ? (string) $d['button'] : 'pill',
+        // E4: the theme's figure face (Hallmark "outlier"); not an owner setting.
+        'outlier_font' => array_key_exists((string) ($d['outlier_font'] ?? ''), design_fonts()) ? (string) $d['outlier_font'] : '',
     ];
 }
 
@@ -189,18 +259,21 @@ function design_tokens(array $d): array
     $accent = $d['accent'];
     $surface = $d['surface'] ?? '#ffffff';
     $brandStrong = color_mix($brand, '#000000', 0.28);
-    $accentSoft = color_mix($accent, '#ffffff', 0.86);
+    // Soft tints mix toward white, or toward the page on a dark theme (E4).
+    $softBase = is_dark_ground($surface) ? $surface : '#ffffff';
+    $accentSoft = color_mix($accent, $softBase, 0.86);
     // Light ink is a warm near-white (never pure #fff): the same value as
     // --c-light in themes/base.css.
     $light = '#fcfcf8';
     $darkInk = best_ink($brandStrong, '#111111', $light);
     [$s, $m, $l, $xl] = design_radius_scales()[$d['radius']]['values'];
     $fonts = design_fonts();
+    $outlier = (string) ($d['outlier_font'] ?? '');
     return [
         '--c-brand' => $brand,
         '--c-brand-strong' => $brandStrong,
         '--c-brand-ink' => best_ink($brand, '#111111', $light),
-        '--c-brand-soft' => color_mix($brand, '#ffffff', 0.9),
+        '--c-brand-soft' => color_mix($brand, $softBase, 0.9),
         '--c-on-dark-strong' => $darkInk,
         '--c-on-dark' => $darkInk === $light ? '#e9eef4' : '#1b1b1b',
         '--c-on-dark-muted' => $darkInk === $light ? color_mix('#e9eef4', $brandStrong, 0.22) : color_mix('#1b1b1b', $brandStrong, 0.25),
@@ -213,12 +286,14 @@ function design_tokens(array $d): array
         '--focus-ring' => 'color-mix(in srgb, ' . $accent . ' 30%, transparent)',
         '--font-heading' => $fonts[$d['heading_font']]['stack'],
         '--font-body' => $fonts[$d['body_font']]['stack'],
+        // A wide display face sets the site name and the display sizes a step smaller (E1/E4).
+        '--display-scale' => (string) design_display_scale($d['heading_font']),
         '--radius-s' => $s . 'px',
         '--radius-m' => $m . 'px',
         '--radius-l' => $l . 'px',
         '--radius-xl' => $xl . 'px',
         '--button-radius' => match ($d['button']) { 'square' => $s . 'px', 'rounded' => $m . 'px', default => '999px' },
-    ];
+    ] + ($outlier !== '' && isset($fonts[$outlier]) ? ['--font-outlier-face' => $fonts[$outlier]['stack']] : []);
 }
 
 /**
@@ -282,8 +357,9 @@ function design_tokens_css(array $tokens): string
 }
 
 /**
- * Latin woff2 files of the active heading and body fonts, preloaded in the
- * page head so text renders in its final face without a late swap.
+ * The woff2 files of the active heading and body fonts (upright face; for a
+ * family of static weights, the one nearest the weight it is set in),
+ * preloaded in the page head so text renders in its final face without a late swap.
  * @return list<string> URLs
  */
 function design_preload_fonts(): array
@@ -292,10 +368,26 @@ function design_preload_fonts(): array
     $d = $preview ? theme_design_defaults($theme) : design_effective($theme);
     $fonts = design_fonts();
     $out = [];
-    foreach ([$d['heading_font'], $d['body_font']] as $key) {
-        $files = $fonts[$key]['files'] ?? null;
-        if ($files !== null) {
-            $out[] = '/assets/fonts/' . $files . '-latin-wght-normal.woff2';
+    $headingWeight = (int) (theme_list()[$theme]['heading_weight'] ?? 600);
+    foreach ([[$d['heading_font'], $headingWeight], [$d['body_font'], 400]] as [$key, $weight]) {
+        if (($fonts[$key]['files'] ?? null) === null) {
+            continue;
+        }
+        $best = null;
+        foreach ($fonts[$key]['faces'] as $face) {
+            if ($face['style'] !== 'normal') {
+                continue;
+            }
+            $w = array_map('intval', explode(' ', (string) $face['weight']));
+            $lo = $w[0];
+            $hi = $w[count($w) - 1];
+            $dist = $weight < $lo ? $lo - $weight : ($weight > $hi ? $weight - $hi : 0);
+            if ($best === null || $dist < $best[0]) {
+                $best = [$dist, (string) $face['file']];
+            }
+        }
+        if ($best !== null) {
+            $out[] = '/assets/fonts/' . $best[1];
         }
     }
     return array_values(array_unique($out));

@@ -1,0 +1,2576 @@
+{
+  "source": "https://github.com/google/fonts",
+  "commit": "4662aa00aa3cbe69de11428b65ead922c2ab9683",
+  "unicodes": "U+0000-024F,U+0250-02FF,U+0300-036F,U+1D00-1DBF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2100-2122,U+2190-2193,U+2212,U+2215,U+2C60-2C7F,U+A720-A7FF,U+FB00-FB06,U+FEFF,U+FFFD",
+  "families": {
+    "albert-sans": {
+      "family": "Albert Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-albert-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/albertsans",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "themes": [
+        "coral",
+        "sport"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62",
+            "U+0301"
+          ],
+          "file": "albert-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 50156,
+          "from": "AlbertSans[wght].ttf"
+        }
+      ],
+      "width": 0.506
+    },
+    "anton": {
+      "family": "Anton",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-anton.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/anton",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "manifesto"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "anton-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 33700,
+          "from": "Anton-Regular.ttf"
+        }
+      ],
+      "width": 0.434
+    },
+    "anybody": {
+      "family": "Anybody",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-anybody.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/anybody",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "overprint"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "anybody-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wdth",
+            "wght"
+          ],
+          "bytes": 91332,
+          "from": "Anybody[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.587
+    },
+    "archivo": {
+      "family": "Archivo",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-archivo.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/archivo",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "formwork",
+        "overprint",
+        "solstice"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "archivo-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "wdth"
+          ],
+          "bytes": 181860,
+          "from": "Archivo[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.516
+    },
+    "archivo-narrow": {
+      "family": "Archivo Narrow",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-archivo-narrow.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/archivonarrow",
+      "roles": [
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "broadside",
+        "formwork",
+        "overprint",
+        "solstice"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "archivo-narrow-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 33008,
+          "from": "ArchivoNarrow[wght].ttf"
+        }
+      ],
+      "width": 0.428
+    },
+    "atkinson-hyperlegible-mono": {
+      "family": "Atkinson Hyperlegible Mono",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-atkinson-hyperlegible-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/atkinsonhyperlegiblemono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "console"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "atkinson-hyperlegible-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 24672,
+          "from": "AtkinsonHyperlegibleMono[wght].ttf"
+        }
+      ],
+      "width": 0.632
+    },
+    "barlow": {
+      "family": "Barlow",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-barlow.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/barlow",
+      "roles": [
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "darkroom",
+        "piste"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "barlow-300-normal.woff2",
+          "style": "normal",
+          "weight": "300",
+          "variable": false,
+          "axes": [],
+          "bytes": 24264,
+          "from": "Barlow-Light.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "barlow-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 24304,
+          "from": "Barlow-Regular.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "barlow-500-normal.woff2",
+          "style": "normal",
+          "weight": "500",
+          "variable": false,
+          "axes": [],
+          "bytes": 24436,
+          "from": "Barlow-Medium.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "barlow-700-normal.woff2",
+          "style": "normal",
+          "weight": "700",
+          "variable": false,
+          "axes": [],
+          "bytes": 24604,
+          "from": "Barlow-Bold.ttf"
+        }
+      ],
+      "width": 0.478
+    },
+    "barlow-condensed": {
+      "family": "Barlow Condensed",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-barlow-condensed.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/barlowcondensed",
+      "roles": [
+        "display",
+        "outlier"
+      ],
+      "themes": [
+        "piste"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "barlow-condensed-800-normal.woff2",
+          "style": "normal",
+          "weight": "800",
+          "variable": false,
+          "axes": [],
+          "bytes": 23524,
+          "from": "BarlowCondensed-ExtraBold.ttf"
+        }
+      ],
+      "width": 0.398
+    },
+    "big-shoulders-display": {
+      "family": "Big Shoulders Display",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-big-shoulders-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bigshouldersdisplay",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "carnival"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "big-shoulders-display-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 60740,
+          "from": "BigShouldersDisplay[wght].ttf"
+        }
+      ],
+      "width": 0.369
+    },
+    "bodoni-moda": {
+      "family": "Bodoni Moda",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-bodoni-moda.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bodonimoda",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "specimen"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "bodoni-moda-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 59704,
+          "from": "BodoniModa[opsz,wght].ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "bodoni-moda-wght-italic.woff2",
+          "style": "italic",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 69712,
+          "from": "BodoniModa-Italic[opsz,wght].ttf"
+        }
+      ],
+      "width": 0.532
+    },
+    "bowlby-one-sc": {
+      "family": "Bowlby One SC",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-bowlby-one-sc.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bowlbyonesc",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "sticker"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62",
+            "U+0301"
+          ],
+          "file": "bowlby-one-sc-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 26024,
+          "from": "BowlbyOneSC-Regular.ttf"
+        }
+      ],
+      "width": 0.632
+    },
+    "bricolage-grotesque": {
+      "family": "Bricolage Grotesque",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-bricolage-grotesque.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bricolagegrotesque",
+      "roles": [
+        "display",
+        "curated"
+      ],
+      "themes": [
+        "editorial",
+        "riso"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "bricolage-grotesque-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "opsz",
+            "wght",
+            "wdth"
+          ],
+          "bytes": 190672,
+          "from": "BricolageGrotesque[opsz,wdth,wght].ttf"
+        }
+      ],
+      "width": 0.476
+    },
+    "bungee": {
+      "family": "Bungee",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-bungee.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bungee",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "arcade"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "bungee-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 23960,
+          "from": "Bungee-Regular.ttf"
+        }
+      ],
+      "width": 0.666
+    },
+    "chakra-petch": {
+      "family": "Chakra Petch",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-chakra-petch.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/chakrapetch",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "blueprint"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "chakra-petch-600-normal.woff2",
+          "style": "normal",
+          "weight": "600",
+          "variable": false,
+          "axes": [],
+          "bytes": 19104,
+          "from": "ChakraPetch-SemiBold.ttf"
+        }
+      ],
+      "width": 0.508
+    },
+    "chivo": {
+      "family": "Chivo",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-chivo.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/chivo",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "arcade",
+        "halftone"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "chivo-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 56896,
+          "from": "Chivo[wght].ttf"
+        }
+      ],
+      "width": 0.525
+    },
+    "chivo-mono": {
+      "family": "Chivo Mono",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-chivo-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/chivomono",
+      "roles": [
+        "display",
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "wayfind"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "chivo-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 47480,
+          "from": "ChivoMono[wght].ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "dm-mono": {
+      "family": "DM Mono",
+      "category": "MONOSPACE",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-dm-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/dmmono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "dose",
+        "loom"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "dm-mono-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 12652,
+          "from": "DMMono-Regular.ttf"
+        },
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "dm-mono-500-normal.woff2",
+          "style": "normal",
+          "weight": "500",
+          "variable": false,
+          "axes": [],
+          "bytes": 12788,
+          "from": "DMMono-Medium.ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "epilogue": {
+      "family": "Epilogue",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-epilogue.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/epilogue",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "themes": [
+        "ink"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "epilogue-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 65712,
+          "from": "Epilogue[wght].ttf"
+        }
+      ],
+      "width": 0.552
+    },
+    "familjen-grotesk": {
+      "family": "Familjen Grotesk",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-familjen-grotesk.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/familjengrotesk",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "cobalt"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "familjen-grotesk-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 31152,
+          "from": "FamiljenGrotesk[wght].ttf"
+        }
+      ],
+      "width": 0.481
+    },
+    "figtree": {
+      "family": "Figtree",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-figtree.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/figtree",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "themes": [
+        "bloom",
+        "ribbon"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "figtree-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 26540,
+          "from": "Figtree[wght].ttf"
+        }
+      ],
+      "width": 0.499
+    },
+    "fraunces": {
+      "family": "Fraunces",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-fraunces.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/fraunces",
+      "roles": [
+        "display",
+        "curated"
+      ],
+      "themes": [
+        "kiln"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "fraunces-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "opsz",
+            "wght",
+            "SOFT",
+            "WONK"
+          ],
+          "bytes": 194128,
+          "from": "Fraunces[SOFT,WONK,opsz,wght].ttf"
+        }
+      ],
+      "width": 0.55
+    },
+    "funnel-display": {
+      "family": "Funnel Display",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-funnel-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/funneldisplay",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "refract"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "funnel-display-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 23464,
+          "from": "FunnelDisplay[wght].ttf"
+        }
+      ],
+      "width": 0.528
+    },
+    "funnel-sans": {
+      "family": "Funnel Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-funnel-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/funnelsans",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "refract"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "funnel-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 23000,
+          "from": "FunnelSans[wght].ttf"
+        }
+      ],
+      "width": 0.497
+    },
+    "gabarito": {
+      "family": "Gabarito",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-gabarito.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/gabarito",
+      "roles": [
+        "display",
+        "outlier"
+      ],
+      "themes": [
+        "squeeze"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "gabarito-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 44548,
+          "from": "Gabarito[wght].ttf"
+        }
+      ],
+      "width": 0.481
+    },
+    "geist": {
+      "family": "Geist",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-geist.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/geist",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "kiln",
+        "lumen",
+        "specimen",
+        "studio"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "geist-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 41800,
+          "from": "Geist[wght].ttf"
+        }
+      ],
+      "width": 0.527
+    },
+    "geist-mono": {
+      "family": "Geist Mono",
+      "category": "MONOSPACE",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-geist-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/geistmono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "coral",
+        "hum",
+        "kiln",
+        "lumen",
+        "rim",
+        "specimen"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "geist-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 34744,
+          "from": "GeistMono[wght].ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "geologica": {
+      "family": "Geologica",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-geologica.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/geologica",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "themes": [
+        "vantage"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "geologica-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "CRSV",
+            "SHRP",
+            "slnt"
+          ],
+          "bytes": 76544,
+          "from": "Geologica[CRSV,SHRP,slnt,wght].ttf"
+        }
+      ],
+      "width": 0.546
+    },
+    "golos-text": {
+      "family": "Golos Text",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-golos-text.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/golostext",
+      "roles": [
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "carnival"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "golos-text-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 51392,
+          "from": "GolosText[wght].ttf"
+        }
+      ],
+      "width": 0.526
+    },
+    "grenze": {
+      "family": "Grenze",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-grenze.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/grenze",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "vellum"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "grenze-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 57852,
+          "from": "Grenze[wght].ttf"
+        }
+      ],
+      "width": 0.42
+    },
+    "grenze-gotisch": {
+      "family": "Grenze Gotisch",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-grenze-gotisch.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/grenzegotisch",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "vellum"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "grenze-gotisch-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 76040,
+          "from": "GrenzeGotisch[wght].ttf"
+        }
+      ],
+      "width": 0.411
+    },
+    "hanken-grotesk": {
+      "family": "Hanken Grotesk",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-hanken-grotesk.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/hankengrotesk",
+      "roles": [
+        "display",
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "almanac",
+        "atelier",
+        "garden",
+        "loom",
+        "rim",
+        "vellum"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "hanken-grotesk-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 49228,
+          "from": "HankenGrotesk[wght].ttf"
+        }
+      ],
+      "width": 0.49
+    },
+    "hedvig-letters-serif": {
+      "family": "Hedvig Letters Serif",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-hedvig-letters-serif.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/hedviglettersserif",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "studio"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "hedvig-letters-serif-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": true,
+          "axes": [
+            "opsz"
+          ],
+          "bytes": 46380,
+          "from": "HedvigLettersSerif[opsz].ttf"
+        }
+      ],
+      "width": 0.506
+    },
+    "host-grotesk": {
+      "family": "Host Grotesk",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-host-grotesk.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/hostgrotesk",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "themes": [
+        "console"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "host-grotesk-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 29092,
+          "from": "HostGrotesk[wght].ttf"
+        }
+      ],
+      "width": 0.495
+    },
+    "ibm-plex-mono": {
+      "family": "IBM Plex Mono",
+      "category": "MONOSPACE",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-ibm-plex-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexmono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "almanac",
+        "blueprint",
+        "hedgerow",
+        "ink"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "ibm-plex-mono-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 18800,
+          "from": "IBMPlexMono-Regular.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "ibm-plex-mono-500-normal.woff2",
+          "style": "normal",
+          "weight": "500",
+          "variable": false,
+          "axes": [],
+          "bytes": 19124,
+          "from": "IBMPlexMono-Medium.ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "ibm-plex-sans": {
+      "family": "IBM Plex Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-ibm-plex-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexsans",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "blueprint",
+        "cobalt"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "ibm-plex-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 700",
+          "variable": true,
+          "axes": [
+            "wght",
+            "wdth"
+          ],
+          "bytes": 102884,
+          "from": "IBMPlexSans[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.507
+    },
+    "instrument-sans": {
+      "family": "Instrument Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-instrument-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/instrumentsans",
+      "roles": [
+        "body",
+        "display",
+        "outlier",
+        "curated"
+      ],
+      "themes": [
+        "dose",
+        "ribbon",
+        "spore"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "instrument-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wdth",
+            "wght"
+          ],
+          "bytes": 79876,
+          "from": "InstrumentSans[wdth,wght].ttf"
+        },
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "instrument-sans-wght-italic.woff2",
+          "style": "italic",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wdth",
+            "wght"
+          ],
+          "bytes": 86684,
+          "from": "InstrumentSans-Italic[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.519
+    },
+    "instrument-serif": {
+      "family": "Instrument Serif",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-instrument-serif.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/instrumentserif",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "lumen"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "instrument-serif-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 20932,
+          "from": "InstrumentSerif-Regular.ttf"
+        }
+      ],
+      "width": 0.369
+    },
+    "inter": {
+      "family": "Inter",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-inter.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/inter",
+      "roles": [
+        "curated"
+      ],
+      "themes": [],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "inter-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "opsz",
+            "wght"
+          ],
+          "bytes": 203708,
+          "from": "Inter[opsz,wght].ttf"
+        }
+      ],
+      "width": 0.533
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "category": "MONOSPACE",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-jetbrains-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/jetbrainsmono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "cobalt",
+        "ribbon",
+        "sport",
+        "terrazzo",
+        "ultraviolet",
+        "werkstatt"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "jetbrains-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 52488,
+          "from": "JetBrainsMono[wght].ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "jost": {
+      "family": "Jost",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-jost.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/jost",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "werkstatt"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "jost-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 41468,
+          "from": "Jost[wght].ttf"
+        }
+      ],
+      "width": 0.506
+    },
+    "karla": {
+      "family": "Karla",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-karla.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/karla",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "werkstatt"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "karla-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 42500,
+          "from": "Karla[wght].ttf"
+        }
+      ],
+      "width": 0.521
+    },
+    "league-gothic": {
+      "family": "League Gothic",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-league-gothic.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/leaguegothic",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "pasteup"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "league-gothic-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": true,
+          "axes": [
+            "wdth"
+          ],
+          "bytes": 26704,
+          "from": "LeagueGothic[wdth].ttf"
+        }
+      ],
+      "width": 0.279
+    },
+    "libre-caslon-display": {
+      "family": "Libre Caslon Display",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-libre-caslon-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/librecaslondisplay",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "loom"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+0301"
+          ],
+          "file": "libre-caslon-display-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 25992,
+          "from": "LibreCaslonDisplay-Regular.ttf"
+        }
+      ],
+      "width": 0.399
+    },
+    "libre-franklin": {
+      "family": "Libre Franklin",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-libre-franklin.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/librefranklin",
+      "roles": [
+        "display",
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "brutal",
+        "newsprint"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "libre-franklin-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 48308,
+          "from": "LibreFranklin[wght].ttf"
+        }
+      ],
+      "width": 0.52
+    },
+    "literata": {
+      "family": "Literata",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-literata.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/literata",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "riso"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "literata-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 900",
+          "variable": true,
+          "axes": [
+            "opsz",
+            "wght"
+          ],
+          "bytes": 205400,
+          "from": "Literata[opsz,wght].ttf"
+        }
+      ],
+      "width": 0.559
+    },
+    "lora": {
+      "family": "Lora",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-lora.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/lora",
+      "roles": [
+        "curated"
+      ],
+      "themes": [],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "lora-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 54692,
+          "from": "Lora[wght].ttf"
+        }
+      ],
+      "width": 0.522
+    },
+    "manrope": {
+      "family": "Manrope",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-manrope.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/manrope",
+      "roles": [
+        "body",
+        "curated"
+      ],
+      "themes": [
+        "hedgerow",
+        "squeeze"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1E63",
+            "U+1E62",
+            "U+0301"
+          ],
+          "file": "manrope-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 40724,
+          "from": "Manrope[wght].ttf"
+        }
+      ],
+      "width": 0.526
+    },
+    "martian-mono": {
+      "family": "Martian Mono",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-martian-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/martianmono",
+      "roles": [
+        "display",
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "terminal"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "martian-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 800",
+          "variable": true,
+          "axes": [
+            "wght",
+            "wdth"
+          ],
+          "bytes": 52992,
+          "from": "MartianMono[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.75
+    },
+    "mona-sans": {
+      "family": "Mona Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-mona-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/monasans",
+      "roles": [
+        "display",
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "midnight"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "mona-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 900",
+          "variable": true,
+          "axes": [
+            "wdth",
+            "wght"
+          ],
+          "bytes": 141172,
+          "from": "MonaSans[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.536
+    },
+    "newsreader": {
+      "family": "Newsreader",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-newsreader.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/newsreader",
+      "roles": [
+        "body",
+        "display",
+        "outlier",
+        "curated"
+      ],
+      "themes": [
+        "almanac",
+        "atelier",
+        "garden",
+        "pasteup"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "newsreader-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 214764,
+          "from": "Newsreader[opsz,wght].ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "newsreader-wght-italic.woff2",
+          "style": "italic",
+          "weight": "200 800",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 239564,
+          "from": "Newsreader-Italic[opsz,wght].ttf"
+        }
+      ],
+      "width": 0.477
+    },
+    "nunito": {
+      "family": "Nunito",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-nunito.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/nunito",
+      "roles": [
+        "display",
+        "body",
+        "curated"
+      ],
+      "themes": [
+        "hum"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "nunito-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 1000",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 68540,
+          "from": "Nunito[wght].ttf"
+        }
+      ],
+      "width": 0.504
+    },
+    "onest": {
+      "family": "Onest",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-onest.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/onest",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "terrazzo",
+        "ultraviolet"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "onest-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 62208,
+          "from": "Onest[wght].ttf"
+        }
+      ],
+      "width": 0.518
+    },
+    "oswald": {
+      "family": "Oswald",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-oswald.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/oswald",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "formwork"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "oswald-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 46956,
+          "from": "Oswald[wght].ttf"
+        }
+      ],
+      "width": 0.441
+    },
+    "outfit": {
+      "family": "Outfit",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-outfit.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/outfit",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "ultraviolet"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "outfit-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 44440,
+          "from": "Outfit[wght].ttf"
+        }
+      ],
+      "width": 0.493
+    },
+    "playfair-display": {
+      "family": "Playfair Display",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-playfair-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/playfairdisplay",
+      "roles": [
+        "curated"
+      ],
+      "themes": [],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "playfair-display-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 55284,
+          "from": "PlayfairDisplay[wght].ttf"
+        }
+      ],
+      "width": 0.506
+    },
+    "prata": {
+      "family": "Prata",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-prata.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/prata",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "hedgerow"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "prata-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 16496,
+          "from": "Prata-Regular.ttf"
+        }
+      ],
+      "width": 0.526
+    },
+    "public-sans": {
+      "family": "Public Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-public-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/publicsans",
+      "roles": [
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "manifesto"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "public-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "100 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 39768,
+          "from": "PublicSans[wght].ttf"
+        }
+      ],
+      "width": 0.516
+    },
+    "radio-canada": {
+      "family": "Radio Canada",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-radio-canada.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/radiocanada",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "grid"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "radio-canada-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 700",
+          "variable": true,
+          "axes": [
+            "wght",
+            "wdth"
+          ],
+          "bytes": 78940,
+          "from": "RadioCanada[wdth,wght].ttf"
+        }
+      ],
+      "width": 0.523
+    },
+    "radio-canada-big": {
+      "family": "Radio Canada Big",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-radio-canada-big.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/radiocanadabig",
+      "roles": [
+        "display",
+        "outlier"
+      ],
+      "themes": [
+        "grid"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1E63",
+            "U+1E62"
+          ],
+          "file": "radio-canada-big-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 25644,
+          "from": "RadioCanadaBig[wght].ttf"
+        }
+      ],
+      "width": 0.497
+    },
+    "red-hat-display": {
+      "family": "Red Hat Display",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-red-hat-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/redhatdisplay",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "furrow"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "red-hat-display-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 40292,
+          "from": "RedHatDisplay[wght].ttf"
+        }
+      ],
+      "width": 0.502
+    },
+    "red-hat-mono": {
+      "family": "Red Hat Mono",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-red-hat-mono.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/redhatmono",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "furrow"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "red-hat-mono-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 29700,
+          "from": "RedHatMono[wght].ttf"
+        }
+      ],
+      "width": 0.6
+    },
+    "red-hat-text": {
+      "family": "Red Hat Text",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-red-hat-text.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/redhattext",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "furrow"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "red-hat-text-wght-normal.woff2",
+          "style": "normal",
+          "weight": "300 700",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 39792,
+          "from": "RedHatText[wght].ttf"
+        }
+      ],
+      "width": 0.534
+    },
+    "saira-condensed": {
+      "family": "Saira Condensed",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-saira-condensed.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sairacondensed",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "sport"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "saira-condensed-800-normal.woff2",
+          "style": "normal",
+          "weight": "800",
+          "variable": false,
+          "axes": [],
+          "bytes": 21588,
+          "from": "SairaCondensed-ExtraBold.ttf"
+        }
+      ],
+      "width": 0.386
+    },
+    "schibsted-grotesk": {
+      "family": "Schibsted Grotesk",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-schibsted-grotesk.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/schibstedgrotesk",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "dose"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "schibsted-grotesk-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 62936,
+          "from": "SchibstedGrotesk[wght].ttf"
+        }
+      ],
+      "width": 0.53
+    },
+    "silkscreen": {
+      "family": "Silkscreen",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-silkscreen.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/silkscreen",
+      "roles": [
+        "outlier"
+      ],
+      "themes": [
+        "arcade"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "silkscreen-700-normal.woff2",
+          "style": "normal",
+          "weight": "700",
+          "variable": false,
+          "axes": [],
+          "bytes": 3708,
+          "from": "Silkscreen-Bold.ttf"
+        }
+      ],
+      "width": 0.805
+    },
+    "six-caps": {
+      "family": "Six Caps",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-six-caps.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sixcaps",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "broadside"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62",
+            "U+0301"
+          ],
+          "file": "six-caps-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 10908,
+          "from": "SixCaps.ttf"
+        }
+      ],
+      "width": 0.214
+    },
+    "sofia-sans": {
+      "family": "Sofia Sans",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-sofia-sans.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sofiasans",
+      "roles": [
+        "body",
+        "outlier"
+      ],
+      "themes": [
+        "sticker"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "sofia-sans-wght-normal.woff2",
+          "style": "normal",
+          "weight": "1 1000",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 50764,
+          "from": "SofiaSans[wght].ttf"
+        }
+      ],
+      "width": 0.469
+    },
+    "sofia-sans-extra-condensed": {
+      "family": "Sofia Sans Extra Condensed",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-sofia-sans-extra-condensed.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sofiasansextracondensed",
+      "roles": [
+        "display",
+        "outlier"
+      ],
+      "themes": [
+        "darkroom",
+        "studio"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "sofia-sans-extra-condensed-wght-normal.woff2",
+          "style": "normal",
+          "weight": "1 1000",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 50852,
+          "from": "SofiaSansExtraCondensed[wght].ttf"
+        }
+      ],
+      "width": 0.318
+    },
+    "source-serif-4": {
+      "family": "Source Serif 4",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-source-serif-4.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sourceserif4",
+      "roles": [
+        "body",
+        "curated"
+      ],
+      "themes": [
+        "editorial"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "source-serif-4-wght-normal.woff2",
+          "style": "normal",
+          "weight": "200 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 196632,
+          "from": "SourceSerif4[opsz,wght].ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "source-serif-4-wght-italic.woff2",
+          "style": "italic",
+          "weight": "200 900",
+          "variable": true,
+          "axes": [
+            "wght",
+            "opsz"
+          ],
+          "bytes": 211364,
+          "from": "SourceSerif4-Italic[opsz,wght].ttf"
+        }
+      ],
+      "width": 0.506
+    },
+    "spectral": {
+      "family": "Spectral",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-spectral.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/spectral",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "newsprint"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "spectral-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 28808,
+          "from": "Spectral-Regular.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "spectral-500-normal.woff2",
+          "style": "normal",
+          "weight": "500",
+          "variable": false,
+          "axes": [],
+          "bytes": 30676,
+          "from": "Spectral-Medium.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "spectral-700-normal.woff2",
+          "style": "normal",
+          "weight": "700",
+          "variable": false,
+          "axes": [],
+          "bytes": 30964,
+          "from": "Spectral-Bold.ttf"
+        },
+        {
+          "marks_fall_back": [],
+          "file": "spectral-400-italic.woff2",
+          "style": "italic",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 31328,
+          "from": "Spectral-Italic.ttf"
+        }
+      ],
+      "width": 0.507
+    },
+    "syne": {
+      "family": "Syne",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-syne.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/syne",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "terrazzo"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62"
+          ],
+          "file": "syne-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 44376,
+          "from": "Syne[wght].ttf"
+        }
+      ],
+      "width": 0.594
+    },
+    "ultra": {
+      "family": "Ultra",
+      "category": "SERIF",
+      "licence": "Apache License 2.0",
+      "licence_file": "LICENSE-ultra.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/apache/ultra",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "halftone"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+1EB9",
+            "U+1ECD",
+            "U+1E63",
+            "U+1EB8",
+            "U+1ECC",
+            "U+1E62",
+            "U+0301"
+          ],
+          "file": "ultra-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 16872,
+          "from": "Ultra-Regular.ttf"
+        }
+      ],
+      "width": 0.689
+    },
+    "vollkorn": {
+      "family": "Vollkorn",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-vollkorn.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/vollkorn",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "garden"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "vollkorn-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 900",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 81396,
+          "from": "Vollkorn[wght].ttf"
+        }
+      ],
+      "width": 0.52
+    },
+    "wix-madefor-display": {
+      "family": "Wix Madefor Display",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-wix-madefor-display.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/wixmadefordisplay",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "dusk"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "wix-madefor-display-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 30316,
+          "from": "WixMadeforDisplay[wght].ttf"
+        }
+      ],
+      "width": 0.526
+    },
+    "wix-madefor-text": {
+      "family": "Wix Madefor Text",
+      "category": "SANS_SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-wix-madefor-text.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/wixmadefortext",
+      "roles": [
+        "body"
+      ],
+      "themes": [
+        "dusk"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "wix-madefor-text-wght-normal.woff2",
+          "style": "normal",
+          "weight": "400 800",
+          "variable": true,
+          "axes": [
+            "wght"
+          ],
+          "bytes": 30844,
+          "from": "WixMadeforText[wght].ttf"
+        }
+      ],
+      "width": 0.523
+    },
+    "yeseva-one": {
+      "family": "Yeseva One",
+      "category": "DISPLAY",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-yeseva-one.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/yesevaone",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "solstice"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "yeseva-one-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 18096,
+          "from": "YesevaOne-Regular.ttf"
+        }
+      ],
+      "width": 0.552
+    },
+    "young-serif": {
+      "family": "Young Serif",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-young-serif.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/youngserif",
+      "roles": [
+        "outlier",
+        "display"
+      ],
+      "themes": [
+        "bloom",
+        "spore"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [],
+          "file": "young-serif-400-normal.woff2",
+          "style": "normal",
+          "weight": "400",
+          "variable": false,
+          "axes": [],
+          "bytes": 26216,
+          "from": "YoungSerif-Regular.ttf"
+        }
+      ],
+      "width": 0.546
+    },
+    "zilla-slab": {
+      "family": "Zilla Slab",
+      "category": "SERIF",
+      "licence": "SIL Open Font License 1.1",
+      "licence_file": "LICENSE-zilla-slab.txt",
+      "source": "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/zillaslab",
+      "roles": [
+        "display"
+      ],
+      "themes": [
+        "newsprint"
+      ],
+      "faces": [
+        {
+          "marks_fall_back": [
+            "U+0301"
+          ],
+          "file": "zilla-slab-700-normal.woff2",
+          "style": "normal",
+          "weight": "700",
+          "variable": false,
+          "axes": [],
+          "bytes": 27728,
+          "from": "ZillaSlab-Bold.ttf"
+        }
+      ],
+      "width": 0.487
+    }
+  }
+}

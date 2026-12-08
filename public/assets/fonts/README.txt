@@ -1,9 +1,10 @@
-Self-hosted web fonts (variable weight, latin + latin-ext subsets), taken
-unmodified from the Fontsource "@fontsource-variable/*" npm packages.
-Each family is licensed under the SIL Open Font License 1.1; see LICENSE-*.txt.
+Self-hosted web fonts (Addendum E4). Every family comes from the official
+Google Fonts repository (https://github.com/google/fonts; commit and folder per
+family in themes/fonts.json) and keeps its licence file beside it as
+LICENSE-<family>.txt (SIL Open Font License 1.1, or Apache License 2.0 for Ultra).
 
-Phase 3: Inter, Manrope, Nunito, Source Serif 4, Lora, Fraunces, Playfair Display.
-Design update (A6), all from @fontsource-variable/<name>@5.3.0:
-  Bricolage Grotesque (display grotesk), Instrument Sans (text sans),
-  Newsreader (editorial serif, upright + italic).
-No font is ever loaded from a third-party server.
+Built by dev-tools/build-fonts.mjs: the variable font where the family has one
+(otherwise only the static weights the themes use), subset with HarfBuzz to
+Latin, Latin Extended A/B, combining marks and Latin Extended Additional
+(Yoruba ẹ ọ ṣ, Vietnamese), and wrapped as WOFF2. Only the active theme's
+faces are declared and preloaded. No font is ever loaded from a third-party server.
