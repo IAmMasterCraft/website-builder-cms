@@ -16,10 +16,11 @@ Everyone who manages the site is an **admin**. There are two kinds:
   other admins, backups and system health. There is always at least one.
 - **Admins** see only the areas a super admin gave them. The eight areas are
   content; pages and menus; members and groups; communications; radio;
-  events; jobs; gallery and media. Four extra permissions add abilities on
+  events; jobs; gallery and media. Five extra permissions add abilities on
   top: *essential membership notices*, *log in as a member*, *messages*
-  (Team inbox and reported messages) and *payments* (reviewing payment
-  reports, dues and payment reports; see [Users and roles](users-roles.md)).
+  (Team inbox and reported messages), *payments* (reviewing payment
+  reports, dues and payment reports) and *bookings* (the bookings inbox;
+  see [Users and roles](users-roles.md)).
   Every admin has their own messages.
 
 If a page in this guide is missing from your menu, you do not have that
@@ -49,10 +50,15 @@ of the menu, or the **Help** button next to a screen's title.
 - [Events, registrations and the calendar](events.md)
 - [Gallery](gallery.md)
 - [Downloads](downloads.md)
-- [Leaders](leaders.md)
+- [Leaders (the Team on a business site)](leaders.md)
+- [Testimonials](testimonials.md)
 - [Awards](awards.md)
 - [FAQs](faqs.md)
 - [Branches and groups](branches-groups.md)
+
+**Business**
+- [Services and opening hours](services-hours.md)
+- [Bookings and enquiries](bookings.md)
 
 **Members**
 - [Members, ID cards, custom fields and import/export](members.md)

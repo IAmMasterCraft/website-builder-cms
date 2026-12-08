@@ -218,15 +218,18 @@ soft rows on the other. **Markers**: **Dots**, **Ticks** or **Numbers**.
 large numbered photo cards that stack as you scroll. Good for projects or
 programmes.
 
-**Testimonials**: quotes with name, role, photo and a star rating. **Layout**:
-**Slider** or **Grid**.
+**Testimonials**: quotes from **Content → Testimonials** that have the
+permission tick (see [Testimonials](testimonials.md)). **How many to show**,
+**Layout**: **Slider** or **Grid**. With no quotes yet the section is hidden
+from visitors; sample quotes from the demo content show only in the preview.
 
 **Membership or donation tiers**: two to four price cards, each with a list of
 benefits (one per line) and a button. One can be **featured** as a dark card
 with a badge (for example "Most popular").
 
 **Partners and sponsors**: partner logos (or names with an icon when there is
-no logo). **Display**: **Scrolling row** (loops slowly and pauses on hover;
+no logo). Nothing shows to visitors until you tick **I have permission to
+show these logos and names**. **Display**: **Scrolling row** (loops slowly and pauses on hover;
 **Scrolling speed** slow, normal or fast) or **Still grid**.
 
 ### Content
@@ -272,6 +275,26 @@ those who chose to appear; first name and last initial, never their age).
 
 **Radio player**: the live radio player, as a **Compact bar** or **Full
 player**. See [Radio](radio.md).
+
+### Business
+
+While [Services and opening hours](services-hours.md) is on:
+
+**Services**: your published services as **Cards** or a **List**, with
+image, summary, price, duration and a **Book** button (while bookings are
+on). Choose a **Category** or all, **How many to show**, and whether to
+**Show prices and durations**. Featured services come first.
+
+**Price list**: services in rows with the price at the right edge, grouped
+by category, with an optional **Note under the list** (for example "Prices
+include VAT").
+
+**Hours and location**: "Open now" or when you next open, the weekly hours
+(today in bold), holidays and special hours in the next 60 days, the
+address, phone, email and an **Open in a map** link. Choose one
+**Location** or every location.
+
+Each is hidden from visitors while it has nothing to show.
 
 ### Contact & embeds
 

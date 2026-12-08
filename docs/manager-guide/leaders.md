@@ -36,6 +36,9 @@ A group that still has leaders in it cannot be deleted.
 - **Photo**: a portrait (set the focal point on the face).
 - **Show biography**: untick to list only name, role and photo.
 - **Status** (**Published** or **Draft**) and **Order** (lower first).
+- **Services** (while [Services and opening hours](services-hours.md) is
+  on): tick the services this person offers. Their profile lists them and
+  each service page shows who offers it.
 
 ![Leaders](../images/admin-leaders.webp)
 

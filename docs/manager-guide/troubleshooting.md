@@ -66,6 +66,17 @@ and `storage/logs/cron.log`.
 | A receipt's QR code says "Not a valid receipt" | The payment was reversed, or the code was typed wrongly. |
 | No birthday emails | **Birthday notices** settings (which emails, recipients), **Skip the email when there are no birthdays**, the birthday hour in **Email settings**, and cron. |
 
+## Bookings and opening hours
+
+| Problem | Fix |
+|---|---|
+| There is no Book button or /book page | **Bookings and enquiries** is off in [Site kind and features](site-kind-features.md), or the service's **Can be booked or asked about** box is unticked. |
+| "Open now" is wrong | Check the site time zone in Site settings, the weekly hours on **Opening hours**, and any holiday or special hours for today. |
+| No "new booking request" emails | Your **Email me about new requests** box on **Bookings** is off, you do not have the bookings permission, your address is on the suppression list, or cron is not running. At most one email per 15 minutes is sent. |
+| The customer did not get the calendar file | It is attached to the **Booking confirmed** email; check the [email log](email-settings.md). Some mail apps show it as "booking-….ics" at the bottom. |
+| Testimonials disappeared after the update | Quotes now live in **Content → Testimonials** and need the permission tick. Open each one, confirm you have permission, and save. |
+| A Partners and sponsors section shows nothing | Tick **I have permission to show these logos and names** in the section's settings. |
+
 ## Messages
 
 | Problem | Fix |

@@ -2108,8 +2108,9 @@ ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`).
 ## Addendum E stages 1–2 (2026-12-07/08)
 
 Stage 1 is E1: site kinds and feature switches. Stage 2 is E4: the fifty
-Hallmark themes, self-hosted fonts and the Design gallery. Stages E2
-(business), E3 (creator) and E5 (starters) are not built.
+Hallmark themes, self-hosted fonts and the Design gallery. E2 (business)
+follows below; E3 (creator) and E5 (starters) are not built. Addendum F
+(layout variety) is in the spec for later and not started.
 
 ### E1: what was built
 
@@ -2259,11 +2260,22 @@ Hallmark themes, self-hosted fonts and the Design gallery. Stages E2
     installed. The script's own WOFF2 writer (null transforms, Brotli from
     `node:zlib`) packages the subsets. Chrome's OTS sanitiser loads all 90
     files.
+  - Nine families declare a Reserved Font Name in their licence header:
+    Bowlby One SC, IBM Plex Mono, IBM Plex Sans, Lora, Mona Sans, Playfair
+    Display, Saira Condensed, Six Caps and Yeseva One. The OFL counts a
+    subset as a Modified Version, which may not keep a reserved name, so
+    these ship their published `.ttf` files byte for byte (no subsetting, no
+    re-encoding). `fonts.json` records each file's SHA-256 and the tests
+    compare it. They are served as TrueType (`format("truetype")`,
+    preloaded as `font/ttf`, cached like woff2). The script spots them by
+    reading the licence header, so a new family with a reserved name is
+    handled the same way.
 - Variable fonts are used where the repository has them (plus the italic
   variable font when a theme uses italics). Otherwise only the static
   weights a theme uses are kept.
-- Result: 78 families, 90 files, 5.02 MB. All are OFL 1.1 except Ultra
-  (Apache 2.0).
+- Result: 78 families, 90 files, 6.46 MB (it was 5.02 MB while the nine
+  reserved-name families were subset; shipping them whole adds 1.44 MB).
+  All are OFL 1.1 except Ultra (Apache 2.0).
 - 28 families do not draw some dot-below letters, listed per face as
   `marks_fall_back` in `themes/fonts.json`. Those letters fall back, letter
   by letter, to the next font in the stack.
@@ -2358,23 +2370,17 @@ These are fixed in `site.css` for every theme:
   PNG. The `/theme-preview/<slug>.webp` route replaces `.png`.
 - The "one-line material description" is the material's first clause
   (`summary`). The full material is the card's source text.
-- Business "Book" points to the contact page until E2.
+- Business "Book" pointed to the contact page until E2; it now opens /book while bookings are on.
 
 ### Gaps
 
-- E2, E3 and E5 are not built:
-  - services, bookings, portfolio, publishing, podcast;
+- E3 and E5 are not built (E2 is, see below):
+  - portfolio, publishing, podcast;
   - the business and creator demo content;
   - "Remove all demo content".
   - The creator kind's comments need reader accounts, which come with E3.
     Until then comments work for members, and membership is off by
     default for creators.
-- Seven font families declare a Reserved Font Name: IBM Plex Mono, IBM
-  Plex Sans, Lora, Playfair Display, Mona Sans, Six Caps and Yeseva One.
-  The OFL FAQ treats a subset as a Modified Version. Before a public
-  release, either confirm that these subsets may keep their names, or ship
-  those seven unsubset. Lora and Playfair Display were already shipped
-  subset, from Fontsource, before E4.
 - Sloplint REFLEX items (not Floor failures):
   - terminal and sticker: a feature tile heading runs 28 px past its box
     at 1440 (feature headings now scale with `--display-scale`, which
@@ -2429,6 +2435,220 @@ New smoke checks:
 `bin/check`: 421 tests and 752 smoke checks, 0 failed, under MariaDB's
 sql_mode and under MySQL 8's default (ONLY_FULL_GROUP_BY, NO_ZERO_DATE and
 the rest, set GLOBAL for the run and restored after).
+
+## Addendum E review fixes and stage 3, E2 (2026-12-08)
+
+### Header: the brand never overlaps the menu
+
+The review found the site name running under the first menu item at 1024 px
+in Bold (two-line name wider than its column). The header now has two modes:
+
+- **Bar**: brand, menu and actions on one row. Used without JavaScript at
+  64rem and up (the row may wrap there, never overlap), and with JavaScript
+  only when everything fits.
+- **Compact**: the menu button and the overlay menu, as on phones.
+  `boot.js` sets `html.wide` from 64rem; `header.js` measures the bar after
+  fonts load and on resize (rAF-throttled) and sets `.site-header.is-compact`
+  when the brand would touch the first item (8 px gap), the last item would
+  touch the actions, the items wrap, the row scrolls sideways or the name
+  takes more than two lines. Switching modes closes an open menu.
+- CSS scopes: overlay `:is(.js:not(.wide) .site-header, .js .site-header.is-compact)`,
+  bar `:is(.no-js .site-header, .js.wide .site-header:not(.is-compact))`.
+- With the menu button, a long name in a wide face (Martian Mono, Bowlby One
+  and similar) could still take three lines next to the buttons at 320–360
+  px. `header.js` steps it down: `brand-tight` (0.88em), `brand-tighter`
+  (also hides the initial mark), `brand-tightest` (0.78em, tighter
+  letter-spacing), stopping at the first step that fits in two lines.
+- Found on the way: the reduced-motion rule set `transition-duration:
+  0.01ms !important` on every element. Elements with no transition of their
+  own default to `transition-property: all`, so every style change became a
+  0.01 ms transition and script measurements read the old value until the
+  next frame (the step-down measured the wrong size for visitors with
+  reduced motion). The rule now uses `0s`; nothing listens for
+  `transitionend`.
+
+`dev-tools/header-check.mjs` is the render check: for every theme (plain
+tokens through `/theme.css?t=<key>&plain=1`), with and without JavaScript,
+at 320, 360, 414, 768, 1024, 1100, 1180, 1280, 1366, 1440, 1680 and 1920 px,
+with the site's own name, a one-word name and a long name, it compares the
+bounding boxes of the brand (box or text, whichever is wider) with the first
+menu item, the menu with the actions, and the brand with the actions; it
+also fails on a cut word, a brand off-screen, sideways scrolling, and more
+than two lines for the site's own name. Exit code 1 on any failure. Before
+the fix: 31 failures in bold, newsprint, terminal and riso. After: see the
+result line in "E2 checks" below.
+
+### Reserved Font Names: unmodified files
+
+Nine families (not seven: Bowlby One SC and Saira Condensed also declare
+one) are shipped unmodified, as published in github.com/google/fonts, see
+"E4: fonts" above. 5.02 MB became 6.46 MB.
+
+### The dev admin password
+
+The dev admin password stopped matching during stage 1-2 work. Not found in
+the repo. Ruled out:
+
+- `tests/smoke.php` runs its own server on port 8099 with a temporary config
+  pointing at `gather_test`;
+- `tests/bootstrap.php` sets `GATHER_CONFIG` to the test config and child
+  processes inherit it; no test, smoke step or dev tool names port 8080 or
+  `gather_dev`;
+- `bin/demo` writes no passwords; `bin/make-admin` was not run before the
+  failure;
+- the profile, reset and account password paths all call
+  `user_end_sessions()`, but every dev user still had `session_version` 1;
+- the dev audit log has no password change; storage/logs show nothing at the
+  time; the sloplint render tier and the screenshot tools never submit
+  password forms; there are no backups in storage/backups to restore from.
+
+What is left: a password rehash at login (it re-hashes the same password)
+or a change made outside the app. Guards added: `tests/bootstrap.php` and
+`tests/smoke.php` refuse to run when the test config's database host, port
+and name equal those in `config.php`; `audit.mjs`, `doc-shots.mjs` and
+`theme-previews.mjs` stop with "Login failed … (still on /login)".
+
+### E2: what was built
+
+Feature registry: `services` ("Services and opening hours": /services,
+/admin/services, /admin/hours; sections services, price_list, hours) and
+`bookings` ("Bookings and enquiries": /book, /admin/bookings,
+/admin/settings/bookings; permission `bookings`; cron booking_notices and
+booking_retention; emails booking_*) are built. Both are on by default for a
+business and off for a charity (the charity default is now an explicit list
+of the 15 pre-E features, so existing sites are unchanged). The business
+header action "Book" goes to /book while bookings are on, else the contact
+page.
+
+- **Migration 026** (`migrations/026_business.sql`): services (prices in minor
+  units of the one site currency, price type none/fixed/from/range/request,
+  duration, category, bookable, featured, FULLTEXT name/summary/body),
+  leader_services, business_locations, opening_hours (up to two periods a
+  day; closing at or before opening runs past midnight), hours_exceptions,
+  bookings, booking_events, booking_admin_notices, users.booking_emails,
+  testimonials, `bookings.retention_months` = 24, email_queue.attachments.
+- **Migration 027** (PHP): quotes typed into Testimonials sections become
+  testimonial entries, once each (by quote and name). On a site whose footer
+  still says "(Demo content", and for the two quotes Gather used as section
+  defaults, they become samples (permission ticked, `is_sample`); any other
+  quote keeps text, name, role, photo and rating but has no permission yet,
+  so it is hidden until an admin ticks it. The old items stay in the stored
+  JSON, unused.
+- `src/lib/business.php`: price and duration labels, service validation,
+  services by category, leader services; hours: weekly periods, exceptions,
+  `hours_on`, `location_status()` ("Open now, closes at 17:00", "Closed,
+  opens tomorrow at 9:00", "… Monday at 9:00", overnight periods, a 14-day
+  look-ahead, site time zone), week rows, upcoming exceptions; the
+  LocalBusiness JSON-LD (OpeningHoursSpecification per period, exceptions
+  with validFrom/validThrough, 00:00-00:00 for closed days) printed in the
+  page head only when a page asks for it (home page, /services pages, Hours
+  section) and services are on, encoded with JSON_HEX_*; bookings:
+  references (BK- + 6 unambiguous characters), validation, creation, emails,
+  the .ics file (RFC 5545, UTC, folded and escaped), batched admin notices,
+  retention, CSV rows (csv_safe); testimonial validation and the section
+  query. A resettable per-request cache (`hours_cache`) replaces statics.
+- Mail attachments: `Message` takes up to 256 KB of attachments with safe
+  names and types; the file transport writes multipart/mixed, SMTP uses
+  PHPMailer's string attachments; queued retries keep them
+  (`email_queue.attachments`, base64 JSON).
+- Public: `/services` (category filter), `/services/{slug}` (description,
+  price, duration, who offers it, "Ask to book"), `/book` (booking or
+  question, service, up to three days with a time of day, details, consent,
+  opt-in copy; honeypot, time check, 5 an hour per IP, copy limited per
+  address; PRG to /book?sent=1 with the reference). Services are in the
+  sitemap and site search. Team profiles list their services.
+- Sections (picker group "Business"): **Services** (cards or list,
+  category, count, prices on/off, Book buttons), **Price list** (hairline
+  rows, price at the right edge, grouped by category, note), **Hours and
+  location** (one or every location, status line, week table with today in
+  bold, exceptions in the next 60 days, address, phone, email, map link).
+  Each is hidden from visitors when empty and explains itself in the
+  preview. Thumbnails added to `sections.svg`.
+- **Testimonials** are content (Content → Testimonials, always on): quote,
+  name, role, company, source (never shown), date, rating, photo,
+  permission tick (required to publish), status, order. The section shows
+  published entries with permission; sample entries only in the builder
+  preview, badged "Sample: hidden from visitors". Demo content now creates
+  sample entries.
+- **Logos** section: "I have permission to show these logos and names"
+  (off by default); nothing shows until ticked.
+- **Team**: leaders get a services checklist (only while services are on;
+  a form without the field keeps what is stored).
+- Admin: Bookings and services group in the sidebar (Bookings with a
+  badge, Services, Opening hours, Booking settings); bell "N booking
+  requests to answer". **Bookings** inbox (status tabs with counts, search,
+  "Coming up", CSV export of the current filter, "Email me about new
+  requests"); a request page with details, consent time, history, notes,
+  Confirm a time (date-time in site time, duration from the service, note;
+  emails the confirmation with `booking-<ref>.ics`), Change the time, Reply,
+  Decline, Mark completed, Reopen, Delete. **Opening hours**: locations with
+  details, map link (https only), the weekly grid and holidays/special
+  hours. **Booking settings** (super admin): retention months (0 = keep).
+  Every POST checks CSRF, redirects 303 and is audited.
+- Emails (group Bookings, editable): booking_received (customer copy),
+  booking_reply, booking_confirmed (with the .ics), booking_declined,
+  booking_new_admin (batched: one per admin per 15 minutes, as D2). The
+  customer emails bypass the bounce skip like contact copies.
+- Cron: `booking_notices` every minute, `booking_retention` daily at 03:50
+  (declined and completed by their close, confirmed by the appointment,
+  unanswered by their last change).
+- Docs: manager guide pages services-hours.md, bookings.md, testimonials.md;
+  updates to the guide index, page builder (Business sections, testimonials,
+  logos), leaders, users and roles, site kind and features,
+  troubleshooting; five new screenshots; contextual help for the new
+  screens.
+
+### E2 interpretations
+
+- DE1: bookings are requests confirmed by email; there are no slots or
+  calendars. "Open now" is computed when the page is built (pages are not
+  cached), in the site time zone.
+- One currency for prices (D2.1's site currency).
+- Opening hours belong to the services feature (no separate switch); the
+  first location's address goes into booking emails and the .ics.
+- A request needs at least one day for a booking, a message for a question,
+  and the consent tick; days are from today to two years ahead.
+- Reopening sends no email and clears the confirmed time.
+- Sample testimonials are visible only in the builder preview; the public
+  demo home page therefore no longer shows testimonials until real ones are
+  added (the demo's own pages say it is demo content).
+- Existing Logos sections are hidden until their permission box is ticked;
+  migrated non-demo quotes are hidden until permission is ticked. Both are
+  in the troubleshooting page.
+
+### E2 gaps
+
+- No business demo content yet (E5 starters); the dev site was switched to
+  services and bookings for screenshots and switched back.
+- Sloplint REFLEX 39b on the new pages: the small Book buttons in cards and
+  lists are 40 px (the shared small-button size); not a Floor rule.
+- No per-location booking or staff assignment for requests (DE1 keeps it
+  to requests).
+
+### E2 checks
+
+- `tests/addendum_e2_test.php`: 25 tests (services CRUD and pages, price
+  list, hours and exceptions, Open now across midnight and exceptions,
+  JSON-LD, the booking form's guards and PRG, inbox statuses and
+  permission, template replies, the .ics attachment, batched notices,
+  CSV with formula neutralising, retention, testimonials permission and
+  samples, migrations 027 and 028, Logos permission, team services, the
+  registry for the business kind). `tests/smoke_addendum_e2.php`: 19
+  checks over HTTP; the permission matrix and CSRF sweep in
+  `smoke_admin.php` now cover the E2 routes.
+- `bin/check`: 446 tests and 779 smoke checks, 0 failed, under MariaDB's
+  sql_mode and again under MySQL 8's default sql_mode (global sql_mode
+  restored afterwards).
+- `node dev-tools/header-check.mjs http://localhost:8080 "" /,/about`:
+  55 themes, 5280 header layouts, 0 failed.
+- Sloplint (`--render`) on /services, a service page, /book and a page with
+  the Services, Price list and Hours sections in bold, newsprint, terminal,
+  sticker, darkroom, civic and garden: 0 FAIL (REFLEX 39b only, above).
+- axe on the new public pages and the bookings, booking, hours, services
+  and testimonials admin screens at desktop, 375 px and dark: 0 serious or
+  critical.
+- `bin/package`: 36360 KB unpacked (fonts 7436 KB with licence files),
+  under the 40960 KB budget.
 
 ## Known gaps / next steps
 

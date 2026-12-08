@@ -121,6 +121,12 @@ const shots = [
   ['admin-team-inbox', '/admin/messages/team', { vp: D, who: 'admin' }],
   ['admin-message-report', '/admin/messages/reports', { vp: D, who: 'admin', h: 1300, follow: 'a[href^="/admin/messages/reports/"]' }],
   ['admin-inbox-message', '/admin/inbox', { vp: D, who: 'admin', h: 1000, follow: 'a[href^="/admin/inbox/"]' }],
+  // E2 (needs services and bookings switched on, with sample services, a location and a request)
+  ['admin-services', '/admin/services', { vp: D, who: 'admin' }],
+  ['admin-hours', '/admin/hours/1', { vp: D, who: 'admin', h: 1500 }],
+  ['admin-bookings', '/admin/bookings', { vp: D, who: 'admin' }],
+  ['admin-booking', '/admin/bookings', { vp: D, who: 'admin', h: 1100, follow: '.inbox-list a[href^="/admin/bookings/"]' }],
+  ['admin-testimonials', '/admin/testimonials', { vp: D, who: 'admin' }],
   ['admin-email-templates', '/admin/email-templates', { vp: D, who: 'admin', h: 1100 }],
   ['admin-email-template-edit', '/admin/email-templates/welcome_member', { vp: D, who: 'admin', h: 1200 }],
   ['admin-email-log', '/admin/email-log', { vp: D, who: 'admin' }],

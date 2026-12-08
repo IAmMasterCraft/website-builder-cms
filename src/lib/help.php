@@ -41,6 +41,7 @@ function help_manifest(): array
     foreach ([
         'how-do-i', 'first-login', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'branches-groups',
+        'services-hours', 'bookings', 'testimonials',
         'members', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
@@ -499,6 +500,11 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/campaigns' => 'manager-guide/campaigns',
         '/admin/email-templates' => 'manager-guide/email-templates',
         '/admin/inbox' => 'manager-guide/inbox',
+        '/admin/services' => 'manager-guide/services-hours',
+        '/admin/hours' => 'manager-guide/services-hours#opening-hours',
+        '/admin/bookings' => 'manager-guide/bookings',
+        '/admin/settings/bookings' => 'manager-guide/bookings#booking-settings',
+        '/admin/testimonials' => 'manager-guide/testimonials',
         '/admin/email-log' => 'manager-guide/email-settings',
         '/admin/email-suppressions' => 'manager-guide/email-settings',
         '/admin/settings/email' => 'manager-guide/email-settings',

@@ -60,8 +60,12 @@ when ticked; the screen says so.
 Always on: pages, posts, FAQs, testimonials, the media library, menus,
 design and settings.
 
-**Coming in a later update:** services, bookings and enquiries, portfolio,
-publishing and podcasts. They will appear on this screen when they are
+**Services and opening hours** and **Bookings and enquiries** are on by
+default for a business, and off for a charity or association until you tick
+them (see [Services and opening hours](services-hours.md) and
+[Bookings and enquiries](bookings.md)).
+
+**Coming in a later update:** portfolio, publishing and podcasts. They will appear on this screen when they are
 ready.
 
 ## Good to know
