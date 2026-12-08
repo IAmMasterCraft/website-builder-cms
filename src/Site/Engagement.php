@@ -62,7 +62,9 @@ final class Engagement
             $_SESSION['comment_error'] = ['parent' => $parent, 'message' => $error, 'body' => mb_substr(is_string($_POST['body'] ?? null) ? $_POST['body'] : '', 0, COMMENT_MAX)];
             self::back('#comments');
         }
-        flash('Your comment is published.');
+        flash(q_val('SELECT hidden_reason FROM comments WHERE id = ?', [$id]) === 'first'
+            ? 'Thank you. Your first comment shows once a moderator has checked it; after that your comments appear straight away.'
+            : 'Your comment is published.');
         self::back('#comment-' . $id);
     }
 

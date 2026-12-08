@@ -24,7 +24,7 @@ final class Comments
                    LEFT JOIN posts p ON c.item_type = 'post' AND p.id = c.item_id LEFT JOIN categories cat ON cat.id = p.category_id
                    LEFT JOIN comments par ON par.id = c.parent_id";
         $rows = $tab === 'reported'
-            ? q_all("$base WHERE c.deleted_at IS NULL AND EXISTS (SELECT 1 FROM comment_reports r WHERE r.comment_id = c.id AND r.resolved_at IS NULL) ORDER BY c.created_at DESC LIMIT 200")
+            ? q_all("$base WHERE c.deleted_at IS NULL AND (EXISTS (SELECT 1 FROM comment_reports r WHERE r.comment_id = c.id AND r.resolved_at IS NULL) OR (c.status = 'hidden' AND c.hidden_reason = 'first')) ORDER BY c.created_at DESC LIMIT 200")
             : q_all("$base WHERE c.status = ? AND c.deleted_at IS NULL ORDER BY c.created_at DESC LIMIT 200", [$tab]);
         $reports = [];
         foreach ($rows as $r) {

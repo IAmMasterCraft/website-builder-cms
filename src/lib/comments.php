@@ -157,7 +157,10 @@ function comment_add(array $user, string $type, int $itemId, string $body, ?int 
     }
     rate_hit('comment:' . $user['id']);
     // A1: published straight away; problems are dealt with through reports.
-    $id = db_insert('comments', ['item_type' => $type, 'item_id' => $itemId, 'user_id' => $user['id'], 'parent_id' => $parentId, 'body' => $body, 'status' => 'approved']);
+    // L5: a reader (email-link account) waits for a moderator until one of their comments is published.
+    $held = reader_is_new($user);
+    $id = db_insert('comments', ['item_type' => $type, 'item_id' => $itemId, 'user_id' => $user['id'], 'parent_id' => $parentId, 'body' => $body,
+        'status' => $held ? 'hidden' : 'approved', 'hidden_reason' => $held ? 'first' : null]);
     comment_notify_reply($id);
     return [$id, null];
 }
@@ -275,8 +278,9 @@ function comment_moderate(int $id, string $action, int $adminId): bool
     $resolve = static fn () => q('UPDATE comment_reports SET resolved_at = UTC_TIMESTAMP() WHERE comment_id = ? AND resolved_at IS NULL', [$id]);
     switch ($action) {
         case 'keep':
-            if ($c['status'] === 'hidden' && $c['hidden_reason'] === 'reports') {
+            if ($c['status'] === 'hidden' && in_array($c['hidden_reason'], ['reports', 'first'], true)) {
                 q("UPDATE comments SET status = 'approved', hidden_reason = NULL, reviewed_by = ? WHERE id = ?", [$adminId, $id]);
+                comment_notify_reply($id);
             } else {
                 q('UPDATE comments SET reviewed_by = ? WHERE id = ?', [$adminId, $id]);
             }
@@ -289,6 +293,7 @@ function comment_moderate(int $id, string $action, int $adminId): bool
         case 'unhide':
             q("UPDATE comments SET status = 'approved', hidden_reason = NULL, reviewed_by = ? WHERE id = ?", [$adminId, $id]);
             $resolve();
+            comment_notify_reply($id);
             return true;
         case 'delete':
             return comment_remove($id);
@@ -372,5 +377,6 @@ function comment_thread(string $type, int $itemId, ?array $viewer): array
 /** Comments with open reports (the admin "Reports" queue and the notification badge). */
 function comments_reported_count(): int
 {
-    return (int) q_val('SELECT COUNT(DISTINCT r.comment_id) FROM comment_reports r JOIN comments c ON c.id = r.comment_id WHERE r.resolved_at IS NULL AND c.deleted_at IS NULL');
+    return (int) q_val('SELECT COUNT(DISTINCT r.comment_id) FROM comment_reports r JOIN comments c ON c.id = r.comment_id WHERE r.resolved_at IS NULL AND c.deleted_at IS NULL')
+        + (int) q_val("SELECT COUNT(*) FROM comments WHERE status = 'hidden' AND hidden_reason = 'first' AND deleted_at IS NULL");
 }

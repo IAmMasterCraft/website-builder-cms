@@ -12,7 +12,7 @@ $renderComment = static function (array $c, bool $isReply) use ($viewer, $isMemb
         <span class="comment-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($c['author'], 0, 1))) ?></span>
         <span><strong><?= e($c['author']) ?></strong><?= in_array($c['role'] ?? '', ['admin', 'super_admin'], true) ? ' <span class="badge brand">Team</span>' : '' ?><br>
           <time class="muted small-text" datetime="<?= e(iso_date($c['created_at'])) ?>"><?= e(fmt_date($c['created_at'], 'j M Y, H:i')) ?></time><?= $c['edited_at'] ? ' <span class="muted small-text">· edited</span>' : '' ?>
-          <?= $c['status'] === 'hidden' ? ' <span class="badge warn">' . ($c['hidden_reason'] === 'reports' ? 'Hidden while a moderator reviews reports' : 'Hidden by a moderator') . ': only you can see this</span>' : '' ?></span>
+          <?= $c['status'] === 'hidden' ? ' <span class="badge warn">' . match ($c['hidden_reason']) { 'reports' => 'Hidden while a moderator reviews reports', 'first' => 'Your first comment shows once a moderator has checked it', default => 'Hidden by a moderator' } . ': only you can see this</span>' : '' ?></span>
       </header>
       <p class="comment-body"><?= nl2br(e($c['body'])) ?></p>
       <?php if ($isMember): ?>

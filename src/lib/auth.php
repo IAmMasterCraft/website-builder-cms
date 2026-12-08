@@ -316,13 +316,18 @@ function complete_password_reset(string $token, string $password): bool
     if ($userId === null || password_problem($password) !== null) {
         return false;
     }
-    db_tx(static function () use ($userId, $password, $token): void {
-        q('UPDATE users SET password_hash = ? WHERE id = ?', [hash_password($password), $userId]);
+    $hash = hash_password($password);
+    return db_tx(static function () use ($userId, $hash, $token): bool {
+        // L3: the link is spent by one conditional update first; a second request at the same moment changes nothing.
+        $spent = q('UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()', [hash('sha256', $token)])->rowCount();
+        if ($spent !== 1) {
+            return false;
+        }
+        q('UPDATE users SET password_hash = ? WHERE id = ?', [$hash, $userId]);
         user_end_sessions($userId);
-        q('UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE token_hash = ?', [hash('sha256', $token)]);
         q('DELETE FROM login_attempts WHERE email = (SELECT email FROM users WHERE id = ?)', [$userId]);
+        return true;
     });
-    return true;
 }
 
 /**

@@ -508,6 +508,20 @@ function user_token_find(string $token, string $purpose): ?int
 }
 
 /**
+ * L3: spend a one-time token with one conditional update. True only for the
+ * request that spent it, so two requests racing with the same link cannot both use it.
+ */
+function user_token_spend(string $token, string $purpose): bool
+{
+    return preg_match('/^[a-f0-9]{64}$/', $token) === 1 && user_token_spend_hash(hash('sha256', $token), $purpose);
+}
+
+function user_token_spend_hash(string $hash, string $purpose): bool
+{
+    return q('UPDATE user_tokens SET used_at = UTC_TIMESTAMP() WHERE token_hash = ? AND purpose = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()', [$hash, $purpose])->rowCount() === 1;
+}
+
+/**
  * Create an unverified member account from validated sign-up data.
  * @return array{user_id:int, member_id:int, token:string}
  */
@@ -543,11 +557,14 @@ function account_verify(string $token, ?DateTimeImmutable $now = null): ?int
     if ($userId === null) {
         return null;
     }
-    db_tx(static function () use ($userId, $token, $now): void {
+    $spent = db_tx(static function () use ($userId, $token, $now): bool {
         $user = q_one('SELECT * FROM users WHERE id = ? FOR UPDATE', [$userId]);
-        q('UPDATE user_tokens SET used_at = UTC_TIMESTAMP() WHERE token_hash = ?', [hash('sha256', $token)]);
+        // L3: spent by one conditional update; a second click at the same moment gets nothing.
+        if (!user_token_spend($token, 'verify')) {
+            return false;
+        }
         if ($user === null || $user['status'] !== 'unverified') {
-            return;
+            return true;
         }
         q("UPDATE users SET status = 'active' WHERE id = ?", [$userId]);
         // Sessions opened before verification (e.g. by whoever signed up with this address) end here.
@@ -558,11 +575,11 @@ function account_verify(string $token, ?DateTimeImmutable $now = null): ?int
                 $number = $g['group_number'] ?: member_issue_number('group', $now);
                 q("UPDATE groups_orgs SET group_number = ?, status = 'active', verified_at = UTC_TIMESTAMP() WHERE id = ?", [$number, $g['id']]);
             }
-            return;
+            return true;
         }
         $m = q_one('SELECT * FROM members WHERE user_id = ?', [$userId]);
         if ($m === null) {
-            return;
+            return true;
         }
         $s = member_settings();
         $number = $m['member_number'] ?: member_issue_number('member', $now);
@@ -574,7 +591,11 @@ function account_verify(string $token, ?DateTimeImmutable $now = null): ?int
         }
         q('UPDATE members SET member_number = ?, card_code = COALESCE(card_code, ?), card_valid_until = COALESCE(card_valid_until, ?), verified_at = UTC_TIMESTAMP(), membership_fee_status = COALESCE(membership_fee_status, ?) WHERE id = ?',
             [$number, card_code_new(), $validUntil, $fee, $m['id']]);
+        return true;
     });
+    if (!$spent) {
+        return null;
+    }
     // D2: open dues that apply to people who join later.
     $memberId = q_val("SELECT m.id FROM members m JOIN users u ON u.id = m.user_id WHERE m.user_id = ? AND u.status = 'active'", [$userId]);
     if ($memberId !== null) {
@@ -1258,9 +1279,11 @@ function email_change_confirm(string $token): ?array
             q('UPDATE users SET pending_email = NULL WHERE id = ?', [$id]);
             return null;
         }
+        if (!user_token_spend($token, 'email_change')) {
+            return null; // L3: already used by a request at the same moment
+        }
         q('UPDATE users SET email = ?, pending_email = NULL WHERE id = ?', [$new, $id]);
         user_end_sessions($id);
-        q('UPDATE user_tokens SET used_at = UTC_TIMESTAMP() WHERE token_hash = ?', [hash('sha256', $token)]);
         q('DELETE FROM password_resets WHERE user_id = ?', [$id]);
         return ['id' => $id, 'old' => (string) $u['email'], 'new' => $new];
     });
