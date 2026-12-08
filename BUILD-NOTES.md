@@ -2374,11 +2374,9 @@ These are fixed in `site.css` for every theme:
 
 ### Gaps
 
-- E3 and E5 are not built (E2 is, see below):
-  - portfolio, publishing, podcast;
+- E5 is not built (E2 and E3 are, see below):
   - the business and creator demo content;
   - "Remove all demo content".
-  - The creator kind's comments need reader accounts, which come with E3.
     Until then comments work for members, and membership is off by
     default for creators.
 - Sloplint REFLEX items (not Floor failures):
@@ -2649,6 +2647,197 @@ page.
   critical.
 - `bin/package`: 36360 KB unpacked (fonts 7436 KB with licence files),
   under the 40960 KB budget.
+
+## Addendum E stage 4, E3: creators and publishers (2026-12-08)
+
+### E3: what was built
+
+Feature registry: `portfolio` (/portfolio, /admin/portfolio,
+/admin/disciplines; section portfolio), `publishing` (/authors, /issues,
+/series, /feed/category, /admin/authors, /admin/series, /admin/issues) and
+`podcast` (/podcast, /admin/podcast-shows, /admin/episodes; section
+latest_episodes) are built. The newsletter for people without an account is
+part of `campaigns` (/newsletter, /admin/subscribers,
+/admin/newsletter-topics; section subscribe; cron newsletter_cleanup; emails
+newsletter_*). Reader sign-in is part of `comments` (cron readers_cleanup;
+emails reader_*). All three are on by default for a creator and off for a
+charity or business. The creator header action is **Subscribe** (to
+/newsletter) while campaigns are on, otherwise none.
+
+- **Migration 029** (`migrations/029_creator.sql`): portfolio_disciplines,
+  portfolio_projects (client, year, role, summary, case-study body, cover,
+  external link, featured, order, status, SEO, FULLTEXT),
+  portfolio_project_disciplines, portfolio_items (image from the media
+  library or a YouTube/Vimeo link, caption, alt, order); authors (role, bio,
+  photo, links, optional staff account), post_authors (ordered bylines),
+  series, issues (unique number, date, cover, editor's note, draft or
+  published), posts.series_id/series_order/issue_id/issue_order;
+  newsletter_topics, subscribers (email-only, pending/active/unsubscribed,
+  hashed confirmation token, consent IP and times, source),
+  subscriber_topics; podcast_shows (summary, host, owner email, category,
+  language, episodic/serial, cover, explicit) and podcast_episodes (season,
+  number, type, summary, show notes, transcript, audio upload or URL with
+  length and type, duration, explicit, cover, a guid fixed at creation,
+  draft/published/scheduled); users.role gains `reader`.
+- **Portfolio** (`src/lib/portfolio.php`, `Site\Portfolio`,
+  `Admin\Portfolio`): /portfolio with discipline filters as plain links
+  (`?discipline=slug`, only disciplines with published projects, unknown
+  values show everything), featured first, then order and year; project
+  pages with client/year/role/disciplines facts, link to the live work,
+  case study, gallery (images; YouTube via youtube-nocookie and Vimeo with
+  `dnt=1`, sandboxed iframes already allowed by the CSP) and previous/next.
+  Drafts preview for staff. Admin: the content type plus a Gallery screen
+  (upload up to 30 images, first one becomes the cover if none, add a
+  video, captions and alt text, move up/down, remove; media deleted when
+  no longer used). Section **Portfolio** (discipline, featured only with a
+  fallback to newest, count).
+- **Publishing** (`src/lib/publishing.php`, `Site\Publishing`): authors
+  ticked on the post form in order ("A, B and C"); a staff account linked
+  to an author gives new posts that byline. Author pages
+  (/authors/slug with bio, links, paged public posts), /authors, author
+  feeds (/authors/slug/feed.xml), category feeds
+  (/feed/category/slug.xml, announced on the category list page), bylines
+  as `dc:creator` in every feed, byline on post cards. Series (/series/slug,
+  "Part 2 of 5" box on the post) and issues (/issues, /issues/slug with
+  cover, editor's note, contents in issue order, previous/next issue;
+  drafts preview for staff); placement is set on the post form and only
+  saved while publishing is on. Reading time at 220 words a minute.
+  Related posts (publishing on): same series 8, each shared tag 3, same
+  category 2, same list 1, then newest. The post page also has author
+  boxes and, while the newsletter is on, the end-of-post subscribe box.
+- **Newsletter subscribers** (DE2; `src/lib/newsletter.php`,
+  `Site\Newsletter`, `Admin\Subscribers`): /newsletter, the **Subscribe**
+  section and the end-of-post box post to one handler: CSRF, honeypot and
+  signed time check, 6 sign-ups an hour per IP, confirmation emails capped
+  at 2 per address per day (manage emails 1). Double opt-in: a 64-hex token
+  (only its SHA-256 stored), valid 7 days, confirmed by a POST button so
+  scanners cannot confirm; unconfirmed rows are deleted after 8 days. The
+  screen says "Check your inbox" whatever happened (new, pending, active,
+  limited). An active address gets a "manage" email instead. Topics: ticked
+  defaults apply where no choice is shown. The preference centre is a
+  signed link (HMAC of the address): name and topics, unsubscribe from
+  everything, download data (JSON), delete data. Unsubscribing goes
+  through the existing suppression list; a new confirmation lifts the
+  person's own opt-out (as for members). Deleting keeps a suppression row
+  only if they had unsubscribed or complained, blanks names in delivery
+  rows and suppresses anything still queued. Campaign audience
+  **Newsletter subscribers** (all or one topic; confirmed and not
+  suppressed); notices never offer it. `mail_bulk_block_reason` skips a
+  subscriber who left after queueing. Every campaign email already carries
+  `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`;
+  the one-click POST and the unsubscribe page work for subscribers, and
+  the page links them to their preference centre. Admin: Subscribers
+  (status tabs with counts, search, topic filter, suppression reasons,
+  CSV of the current filter, per-person data export, unsubscribe, delete;
+  permission communications; audited) and Newsletter topics.
+- **Podcast** (DE3; `src/lib/podcast.php`, `Site\Podcast`): /podcast
+  (straight to the show when there is one), show pages with the feed
+  address, episode pages with `<audio controls preload="none">` (the same
+  player as the radio library), a download link, show notes and the
+  transcript in `<details>`. Per-show feed /podcast/show/feed.xml: RSS 2.0
+  with the itunes, content and atom namespaces; channel title, link,
+  atom:link self, language, description, copyright, itunes author, summary,
+  type, explicit true/false, category, owner (when an owner email is set),
+  image (the uploaded JPEG/PNG original, else the largest variant); items
+  with guid isPermaLink="false" (fixed when the episode is created, kept
+  on every edit), link, pubDate, enclosure url/length/type (from the media
+  file for uploads; from the form for external URLs), description,
+  content:encoded, itunes:duration in seconds, season, episode,
+  episodeType, explicit and image. Episodes without audio are never
+  listed; publishing requires audio; scheduled episodes appear at their
+  time. The length is read from the upload when known, else typed as
+  42:10 or 1:02:03. Section **Latest episodes** (one show or all, count).
+  The CSP's media-src now allows `https:` so externally hosted episode
+  audio plays.
+- **Reader accounts for comments** (`src/lib/readers.php`,
+  `Site\Readers`): see "E3 interpretations".
+- Search covers projects and episodes; the sitemap covers /portfolio,
+  projects, /authors, authors, series with public posts, issues, shows
+  and episodes; both follow the feature switches. Media references cover
+  the new tables so visibility sync and "in use" checks see them.
+- Admin: a **Portfolio and publishing** sidebar group (Portfolio,
+  Disciplines, Authors, Series, Magazine issues, Podcast shows, Episodes);
+  Subscribers and Newsletter topics under Communications. The issue edit
+  screen lists its contents; a show has **Add episode** and **Feed**.
+- Docs: manager guide pages portfolio.md, publishing.md, newsletter.md,
+  podcast.md; updates to comments (reader accounts), campaigns (the
+  audience), page builder (Creator sections), site kind and features,
+  users and roles, How do I, the guide index and README; eight new
+  screenshots; contextual help for every new admin screen.
+
+### E3 interpretations
+
+- **Creator comments: lightweight reader accounts by email link.** When
+  comments are on and membership is off, the comment box offers "Sign in
+  with your email": name and email, then a one-time link (24 hours,
+  SHA-256 stored in user_tokens, purpose `reader`) whose page needs a
+  button press. The account has the role `reader`: it can comment, reply,
+  like, report and delete its own comments, its reports count towards
+  automatic hiding, and it is never a member (members-only content stays
+  locked; account, payments, jobs and messages pages redirect it to
+  /comments/account, where it can rename itself, sign out or delete the
+  account and the text of its comments). A link is never sent for an
+  address that already has a member or staff account (that address gets a
+  "log in with your password" email), so the link cannot be used to enter
+  those accounts. Unopened readers are deleted after 2 days. Honeypot,
+  time check, 6 requests an hour per IP, 3 links per address per day; the
+  screen is the same whatever the address. With membership on, comments
+  stay members-only and the sign-in routes answer 404.
+- Subscribers are a separate table from users (DE2): a member who also
+  subscribes is one address, deduplicated per campaign.
+- The confirmation and preference links are the credential for the
+  public pages (like the unsubscribe link); the preference pages also
+  check CSRF on POST.
+- Series and issue placement live on the post (one series and one issue
+  per post), ordered by their number, then date.
+- Related posts replace "More from …" only while publishing is on.
+- Podcast categories are Apple's top-level list; no subcategories.
+
+### E3 gaps
+
+- No creator demo content yet (E5 starters); the dev site was given sample
+  projects, authors, an issue, subscribers and a show, switched to the E3
+  features for screenshots and the sweeps, and switched back.
+- Reader accounts are not listed in the admin (they appear as comment
+  authors in Comments); an admin removes a reader's comment, not the
+  account.
+- Podcast audio is not analysed for bitrate or chapters; the duration
+  comes from the upload's metadata when the media library has it.
+- No per-post "subscribe to this series" or topic tagging of posts: topics
+  are chosen by subscribers and used to pick a campaign's audience.
+
+### E3 checks
+
+- `tests/addendum_e3_test.php`: 14 tests (registry for the creator kind and
+  the Subscribe header action, migration 029, portfolio filters and project
+  pages, gallery admin with CSRF and audit, bylines, author pages and
+  feeds, reading time, series, issues, related posts and category feeds,
+  double opt-in, rate limit, expiry, unsubscribe and resubscribe, export
+  and deletion, subscriber audiences with List-Unsubscribe and
+  List-Unsubscribe-Post, bounce suppression, the Subscribe section and
+  post box, podcast feed structure (enclosure length and type,
+  itunes:duration, guid stable across edits), episode pages, reader
+  accounts, admin wiring). `tests/smoke_addendum_e3.php`: 36 checks over
+  HTTP; `smoke_admin.php`'s permission matrix and CSRF sweep cover the E3
+  routes.
+- `bin/check`: 460 tests and 825 smoke checks, 0 failed, under MariaDB's
+  sql_mode and again under MySQL 8's default sql_mode (global sql_mode
+  restored afterwards).
+- `node dev-tools/header-check.mjs http://localhost:8080 "" /,/about`:
+  55 themes, 5280 header layouts, 0 failed.
+- Sloplint (`--render`) on /portfolio, a project, an issue, an author, an
+  episode, /newsletter, a page with the Portfolio, Subscribe and Latest
+  episodes sections, and a post with byline, series box and subscribe box,
+  in bold, newsprint, terminal, sticker, darkroom, civic and garden: 0
+  FAIL (one REFLEX 72 on the closed transcript `details`, measured while folded). Fixes from the sweep: issue
+  pager labels shortened to "Issue No. N" (wrapped at 320 px in
+  terminal), series box links in ink (4.25:1 in sticker).
+- axe on the new public pages (portfolio, project, authors, author, series,
+  issues, issue, podcast show, episode, newsletter, preference centre, the
+  sections page, a post with the E3 boxes) and the new admin screens at
+  desktop, 375 px and dark; /comments/sign-in with memberships off: 0
+  serious or critical.
+- `bin/package` (from the E3 commits): 37308 KB unpacked, under the 40960 KB budget.
 
 ## Known gaps / next steps
 
