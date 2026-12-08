@@ -37,7 +37,7 @@ foreach (BOOKING_STATUSES as $k => $label) {
           <span class="inbox-from"><?php if ($b['status'] === 'new'): ?><span class="unread-dot" aria-hidden="true"></span><?php endif ?><?= e($b['name']) ?></span>
           <span class="inbox-subject"><?= e($b['kind'] === 'enquiry' ? 'Question' : 'Booking') ?><?= $b['service_name'] !== '' ? ': ' . e($b['service_name']) : '' ?>
             <span class="muted"><?= e($b['status'] === 'confirmed' && $b['confirmed_start'] ? 'for ' . fmt_datetime($b['confirmed_start']) : ($pref !== '' ? 'prefers ' . excerpt($pref, 70) : excerpt((string) $b['message'], 70))) ?></span></span>
-          <span class="inbox-meta"><span class="badge <?= e($badge[$b['status']]) ?>"><?= e(BOOKING_STATUSES[$b['status']]) ?></span> <span class="tabular muted"><?= e($b['ref']) ?></span> <time class="tabular" datetime="<?= e(iso_date($b['created_at'])) ?>"><?= e(fmt_date($b['created_at'], 'j M, H:i')) ?></time></span>
+          <span class="inbox-meta"><?php if (demo_row('bookings', (int) $b['id'])): ?><span class="badge sample">Sample</span> <?php endif ?><span class="badge <?= e($badge[$b['status']]) ?>"><?= e(BOOKING_STATUSES[$b['status']]) ?></span> <span class="tabular muted"><?= e($b['ref']) ?></span> <time class="tabular" datetime="<?= e(iso_date($b['created_at'])) ?>"><?= e(fmt_date($b['created_at'], 'j M, H:i')) ?></time></span>
         </a>
       </li>
     <?php endforeach ?>

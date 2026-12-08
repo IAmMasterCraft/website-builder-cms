@@ -246,7 +246,7 @@ table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 /* Badges */
 .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--panel-2); color: var(--ink-soft); border: 1px solid var(--line); font-size: 0.75rem; font-weight: 650; text-transform: capitalize; white-space: nowrap; }
 .badge.published, .badge.active, .badge.registered, .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
-.badge.scheduled, .badge.warn, .badge.hidden { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge.scheduled, .badge.warn, .badge.hidden, .badge.sample { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .badge.draft { background: var(--panel-2); }
 .badge.suspended, .badge.cancelled, .badge.bad, .badge.broken { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .badge.attended, .badge.members { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }

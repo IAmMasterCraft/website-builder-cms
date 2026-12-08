@@ -231,7 +231,8 @@ final class Wizard
     public static function contentForm(array $p): void
     {
         self::guard();
-        self::page('content', 'content');
+        $kind = site_kind();
+        self::page('content', 'content', ['demo' => demo_kinds()[$kind] ?? demo_kinds()['charity']]);
     }
 
     public static function content(array $p): void
@@ -242,8 +243,9 @@ final class Wizard
         if ($adminId <= 0) {
             redirect('/install/admin');
         }
-        if (input('demo') === '1' && (int) q_val('SELECT COUNT(*) FROM posts') === 0) {
-            demo_seed($adminId);
+        // E5: the demo for the kind chosen earlier, recorded so it can be removed in one go.
+        if (input('demo') === '1' && demo_site_empty()) {
+            demo_load(array_key_exists(site_kind(), demo_kinds()) ? site_kind() : 'charity', $adminId);
         }
         install_lock();
         unset($_SESSION['install_token'], $_SESSION['install_admin']);

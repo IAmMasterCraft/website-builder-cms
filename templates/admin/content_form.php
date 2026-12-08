@@ -12,6 +12,7 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
   <div>
     <p class="crumbs"><a href="/admin/<?= e($key) ?>"><?= e($type['plural']) ?></a> /</p>
     <h1><?= $row ? e((string) $row[$type['title']]) : 'New ' . e(content_label_lower($type)) ?></h1>
+    <?php if ($row && demo_row((string) $type['table'], (int) $row['id'])): ?><p><span class="badge sample">Sample</span> Demo content. Edit it to make it yours, or remove all demo content under System → Demo content.</p><?php endif ?>
   </div>
   <div class="actions">
     <?php if ($row && $key === 'events'): ?><a class="btn ghost" href="/admin/events/<?= (int) $row['id'] ?>/registrations"><?= icon('ticket') ?> Registrations</a><?php endif ?>

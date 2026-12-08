@@ -191,6 +191,9 @@ function app_routes(): Router
     $r->get('/admin/settings/features', [Admin\Features::class, 'edit']);
     $r->post('/admin/settings/features', [Admin\Features::class, 'update']);
     $r->post('/admin/settings/kind', [Admin\Features::class, 'kind']);
+    // E5: demo content and its removal.
+    $r->get('/admin/settings/demo', [Admin\Demo::class, 'show']);
+    $r->post('/admin/settings/demo/remove', [Admin\Demo::class, 'remove']);
 
     $r->get('/admin/media', [Admin\Media::class, 'index']);
     $r->get('/admin/media/picker', [Admin\Media::class, 'picker']);

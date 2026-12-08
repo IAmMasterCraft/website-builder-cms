@@ -39,7 +39,7 @@ function help_manifest(): array
         'manager-guide' => ['file' => 'manager-guide/README.md', 'section' => 'Website manager guide'],
     ];
     foreach ([
-        'how-do-i', 'first-login', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
+        'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
@@ -520,6 +520,7 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/radio' => 'manager-guide/radio',
         '/admin/design' => 'manager-guide/design',
         '/admin/settings/features' => 'manager-guide/site-kind-features',
+        '/admin/settings/demo' => 'manager-guide/getting-started',
         '/admin/settings' => 'manager-guide/settings',
         '/admin/users' => 'manager-guide/users-roles',
         '/admin/audit' => 'manager-guide/audit-log',

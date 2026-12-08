@@ -23,7 +23,7 @@ $keep = array_filter(['status' => $status, 'topic' => $topic > 0 ? (string) $top
         <?php if (!$rows): ?><tr><td colspan="6" class="empty-row">No subscribers here yet. Add a Subscribe section to a page, or rely on the box at the end of posts.</td></tr><?php endif ?>
         <?php foreach ($rows as $r): $sid = (int) $r['id']; ?>
           <tr>
-            <td><?= e($r['email']) ?><?php if (isset($suppressed[$r['email']])): ?><br><span class="muted small-text">Not mailed: <?= e($suppressed[$r['email']]) ?></span><?php endif ?></td>
+            <td><?= e($r['email']) ?><?php if (demo_row('subscribers', (int) $r['id'])): ?> <span class="badge sample">Sample</span><?php endif ?><?php if (isset($suppressed[$r['email']])): ?><br><span class="muted small-text">Not mailed: <?= e($suppressed[$r['email']]) ?></span><?php endif ?></td>
             <td><?= e($r['first_name']) ?></td>
             <td><?= e((string) ($r['topic_names'] ?? '')) ?></td>
             <td><span class="badge <?= e($badge[$r['status']]) ?>"><?= e($labels[$r['status']]) ?></span></td>

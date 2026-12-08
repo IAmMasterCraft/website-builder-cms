@@ -32,7 +32,7 @@ $pages = (int) ceil($total / $per);
       <?php if (!$rows): ?><tr><td colspan="<?= count($type['columns']) + 2 ?>" class="empty-row">Nothing here yet. <a href="/admin/<?= e($key) ?>/new">Create the first one</a>.</td></tr><?php endif ?>
       <?php foreach ($rows as $i => $r): ?>
         <tr>
-          <td class="title-cell"><a href="/admin/<?= e($key) ?>/<?= (int) $r['id'] ?>/edit"><?= e(mb_strimwidth((string) $r[$type['title']], 0, 90, '…')) ?></a></td>
+          <td class="title-cell"><a href="/admin/<?= e($key) ?>/<?= (int) $r['id'] ?>/edit"><?= e(mb_strimwidth((string) $r[$type['title']], 0, 90, '…')) ?></a><?php if (demo_row((string) $type['table'], (int) $r['id'])): ?> <span class="badge sample">Sample</span><?php endif ?></td>
           <?php foreach ($cells[$i] as [$text, $kind, $href]): ?>
             <td<?= $kind === 'date' ? ' class="tabular"' : '' ?>><?php if ($kind === 'badge'): ?><span class="badge <?= e($text) ?>"><?= e($text) ?></span><?php elseif ($kind === 'link'): ?><a href="<?= e((string) $href) ?>" class="tabular"><?= e($text) ?></a><?php else: ?><?= e($text) ?><?php endif ?></td>
           <?php endforeach ?>
