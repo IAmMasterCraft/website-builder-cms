@@ -41,7 +41,14 @@ Every confirmation and "already subscribed" email links to the subscriber's
 **preference centre**, where they can change their first name and topics,
 **unsubscribe from everything**, **download their data** (a JSON file) or
 **delete their data**. The unsubscribe page reached from a campaign email
-links there too.
+does not show that link (emails get forwarded); it offers **Email me a link
+to manage my preferences** instead, which sends the link to the address.
+
+The links are personal: they are signed with a secret kept for each
+address. When a subscriber is deleted, or signs up again and confirms, a new
+secret is made and every preference and unsubscribe link sent before stops
+working. Signing up again changes nothing on the record (name, topics,
+status) until the new confirmation link is opened.
 
 ## The subscribers screen
 

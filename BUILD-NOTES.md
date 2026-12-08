@@ -2980,6 +2980,59 @@ charity or business. The creator header action is **Subscribe** (to
   business 26 runs, creator 28, charity 17: 0 serious or critical.
 - `bin/package` (from the E5 commits): 37944 KB unpacked, under the 40960 KB budget.
 
+## Security review of Addendum E: fixes (2026-12-08)
+
+No Critical or High findings. Migration 031 and the changes below.
+
+- **M1** The unsubscribe page no longer prints the preference link; it
+  offers "Email me a link to manage my preferences" (POST, CSRF, within
+  the unsolicited-mail caps, same answer for any address). Unsubscribe and
+  preference tokens are HMACs of the address and a random per-address
+  secret (`email_token_secrets`, keyed by a keyed hash so erased addresses
+  are not kept in clear). The secret is replaced when a subscriber is
+  deleted or confirms a new sign-up, which revokes every link sent before.
+  Unsubscribe links signed the old way keep working until the address's
+  secret is first replaced (mail already sent must still unsubscribe); old
+  preference links do not. Data export is a POST with CSRF.
+- **M2** Unsolicited-mail caps: per address and visitor IP per day (by
+  kind, the old numbers), per address per day across kinds and visitors
+  (10), per kind per hour (40) and overall per hour (200). Only sends are
+  counted; the log names the cap that refused.
+- **L3** One-time links are spent by a conditional update checked with
+  rowCount() (reader links, email verification, email change, password
+  reset, newsletter confirmation) via `user_token_spend()`.
+- **L4** Asking for a reader link no longer creates an account (so no
+  password hash on that path); every branch writes or deletes one row and
+  sends one email, and the suspended-reader branch renders the same email
+  without sending it. Residual: that branch skips the SMTP round trip, so
+  it can still be faster; queuing all three emails would hide it but
+  delays sign-in links until the next cron run.
+- **L5** `reader_requests` holds the name and address until the link is
+  opened; the account is created then. A reader's comments are held
+  (hidden, reason `first`) in the Reports tab until a moderator publishes
+  one. Links sent before the migration (user_tokens) still work once.
+- **L6** Signing up again with a pending or unsubscribed address stores
+  the new name, topics, source and consent IP in `pending_changes`; they
+  are applied, and the status changed, only by the confirmation. The
+  cleanup drops waiting changes whose link expired.
+- **L7** readers_cleanup, newsletter_cleanup and booking_retention run
+  even while their feature is off. (Older retention jobs, message and
+  payment retention and purge_unverified, still follow their feature; not
+  in the review's scope.)
+- **L8** Booking name and phone lose CR, LF and tabs at validation.
+  `booking_send()` returns sent, queued or not_sent, and the admin message
+  says which ("will be retried" only when it really is queued).
+- **L9** `xml_e()` and the new `xml_cdata()` drop XML-invalid control
+  characters; the podcast feed uses them.
+- **INFO** Podcast audio links must be https (validation and feed).
+
+Checks: `tests/security_review_e_test.php` (11 tests); E3 tests and the E3
+smoke updated for the new behaviour (reader account created on use, first
+comment held, export by POST, no preference link on the unsubscribe page).
+`tests/run.php` prints a stack trace when `TEST_TRACE=1`. `bin/check`: 476
+tests and 834 smoke checks, 0 failed, under MariaDB's sql_mode and again
+under MySQL 8's default sql_mode (global sql_mode restored afterwards).
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);

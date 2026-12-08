@@ -32,7 +32,8 @@ On the show, click **Add episode** (or **Episodes → New episode**):
 - **Title**, **Summary** and **Show notes** (links and timestamps welcome).
 - **Audio file**: upload an MP3 or M4A (up to 100 MB) to the media library.
   Or paste **a link to the audio** if it is hosted elsewhere, with its **file
-  size in bytes** and **file type** (podcast apps need both).
+  size in bytes** and **file type** (podcast apps need both). The link must
+  start with `https://`; podcast apps refuse plain `http`.
 - **Length**: for example `42:10` or `1:02:03`. Filled in from the upload
   when Gather can read it.
 - **Transcript**: plain text, shown on the episode page under **Read the

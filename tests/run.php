@@ -98,6 +98,9 @@ foreach ($GLOBALS['__tests'] as $name => $fn) {
     } catch (Throwable $e) {
         $failed++;
         echo "FAIL  $name\n      " . get_class($e) . ': ' . $e->getMessage() . "\n      at " . $e->getFile() . ':' . $e->getLine() . "\n";
+        if (getenv('TEST_TRACE') === '1') { // TEST_TRACE=1 php tests/run.php <filter>: the full stack
+            echo preg_replace('/^/m', '      ', $e->getTraceAsString()) . "\n";
+        }
     }
 }
 printf("\n%d tests, %d failed (%.1fs)\n", $ran, $failed, microtime(true) - $start);

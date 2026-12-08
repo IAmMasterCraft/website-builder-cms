@@ -65,8 +65,11 @@ check('E3: confirming makes the subscriber active and opens the preference centr
     && q_val("SELECT status FROM subscribers WHERE email = 'smoke.sub@example.test'") === 'active');
 $prefs = $r['location'];
 status_is($nl, $prefs, 200, 'Save preferences');
-$r = $nl->get($prefs . '/export');
-check('E3: the subscriber can download their data', $r['status'] === 200 && str_contains($r['type'], 'application/json') && str_contains($r['body'], 'smoke.sub@example.test'));
+$r = $nl->submit($prefs, $prefs . '/export', []);
+check('E3: the subscriber can download their data (a POST with CSRF)', $r['status'] === 200 && str_contains($r['type'], 'application/json') && str_contains($r['body'], 'smoke.sub@example.test'));
+check('Security E M1: export is not a GET link', in_array($nl->get($prefs . '/export')['status'], [404, 405], true));
+$unsubPage = (new Browser($base))->get('/unsubscribe/' . unsubscribe_token('smoke.sub@example.test'));
+check('Security E M1: the unsubscribe page offers to email the preference link and never shows it', $unsubPage['status'] === 200 && str_contains($unsubPage['body'], '/manage-link') && !str_contains($unsubPage['body'], '/newsletter/preferences/'));
 $r = $nl->post('/newsletter', ['email' => 'x@example.test', '_csrf' => 'forged']);
 check('E3: a sign-up without the CSRF token is refused (419)', $r['status'] === 419);
 $token = unsubscribe_token('smoke.sub@example.test');

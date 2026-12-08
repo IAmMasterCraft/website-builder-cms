@@ -25,7 +25,7 @@ Likes work the same way: members only, instant. Turn them off per post with
 
 | Tab | Shows |
 |---|---|
-| **Reports** | Comments members have reported, waiting for you |
+| **Reports** | Comments members have reported, and readers' first comments, waiting for you |
 | **Hidden** | Comments that are hidden from the site |
 | **Published** | All visible comments |
 
@@ -71,8 +71,13 @@ Reader accounts:
   **My account** takes them to a small page where they can change their name,
   sign out or **delete their account** (their name, email and the text of
   their comments are removed);
-- are activated only when the link is opened: accounts whose link is never
-  opened are removed after 2 days;
+- are created only when the link is opened: until then Gather keeps just
+  the name and address with the link, and removes them once the link has
+  expired (this clean-up runs even while Comments is switched off);
+- start out checked: a reader's comments wait in the **Reports** tab
+  (marked "first comment: waiting") until you publish one with
+  **Publish**; after that their comments appear straight away. The reader
+  sees their waiting comment marked as such;
 - cannot be used to enter a member or admin account. If someone asks for a
   link with an address that already has one, Gather emails "log in with your
   password" instead;

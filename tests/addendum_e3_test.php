@@ -360,14 +360,24 @@ test('E3 newsletter: rate limit, expiry cleanup, unsubscribe and resubscribe, ex
     q("DELETE FROM rate_hits WHERE bucket LIKE 'form:%' OR bucket LIKE 'mailto:%'");
     $rec->sent = [];
     e3_post(\Site\Newsletter::class, 'subscribe', ['email' => 'leaver@example.test'] + e3_guard('newsletter'));
-    same('pending', subscriber_find_by_email('leaver@example.test')['status'], 'signing up again needs a new confirmation');
+    // Security review L6: nothing on the record changes until the new link is opened.
+    same('unsubscribed', subscriber_find_by_email('leaver@example.test')['status'], 'signing up again needs a new confirmation');
     preg_match('#/newsletter/confirm/([a-f0-9]{64})#', (string) $rec->sent[0]->text, $m);
     newsletter_confirm($m[1]);
     same('active', subscriber_find_by_email('leaver@example.test')['status']);
     same(null, email_suppression('leaver@example.test'), 'their own opt-out is lifted by the new confirmation');
+    // M1: confirming again replaces the address's secret, so links sent before stop working.
+    same(null, newsletter_prefs_verify($ptoken), 'an old preference link is revoked');
+    $ptoken = newsletter_prefs_token('leaver@example.test');
 
-    // Export and deletion (visitor side and admin side).
-    $json = e3_get(\Site\Newsletter::class, 'export', ['token' => $ptoken]);
+    // Export and deletion (visitor side and admin side). Export is a POST with CSRF (M1).
+    request('POST', '/', ['_csrf' => csrf_token()]);
+    ob_start();
+    try {
+        \Site\Newsletter::export(['token' => $ptoken]);
+    } finally {
+        $json = (string) ob_get_clean();
+    }
     $data = json_decode($json, true);
     same('leaver@example.test', $data['email']);
     ok(array_key_exists('consent_ip', $data) && array_key_exists('emails_sent', $data));
@@ -441,9 +451,11 @@ test('E3 newsletter campaigns: subscribers audience by topic, List-Unsubscribe h
     \Site\Unsubscribe::confirm(['token' => $token]);
     ob_end_clean();
     same('unsubscribed', subscriber_find_by_email('a@example.test')['status']);
-    // The unsubscribe page offers subscribers their preference centre.
+    // The unsubscribe page offers subscribers a link to their preference centre by email (M1: never the link itself).
     db_insert('subscribers', ['email' => 'c@example.test', 'status' => 'active', 'source' => 't']);
-    contains('/newsletter/preferences/', e3_get(\Site\Unsubscribe::class, 'show', ['token' => unsubscribe_token('c@example.test')]));
+    $page = e3_get(\Site\Unsubscribe::class, 'show', ['token' => unsubscribe_token('c@example.test')]);
+    not_contains('/newsletter/preferences/', $page);
+    contains('/manage-link', $page);
     e_reset();
 });
 
@@ -593,15 +605,19 @@ test('E3 reader accounts: email link sign-in for comments on sites without membe
 
     $ret = post_url($post);
     same('/comments/sign-in?return=' . rawurlencode($ret), e3_post(\Site\Readers::class, 'request', ['name' => 'Rae Reader', 'email' => 'rae@example.test', 'return' => $ret] + e3_guard('reader')));
-    $u = q_one('SELECT * FROM users WHERE email = ?', ['rae@example.test']);
-    same('reader', $u['role']);
-    same('unverified', $u['status']);
+    // L5: no account until the link is opened; the name and address wait in reader_requests.
+    same(null, q_one('SELECT * FROM users WHERE email = ?', ['rae@example.test']));
+    same('Rae Reader', q_val('SELECT display_name FROM reader_requests WHERE email = ?', ['rae@example.test']));
     ok(preg_match('#/comments/sign-in/([a-f0-9]{64})#', (string) $rec->sent[0]->text, $m) === 1);
     $token = $m[1];
     contains('>Sign in</button>', e3_get(\Site\Readers::class, 'linkForm', ['token' => $token]));
+    contains('Rae Reader', e3_get(\Site\Readers::class, 'linkForm', ['token' => $token]));
     same(null, current_user(true), 'GET does not sign in');
     $loc = e3_post(\Site\Readers::class, 'link', ['return' => $ret], ['token' => $token]);
     same($ret . '#comments', $loc);
+    $u = q_one('SELECT * FROM users WHERE email = ?', ['rae@example.test']);
+    same('reader', $u['role']);
+    same('Rae Reader', $u['display_name']);
     $me = current_user(true);
     same((int) $u['id'], (int) $me['id']);
     same('active', $me['status']);
@@ -610,11 +626,16 @@ test('E3 reader accounts: email link sign-in for comments on sites without membe
     same('/comments/sign-in', e3_post(\Site\Readers::class, 'link', ['return' => $ret], ['token' => $token]), 'links work once');
     same('/comments/account', home_for($me));
 
-    // Comment as a reader.
+    // Comment as a reader: the first waits for a moderator (L5), later ones are published once one was.
     act_as((int) $u['id']);
     [$cid, $err] = comment_add(current_user(true), 'post', (int) $post['id'], 'Lovely piece.');
     same(null, $err);
     ok($cid > 0);
+    same(['hidden', 'first'], array_values(q_one('SELECT status, hidden_reason FROM comments WHERE id = ?', [$cid])));
+    ok(comments_reported_count() >= 1, 'counted in the moderation queue');
+    comment_moderate($cid, 'unhide', fixture_admin());
+    [$cid2] = comment_add(current_user(true), 'post', (int) $post['id'], 'And another thought.');
+    same('approved', q_val('SELECT status FROM comments WHERE id = ?', [$cid2]));
     // Members-only content stays hidden from readers.
     $locked = q_one(POST_ROW_SQL . ' WHERE p.id = ?', [e3_post_row(['visibility' => 'members'])]);
     contains(t('members.only'), e3_get(\Site\Posts::class, 'show_blog', ['slug' => $locked['slug']], [], post_url($locked)));
@@ -648,9 +669,11 @@ test('E3 reader accounts: email link sign-in for comments on sites without membe
     e3_post(\Site\Readers::class, 'request', ['name' => 'Bot', 'email' => 'bot@example.test', 'return' => '/', 'website_url' => 'x'] + e3_guard('reader'));
     same(null, q_val('SELECT id FROM users WHERE email = ?', ['bot@example.test']));
 
-    // Unopened readers are removed; deletion removes the account and comment text.
-    q("UPDATE users SET created_at = UTC_TIMESTAMP() - INTERVAL 3 DAY WHERE email = 'x@example.test'");
-    same(1, readers_cleanup());
+    // Unopened sign-in requests are removed (L5: no account was ever made); deletion removes the account and comment text.
+    same(null, q_val('SELECT id FROM users WHERE email = ?', ['x@example.test']));
+    q("UPDATE reader_requests SET expires_at = UTC_TIMESTAMP() - INTERVAL 1 HOUR WHERE email = 'x@example.test'");
+    ok(readers_cleanup() >= 1);
+    same(null, q_val('SELECT id FROM reader_requests WHERE email = ?', ['x@example.test']));
     act_as((int) $u['id']);
     request('POST', '/comments/account/delete', ['_csrf' => csrf_token()]);
     try {
