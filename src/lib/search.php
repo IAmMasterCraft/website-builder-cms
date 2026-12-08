@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Site search (§3.5) over published posts, events, pages and downloads.
+ * Site search (§3.5) over published posts, events, pages, downloads and services (E2).
  * Uses FULLTEXT (natural language); short or unmatched terms fall back to LIKE.
  * Members see members-only results too.
  * @return list<array{type:string, title:string, url:string, excerpt:string, date:?string, score:float}>
@@ -35,9 +35,14 @@ function site_search(string $query, ?array $viewer = null, int $limit = 40): arr
                       FROM downloads d WHERE %s AND ' . published_sql('d') . ($member ? '' : " AND d.visibility = 'public'"),
             'cols' => 'd.title, d.summary, d.body', 'label' => 'Download',
         ],
+        'service' => [
+            'sql' => "SELECT s.id, s.name AS title, s.slug, s.summary, s.body, s.updated_at AS date, %s AS score
+                      FROM services s WHERE %s AND s.status = 'published'",
+            'cols' => 's.name, s.summary, s.body', 'label' => 'Service',
+        ],
     ];
     // E1: events and downloads leave the results while their feature is off.
-    foreach (['event' => 'events', 'download' => 'downloads'] as $type => $feature) {
+    foreach (['event' => 'events', 'download' => 'downloads', 'service' => 'services'] as $type => $feature) {
         if (!feature_on($feature)) {
             unset($sources[$type]);
         }
@@ -65,6 +70,7 @@ function site_search(string $query, ?array $viewer = null, int $limit = 40): arr
                     'post' => post_url($r),
                     'event' => event_url($r),
                     'page' => content_public_url('page', $r),
+                    'service' => '/services/' . rawurlencode((string) $r['slug']),
                     default => '/downloads#download-' . $r['id'],
                 },
                 'excerpt' => excerpt((string) ($r['summary'] ?: $r['body']), 200),

@@ -49,24 +49,27 @@ function e_flat(array $a): string
 
 // ---- E1: kinds and the feature registry -------------------------------------------
 
-test('E1 migration 025: an existing install is a charity with every built feature on and the later ones off', function (): void {
+test('E1 migration 025: an existing install is a charity with every pre-E feature on and the later ones off', function (): void {
     same('charity', setting('site.kind'));
     $stored = setting('features');
     ok(is_array($stored), 'features setting stored');
+    // E2 built services and bookings; an existing charity keeps them off until switched on.
+    $preE = ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments'];
     foreach (feature_registry() as $key => $f) {
-        same($f['built'], $stored[$key] ?? null, "$key stored as " . ($f['built'] ? 'on' : 'off'));
-        same($f['built'], feature_on($key), "$key effective");
+        $want = in_array($key, $preE, true);
+        same($want, $stored[$key] ?? null, "$key stored as " . ($want ? 'on' : 'off'));
+        same($want, feature_on($key), "$key effective");
     }
     $sql = (string) file_get_contents(BASE . '/migrations/025_site_kind.sql');
     contains('INSERT IGNORE', $sql, 'never overwrites a kind already chosen');
 });
 
-test('E1 registry: twenty features, the five later ones unbuilt and never on, dependencies on membership', function (): void {
+test('E1 registry: twenty features, the three later ones unbuilt and never on (services and bookings built in E2), dependencies on membership', function (): void {
     $reg = feature_registry();
     same(20, count($reg));
-    same(['services', 'bookings', 'portfolio', 'publishing', 'podcast'], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
-    setting_set('features', ['services' => true, 'podcast' => true] + kind_default_features('charity'));
-    ok(!feature_on('services') && !feature_on('podcast'), 'switching an unbuilt feature on does nothing');
+    same(['portfolio', 'publishing', 'podcast'], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
+    setting_set('features', ['portfolio' => true, 'podcast' => true] + kind_default_features('charity'));
+    ok(!feature_on('portfolio') && !feature_on('podcast'), 'switching an unbuilt feature on does nothing');
     setting_set('features', ['membership' => false] + kind_default_features('charity'));
     foreach (['payments', 'birthdays', 'messages', 'jobs'] as $dep) {
         ok(!feature_on($dep), "$dep needs membership");
@@ -77,7 +80,7 @@ test('E1 registry: twenty features, the five later ones unbuilt and never on, de
 
 test('E1 kind defaults: charity = today, business and creator = the spec lists; kind change keeps content', function (): void {
     $on = static fn (string $kind): array => array_keys(array_filter(kind_default_features($kind)));
-    same(array_keys(array_filter(feature_registry(), static fn (array $f): bool => $f['built'])), $on('charity'));
+    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2 features stay off)');
     same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings'], $on('business'));
     same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast'], $on('creator'));
     $eventId = fixture_content('events', ['title' => 'Kept while hidden', 'start_at' => local_in('+3 days'), 'status' => 'published']);
@@ -277,6 +280,7 @@ test('E4 fonts: every family self-hosted with its licence, Latin Extended Additi
     contains('U+1E00-1EFF', (string) $reg['unicodes'], 'Latin Extended Additional (Yoruba dot-below letters)');
     $credits = (string) file_get_contents(BASE . '/CREDITS.md');
     $bytes = 0;
+    $rfn = 0;
     foreach ($reg['families'] as $key => $f) {
         ok(is_file(BASE . '/public/assets/fonts/LICENSE-' . $key . '.txt'), "$key licence beside the files");
         ok(in_array($f['licence'], ['SIL Open Font License 1.1', 'Apache License 2.0', 'Ubuntu Font Licence 1.0'], true), "$key licence " . $f['licence']);
@@ -284,10 +288,18 @@ test('E4 fonts: every family self-hosted with its licence, Latin Extended Additi
         foreach ($f['faces'] as $face) {
             $file = BASE . '/public/assets/fonts/' . $face['file'];
             ok(is_file($file), $face['file']);
-            same('wOF2', (string) file_get_contents($file, false, null, 0, 4), $face['file'] . ' is woff2');
+            if (!empty($f['reserved_font_name'])) {
+                // Reserved Font Name: the published TrueType file, never subset or re-encoded.
+                ok(str_ends_with($face['file'], '.ttf') && !empty($face['unmodified']), $face['file'] . ' ships unmodified');
+                same($face['sha256'], hash_file('sha256', $file), $face['file'] . ' matches the published file');
+                $rfn++;
+            } else {
+                same('wOF2', (string) file_get_contents($file, false, null, 0, 4), $face['file'] . ' is woff2');
+            }
             $bytes += filesize($file);
         }
     }
+    ok($rfn >= 10, 'the reserved-font-name families ship their published files');
     ok($bytes < 8 * 1024 * 1024, 'all fonts under 8 MB');
     setting_set('site.theme', 'riso');
     setting_set('design', []);

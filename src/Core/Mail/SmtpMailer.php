@@ -68,6 +68,7 @@ final class SmtpMailer implements Mailer
             $m->clearAllRecipients();
             $m->clearReplyTos();
             $m->clearCustomHeaders();
+            $m->clearAttachments();
             $m->setFrom($this->fromEmail, $this->fromName, false);
             // Envelope sender: the VERP bounce address when one is set, otherwise the From address.
             $m->Sender = $message->returnPath ?? '';
@@ -92,6 +93,9 @@ final class SmtpMailer implements Mailer
                 $m->isHTML(false);
                 $m->Body = $message->text;
                 $m->AltBody = '';
+            }
+            foreach ($message->attachments as $a) {
+                $m->addStringAttachment($a['content'], $a['name'], PHPMailer::ENCODING_BASE64, $a['type']);
             }
             $m->send();
         } catch (MailerException $e) {

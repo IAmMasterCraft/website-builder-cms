@@ -145,8 +145,20 @@ function feature_registry(): array
             'paths' => ['/like', '/comments', '/admin/comments'],
             'emails' => ['comment_'],
         ],
-        'services' => ['label' => 'Services', 'built' => false, 'help' => 'Services with prices, opening hours and a price list.', 'paths' => []],
-        'bookings' => ['label' => 'Bookings and enquiries', 'built' => false, 'help' => 'Booking and enquiry requests the business confirms by email.', 'paths' => []],
+        'services' => [
+            'label' => 'Services and opening hours', 'built' => true,
+            'help' => 'Services with prices and durations, the services list and pages, opening hours with exceptions, and the services, price list and hours sections.',
+            'paths' => ['/services', '/admin/services', '/admin/hours'],
+            'sections' => ['services', 'price_list', 'hours'],
+        ],
+        'bookings' => [
+            'label' => 'Bookings and enquiries', 'built' => true,
+            'help' => 'Booking and enquiry requests that the business confirms by email: the request form, the bookings inbox, confirmations with a calendar file, and the export.',
+            'paths' => ['/book', '/admin/bookings', '/admin/settings/bookings'],
+            'permissions' => ['bookings'],
+            'cron' => ['booking_notices', 'booking_retention'],
+            'emails' => ['booking_'],
+        ],
         'portfolio' => ['label' => 'Portfolio', 'built' => false, 'help' => 'Projects and case studies with filters.', 'paths' => []],
         'publishing' => ['label' => 'Publishing (issues, authors)', 'built' => false, 'help' => 'Authors, series and magazine issues.', 'paths' => []],
         'podcast' => ['label' => 'Podcast', 'built' => false, 'help' => 'Shows, episodes and a podcast feed.', 'paths' => []],
@@ -162,8 +174,9 @@ function kind_default_features(string $kind): array
         'business' => ['services', 'bookings', 'team', 'gallery', 'campaigns', 'downloads'],
         // Creator: portfolio, publishing, podcast, newsletter, gallery, comments.
         'creator' => ['portfolio', 'publishing', 'podcast', 'campaigns', 'gallery', 'comments'],
-        // Charity or association: everything Gather did before Addendum E.
-        default => array_keys(array_filter(feature_registry(), static fn (array $f): bool => $f['built'])),
+        // Charity or association: everything Gather did before Addendum E (later
+        // features such as services and bookings stay off until switched on).
+        default => ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments'],
     };
     $out = [];
     foreach (array_keys(feature_registry()) as $k) {
@@ -309,15 +322,15 @@ function kind_word(string $key): string
 
 /**
  * The header's call to action for the kind: "Join us" (sign-up), "Book" (the
- * contact page until bookings arrive in a later stage), "Subscribe" (from the
+ * booking form; the contact page while bookings are off), "Subscribe" (from the
  * newsletter stage). Null when the kind has nothing to point at.
  * @return array{label:string, href:string, long:string}|null
  */
 function kind_cta(): ?array
 {
     return match (site_kind()) {
-        'business' => q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null
-            ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null,
+        'business' => feature_on('bookings') ? ['label' => 'Book', 'href' => '/book', 'long' => 'Book or ask us']
+            : (q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null),
         'creator' => null,
         default => feature_on('membership') ? ['label' => 'Join us', 'href' => '/join', 'long' => 'Become a member'] : null,
     };

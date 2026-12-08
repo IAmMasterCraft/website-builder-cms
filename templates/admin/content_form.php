@@ -1,8 +1,10 @@
 <?php /** @var array $type @var array $values @var array $errors @var ?array $row */
 $key = $type['key'];
 $isBuilderPage = $key === 'pages' && $row !== null && $row['sections'] !== null;
-$main = array_filter($type['fields'], static fn ($f) => empty($f['side']) && empty($f['seo']) && !($isBuilderPage && $f['name'] === 'body'));
-$side = array_filter($type['fields'], static fn ($f) => !empty($f['side']));
+// E2: fields of a switched-off feature (e.g. a person's services) are left out.
+$fieldsOn = array_filter($type['fields'], static fn ($f) => !isset($f['feature']) || feature_on((string) $f['feature']));
+$main = array_filter($fieldsOn, static fn ($f) => empty($f['side']) && empty($f['seo']) && !($isBuilderPage && $f['name'] === 'body'));
+$side = array_filter($fieldsOn, static fn ($f) => !empty($f['side']));
 $seo = array_filter($type['fields'], static fn ($f) => !empty($f['seo']));
 $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, 'datalists' => $datalists];
 ?>

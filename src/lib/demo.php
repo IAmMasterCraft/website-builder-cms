@@ -460,7 +460,7 @@ function demo_home_sections(array $ph, string $festivalUrl): array
             ['metric' => 'events', 'value' => '', 'label' => 'Events this year', 'icon' => 'calendar-check'],
             ['metric' => 'custom', 'value' => '18', 'label' => 'Community projects', 'icon' => 'sprout'],
         ]], ['background' => 'dark', 'spacing' => 'compact']),
-        builder_make('logos', ['eyebrow' => 'Proudly supported by', 'items' => [
+        builder_make('logos', ['eyebrow' => 'Proudly supported by', 'permission' => true, 'items' => [
             ['name' => 'Harbour Town Council', 'media_id' => null, 'icon' => 'landmark', 'url' => ''],
             ['name' => 'Quayside Fund', 'media_id' => null, 'icon' => 'hand-heart', 'url' => ''],
             ['name' => 'North Shore Library', 'media_id' => null, 'icon' => 'book-open', 'url' => ''],
@@ -496,12 +496,12 @@ function demo_home_sections(array $ph, string $festivalUrl): array
             ['title' => 'Youth storytelling', 'text' => 'Weekly sessions in the park where children tell, write and perform their own stories.', 'media_id' => $ph['youth'], 'icon' => 'book-open', 'link_label' => 'See the programme', 'link_url' => '/projects'],
             ['title' => 'The food bank', 'text' => 'Three hundred parcels a month, sorted and packed by volunteers every Thursday.', 'media_id' => $ph['packing'], 'icon' => 'utensils', 'link_label' => 'Donate food', 'link_url' => '/contact'],
         ]]),
-        builder_make('testimonials', ['eyebrow' => 'In their words', 'heading' => 'What members say', 'intro' => 'Don’t take our word for it: here is what being part of Harbourside means to the people who make it happen.', 'head_layout' => 'split', 'items' => [
+        demo_testimonials_section(['eyebrow' => 'In their words', 'heading' => 'What members say', 'intro' => 'Don’t take our word for it: here is what being part of Harbourside means to the people who make it happen.', 'head_layout' => 'split'], [
             ['quote' => 'I moved here knowing nobody. Within a month I had friends, a garden plot and a reason to get up on Saturday mornings.', 'name' => 'Ama Owusu', 'role' => 'Member and trustee', 'media_id' => $ph['family'], 'rating' => '5'],
             ['quote' => 'The food bank volunteers treated my family with such kindness when we needed it most. Now I help on Thursdays myself.', 'name' => 'Joseph Adeyemi', 'role' => 'Volunteer, then secretary', 'media_id' => $ph['elder2'], 'rating' => '5'],
             ['quote' => 'Our pupils’ storytelling sessions in the park are the highlight of their week. Professional, warm and always ready to help.', 'name' => 'Seaview School', 'role' => 'Partner school', 'media_id' => null, 'rating' => '5'],
             ['quote' => 'The festival is the best day of the year. Thirty stalls, a brass band and the whole street out together.', 'name' => 'Helen Carter', 'role' => 'Festival volunteer', 'media_id' => $ph['smiling'], 'rating' => '5'],
-        ]], ['background' => 'dark']),
+        ], ['background' => 'dark']),
         builder_make('latest_posts', ['eyebrow' => 'Latest', 'heading' => 'News and stories', 'head_layout' => 'split', 'intro' => 'Updates from the committee, volunteers and projects.', 'count' => 4, 'layout' => 'magazine', 'link_label' => 'All news', 'link_url' => '/news']),
         builder_make('gallery', ['eyebrow' => 'Moments', 'heading' => 'Life by the harbour', 'count' => 6, 'layout' => 'mosaic', 'link_label' => 'Browse every album', 'link_url' => '/gallery'], ['background' => 'soft']),
         builder_make('radio_player', ['heading' => 'Harbourside Radio', 'size' => 'mini'], ['spacing' => 'compact']),
@@ -537,7 +537,7 @@ function demo_about_sections(array $ph): array
             ['title' => 'Today', 'text' => '1,200 members, 18 projects and a radio station.'],
         ]], ['background' => 'dark']),
         builder_make('leaders', ['eyebrow' => 'People', 'heading' => 'Meet the committee', 'intro' => 'Elected by members every year at the annual meeting.', 'head_layout' => 'split', 'count' => 8, 'link_label' => 'All leaders', 'link_url' => '/leaders']),
-        builder_make('logos', ['eyebrow' => 'Our partners', 'style' => 'grid', 'items' => [
+        builder_make('logos', ['eyebrow' => 'Our partners', 'style' => 'grid', 'permission' => true, 'items' => [
             ['name' => 'Harbour Town Council', 'media_id' => null, 'icon' => 'landmark', 'url' => ''], ['name' => 'Quayside Fund', 'media_id' => null, 'icon' => 'hand-heart', 'url' => ''],
             ['name' => 'North Shore Library', 'media_id' => null, 'icon' => 'book-open', 'url' => ''], ['name' => 'Seaview School', 'media_id' => null, 'icon' => 'graduation-cap', 'url' => ''],
         ]], ['background' => 'soft']),
@@ -565,11 +565,11 @@ function demo_membership_sections(array $ph): array
             ['title' => 'Friendly support', 'text' => 'Advice and a helping hand when life gets hard.'],
         ]]),
         builder_make('process', ['eyebrow' => 'How it works', 'heading' => 'Four steps to your member card', 'intro' => 'Have a photo ready for your card.', 'button_label' => 'Start now', 'button_url' => '/join', 'layout' => 'horizontal'], ['background' => 'soft']),
-        builder_make('testimonials', ['eyebrow' => 'Members', 'heading' => 'Why people join', 'layout' => 'grid', 'head_layout' => 'center', 'items' => [
+        demo_testimonials_section(['eyebrow' => 'Members', 'heading' => 'Why people join', 'layout' => 'grid', 'head_layout' => 'center'], [
             ['quote' => 'Joining took five minutes and my card was on my phone before I had finished my tea.', 'name' => 'Emmanuel Osei', 'role' => 'Member since 2019', 'media_id' => $ph['elder1'], 'rating' => '5'],
             ['quote' => 'The best thing I did after moving here. I know half the street now.', 'name' => 'Ama Owusu', 'role' => 'Member and trustee', 'media_id' => $ph['family'], 'rating' => '5'],
             ['quote' => 'Our club found volunteers, a venue and a whole new audience through the association.', 'name' => 'Harbourside Youth Club', 'role' => 'Group member', 'media_id' => null, 'rating' => ''],
-        ]]),
+        ]),
         builder_make('faq', ['eyebrow' => 'Questions', 'heading' => 'Membership questions', 'intro' => 'Anything else? Use the contact form and a volunteer will reply.', 'category' => 'Membership', 'link_label' => 'Contact us', 'link_url' => '/contact'], ['background' => 'soft']),
         builder_make('cta', ['eyebrow' => 'Ready?', 'heading' => 'It takes about five minutes', 'text' => 'Have a photo ready for your member card.', 'button1_label' => 'Start now', 'button1_url' => '/join', 'button2_label' => '', 'button2_url' => '', 'tone' => 'image', 'media_id' => $ph['field']]),
     ];
@@ -858,4 +858,23 @@ function demo_seed_payments(int $adminId): void
     q("DELETE FROM rate_hits WHERE bucket LIKE 'payrep:%'");
     // Demo emails would otherwise wait in the queue for addresses that do not exist.
     q("DELETE FROM email_queue WHERE status = 'queued' AND dedupe_key LIKE 'pay:%'");
+}
+
+/**
+ * E2: demo quotes become sample testimonial entries (shown in the builder
+ * preview with a "Sample" badge, never to visitors), and the section shows entries.
+ */
+function demo_testimonials_section(array $settings, array $items, array $style = []): array
+{
+    static $sort = 0;
+    foreach ($items as $it) {
+        if ((int) q_val('SELECT COUNT(*) FROM testimonials WHERE quote = ? AND name = ?', [$it['quote'], $it['name']]) > 0) {
+            continue;
+        }
+        db_insert('testimonials', [
+            'quote' => $it['quote'], 'name' => $it['name'], 'role' => (string) ($it['role'] ?? ''), 'photo_media_id' => $it['media_id'] ?? null,
+            'rating' => ($it['rating'] ?? '') !== '' ? (int) $it['rating'] : null, 'permission' => 1, 'is_sample' => 1, 'status' => 'published', 'sort' => $sort++,
+        ]);
+    }
+    return builder_make('testimonials', $settings + ['count' => count($items)], $style);
 }

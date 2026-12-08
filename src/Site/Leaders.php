@@ -51,7 +51,7 @@ final class Leaders
         $social = json_decode((string) $leader['social'], true);
         render('site/leader_show', [
             'title' => $leader['name'], 'meta_description' => $leader['role_title'] . ' · ' . $group['name'],
-            'group' => $group, 'leader' => $leader, 'social' => is_array($social) ? $social : [],
+            'group' => $group, 'leader' => $leader, 'social' => is_array($social) ? $social : [], 'services' => services_for_leader((int) $leader['id']),
             'photo' => media_find($leader['photo_media_id'] ? (int) $leader['photo_media_id'] : null),
             'canonical' => '/leaders/' . $group['slug'] . '/' . $leader['slug'],
         ]);

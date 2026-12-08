@@ -26,7 +26,7 @@ function sample_path(string $pattern, array $ids = []): string
 {
     return (string) preg_replace_callback('/\{([a-z_]+)(?::((?:[^{}]|\{\d+(?:,\d*)?\})+))?\}/i', static function (array $m) use ($ids): string {
         return match ($m[1]) {
-            'id', 'item', 'reg', 'photo', 'rev' => (string) ($ids[$m[1]] ?? 1),
+            'id', 'item', 'reg', 'photo', 'rev', 'eid' => (string) ($ids[$m[1]] ?? 1),
             'w' => '400',
             'token' => str_contains($m[2] ?? '', '\.') ? 'YWJj.' . str_repeat('0', 32) : str_repeat('a', 64),
             'slug', 'group' => 'no-such-thing',
@@ -57,6 +57,8 @@ function expected_permission(string $path): ?string
         '#^/admin/messages(/|$)#' => null,
         // D2: payments (the payment settings are super admin, matched below by /admin/settings).
         '#^/admin/payments(/|\.|$)#' => 'payments',
+        // E2: the bookings inbox (Booking settings are super admin, matched below by /admin/settings).
+        '#^/admin/bookings(/|\.|$)#' => 'bookings',
         '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health)(\b|/|\.)#' => 'super_admin',
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
         '#^/admin/(menus|pages|templates|layout)(/|$)#' => 'pages_menus',
@@ -64,7 +66,7 @@ function expected_permission(string $path): ?string
         '#^/admin/(members|groups)(/|\.|$)#' => 'members',
         '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|inbox)(/|$)#' => 'communications',
         '#^/admin/jobs(/|$)#' => 'jobs',
-        '#^/admin/(comments|posts|downloads|leaders|leader-groups|awards|faqs|branches|categories)(/|$)#' => 'content',
+        '#^/admin/(comments|posts|downloads|leaders|leader-groups|awards|faqs|branches|categories|services|testimonials|hours)(/|$)#' => 'content',
         '#^/admin/radio(/|$)#' => 'radio',
     ];
     foreach ($rules as $re => $perm) {
@@ -193,6 +195,9 @@ check('system health page lists the checks', $r['status'] === 200 && str_contain
     && str_contains($r['body'], 'Migrations') && str_contains($r['body'], 'Disk space') && str_contains($r['body'], 'upload_max_filesize') && str_contains($r['body'], 'Send a test email'));
 
 // ---- Every admin route: permission matrix (acceptance 11) -----------------------
+// E2's services and bookings are off on this charity site; switch them on so their routes are in the matrix.
+$matrixFeatures = setting_fresh('features');
+setting_set('features', ['services' => true, 'bookings' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
 $routes = app_routes()->routes();
 $adminRoutes = [];
 foreach ($routes as $route) {
@@ -293,6 +298,7 @@ check('CSRF: wrong form and header tokens are rejected too', $badToken === [], i
 check('nothing was created by the CSRF probes', (int) q_val("SELECT COUNT(*) FROM posts WHERE title = 'csrf probe'") === 0);
 $r = (new Browser($base))->post('/unsubscribe/' . sample_path('{token:x\.y}'), ['List-Unsubscribe' => 'One-Click']);
 check('CSRF-exempt unsubscribe still refuses a forged token (404)', $r['status'] === 404);
+setting_set('features', $matrixFeatures); // the E2 features go off again (switched on for the matrix and the CSRF sweep)
 
 // ---- Members change their own email (with re-verification) -----------------------
 create_user('mover@example.test', 'mover-password-1', 'member', 'Mo Ver', 'active');

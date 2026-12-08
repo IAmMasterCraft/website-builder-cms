@@ -84,6 +84,9 @@ final class Content
                 $tz = isset($f['tz_field']) && !empty($row[$f['tz_field']]) ? new \DateTimeZone((string) $row[$f['tz_field']]) : null;
                 $values[$f['name']] = utc_to_input($row[$f['name']] ?? null, $tz);
             }
+            if ($f['type'] === 'money') {
+                $values[$f['name']] = isset($row[$f['name']]) ? money_input((int) $row[$f['name']]) : '';
+            }
             if ($f['type'] === 'social') {
                 $social = json_decode((string) ($row['social'] ?? ''), true);
                 foreach (is_array($social) ? $social : [] as $k => $v) {
@@ -99,10 +102,10 @@ final class Content
         $options = [];
         $datalists = [];
         foreach ($type['fields'] as $f) {
-            if ($f['type'] === 'select') {
+            if ($f['type'] === 'select' || $f['type'] === 'checklist') {
                 $options[$f['name']] = field_options($f);
             }
-            if (isset($f['datalist']) && in_array($f['datalist'], ['download_categories', 'faq_categories'], true)) {
+            if (isset($f['datalist']) && in_array($f['datalist'], ['download_categories', 'faq_categories', 'service_categories'], true)) {
                 $datalists[$f['name']] = ($f['datalist'])();
             }
             if (in_array($f['type'], ['media', 'file'], true) && !empty($values[$f['name']])) {

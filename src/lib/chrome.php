@@ -99,7 +99,14 @@ function admin_nav(?array $user): array
             ['/admin/leader-groups', 'Leader groups', 'network', 'content'],
             ['/admin/awards', 'Awards', 'award', 'content'],
             ['/admin/faqs', 'FAQ', 'help', 'content'],
+            ['/admin/testimonials', 'Testimonials', 'quote', 'content'],
             ['/admin/branches', 'Branches', 'pin', 'content'],
+        ]],
+        ['business', 'Bookings and services', 'calendar-check', [
+            ['/admin/bookings', 'Bookings', 'inbox', 'bookings'],
+            ['/admin/services', 'Services', 'tag', 'content'],
+            ['/admin/hours', 'Opening hours', 'clock', 'content'],
+            ['/admin/settings/bookings', 'Booking settings', 'settings', 'super_admin'],
         ]],
         ['members', 'Members', 'id-card', [
             ['/admin/members', 'Members', 'users', 'members'],
@@ -159,7 +166,7 @@ function admin_nav(?array $user): array
             // E1: links of switched-off features disappear (their pages answer 404).
             if (($perm === null || user_can($user, $perm)) && feature_path_on($href)) {
                 // D2: the pending payments count shows as a badge on its link.
-                $badge = $href === '/admin/payments' ? payment_pending_count() : 0;
+                $badge = match ($href) { '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(), default => 0 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
             }
         }
@@ -205,7 +212,9 @@ function admin_chrome(): array
     $birthdays = feature_on('birthdays') && birthday_is_recipient($user) ? birthday_count('today') : 0;
     // D2: payment reports waiting for review (one indexed COUNT per request).
     $payments = user_can($user, 'payments') && feature_on('payments') ? payment_pending_count() : 0;
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments];
+    // E2: booking requests waiting for a first answer.
+    $bookings = user_can($user, 'bookings') && feature_on('bookings') ? bookings_new_count() : 0;
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -232,6 +241,7 @@ function admin_notification_label(array $d): string
         ($d['message_reports'] ?? 0) > 0 ? pluralise((int) $d['message_reports'], 'reported message') : '',
         ($d['birthdays'] ?? 0) > 0 ? pluralise((int) $d['birthdays'], 'birthday') . ' today' : '',
         ($d['payments'] ?? 0) > 0 ? pluralise((int) $d['payments'], 'payment report') . ' to review' : '',
+        ($d['bookings'] ?? 0) > 0 ? pluralise((int) $d['bookings'], 'booking request') . ' to answer' : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

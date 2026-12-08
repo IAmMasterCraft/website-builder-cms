@@ -112,7 +112,7 @@ function rss_feed(array $posts, string $title, string $description): string
 function sitemap_urls(): array
 {
     $urls = [['loc' => '/', 'lastmod' => null]];
-    foreach (['/news', '/blog', '/projects', '/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/branches', '/groups'] as $p) {
+    foreach (['/news', '/blog', '/projects', '/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/branches', '/groups', '/services', '/book'] as $p) {
         $urls[] = ['loc' => $p, 'lastmod' => null];
     }
     $pub = published_sql();
@@ -133,6 +133,9 @@ function sitemap_urls(): array
     }
     foreach (q_all("SELECT l.slug, l.updated_at, g.slug AS gslug FROM leaders l JOIN leader_groups g ON g.id = l.group_id WHERE " . published_sql('l')) as $r) {
         $urls[] = ['loc' => '/leaders/' . $r['gslug'] . '/' . $r['slug'], 'lastmod' => $r['updated_at']];
+    }
+    foreach (q_all("SELECT slug, updated_at FROM services WHERE status = 'published'") as $r) {
+        $urls[] = ['loc' => '/services/' . rawurlencode((string) $r['slug']), 'lastmod' => $r['updated_at']];
     }
     // E1: pages of switched-off features answer 404, so they leave the sitemap.
     return array_values(array_filter($urls, static fn (array $u): bool => feature_path_on((string) parse_url($u['loc'], PHP_URL_PATH))));

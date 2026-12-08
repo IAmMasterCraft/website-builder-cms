@@ -15,7 +15,7 @@ const LOGIN_LOCK_SECONDS = 900;
 function admin_permissions(): array
 {
     return [
-        'content'        => 'Content (posts, downloads, leaders, awards, FAQ, branches)',
+        'content'        => 'Content (posts, downloads, leaders, awards, FAQ, branches, services, opening hours, testimonials)',
         'pages_menus'    => 'Pages and menus',
         'members'        => 'Members and groups',
         'communications' => 'Communications',
@@ -31,6 +31,8 @@ function admin_permissions(): array
         'messages' => 'Messages (answer the Team inbox and review reported messages)',
         // Addendum D2: review payment reports, record payments, items, reports.
         'payments' => 'Payments (review payment reports, record payments, dues items and reports)',
+        // Addendum E2: answer booking and enquiry requests, confirm, decline, export.
+        'bookings' => 'Bookings and enquiries (answer requests, confirm or decline them, export)',
     ];
 }
 

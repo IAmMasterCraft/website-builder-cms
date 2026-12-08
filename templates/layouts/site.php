@@ -32,6 +32,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php if ($c['analytics'] !== null): ?><script type="module" src="<?= e(asset('assets/js/analytics.js')) ?>"></script>
 <meta name="analytics" content="<?= e(json_attr(['provider' => $c['analytics']['provider'], 'id' => $c['analytics']['id'], 'script' => $c['analytics']['script'], 'consent' => $c['analytics']['cookies']])) ?>">
 <?php endif ?>
+<?= business_jsonld_html() ?>
 </head>
 <?php $overlay = (bool) page_flag('overlay_header') && !$c['flash']; $bodyClasses = trim(($body_class ?? '') . ($c['topbar'] ? ' has-topbar' : '') . ($overlay ? ' has-overlay-header' : '') . (is_impersonating() ? ' is-impersonating' : '')); ?>
 <body class="<?= e($bodyClasses) ?>">

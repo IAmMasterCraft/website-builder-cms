@@ -32,6 +32,9 @@ function cron_jobs_all(): array
         'payment_reminders' => ['daily_at' => '09:00', 'run' => 'cron_payment_reminders'],
         'payment_retention' => ['daily_at' => '03:45', 'run' => 'cron_payment_retention'],
         'payment_reconcile' => ['daily_at' => '04:15', 'run' => 'cron_payment_reconcile'],
+        // E2: new booking requests to admins (at most one email per 15 min each) and the retention limit.
+        'booking_notices' => ['every' => 1, 'run' => 'cron_booking_notices'],
+        'booking_retention' => ['daily_at' => '03:50', 'run' => 'cron_booking_retention'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
     ];

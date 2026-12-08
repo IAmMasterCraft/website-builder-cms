@@ -48,16 +48,27 @@ final class FileMailer implements Mailer
         $h[] = 'MIME-Version: 1.0';
         $text = quoted_printable_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $m->text)));
         if ($m->html === null) {
-            $h[] = 'Content-Type: text/plain; charset=UTF-8';
-            $h[] = 'Content-Transfer-Encoding: quoted-printable';
-            return implode("\r\n", $h) . "\r\n\r\n" . $text . "\r\n";
+            $partHead = "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable";
+            $body = $text . "\r\n";
+        } else {
+            $b = 'b' . bin2hex(random_bytes(8));
+            $partHead = 'Content-Type: multipart/alternative; boundary="' . $b . '"';
+            $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . $text . "\r\n"
+                . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
+                . quoted_printable_encode($m->html) . "\r\n--$b--\r\n";
         }
-        $b = 'b' . bin2hex(random_bytes(8));
-        $h[] = 'Content-Type: multipart/alternative; boundary="' . $b . '"';
-        return implode("\r\n", $h) . "\r\n\r\n"
-            . "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . $text . "\r\n"
-            . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
-            . quoted_printable_encode($m->html) . "\r\n--$b--\r\n";
+        if ($m->attachments === []) {
+            return implode("\r\n", $h) . "\r\n" . $partHead . "\r\n\r\n" . $body;
+        }
+        // multipart/mixed: the message, then each attachment (base64).
+        $mb = 'm' . bin2hex(random_bytes(8));
+        $h[] = 'Content-Type: multipart/mixed; boundary="' . $mb . '"';
+        $out = implode("\r\n", $h) . "\r\n\r\n--$mb\r\n" . $partHead . "\r\n\r\n" . $body;
+        foreach ($m->attachments as $att) {
+            $out .= "--$mb\r\nContent-Type: " . $att['type'] . '; name="' . $att['name'] . "\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"" . $att['name'] . "\"\r\n\r\n"
+                . chunk_split(base64_encode($att['content']), 76, "\r\n");
+        }
+        return $out . "--$mb--\r\n";
     }
 
     private static function address(string $email, string $name): string

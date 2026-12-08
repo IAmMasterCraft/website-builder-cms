@@ -14,6 +14,8 @@ use Core\Sanitizer;
 const PUBLISH_STATUSES = ['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled'];
 const SIMPLE_STATUSES = ['published' => 'Published', 'draft' => 'Draft'];
 const VISIBILITIES = ['public' => 'Everyone', 'members' => 'Members only'];
+/** E2: how a service's price is shown. */
+const SERVICE_PRICE_TYPES = ['fixed' => 'A fixed price', 'from' => 'From a price', 'range' => 'A price range', 'request' => 'Price on request', 'none' => 'No price'];
 
 /** Slugs a page may not use because a built-in route owns them. */
 const RESERVED_SLUGS = [
@@ -21,6 +23,7 @@ const RESERVED_SLUGS = [
     'awards', 'faq', 'branches', 'groups', 'radio', 'jobs', 'join', 'login', 'logout', 'forgot-password',
     'reset', 'verify', 'search', 'install', 'media', 'uploads', 'assets', 'theme', 'feed', 'sitemap',
     'robots', 'feed.xml', 'events.ics', 'sitemap.xml', 'robots.txt', 'favicon.ico', 'help', 'impersonation',
+    'services', 'book',
 ];
 
 /** The common fields every "full" content type has. */
@@ -144,6 +147,7 @@ function content_types(): array
                 ['name' => 'social', 'type' => 'social', 'label' => 'Social links', 'virtual' => true],
                 ['name' => 'term_start', 'type' => 'date', 'label' => 'Term start'],
                 ['name' => 'term_end', 'type' => 'date', 'label' => 'Term end', 'help' => 'Leaders whose term has ended move to the past leaders archive.'],
+                ['name' => 'services', 'type' => 'checklist', 'label' => 'Services this person offers', 'virtual' => true, 'options' => 'service_options', 'feature' => 'services', 'help' => 'Shown on their profile and on each service page.'],
                 ['name' => 'photo_media_id', 'type' => 'media', 'label' => 'Photo', 'side' => true],
                 ['name' => 'show_bio', 'type' => 'checkbox', 'label' => 'Show biography', 'default' => 1, 'side' => true],
                 ['name' => 'show_email', 'type' => 'checkbox', 'label' => 'Show email publicly', 'default' => 0, 'side' => true],
@@ -154,6 +158,54 @@ function content_types(): array
             'columns' => ['role_title' => 'Role', 'group_id' => 'Group', 'term_end' => 'Term ends', 'status' => 'Status'],
             'filters' => ['group_id' => 'leader_group_options'],
             'validate' => 'leader_validate',
+            'after_save' => 'leader_save_services',
+            'load' => 'leader_load_extra',
+        ],
+        // E2: services (prices in the site currency), testimonials as content.
+        'services' => [
+            'table' => 'services', 'item' => 'service', 'label' => 'Service', 'plural' => 'Services', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 200],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name', 'help' => 'Leave blank to create it from the name.'],
+                ['name' => 'summary', 'type' => 'textarea', 'label' => 'Summary', 'max' => 600, 'help' => 'One or two sentences for the services list and the price list.'],
+                ['name' => 'body', 'type' => 'richtext', 'label' => 'Description'],
+                ['name' => 'price_type', 'type' => 'select', 'label' => 'Price shown as', 'options' => SERVICE_PRICE_TYPES, 'default' => 'fixed'],
+                ['name' => 'price_minor', 'type' => 'money', 'label' => 'Price', 'help' => 'In the site currency. For “From” the starting price; for a range the lowest price.'],
+                ['name' => 'price_max_minor', 'type' => 'money', 'label' => 'Highest price', 'help' => 'Only for a price range.'],
+                ['name' => 'duration_minutes', 'type' => 'number', 'label' => 'Duration in minutes', 'min' => 5, 'max' => 1440, 'nullable' => true, 'help' => 'Leave blank when it varies.'],
+                ['name' => 'category', 'type' => 'text', 'label' => 'Category', 'max' => 80, 'side' => true, 'datalist' => 'service_categories', 'help' => 'Groups services on the services page and in the price list.'],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Image', 'side' => true],
+                ['name' => 'bookable', 'type' => 'checkbox', 'label' => 'Can be booked or asked about', 'default' => 1, 'side' => true, 'help' => 'Shows a Book button that opens the request form for this service.'],
+                ['name' => 'featured', 'type' => 'checkbox', 'label' => 'Featured', 'default' => 0, 'side' => true, 'help' => 'Featured services come first in the services section.'],
+                status_field(),
+                sort_field(),
+                ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO title', 'max' => 200, 'seo' => true],
+                ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO description', 'max' => 300, 'seo' => true],
+            ],
+            'columns' => ['category' => 'Category', 'price' => 'Price', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'validate' => 'service_validate',
+        ],
+        'testimonials' => [
+            'table' => 'testimonials', 'item' => 'testimonial', 'label' => 'Testimonial', 'plural' => 'Testimonials', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, id DESC',
+            'fields' => [
+                ['name' => 'quote', 'type' => 'textarea', 'label' => 'Quote', 'required' => true, 'max' => 1000, 'help' => 'Their words, as they gave them.'],
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 120],
+                ['name' => 'role', 'type' => 'text', 'label' => 'Role', 'max' => 120, 'help' => 'e.g. Customer since 2023, Head teacher'],
+                ['name' => 'company', 'type' => 'text', 'label' => 'Company or organisation', 'max' => 120],
+                ['name' => 'source', 'type' => 'text', 'label' => 'Source', 'max' => 200, 'help' => 'Where it was said: an email, a review site, a card. Not shown on the site.'],
+                ['name' => 'given_on', 'type' => 'date', 'label' => 'Date given'],
+                ['name' => 'rating', 'type' => 'select', 'label' => 'Star rating', 'options' => ['' => 'No stars', '5' => '5 stars', '4' => '4 stars', '3' => '3 stars'], 'default' => ''],
+                ['name' => 'permission', 'type' => 'checkbox', 'label' => 'I have permission to publish this testimonial', 'default' => 0, 'side' => true, 'help' => 'Required before it can be published. Keep a record of the permission (the source above).'],
+                ['name' => 'photo_media_id', 'type' => 'media', 'label' => 'Photo', 'side' => true],
+                status_field(),
+                sort_field(),
+            ],
+            'columns' => ['company' => 'Company', 'permission' => 'Permission', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'validate' => 'testimonial_validate',
         ],
         'leader-groups' => [
             'table' => 'leader_groups', 'item' => 'leader_group', 'label' => 'Leader group', 'plural' => 'Leader groups', 'permission' => 'content',
@@ -315,7 +367,7 @@ function field_options(array $field): array
 {
     $o = $field['options'] ?? [];
     if (is_string($o)) {
-        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options'], true) ? $o() : [];
+        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options'], true) ? $o() : [];
     }
     return $o;
 }
@@ -544,6 +596,23 @@ function content_validate(array $type, array $input, ?array $existing = null): a
             case 'checkbox':
                 $data[$name] = $raw === '1' ? 1 : 0;
                 break;
+            case 'money':
+                // E2: an amount in the site currency, stored in minor units.
+                $v = (string) $raw;
+                if ($v === '') {
+                    if ($required) {
+                        $errors[$name] = "$label is required.";
+                    }
+                    $data[$name] = null;
+                    break;
+                }
+                $minor = money_parse($v);
+                if ($minor === null) {
+                    $errors[$name] = "$label must be an amount such as " . money_input(4500) . '.';
+                    break;
+                }
+                $data[$name] = $minor;
+                break;
             case 'select':
                 $options = field_options($f);
                 $v = (string) ($raw ?? '');
@@ -639,7 +708,7 @@ function content_validate(array $type, array $input, ?array $existing = null): a
     }
 
     $hook = $type['validate'] ?? null;
-    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate'], true)) {
+    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate'], true)) {
         $data = $hook($data, $input, $errors, $existing);
     }
     return [$data, $errors];
@@ -717,7 +786,7 @@ function category_validate(array $data, array $input, array &$errors, ?array $ex
 function content_find(array $type, int $id): ?array
 {
     $row = q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
-    if ($row !== null && isset($type['load']) && in_array($type['load'], ['post_load_extra', 'event_load_extra', 'page_load_extra'], true)) {
+    if ($row !== null && isset($type['load']) && in_array($type['load'], ['post_load_extra', 'event_load_extra', 'page_load_extra', 'leader_load_extra'], true)) {
         $row = ($type['load'])($row);
     }
     return $row;
@@ -776,7 +845,7 @@ function content_save_row(array $type, array $data, array $input, ?int $id, ?int
             db_update($type['table'], $id, $data);
         }
         $hook = $type['after_save'] ?? null;
-        if (is_string($hook) && in_array($hook, ['post_save_tags', 'event_save_tickets', 'page_after_save', 'group_after_save'], true)) {
+        if (is_string($hook) && in_array($hook, ['post_save_tags', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services'], true)) {
             $hook($id, $input);
         }
         return $id;
@@ -1186,6 +1255,8 @@ function content_public_url(string $item, array $row): string
         'leader_group' => '/leaders/' . $row['slug'],
         'award' => '/awards?year=' . $row['year'] . '#award-' . $row['id'],
         'faq' => '/faq#faq-' . $row['id'],
+        'service' => '/services/' . $row['slug'],
+        'testimonial' => '/',
         'branch' => '/branches#' . $row['slug'],
         'group' => '/groups#' . $row['slug'],
         'category' => '/' . $row['base'] . ($row['is_base'] ? '' : '?category=' . rawurlencode((string) $row['slug'])),
@@ -1232,6 +1303,8 @@ function admin_list_cells(array $type, array $rows): array
         foreach ($type['columns'] as $col => $label) {
             $cells[$col] = match ($col) {
                 'status' => [(string) $r['status'], 'badge', null],
+                'price' => [service_price_label($r) !== '' ? service_price_label($r) : '—', 'text', null],
+                'permission' => !empty($r['is_sample']) ? ['sample', 'badge', null] : [(int) $r['permission'] === 1 ? 'given' : 'missing', 'badge', null],
                 'visibility' => [(string) $r['visibility'], 'badge', null],
                 'publish_at', 'start_at' => [$r[$col] ? fmt_date((string) $r[$col], 'j M Y, H:i') : '—', 'date', null],
                 'album_date', 'term_end' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],

@@ -46,6 +46,19 @@ case 'checkbox': ?>
     <?php if ($m && !$req): ?><label class="check"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> Remove</label><?php endif ?>
     <?= $hint ?><?= $errHtml ?>
   </div>
+<?php break; case 'money': ?>
+  <div class="field"><label for="<?= e($id) ?>"><?= e($f['label']) ?> (<?= e(site_currency()) ?>)<?= $req ? ' <span class="req" aria-hidden="true">*</span>' : '' ?></label><input type="text" inputmode="decimal" id="<?= e($id) ?>" name="<?= e($name) ?>" value="<?= e($val) ?>" maxlength="20" autocomplete="off"<?= $req ? ' required' : '' ?><?= $aria ?>><?= $hint ?><?= $errHtml ?></div>
+<?php break; case 'checklist':
+  $picked = array_map('strval', is_array($values[$name] ?? null) ? $values[$name] : []);
+  $choices = $options[$name] ?? []; ?>
+  <fieldset class="field"><legend><?= e($f['label']) ?></legend>
+    <input type="hidden" name="<?= e($name) ?>_present" value="1">
+    <?php if ($choices === []): ?><p class="hint">Nothing to choose yet.</p><?php endif ?>
+    <div class="check-list">
+      <?php foreach ($choices as $ov => $ol): ?><label class="check"><input type="checkbox" name="<?= e($name) ?>[]" value="<?= e((string) $ov) ?>"<?= in_array((string) $ov, $picked, true) ? ' checked' : '' ?>> <?= e($ol) ?></label><?php endforeach ?>
+    </div>
+    <?= $hint ?><?= $errHtml ?>
+  </fieldset>
 <?php break; case 'tags': ?>
   <div class="field"><?= $label ?><input type="text" id="<?= e($id) ?>" name="<?= e($name) ?>" value="<?= e($val) ?>" maxlength="500"<?= $aria ?>><?= $hint ?><?= $errHtml ?></div>
 <?php break; case 'tickets':

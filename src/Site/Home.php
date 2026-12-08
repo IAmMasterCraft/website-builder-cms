@@ -8,6 +8,8 @@ final class Home
     public static function show(array $p): void
     {
         $viewer = current_user();
+        // E2: the home page carries the LocalBusiness data (opening hours) for search engines.
+        business_jsonld_request(true);
         $homeId = (int) setting('home.page_id', 0);
         if ($homeId > 0) {
             $page = Pages::findVisible('id', (string) $homeId, $viewer);

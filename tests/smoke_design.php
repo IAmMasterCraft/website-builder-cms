@@ -14,15 +14,22 @@ $r = (new Browser($base))->get('/');
 $h = $r['body'];
 check('A6: home opens with a full-height photo hero and a transparent header over it', str_contains($h, 'hero-full') && str_contains($h, 'data-hero-stage') && str_contains($h, 'site-header sticky is-overlay'));
 check('A6: the first hero photo and the two fonts are preloaded', (bool) preg_match('/<link rel="preload" as="image" imagesrcset="[^"]+400w/', $h) && substr_count($h, 'as="font" type="font/woff2" crossorigin') === 2);
-foreach (['blk-stats', 'blk-logos', 'blk-split-metrics', 'blk-features', 'blk-about-band', 'blk-upcoming-events', 'blk-process', 'blk-showcase', 'blk-testimonials', 'blk-latest-posts', 'blk-gallery', 'blk-cta'] as $cls) {
+foreach (['blk-stats', 'blk-logos', 'blk-split-metrics', 'blk-features', 'blk-about-band', 'blk-upcoming-events', 'blk-process', 'blk-showcase', 'blk-latest-posts', 'blk-gallery', 'blk-cta'] as $cls) {
     check("A6: demo home shows $cls", str_contains($h, $cls));
 }
 check('A6: hero slider controls, avatar stack and floating card are rendered', str_contains($h, 'class="hero-dots"') && str_contains($h, 'avatar-stack') && str_contains($h, 'class="hero-float"'));
 check('A6: stats band uses icon tiles; counters count up from their text', str_contains($h, 'stats is-band') && str_contains($h, 'class="icon-tile"') && str_contains($h, 'data-count'));
 check('A6: logo marquee duplicates its track for screen readers only once', substr_count($h, 'class="marquee-track"') === 2 && str_contains($h, 'aria-hidden="true" inert'));
-check('A6: reveal cards, numbered showcase and testimonial slider markup', str_contains($h, 'reveal-card') && str_contains($h, 'class="sc-num"') && str_contains($h, 'data-carousel'));
+check('A6: reveal cards and numbered showcase markup', str_contains($h, 'reveal-card') && str_contains($h, 'class="sc-num"'));
+// E2: the demo's quotes are sample testimonials, never shown to visitors; real ones with permission are.
+check('E2: the demo home hides its sample testimonials from visitors', !str_contains($h, 'blk-testimonials') && !str_contains($h, 'Sample: hidden from visitors'));
+$realQuotes = [db_insert('testimonials', ['quote' => 'A real quote for the smoke test.', 'name' => 'Real One', 'permission' => 1, 'status' => 'published']),
+    db_insert('testimonials', ['quote' => 'Another real quote.', 'name' => 'Real Two', 'permission' => 1, 'status' => 'published'])];
+$h2 = (new Browser($base))->get('/')['body'];
+check('A6/E2: with real testimonials the home shows the slider (and still no samples)', str_contains($h2, 'blk-testimonials') && str_contains($h2, 'data-carousel') && str_contains($h2, 'A real quote for the smoke test.') && !str_contains($h2, 'Sample: hidden'));
+q('DELETE FROM testimonials WHERE id IN (?, ?)', $realQuotes);
 check('A6: rich footer (columns, bottom bar with back-to-top)', str_contains($h, 'class="footer-grid"') && str_contains($h, 'data-to-top'));
-check('A6: no inline style attributes or inline scripts in the page', !preg_match('/\sstyle="/', $h) && !preg_match('#<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>#', $h));
+check('A6: no inline style attributes or inline scripts in the page', !preg_match('/\sstyle="/', $h) && !preg_match('#<script(?![^>]*\bsrc=)(?![^>]*application/(ld\+)?json)[^>]*>#', $h));
 check('A6: strict CSP kept (no unsafe-inline)', str_contains($r['headers'], 'Content-Security-Policy') && !str_contains($r['headers'], 'unsafe-inline'));
 check('A6: photos carry focal point classes', (bool) preg_match('/class="[^"]*fx-\d+ fy-\d+/', $h));
 $mem = (new Browser($base))->get('/membership')['body'];

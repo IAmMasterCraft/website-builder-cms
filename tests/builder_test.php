@@ -14,7 +14,7 @@ function builder_fixture_page(?int $userId = null, array $extra = []): int
 test('every section type renders with its default settings', function (): void {
     act_as(null);
     $sections = array_map('builder_new_section', array_keys(builder_section_types()));
-    same(29, count($sections), 'section types from the spec (21) plus the eight A6 design sections');
+    same(32, count($sections), 'section types from the spec (21), the eight A6 design sections and the three E2 business sections');
     foreach ($sections as $s) {
         [$clean, $errors] = builder_validate_settings($s['type'], $s['settings']);
         same([], $errors, 'defaults of ' . $s['type'] . ' validate');

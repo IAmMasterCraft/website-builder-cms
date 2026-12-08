@@ -272,6 +272,7 @@ input[type="file"] { font: inherit; font-size: 0.88rem; }
 .check { display: flex; align-items: center; gap: 0.55rem; min-height: 32px; font-weight: 500; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 fieldset { border: 0; padding: 0; margin: 0; }
+.check-list { display: grid; gap: 0.15rem 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
 .field-row { display: grid; gap: 1rem; }
 @media (min-width: 40rem) { .field-row { grid-template-columns: 1fr 1fr; } }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-top: 0.5rem; }
@@ -869,3 +870,27 @@ tr.is-today td { background: var(--accent-soft); }
 
 /* D2: pending payments count on the sidebar link */
 .nav-count { margin-left: auto; min-width: 20px; padding: 0 8px; border-radius: 10px; background: var(--side-accent); color: var(--side-accent-ink); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
+
+/* ---- Bookings (E2) ------------------------------------------------------------------ */
+.pref-form { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 1rem; }
+.pref-form .field { margin: 0; }
+.pref-form .hint { flex-basis: 100%; margin: 0; }
+.booking-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: 0; }
+.booking-facts dt { color: var(--muted); }
+.booking-facts dd { margin: 0; overflow-wrap: anywhere; }
+.booking-layout { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 64rem) { .booking-layout { grid-template-columns: minmax(0, 1fr) 22rem; } }
+.booking-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.booking-history li { border-left: 2px solid var(--line); padding-left: 0.9rem; }
+.booking-history p { margin: 0.2rem 0 0; }
+.booking-actions { display: grid; gap: 1rem; }
+.booking-actions details > summary { cursor: pointer; font-weight: 600; }
+.hours-week { display: grid; gap: 0.6rem; }
+.hours-week .hours-day { display: grid; gap: 0.5rem; grid-template-columns: 7rem auto; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; }
+.hours-week .hours-periods { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.hours-period { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.hours-period input[type="time"] { width: auto; }
+@media (max-width: 40rem) { .hours-week .hours-day { grid-template-columns: 1fr; } }
+.exc-list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.5rem; }
+.exc-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.exc-list form { margin: 0; }

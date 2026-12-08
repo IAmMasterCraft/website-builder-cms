@@ -201,8 +201,8 @@ function mail_send_now(Message $m, string $kind = 'transactional', bool $queueOn
 /** A direct send failed for a temporary reason: keep the full message for cron to retry (first retry after 5 minutes). */
 function mail_requeue_direct(int $id, Message $m, Throwable $e): void
 {
-    q("UPDATE email_queue SET status = 'queued', text_body = ?, html_body = ?, headers = ?, last_error = ?, next_attempt_at = ? WHERE id = ?", [
-        $m->text, $m->html, $m->headers ? json_encode($m->headers, JSON_THROW_ON_ERROR) : null, mb_substr($e->getMessage(), 0, 500),
+    q("UPDATE email_queue SET status = 'queued', text_body = ?, html_body = ?, headers = ?, attachments = ?, last_error = ?, next_attempt_at = ? WHERE id = ?", [
+        $m->text, $m->html, $m->headers ? json_encode($m->headers, JSON_THROW_ON_ERROR) : null, mail_attachments_json($m), mb_substr($e->getMessage(), 0, 500),
         gmdate('Y-m-d H:i:s', time() + mail_retry_delay(1)), $id,
     ]);
 }
@@ -214,7 +214,7 @@ function mail_requeue_direct(int $id, Message $m, Throwable $e): void
  * an admin viewed their account, B2). Automated mail (welcome, birthday,
  * replies, job news…) is skipped for bounced addresses.
  */
-const MAIL_BOUNCE_BYPASS_TEMPLATES = ['verify_email', 'password_reset', 'email_change', 'admin_invite', 'signup_existing', 'event_registration', 'contact_copy', 'contact_reply', 'impersonation_notice'];
+const MAIL_BOUNCE_BYPASS_TEMPLATES = ['verify_email', 'password_reset', 'email_change', 'admin_invite', 'signup_existing', 'event_registration', 'contact_copy', 'contact_reply', 'impersonation_notice', 'booking_received', 'booking_reply', 'booking_confirmed', 'booking_declined'];
 
 /**
  * Send a transactional email built from an editable template
@@ -235,4 +235,26 @@ function send_template_mail(string $toEmail, string $toName, string $template, a
         return false;
     }
     return mail_send_now($message, 'transactional');
+}
+
+/** E2: a message's attachments for the email_queue.attachments column (null when none). */
+function mail_attachments_json(Message $m): ?string
+{
+    if ($m->attachments === []) {
+        return null;
+    }
+    return json_encode(array_map(static fn (array $a): array => ['name' => $a['name'], 'type' => $a['type'], 'data' => base64_encode($a['content'])], $m->attachments), JSON_THROW_ON_ERROR);
+}
+
+/** @return list<array{name:string,type:string,content:string}> */
+function mail_attachments_from_json(?string $json): array
+{
+    $list = $json !== null && $json !== '' ? json_decode($json, true) : [];
+    $out = [];
+    foreach (is_array($list) ? $list : [] as $a) {
+        if (is_array($a) && is_string($a['name'] ?? null) && is_string($a['type'] ?? null) && is_string($a['data'] ?? null) && ($raw = base64_decode($a['data'], true)) !== false) {
+            $out[] = ['name' => $a['name'], 'type' => $a['type'], 'content' => $raw];
+        }
+    }
+    return $out;
 }

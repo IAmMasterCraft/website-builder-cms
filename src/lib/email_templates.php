@@ -273,6 +273,43 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\nNew or changed payment reports are waiting for review:\n\n{report_list}\n\nTo stop these emails, untick “Email me about new payment reports” on the Payments page: {preferences_url}",
             'button' => ['label' => 'Review payments', 'url' => 'queue_url'],
         ],
+        // E2: bookings and enquiries.
+        'booking_received' => [
+            'label' => 'Booking request copy (to the customer)', 'group' => 'Bookings',
+            'description' => 'Sent when someone sends a booking or enquiry request and ticks “Email me a copy”. It does not confirm a time: the business answers from the bookings inbox.',
+            'placeholders' => ['first_name' => 'Name given in the form', 'ref' => 'Request reference', 'service' => 'Service asked about', 'preferred_list' => 'The days and times they gave'],
+            'subject' => 'We have your request ({ref})',
+            'body' => "Hello {first_name},\n\nThank you for your request about {service}. We will reply by email to confirm a time or to answer your question.\n\nDays and times you gave: {preferred_list}\nYour reference: {ref}\n\nNothing is booked until we confirm it.",
+        ],
+        'booking_reply' => [
+            'label' => 'Reply from the bookings inbox', 'group' => 'Bookings',
+            'description' => 'Wraps a reply written in the bookings inbox (to ask a question or offer times).',
+            'placeholders' => ['first_name' => 'Name given in the form', 'reply' => 'The reply text', 'service' => 'Service asked about', 'ref' => 'Request reference', 'sender' => 'Name of the admin replying'],
+            'subject' => 'Re: your request {ref}',
+            'body' => "Hello {first_name},\n\n{reply}\n\n{sender}\n{site_name}\n\nYour reference: {ref}",
+        ],
+        'booking_confirmed' => [
+            'label' => 'Booking confirmed (to the customer)', 'group' => 'Bookings',
+            'description' => 'Sent when an admin confirms a booking. A calendar file (.ics) with the confirmed time is attached.',
+            'placeholders' => ['first_name' => 'Name given in the form', 'service' => 'Service booked', 'when' => 'Confirmed date and time', 'duration' => 'Duration', 'location' => 'Where (the first location under Opening hours)', 'message' => 'A note from the admin (may be empty)', 'ref' => 'Request reference', 'sender' => 'Name of the admin'],
+            'subject' => 'Booking confirmed: {service}, {when}',
+            'body' => "Hello {first_name},\n\nYour booking is confirmed.\n\nWhat: {service}\nWhen: {when}\nDuration: {duration}\nWhere: {location}\n\n{message}\n\nThe attached calendar file adds it to your calendar. If you need to change it, reply to this email.\n\n{sender}\n{site_name}\n\nYour reference: {ref}",
+        ],
+        'booking_declined' => [
+            'label' => 'Booking declined (to the customer)', 'group' => 'Bookings',
+            'description' => 'Sent when an admin declines a request.',
+            'placeholders' => ['first_name' => 'Name given in the form', 'service' => 'Service asked about', 'message' => 'The reason or another suggestion (may be empty)', 'ref' => 'Request reference', 'sender' => 'Name of the admin'],
+            'subject' => 'About your request {ref}',
+            'body' => "Hello {first_name},\n\nThank you for asking about {service}. We are sorry, but we cannot take this booking.\n\n{message}\n\n{sender}\n{site_name}\n\nYour reference: {ref}",
+        ],
+        'booking_new_admin' => [
+            'label' => 'New booking requests (to admins)', 'group' => 'Bookings',
+            'description' => 'Sent to admins with the Bookings permission when requests arrive: at most one email per admin every 15 minutes, listing the new requests. Each admin can switch these emails off on the Bookings page.',
+            'placeholders' => ['first_name' => 'Admin first name', 'count' => 'Number of requests', 'booking_list' => 'The requests (reference, name, service, preferred days, link)', 'inbox_url' => 'Bookings inbox', 'preferences_url' => 'Where to switch these emails off'],
+            'subject' => 'New booking requests ({count})',
+            'body' => "Hello {first_name},\n\nNew requests are waiting in the bookings inbox:\n\n{booking_list}\n\nTo stop these emails, untick “Email me about new requests” on the Bookings page: {preferences_url}",
+            'button' => ['label' => 'Open the bookings inbox', 'url' => 'inbox_url'],
+        ],
         'job_pending' => [
             'label' => 'Job awaiting approval (to admins)', 'group' => 'Admin',
             'description' => 'Sent to job moderators when a member posts a job that needs approval.',

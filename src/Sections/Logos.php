@@ -30,6 +30,8 @@ final class Logos extends Section
                     ['key' => 'icon', 'type' => 'select', 'label' => 'Icon when there is no logo', 'options' => 'icon_options_none', 'default' => ''],
                     ['key' => 'url', 'type' => 'url', 'label' => 'Website (optional)'],
                 ]],
+            // E2: logos are shown only once the owner confirms they may be.
+            ['key' => 'permission', 'type' => 'checkbox', 'label' => 'I have permission to show these logos and names', 'default' => false, 'help' => 'Required: until it is ticked the section is hidden from visitors.'],
         ];
     }
 
@@ -40,6 +42,6 @@ final class Logos extends Section
 
     public static function data(array $settings, array $ctx): array
     {
-        return ['media' => self::mediaFor($settings['items'])];
+        return ['media' => self::mediaFor($settings['items']), 'preview' => !empty($ctx['preview'])];
     }
 }

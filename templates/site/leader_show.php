@@ -14,6 +14,12 @@
         <?php if ((int) $leader['show_phone'] === 1 && $leader['phone']): ?><li><?= icon('phone') ?><div><strong>Phone</strong><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $leader['phone'])) ?>"><?= e($leader['phone']) ?></a></div></li><?php endif ?>
         <?php foreach ($social as $net => $url): ?><li><?= icon($net === 'website' ? 'globe' : $net) ?><div><strong><?= e($labels[$net] ?? $net) ?></strong><a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https://(www\.)?#', '', $url)) ?><span class="sr-only"> (opens in a new tab)</span></a></div></li><?php endforeach ?>
       </ul>
+      <?php if (!empty($services)): ?>
+        <div class="leader-services">
+          <h2 class="h3">Services</h2>
+          <ul><?php foreach ($services as $sv): ?><li><a class="chip" href="/services/<?= e(rawurlencode((string) $sv['slug'])) ?>"><?= e($sv['name']) ?></a></li><?php endforeach ?></ul>
+        </div>
+      <?php endif ?>
     </div>
   </div>
 </section>

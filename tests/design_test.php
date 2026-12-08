@@ -24,12 +24,21 @@ test('A6 media references: every *_media_id key in builder JSON is tracked', fun
 
 test('A6 sections: defaults validate and render with their own markup', function (): void {
     act_as(null);
+    // E2: the testimonials section shows entries from Content → Testimonials that have the permission tick.
+    q('DELETE FROM testimonials');
+    foreach (['First quote.', 'Second quote.'] as $i => $quote) {
+        db_insert('testimonials', ['quote' => $quote, 'name' => 'Person ' . $i, 'permission' => 1, 'status' => 'published', 'sort' => $i]);
+    }
     $expect = [
         'split_metrics' => 'class="metrics"', 'about_band' => 'class="ab-head"', 'process' => 'data-steps', 'points' => 'points style-dots',
         'showcase' => 'class="sc-num"', 'testimonials' => 'data-carousel', 'tiers' => 'tier is-featured', 'logos' => 'class="marquee-track"',
     ];
     foreach ($expect as $type => $needle) {
         $s = builder_new_section($type);
+        if ($type === 'logos') {
+            same(false, $s['settings']['permission'], 'E2: logos start without the permission tick');
+            $s['settings']['permission'] = true;
+        }
         [, $errors] = builder_validate_settings($type, $s['settings']);
         same([], $errors, "$type defaults validate");
         $html = builder_render([$s], ['viewer' => null, 'page' => null]);
@@ -38,6 +47,7 @@ test('A6 sections: defaults validate and render with their own markup', function
     }
     same('dark', builder_new_section('about_band')['style']['background'], 'story band defaults to dark');
     same('dark', builder_new_section('testimonials')['style']['background']);
+    q('DELETE FROM testimonials');
 });
 
 test('A6 sections: server-side validation of the new fields', function (): void {
@@ -50,8 +60,9 @@ test('A6 sections: server-side validation of the new fields', function (): void 
     same(8, count(Sections\Tiers::lines(implode("\n", range(1, 12)))), 'benefits capped at 8 lines');
     [, $e] = builder_validate_settings('process', ['steps' => [['title' => 'Only one']]]);
     ok(isset($e['steps']), 'process needs two steps');
-    [, $e] = builder_validate_settings('testimonials', ['items' => [['quote' => '', 'name' => 'A', 'rating' => '9']]]);
-    ok(isset($e['items.0.quote']) && isset($e['items.0.rating']));
+    // Testimonial quotes are content entries since E2 (validated in addendum_e2_test.php); the section keeps only display settings.
+    [$ts, $e] = builder_validate_settings('testimonials', ['count' => '99', 'layout' => 'grid']);
+    ok(isset($e['count']) || $ts['count'] <= 12, 'count limited');
     [, $e] = builder_validate_settings('stats', ['layout' => 'radial', 'items' => [['metric' => 'custom', 'value' => '5', 'label' => 'x', 'icon' => 'users']]]);
     same(['layout'], array_keys($e));
     [, $e] = builder_validate_settings('features', ['style' => 'reveal', 'cards' => [['icon' => 'heart', 'title' => 'T', 'media_id' => 999999]]]);

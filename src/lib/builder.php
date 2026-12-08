@@ -32,6 +32,7 @@ function builder_section_types(): array
         Sections\LatestPosts::class, Sections\UpcomingEvents::class, Sections\EventCalendar::class, Sections\Gallery::class,
         Sections\Faq::class, Sections\Downloads::class,
         Sections\Leaders::class, Sections\Awards::class, Sections\Directory::class, Sections\Birthdays::class, Sections\RadioPlayer::class,
+        Sections\Services::class, Sections\PriceList::class, Sections\Hours::class,
         Sections\Donate::class, Sections\Contact::class, Sections\Embed::class,
     ];
     $out = [];
@@ -50,7 +51,7 @@ function builder_section_class(string $type): ?string
 
 function builder_option_providers(): array
 {
-    return ['icon_options', 'icon_options_none', 'post_source_options', 'album_options', 'leader_group_any_options', 'award_year_any_options', 'faq_category_any_options', 'download_category_any_options'];
+    return ['icon_options', 'icon_options_none', 'post_source_options', 'album_options', 'leader_group_any_options', 'award_year_any_options', 'faq_category_any_options', 'download_category_any_options', 'service_category_any_options', 'business_location_any_options'];
 }
 
 function builder_options(array $field): array
@@ -121,6 +122,21 @@ function download_category_any_options(): array
 {
     $cats = download_categories();
     return ['' => 'All categories'] + (array_combine($cats, $cats) ?: []);
+}
+
+function service_category_any_options(): array
+{
+    $cats = service_categories();
+    return ['' => 'All categories'] + (array_combine($cats, $cats) ?: []);
+}
+
+function business_location_any_options(): array
+{
+    $out = ['' => 'Every location'];
+    foreach (business_locations() as $l) {
+        $out[(string) $l['id']] = (string) $l['name'];
+    }
+    return $out;
 }
 
 // ---- Validation ---------------------------------------------------------------

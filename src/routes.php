@@ -136,6 +136,10 @@ function app_routes(): Router
     $r->get('/leaders', [Site\Leaders::class, 'index']);
     $r->get('/leaders/{group:[a-z0-9][a-z0-9-]*}', [Site\Leaders::class, 'group']);
     $r->get('/leaders/{group:[a-z0-9][a-z0-9-]*}/' . $slug, [Site\Leaders::class, 'show']);
+    $r->get('/services', [Site\Services::class, 'index']);
+    $r->get('/services/' . $slug, [Site\Services::class, 'show']);
+    $r->get('/book', [Site\Bookings::class, 'form']);
+    $r->post('/book', [Site\Bookings::class, 'send']);
     $r->get('/awards', [Site\Directory::class, 'awards']);
     $r->get('/faq', [Site\Directory::class, 'faq']);
     $r->get('/branches', [Site\Directory::class, 'branches']);
@@ -268,6 +272,24 @@ function app_routes(): Router
     $r->get('/admin/notices/{id:\d+}', [Admin\Notices::class, 'edit']);
     $r->post('/admin/notices/{id:\d+}', [Admin\Notices::class, 'update']);
     $r->post('/admin/notices/{id:\d+}/delete', [Admin\Notices::class, 'delete']);
+    // E2: bookings inbox, opening hours
+    $r->get('/admin/bookings', [Admin\Bookings::class, 'index']);
+    $r->get('/admin/bookings.csv', [Admin\Bookings::class, 'csv']);
+    $r->post('/admin/bookings/preferences', [Admin\Bookings::class, 'preferences']);
+    $r->get('/admin/bookings/{id:\d+}', [Admin\Bookings::class, 'show']);
+    foreach (['reply', 'confirm', 'decline', 'complete', 'reopen', 'notes', 'delete'] as $action) {
+        $r->post('/admin/bookings/{id:\d+}/' . $action, [Admin\Bookings::class, $action]);
+    }
+    $r->get('/admin/settings/bookings', [Admin\Bookings::class, 'settings']);
+    $r->post('/admin/settings/bookings', [Admin\Bookings::class, 'saveSettings']);
+    $r->get('/admin/hours', [Admin\Hours::class, 'index']);
+    $r->get('/admin/hours/new', [Admin\Hours::class, 'create']);
+    $r->post('/admin/hours', [Admin\Hours::class, 'store']);
+    $r->get('/admin/hours/{id:\d+}', [Admin\Hours::class, 'edit']);
+    $r->post('/admin/hours/{id:\d+}', [Admin\Hours::class, 'update']);
+    $r->post('/admin/hours/{id:\d+}/delete', [Admin\Hours::class, 'delete']);
+    $r->post('/admin/hours/{id:\d+}/exceptions', [Admin\Hours::class, 'addException']);
+    $r->post('/admin/hours/{id:\d+}/exceptions/{eid:\d+}/delete', [Admin\Hours::class, 'deleteException']);
     $r->get('/admin/inbox', [Admin\Inbox::class, 'index']);
     $r->get('/admin/inbox/{id:\d+}', [Admin\Inbox::class, 'show']);
     $r->post('/admin/inbox/{id:\d+}/read', [Admin\Inbox::class, 'read']);

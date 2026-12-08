@@ -46,10 +46,10 @@ function mail_queue_message(Message $m, string $kind = 'transactional', ?string 
 {
     $at = gmdate('Y-m-d H:i:s', ($now ?? time()) + ($attempts > 0 ? mail_retry_delay($attempts) : 0));
     $st = q(
-        'INSERT IGNORE INTO email_queue (kind, dedupe_key, to_email, to_name, subject, text_body, html_body, headers, reply_to, attempts, last_error, next_attempt_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT IGNORE INTO email_queue (kind, dedupe_key, to_email, to_name, subject, text_body, html_body, headers, attachments, reply_to, attempts, last_error, next_attempt_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [$kind, $dedupe, $m->toEmail, mb_substr($m->toName, 0, 120), mb_substr($m->subject, 0, 250), $m->text, $m->html,
-            $m->headers ? json_encode($m->headers, JSON_THROW_ON_ERROR) : null, $m->replyTo, $attempts, $error, $at]
+            $m->headers ? json_encode($m->headers, JSON_THROW_ON_ERROR) : null, mail_attachments_json($m), $m->replyTo, $attempts, $error, $at]
     );
     return $st->rowCount() === 1;
 }
@@ -205,7 +205,7 @@ function mail_queue_run(?int $now = null, ?int $perMinute = null): array
                 $row['html_body'] = $fresh['html'];
             }
             try {
-                $m = new Message((string) $row['to_email'], (string) $row['to_name'], (string) $row['subject'], (string) $row['text_body'], $row['html_body'], $row['reply_to'], is_array($headers) ? $headers : []);
+                $m = new Message((string) $row['to_email'], (string) $row['to_name'], (string) $row['subject'], (string) $row['text_body'], $row['html_body'], $row['reply_to'], is_array($headers) ? $headers : [], null, mail_attachments_from_json($row['attachments'] ?? null));
                 mailer()->send(mail_with_envelope($m, verp_tag('q', (int) $row['id'], (string) $row['to_email'])));
                 q("UPDATE email_queue SET status = 'sent', sent_at = ?, last_error = '' WHERE id = ?", [$nowSql, $row['id']]);
                 $stats['sent']++;

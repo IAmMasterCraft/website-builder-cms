@@ -30,7 +30,7 @@ $reg = feature_registry();
           <span class="muted" id="<?= $hintId ?>"><?= e($f['help']) ?><?php if ($needs): ?> Needs <?= e(implode(' and ', $needs)) ?>.<?php endif ?><?php if ($waiting): ?> <strong>Hidden until <?= e(implode(' and ', $needs)) ?> is on.</strong><?php endif ?></span></span></label>
       <?php endforeach ?>
     </fieldset>
-    <p class="hint">Services, bookings, portfolio, publishing and the podcast arrive in a later update and will appear here then. FAQs, testimonials, pages, posts and the media library are always on.</p>
+    <p class="hint">Portfolio, publishing and the podcast arrive in a later update and will appear here then. FAQs, testimonials, pages, posts and the media library are always on.</p>
     <div class="form-actions">
       <button class="btn accent" type="submit"><?= icon('check') ?> Save features</button>
       <button class="btn ghost" type="submit" name="reset" value="1">Reset to this kind’s defaults</button>
