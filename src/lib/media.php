@@ -522,7 +522,20 @@ function media_references(int $id): array
         ['members', 'photo_media_id', 'first_name', 'Member photo', '/admin', false],
         ['radio_media', 'media_id', 'title', 'Radio programme', '/admin/radio/media/%d', false],
         ['radio_media', 'cover_media_id', 'title', 'Radio cover', '/admin/radio/media/%d', false],
+        // E2 and E3 content (public pages, podcast feeds).
+        ['services', 'cover_media_id', 'name', 'Service', '/admin/services/%d/edit', false],
+        ['testimonials', 'photo_media_id', 'name', 'Testimonial', '/admin/testimonials/%d/edit', false],
+        ['portfolio_projects', 'cover_media_id', 'title', 'Portfolio project', '/admin/portfolio/%d/edit', false],
+        ['authors', 'photo_media_id', 'name', 'Author', '/admin/authors/%d/edit', false],
+        ['series', 'cover_media_id', 'name', 'Series', '/admin/series/%d/edit', false],
+        ['issues', 'cover_media_id', 'title', 'Issue cover', '/admin/issues/%d/edit', false],
+        ['podcast_shows', 'cover_media_id', 'title', 'Podcast show', '/admin/podcast-shows/%d/edit', false],
+        ['podcast_episodes', 'audio_media_id', 'title', 'Podcast episode audio', '/admin/episodes/%d/edit', false],
+        ['podcast_episodes', 'cover_media_id', 'title', 'Podcast episode', '/admin/episodes/%d/edit', false],
     ];
+    foreach (q_all('SELECT p.id, p.title FROM portfolio_items i JOIN portfolio_projects p ON p.id = i.project_id WHERE i.media_id = ? GROUP BY p.id, p.title', [$id]) as $r) {
+        $add('Portfolio gallery', (string) $r['title'], '/admin/portfolio/' . $r['id'] . '/gallery', 'public');
+    }
     foreach ($refs as [$table, $col, $titleCol, $label, $url, $hasVis]) {
         $sql = 'SELECT id, ' . db_ident($titleCol) . ' AS t' . ($hasVis ? ', visibility AS vis' : '') . ' FROM ' . db_ident($table) . ' WHERE ' . db_ident($col) . ' = ?';
         foreach (q_all($sql, [$id]) as $r) {

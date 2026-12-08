@@ -61,6 +61,9 @@ final class Content
         if ($type['key'] === 'leaders' && query_param('group') !== '') {
             $values['group_id'] = query_param('group');
         }
+        if ($type['key'] === 'episodes' && query_param('show') !== '') {
+            $values['show_id'] = query_param('show');
+        }
         self::form($type, $values, [], null);
     }
 
@@ -121,6 +124,8 @@ final class Content
             'errors' => $errors,
             'row' => $row,
             'public_url' => $row ? self::publicUrl($type, $row) : null,
+            // E3: an issue's contents (its posts in issue order, any status).
+            'issue_posts' => $row && $type['key'] === 'issues' ? q_all('SELECT id, title, status, issue_order FROM posts WHERE issue_id = ? ORDER BY issue_order IS NULL, issue_order, publish_at, id', [(int) $row['id']]) : [],
             // B2: a group with a login account can be viewed as that account.
             'impersonate_user' => $row && $type['key'] === 'groups' && !empty($row['user_id']) && user_can(current_user(), 'impersonate') ? (int) $row['user_id'] : null,
         ], 'admin', $status);

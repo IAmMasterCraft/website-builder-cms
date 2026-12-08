@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Site search (§3.5) over published posts, events, pages, downloads and services (E2).
+ * Site search (§3.5) over published posts, events, pages, downloads, services (E2),
+ * portfolio projects and podcast episodes (E3).
  * Uses FULLTEXT (natural language); short or unmatched terms fall back to LIKE.
  * Members see members-only results too.
  * @return list<array{type:string, title:string, url:string, excerpt:string, date:?string, score:float}>
@@ -40,9 +41,20 @@ function site_search(string $query, ?array $viewer = null, int $limit = 40): arr
                       FROM services s WHERE %s AND s.status = 'published'",
             'cols' => 's.name, s.summary, s.body', 'label' => 'Service',
         ],
+        'project' => [
+            'sql' => "SELECT pp.id, pp.title, pp.slug, pp.summary, pp.body, pp.updated_at AS date, %s AS score
+                      FROM portfolio_projects pp WHERE %s AND pp.status = 'published'",
+            'cols' => 'pp.title, pp.summary, pp.body', 'label' => 'Project',
+        ],
+        'episode' => [
+            'sql' => "SELECT e.id, e.title, e.slug, e.summary, e.show_notes AS body, e.publish_at AS date, e.show_id, ps.slug AS show_slug, %s AS score
+                      FROM podcast_episodes e JOIN podcast_shows ps ON ps.id = e.show_id
+                      WHERE %s AND e.status IN ('published','scheduled') AND (e.publish_at IS NULL OR e.publish_at <= UTC_TIMESTAMP()) AND ps.status = 'published'",
+            'cols' => 'e.title, e.summary, e.show_notes', 'label' => 'Episode',
+        ],
     ];
     // E1: events and downloads leave the results while their feature is off.
-    foreach (['event' => 'events', 'download' => 'downloads', 'service' => 'services'] as $type => $feature) {
+    foreach (['event' => 'events', 'download' => 'downloads', 'service' => 'services', 'project' => 'portfolio', 'episode' => 'podcast'] as $type => $feature) {
         if (!feature_on($feature)) {
             unset($sources[$type]);
         }
@@ -71,6 +83,8 @@ function site_search(string $query, ?array $viewer = null, int $limit = 40): arr
                     'event' => event_url($r),
                     'page' => content_public_url('page', $r),
                     'service' => '/services/' . rawurlencode((string) $r['slug']),
+                    'project' => portfolio_url($r),
+                    'episode' => episode_url($r),
                     default => '/downloads#download-' . $r['id'],
                 },
                 'excerpt' => excerpt((string) ($r['summary'] ?: $r['body']), 200),

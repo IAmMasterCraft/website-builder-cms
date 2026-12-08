@@ -18,7 +18,7 @@ $pages = (int) ceil($total / $per);
     <?php foreach ($filter_options as $fk => $opts): ?>
       <label for="f-<?= e($fk) ?>" class="sr-only">Filter by <?= e(str_replace('_id', '', $fk)) ?></label>
       <select id="f-<?= e($fk) ?>" name="<?= e($fk) ?>">
-        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years'][$fk] ?? $fk) ?></option>
+        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years', 'show_id' => 'shows'][$fk] ?? $fk) ?></option>
         <?php foreach ($opts as $v => $l): ?><option value="<?= e((string) $v) ?>"<?= ($filters[$fk] ?? '') === (string) $v ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?>
       </select>
     <?php endforeach ?>
@@ -36,7 +36,7 @@ $pages = (int) ceil($total / $per);
           <?php foreach ($cells[$i] as [$text, $kind, $href]): ?>
             <td<?= $kind === 'date' ? ' class="tabular"' : '' ?>><?php if ($kind === 'badge'): ?><span class="badge <?= e($text) ?>"><?= e($text) ?></span><?php elseif ($kind === 'link'): ?><a href="<?= e((string) $href) ?>" class="tabular"><?= e($text) ?></a><?php else: ?><?= e($text) ?><?php endif ?></td>
           <?php endforeach ?>
-          <td class="actions-cell"><?php if ($key === 'pages'): ?><a class="btn tiny ghost" href="/admin/pages/<?= (int) $r['id'] ?>/builder">Build<span class="sr-only"> <?= e((string) $r['title']) ?></span></a> <?php endif ?><a class="btn tiny ghost" href="/admin/<?= e($key) ?>/<?= (int) $r['id'] ?>/edit">Edit<span class="sr-only"> <?= e((string) $r[$type['title']]) ?></span></a></td>
+          <td class="actions-cell"><?php if ($key === 'pages'): ?><a class="btn tiny ghost" href="/admin/pages/<?= (int) $r['id'] ?>/builder">Build<span class="sr-only"> <?= e((string) $r['title']) ?></span></a> <?php endif ?><?php if ($key === 'portfolio'): ?><a class="btn tiny ghost" href="/admin/portfolio/<?= (int) $r['id'] ?>/gallery">Gallery<span class="sr-only"> of <?= e((string) $r['title']) ?></span></a> <?php endif ?><a class="btn tiny ghost" href="/admin/<?= e($key) ?>/<?= (int) $r['id'] ?>/edit">Edit<span class="sr-only"> <?= e((string) $r[$type['title']]) ?></span></a></td>
         </tr>
       <?php endforeach ?>
       </tbody>

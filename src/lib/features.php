@@ -135,15 +135,18 @@ function feature_registry(): array
         ],
         'campaigns' => [
             'label' => 'Campaigns and newsletter', 'built' => true,
-            'help' => 'Email campaigns to members and subscribers, and the newsletter opt-in.',
-            'paths' => ['/admin/campaigns', '/account/newsletter'],
-            'cron' => ['campaigns_due'],
+            'help' => 'Email campaigns to members and newsletter subscribers, the newsletter sign-up with double opt-in, topics and a preference centre, and the subscribe section.',
+            'paths' => ['/admin/campaigns', '/account/newsletter', '/newsletter', '/admin/subscribers', '/admin/newsletter-topics'],
+            'sections' => ['subscribe'],
+            'cron' => ['campaigns_due', 'newsletter_cleanup'],
+            'emails' => ['newsletter_'],
         ],
         'comments' => [
             'label' => 'Comments and likes', 'built' => true,
-            'help' => 'Likes on posts and downloads, comments on posts, and the comment reports queue.',
+            'help' => 'Likes on posts and downloads, comments on posts, and the comment reports queue. Without memberships, readers sign in with an email link to comment.',
             'paths' => ['/like', '/comments', '/admin/comments'],
-            'emails' => ['comment_'],
+            'cron' => ['readers_cleanup'],
+            'emails' => ['comment_', 'reader_'],
         ],
         'services' => [
             'label' => 'Services and opening hours', 'built' => true,
@@ -159,9 +162,23 @@ function feature_registry(): array
             'cron' => ['booking_notices', 'booking_retention'],
             'emails' => ['booking_'],
         ],
-        'portfolio' => ['label' => 'Portfolio', 'built' => false, 'help' => 'Projects and case studies with filters.', 'paths' => []],
-        'publishing' => ['label' => 'Publishing (issues, authors)', 'built' => false, 'help' => 'Authors, series and magazine issues.', 'paths' => []],
-        'podcast' => ['label' => 'Podcast', 'built' => false, 'help' => 'Shows, episodes and a podcast feed.', 'paths' => []],
+        'portfolio' => [
+            'label' => 'Portfolio', 'built' => true,
+            'help' => 'Projects and case studies with a gallery of images and videos, the portfolio grid with discipline filters, project pages and the portfolio section.',
+            'paths' => ['/portfolio', '/admin/portfolio', '/admin/disciplines'],
+            'sections' => ['portfolio'],
+        ],
+        'publishing' => [
+            'label' => 'Publishing (issues, authors)', 'built' => true,
+            'help' => 'Author profiles with bylines, author pages and feeds, series, magazine issues with ordered contents, and category feeds.',
+            'paths' => ['/authors', '/issues', '/series', '/feed/category', '/admin/authors', '/admin/series', '/admin/issues'],
+        ],
+        'podcast' => [
+            'label' => 'Podcast', 'built' => true,
+            'help' => 'Podcast shows and episodes with audio uploads or links, episode pages, a podcast feed per show for Apple Podcasts and Spotify, and the latest episodes section.',
+            'paths' => ['/podcast', '/admin/podcast-shows', '/admin/episodes'],
+            'sections' => ['latest_episodes'],
+        ],
     ];
 }
 
@@ -323,7 +340,7 @@ function kind_word(string $key): string
 /**
  * The header's call to action for the kind: "Join us" (sign-up), "Book" (the
  * booking form; the contact page while bookings are off), "Subscribe" (from the
- * newsletter stage). Null when the kind has nothing to point at.
+ * newsletter sign-up, E3). Null when the kind has nothing to point at.
  * @return array{label:string, href:string, long:string}|null
  */
 function kind_cta(): ?array
@@ -331,7 +348,7 @@ function kind_cta(): ?array
     return match (site_kind()) {
         'business' => feature_on('bookings') ? ['label' => 'Book', 'href' => '/book', 'long' => 'Book or ask us']
             : (q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null),
-        'creator' => null,
+        'creator' => feature_on('campaigns') ? ['label' => 'Subscribe', 'href' => '/newsletter', 'long' => 'Get the newsletter'] : null,
         default => feature_on('membership') ? ['label' => 'Join us', 'href' => '/join', 'long' => 'Become a member'] : null,
     };
 }

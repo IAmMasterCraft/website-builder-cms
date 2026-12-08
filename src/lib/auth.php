@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 use Core\HttpException;
 
-const ROLES = ['super_admin', 'admin', 'member', 'group'];
+const ROLES = ['super_admin', 'admin', 'member', 'group', 'reader'];
 const LOGIN_MAX_FAILURES = 10;
 /** Failures from one IP across all emails (password spraying) before it is locked out. */
 const LOGIN_MAX_FAILURES_IP = 50;
@@ -124,11 +124,24 @@ function user_can(?array $user, string $permission): bool
     return $user['role'] === 'admin' && in_array($permission, $user['permissions'] ?? [], true);
 }
 
-/** Active account of any role: may see members-only content. */
+/** Active account of any role except reader: may see members-only content. */
 function viewer_is_member(?array $user = null): bool
 {
     $user ??= current_user();
-    return $user !== null && $user['status'] === 'active';
+    return $user !== null && $user['status'] === 'active' && $user['role'] !== 'reader';
+}
+
+/**
+ * May this account like and comment? Members, groups and staff as before; E3
+ * reader accounts (email-link sign-in, no membership) while reader sign-in is on.
+ */
+function viewer_can_engage(?array $user = null): bool
+{
+    $user ??= current_user();
+    if ($user === null || $user['status'] !== 'active') {
+        return false;
+    }
+    return $user['role'] !== 'reader' || reader_signin_on();
 }
 
 /** Logged-out visitors are sent to /login and come back afterwards. */
@@ -231,7 +244,7 @@ function logout_user(): void
 /** Where a user lands after login, by role. */
 function home_for(array $user): string
 {
-    return is_staff($user) ? '/admin' : '/account';
+    return is_staff($user) ? '/admin' : (($user['role'] ?? '') === 'reader' ? '/comments/account' : '/account');
 }
 
 /** @param list<string> $permissions */

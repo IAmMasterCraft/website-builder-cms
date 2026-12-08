@@ -64,7 +64,7 @@ function csp_header_value(?array $analytics = null): string
         $connect .= ' ' . $hosts;
         $img .= ' ' . $hosts;
     }
-    return "default-src 'self'; img-src $img; style-src 'self'; script-src $script; connect-src $connect; font-src 'self'; media-src 'self' blob:; "
+    return "default-src 'self'; img-src $img; style-src 'self'; script-src $script; connect-src $connect; font-src 'self'; media-src 'self' blob: https:; "
         . "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://www.facebook.com; "
         . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 }

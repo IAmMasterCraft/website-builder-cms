@@ -21,6 +21,8 @@ function audience_types(): array
         'event' => 'People registered for an event',
         'groups' => 'Group accounts',
         'admins' => 'Admins',
+        // E3: newsletter subscribers (not members), all or one topic. Campaigns only.
+        'subscribers' => 'Newsletter subscribers',
     ];
 }
 
@@ -68,6 +70,12 @@ function audience_validate(array $in): array
                 $errors['audience'] = 'Enter the field value to match.';
             }
             break;
+        case 'subscribers':
+            $a['value'] = (string) ($in['audience_topic'] ?? $in['value'] ?? '');
+            if ($a['value'] !== '' && !array_key_exists($a['value'], newsletter_topic_options())) {
+                $errors['audience'] = 'Choose a newsletter topic.';
+            }
+            break;
         case 'event':
             $a['value'] = (string) (int) ($in['audience_event_id'] ?? $in['value'] ?? 0);
             if (q_val('SELECT id FROM events WHERE id = ?', [(int) $a['value']]) === null) {
@@ -103,6 +111,7 @@ function audience_label(array $a): string
         'location' => ($f = geo_filter_decode($a['value'])) !== null ? 'Members by ' . geo_filter_label($f) : 'Members by location',
         'custom_field' => 'Members where ' . (string) (q_val('SELECT label FROM custom_fields WHERE id = ?', [$a['field_id']]) ?? 'field') . ' = ' . $a['value'],
         'event' => 'Registered for ' . (string) (q_val('SELECT title FROM events WHERE id = ?', [(int) $a['value']]) ?? 'an event'),
+        'subscribers' => $a['value'] === '' ? 'All newsletter subscribers' : 'Newsletter subscribers: ' . (string) (q_val('SELECT name FROM newsletter_topics WHERE id = ?', [(int) $a['value']]) ?? 'a topic'),
         default => audience_types()[$a['type']] ?? 'Unknown audience',
     };
 }
@@ -139,6 +148,10 @@ function audience_sql(array $a, ?DateTimeImmutable $now = null): array
         case 'groups':
             return ["SELECT u.id AS user_id, u.email, COALESCE(NULLIF(g.contact_person, ''), u.display_name) AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member
                        FROM users u LEFT JOIN groups_orgs g ON g.user_id = u.id WHERE u.role = 'group' AND u.status = 'active'", []];
+        case 'subscribers':
+            // Confirmed subscribers only (double opt-in); suppressed addresses are left out by audience_resolve().
+            $sql = "SELECT NULL AS user_id, s.email, s.first_name, '' AS last_name, NULL AS prefs, 0 AS is_member FROM subscribers s WHERE s.status = 'active'";
+            return $a['value'] === '' ? [$sql, []] : [$sql . ' AND EXISTS (SELECT 1 FROM subscriber_topics st WHERE st.subscriber_id = s.id AND st.topic_id = ?)', [(int) $a['value']]];
         case 'admins':
             return ["SELECT u.id AS user_id, u.email, u.display_name AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member
                        FROM users u WHERE u.role IN ('super_admin','admin') AND u.status = 'active'", []];
@@ -190,12 +203,17 @@ function audience_includes_user(array $a, int $userId, ?DateTimeImmutable $now =
     return q_val('SELECT 1 FROM (' . $sql . ') x WHERE x.user_id = ? LIMIT 1', $params) !== null;
 }
 
-/** Options for the audience picker. */
-function audience_choices(): array
+/** Options for the audience picker. Notices go to accounts, so they leave out newsletter subscribers. */
+function audience_choices(bool $subscribers = true): array
 {
     $s = member_settings();
+    $types = audience_types();
+    if (!$subscribers || !newsletter_on()) {
+        unset($types['subscribers']);
+    }
     return [
-        'types' => audience_types(),
+        'topics' => newsletter_topic_options(),
+        'types' => $types,
         'membership_types' => $s['types'],
         'regions' => array_column(q_all("SELECT DISTINCT region FROM members WHERE region IS NOT NULL AND region <> '' ORDER BY region LIMIT 200"), 'region'),
         'location_slots' => geo_filter_slots(),

@@ -16,6 +16,9 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
   <div class="actions">
     <?php if ($row && $key === 'events'): ?><a class="btn ghost" href="/admin/events/<?= (int) $row['id'] ?>/registrations"><?= icon('ticket') ?> Registrations</a><?php endif ?>
     <?php if ($row && $key === 'albums'): ?><a class="btn ghost" href="/admin/albums/<?= (int) $row['id'] ?>/photos"><?= icon('image') ?> Manage photos</a><?php endif ?>
+    <?php if ($row && $key === 'portfolio'): ?><a class="btn ghost" href="/admin/portfolio/<?= (int) $row['id'] ?>/gallery"><?= icon('images') ?> Gallery (images and videos)</a><?php endif ?>
+    <?php if ($row && $key === 'issues'): ?><a class="btn ghost" href="#issue-contents"><?= icon('pen') ?> Contents</a><?php endif ?>
+    <?php if ($row && $key === 'podcast-shows'): ?><a class="btn ghost" href="/admin/episodes/new?show=<?= (int) $row['id'] ?>"><?= icon('plus') ?> Add episode</a><a class="btn ghost" href="<?= e(podcast_feed_url($row)) ?>" target="_blank" rel="noopener"><?= icon('rss') ?> Feed</a><?php endif ?>
     <?php if ($row && $key === 'leader-groups'): ?><a class="btn ghost" href="/admin/leaders/new?group=<?= (int) $row['id'] ?>"><?= icon('plus') ?> Add leader</a><?php endif ?>
     <?php if ($row && $key === 'pages'): ?><a class="btn accent" href="/admin/pages/<?= (int) $row['id'] ?>/builder"><?= icon('layers') ?> <?= $isBuilderPage ? 'Open page builder' : 'Build with sections' ?></a><?php endif ?>
     <?php if ($public_url): ?><a class="btn ghost" href="<?= e($public_url) ?>" target="_blank" rel="noopener"><?= icon('eye') ?> View</a><?php endif ?>
@@ -53,6 +56,17 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
     </div>
   </div>
 </form>
+<?php if ($row && $key === 'issues'): ?>
+  <section class="panel panel-body" id="issue-contents" aria-labelledby="issue-contents-h">
+    <h2 id="issue-contents-h">Contents</h2>
+    <?php if ($issue_posts): ?>
+      <ol class="plain-list">
+        <?php foreach ($issue_posts as $ip): ?><li><span class="tabular muted"><?= $ip['issue_order'] !== null ? (int) $ip['issue_order'] : '–' ?></span> <a href="/admin/posts/<?= (int) $ip['id'] ?>/edit"><?= e($ip['title']) ?></a> <span class="badge"><?= e($ip['status']) ?></span></li><?php endforeach ?>
+      </ol>
+    <?php else: ?><p class="muted">No posts yet.</p><?php endif ?>
+    <p class="hint">To add a post, open it and choose this issue under “Magazine issue”; its “Position in the issue” sets the order.</p>
+  </section>
+<?php endif ?>
 <?php if ($row): ?>
   <form method="post" action="/admin/<?= e($key) ?>/<?= (int) $row['id'] ?>/delete" class="panel panel-body" data-confirm="Delete this <?= e(content_label_lower($type)) ?>? This cannot be undone.">
     <?= csrf_field() ?>

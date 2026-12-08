@@ -136,7 +136,7 @@ function comment_add(array $user, string $type, int $itemId, string $body, ?int 
     if ($body === '' || mb_strlen($body) > COMMENT_MAX) {
         return [null, 'Write a comment of up to ' . number_format(COMMENT_MAX) . ' characters.'];
     }
-    if (!viewer_is_member($user)) {
+    if (!viewer_can_engage($user)) {
         return [null, 'Only members can comment.'];
     }
     if (engagement_item($type, $itemId, 'comments', $user) === null) {
@@ -247,7 +247,7 @@ function comment_report(int $id, int $userId, string $reason): bool
         }
         $reporters = (int) q_val(
             "SELECT COUNT(DISTINCT r.user_id) FROM comment_reports r JOIN users u ON u.id = r.user_id
-              WHERE r.comment_id = ? AND r.resolved_at IS NULL AND u.status = 'active' AND u.role IN ('member', 'group') AND u.created_at <= ?",
+              WHERE r.comment_id = ? AND r.resolved_at IS NULL AND u.status = 'active' AND u.role IN ('member', 'group', 'reader') AND u.created_at <= ?",
             [$id, gmdate('Y-m-d H:i:s', time() - COMMENT_REPORTER_MIN_DAYS * 86400)]
         );
         if ($reporters >= COMMENT_AUTO_HIDE_REPORTS) {

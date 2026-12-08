@@ -190,3 +190,11 @@ function rate_release(?array $ids): void
         q('DELETE FROM rate_hits WHERE id IN (' . db_placeholders(count($ids)) . ')', array_values($ids));
     }
 }
+
+/** A response header, skipped once output has started (CLI tests render several responses in one process). */
+function response_header(string $header): void
+{
+    if (!headers_sent()) {
+        header($header);
+    }
+}

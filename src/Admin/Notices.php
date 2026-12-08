@@ -42,7 +42,7 @@ final class Notices
         $aud = isset($values['audience_type']) ? audience_validate($values)[0] : ($n !== null ? audience_decode($n['audience']) : audience_default());
         render('admin/notice_form', [
             'title' => $n ? 'Edit notice' : 'New notice', 'n' => $n, 'values' => $values, 'errors' => $errors, 'audience' => $aud,
-            'choices' => audience_choices(), 'reach' => audience_resolve($aud, false), 'reach_email' => audience_resolve($aud, true),
+            'choices' => audience_choices(false), 'reach' => audience_resolve($aud, false), 'reach_email' => audience_resolve($aud, true),
             'reads' => $n ? notice_read_count((int) $n['id']) : 0,
         ], 'admin');
     }
@@ -52,6 +52,10 @@ final class Notices
     {
         $v = ['title' => input('title'), 'body' => \Core\Sanitizer::clean(is_string($_POST['body'] ?? null) ? mb_substr($_POST['body'], 0, 50000) : ''), 'email_copy' => input('email_copy') === '1' ? '1' : '0'];
         [$aud, $errors] = audience_validate($_POST);
+        if ($aud['type'] === 'subscribers') {
+            // E3: notices are shown in accounts; newsletter subscribers have none.
+            $errors['audience'] = 'Notices go to accounts. To write to newsletter subscribers, send a campaign.';
+        }
         if ($v['title'] === '' || mb_strlen($v['title']) > 200) {
             $errors['title'] = 'Enter a title (up to 200 characters).';
         }

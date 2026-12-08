@@ -26,6 +26,7 @@ $locValues = ['aud_loc_country' => $loc[1] ?? '', 'aud_loc_state' => $loc[2] ?? 
     <?= field_html('audience_field_value', 'Equals', 'text', $a['type'] === 'custom_field' ? $a['value'] : '', null, ['max' => 200, 'prefix' => 'aud']) ?>
   </div>
   <div class="audience-extra" data-audience-for="event"><?= field_html('audience_event_id', 'Event', 'select', $a['type'] === 'event' ? $a['value'] : '', null, ['options' => $eventOpts, 'prefix' => 'aud']) ?></div>
+  <?php if (isset($types['subscribers'])): ?><div class="audience-extra" data-audience-for="subscribers"><?= field_html('audience_topic', 'Topic', 'select', $a['type'] === 'subscribers' ? $a['value'] : '', null, ['options' => $choices['topics'] ?? ['' => 'All subscribers'], 'prefix' => 'aud']) ?><p class="hint">Confirmed subscribers only. People who have not opened their confirmation link, unsubscribed, bounced or complained are left out.</p></div><?php endif ?>
   <?php if ($reach !== null): ?>
     <p class="reach" data-reach aria-live="polite"><?= icon('users') ?> <span><strong class="tabular" data-reach-count><?= count($reach['recipients']) ?></strong> <?= count($reach['recipients']) === 1 ? 'recipient' : 'recipients' ?><?php if ($reach['excluded'] > 0): ?>; <span class="muted"><?= (int) $reach['excluded'] ?> left out <?= !empty($essential) ? '(unsubscribed, bounced or complained)' : 'by their email preferences' ?></span><?php endif ?></span></p>
   <?php endif ?>

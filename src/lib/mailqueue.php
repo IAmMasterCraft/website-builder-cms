@@ -75,7 +75,9 @@ function mail_bulk_block_reason(string $email, bool $essential = false): ?string
     }
     $u = q_one('SELECT u.status, u.role, m.prefs FROM users u LEFT JOIN members m ON m.user_id = u.id WHERE u.email = ?', [$email]);
     if ($u === null) {
-        return null;
+        // E3: a newsletter subscriber who has not confirmed, or has left since the campaign was queued.
+        $sub = q_val('SELECT status FROM subscribers WHERE email = ?', [$email]);
+        return $sub !== null && $sub !== 'active' ? 'Not sent: the address is no longer subscribed.' : null;
     }
     if ($u['status'] !== 'active') {
         return 'Not sent: the account is no longer active.';
@@ -451,6 +453,8 @@ function email_unsubscribe(string $email): void
 {
     $email = strtolower($email);
     q('INSERT IGNORE INTO email_suppressions (email, reason) VALUES (?, ?)', [$email, 'unsubscribe']);
+    // E3: a newsletter subscriber's row records that they left.
+    subscriber_mark_unsubscribed($email);
     $m = q_one('SELECT m.id, m.prefs FROM members m JOIN users u ON u.id = m.user_id WHERE u.email = ?', [$email]);
     if ($m !== null) {
         $prefs = member_prefs($m);

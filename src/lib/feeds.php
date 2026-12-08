@@ -85,22 +85,24 @@ function xml_e(string $s): string
     return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function rss_feed(array $posts, string $title, string $description): string
+/** RSS 2.0 for posts; $self is the feed's own path (E3: author and category feeds), $link the page it mirrors. */
+function rss_feed(array $posts, string $title, string $description, string $self = '/feed.xml', string $link = '/'): string
 {
     $base = base_url();
     $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-        . '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        . '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>'
         . '<title>' . xml_e($title) . '</title>'
-        . '<link>' . xml_e($base . '/') . '</link>'
+        . '<link>' . xml_e($base . $link) . '</link>'
         . '<description>' . xml_e($description) . '</description>'
         . '<language>en</language>'
-        . '<atom:link href="' . xml_e($base . '/feed.xml') . '" rel="self" type="application/rss+xml"/>';
+        . '<atom:link href="' . xml_e($base . $self) . '" rel="self" type="application/rss+xml"/>';
     foreach ($posts as $p) {
         $url = $base . post_url($p);
         $x .= '<item><title>' . xml_e((string) $p['title']) . '</title>'
             . '<link>' . xml_e($url) . '</link><guid isPermaLink="true">' . xml_e($url) . '</guid>'
             . '<pubDate>' . gmdate(DATE_RSS, strtotime((string) $p['publish_at'] . ' UTC')) . '</pubDate>'
             . '<category>' . xml_e((string) ($p['category_name'] ?? '')) . '</category>'
+            . (isset($p['byline']) && $p['byline'] !== '' ? '<dc:creator>' . xml_e((string) $p['byline']) . '</dc:creator>' : '')
             . '<description>' . xml_e(excerpt((string) ($p['summary'] ?: $p['body']), 400)) . '</description></item>';
     }
     return $x . '</channel></rss>' . "\n";
@@ -136,6 +138,28 @@ function sitemap_urls(): array
     }
     foreach (q_all("SELECT slug, updated_at FROM services WHERE status = 'published'") as $r) {
         $urls[] = ['loc' => '/services/' . rawurlencode((string) $r['slug']), 'lastmod' => $r['updated_at']];
+    }
+    // E3: portfolio, authors, series, issues and podcast pages.
+    foreach (['/portfolio', '/authors', '/issues', '/podcast', '/newsletter'] as $p) {
+        $urls[] = ['loc' => $p, 'lastmod' => null];
+    }
+    foreach (q_all("SELECT slug, updated_at FROM portfolio_projects WHERE status = 'published'") as $r) {
+        $urls[] = ['loc' => portfolio_url($r), 'lastmod' => $r['updated_at']];
+    }
+    foreach (q_all("SELECT slug, updated_at FROM authors WHERE status = 'published'") as $r) {
+        $urls[] = ['loc' => author_url($r), 'lastmod' => $r['updated_at']];
+    }
+    foreach (q_all("SELECT s.slug, s.updated_at FROM series s WHERE EXISTS (SELECT 1 FROM posts p WHERE p.series_id = s.id AND " . published_sql('p') . " AND p.visibility = 'public')") as $r) {
+        $urls[] = ['loc' => series_url($r), 'lastmod' => $r['updated_at']];
+    }
+    foreach (q_all("SELECT slug, updated_at FROM issues WHERE status = 'published'") as $r) {
+        $urls[] = ['loc' => issue_url($r), 'lastmod' => $r['updated_at']];
+    }
+    foreach (q_all("SELECT slug, updated_at FROM podcast_shows WHERE status = 'published'") as $r) {
+        $urls[] = ['loc' => podcast_show_url($r), 'lastmod' => $r['updated_at']];
+    }
+    foreach (episodes_published(null, 5000)['rows'] as $r) {
+        $urls[] = ['loc' => episode_url($r), 'lastmod' => $r['updated_at']];
     }
     // E1: pages of switched-off features answer 404, so they leave the sitemap.
     return array_values(array_filter($urls, static fn (array $u): bool => feature_path_on((string) parse_url($u['loc'], PHP_URL_PATH))));

@@ -77,7 +77,7 @@ function form_rate_limited(string $form, int $max, int $windowSeconds): bool
 }
 
 /** Emails a visitor can cause to one address per day, by kind (contact copy, guest event confirmation, sign-up notice). */
-const UNSOLICITED_PER_ADDRESS_DAY = ['contact_copy' => 2, 'booking_received' => 2, 'event_guest' => 3, 'signup_existing' => 2];
+const UNSOLICITED_PER_ADDRESS_DAY = ['contact_copy' => 2, 'booking_received' => 2, 'event_guest' => 3, 'signup_existing' => 2, 'newsletter_confirm' => 2, 'newsletter_manage' => 1, 'reader_sign_in' => 3];
 /** All emails visitors can aim at addresses they type, per hour, across kinds. */
 const UNSOLICITED_PER_HOUR = 60;
 

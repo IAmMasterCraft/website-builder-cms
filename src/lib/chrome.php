@@ -108,6 +108,16 @@ function admin_nav(?array $user): array
             ['/admin/hours', 'Opening hours', 'clock', 'content'],
             ['/admin/settings/bookings', 'Booking settings', 'settings', 'super_admin'],
         ]],
+        // E3: creators and publishers.
+        ['creator', 'Portfolio and publishing', 'book-open', [
+            ['/admin/portfolio', 'Portfolio', 'briefcase', 'content'],
+            ['/admin/disciplines', 'Disciplines', 'tag', 'content'],
+            ['/admin/authors', 'Authors', 'users', 'content'],
+            ['/admin/series', 'Series', 'layers', 'content'],
+            ['/admin/issues', 'Magazine issues', 'book-open', 'content'],
+            ['/admin/podcast-shows', 'Podcast shows', 'mic', 'content'],
+            ['/admin/episodes', 'Episodes', 'play', 'content'],
+        ]],
         ['members', 'Members', 'id-card', [
             ['/admin/members', 'Members', 'users', 'members'],
             ['/admin/groups', 'Groups', 'building', 'members'],
@@ -137,6 +147,8 @@ function admin_nav(?array $user): array
         ]],
         ['communications', 'Communications', 'mail', [
             ['/admin/campaigns', 'Campaigns', 'send', 'communications'],
+            ['/admin/subscribers', 'Subscribers', 'users', 'communications'],
+            ['/admin/newsletter-topics', 'Newsletter topics', 'tag', 'communications'],
             ['/admin/notices', 'Notices', 'bell', 'communications'],
             ['/admin/inbox', 'Inbox', 'inbox', 'communications'],
             ['/admin/email-templates', 'Email templates', 'file', 'communications'],

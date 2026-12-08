@@ -35,9 +35,22 @@ function cron_jobs_all(): array
         // E2: new booking requests to admins (at most one email per 15 min each) and the retention limit.
         'booking_notices' => ['every' => 1, 'run' => 'cron_booking_notices'],
         'booking_retention' => ['daily_at' => '03:50', 'run' => 'cron_booking_retention'],
+        // E3: newsletter sign-ups never confirmed, reader accounts whose link was never opened.
+        'newsletter_cleanup' => ['every' => 60, 'run' => 'cron_newsletter_cleanup'],
+        'readers_cleanup' => ['every' => 60, 'run' => 'cron_readers_cleanup'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
     ];
+}
+
+function cron_newsletter_cleanup(): string
+{
+    return newsletter_cleanup() . ' unconfirmed newsletter sign-up(s) removed';
+}
+
+function cron_readers_cleanup(): string
+{
+    return readers_cleanup() . ' unused reader account(s) removed';
 }
 
 function cron_publish_scheduled(): string

@@ -42,7 +42,7 @@ case 'checkbox': ?>
     <input type="hidden" name="<?= e($name) ?>" value="<?= e($val) ?>" data-media-input>
     <?php if ($f['type'] === 'media'): ?><button type="button" class="btn small ghost" data-media-pick hidden><?= icon('image') ?> Choose from library</button><?php endif ?>
     <label for="<?= e($id) ?>-up" class="hint">Upload <?= $m ? 'a replacement' : 'a new ' . ($f['type'] === 'media' ? 'image' : 'file') ?></label>
-    <input type="file" id="<?= e($id) ?>-up" name="<?= e($name) ?>_upload" accept="<?= e($f['type'] === 'media' ? media_accept('image') : media_accept()) ?>"<?= $aria ?>>
+    <input type="file" id="<?= e($id) ?>-up" name="<?= e($name) ?>_upload" accept="<?= e($f['type'] === 'media' ? media_accept('image') : media_accept($f['accept'] ?? null)) ?>"<?= $aria ?>>
     <?php if ($m && !$req): ?><label class="check"><input type="checkbox" name="<?= e($name) ?>_remove" value="1"> Remove</label><?php endif ?>
     <?= $hint ?><?= $errHtml ?>
   </div>

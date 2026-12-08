@@ -23,7 +23,7 @@ const RESERVED_SLUGS = [
     'awards', 'faq', 'branches', 'groups', 'radio', 'jobs', 'join', 'login', 'logout', 'forgot-password',
     'reset', 'verify', 'search', 'install', 'media', 'uploads', 'assets', 'theme', 'feed', 'sitemap',
     'robots', 'feed.xml', 'events.ics', 'sitemap.xml', 'robots.txt', 'favicon.ico', 'help', 'impersonation',
-    'services', 'book',
+    'services', 'book', 'portfolio', 'authors', 'issues', 'series', 'podcast', 'newsletter', 'unsubscribe', 'comments',
 ];
 
 /** The common fields every "full" content type has. */
@@ -74,11 +74,17 @@ function content_types(): array
                 [
                     ['name' => 'allow_likes', 'type' => 'checkbox', 'label' => 'Allow likes', 'default' => 1, 'side' => true],
                     ['name' => 'allow_comments', 'type' => 'checkbox', 'label' => 'Allow comments', 'default' => 1, 'side' => true],
+                    // E3: bylines, series and magazine issue (saved by post_after_save while publishing is on).
+                    ['name' => 'authors', 'type' => 'checklist', 'label' => 'Authors (bylines)', 'virtual' => true, 'options' => 'author_options', 'feature' => 'publishing', 'help' => 'Shown in this order under the title. Add authors under Portfolio and publishing → Authors.'],
+                    ['name' => 'series_id', 'type' => 'select', 'label' => 'Series', 'virtual' => true, 'options' => 'series_options', 'feature' => 'publishing', 'side' => true],
+                    ['name' => 'series_order', 'type' => 'number', 'label' => 'Part number in the series', 'virtual' => true, 'min' => 0, 'max' => 9999, 'feature' => 'publishing', 'side' => true, 'help' => 'Leave blank to order by date.'],
+                    ['name' => 'issue_id', 'type' => 'select', 'label' => 'Magazine issue', 'virtual' => true, 'options' => 'issue_options', 'feature' => 'publishing', 'side' => true],
+                    ['name' => 'issue_order', 'type' => 'number', 'label' => 'Position in the issue', 'virtual' => true, 'min' => 0, 'max' => 9999, 'feature' => 'publishing', 'side' => true, 'help' => 'The issue’s contents follow these numbers.'],
                 ]
             ),
             'columns' => ['category_id' => 'Category', 'status' => 'Status', 'publish_at' => 'Date'],
             'filters' => ['status' => PUBLISH_STATUSES, 'category_id' => 'category_options'],
-            'after_save' => 'post_save_tags',
+            'after_save' => 'post_after_save',
             'load' => 'post_load_extra',
         ],
         'events' => [
@@ -206,6 +212,150 @@ function content_types(): array
             'columns' => ['company' => 'Company', 'permission' => 'Permission', 'status' => 'Status'],
             'filters' => ['status' => SIMPLE_STATUSES],
             'validate' => 'testimonial_validate',
+        ],
+        // E3: portfolio, publishing (authors, series, issues), podcast, newsletter topics.
+        'portfolio' => [
+            'table' => 'portfolio_projects', 'item' => 'project', 'label' => 'Project', 'plural' => 'Portfolio', 'permission' => 'content',
+            'title' => 'title', 'order' => 'featured DESC, sort, year DESC, id DESC',
+            'fields' => [
+                ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 200],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'title', 'help' => 'Leave blank to create it from the title.'],
+                ['name' => 'summary', 'type' => 'textarea', 'label' => 'Summary', 'max' => 600, 'help' => 'One or two sentences for the portfolio grid.'],
+                ['name' => 'body', 'type' => 'richtext', 'label' => 'Case study', 'help' => 'The brief, what you did and how it turned out. Add images and videos on the Gallery screen.'],
+                ['name' => 'client', 'type' => 'text', 'label' => 'Client', 'max' => 160],
+                ['name' => 'year', 'type' => 'number', 'label' => 'Year', 'min' => 1900, 'max' => 2200, 'nullable' => true],
+                ['name' => 'role', 'type' => 'text', 'label' => 'Your role', 'max' => 160, 'help' => 'e.g. Art direction and photography'],
+                ['name' => 'disciplines', 'type' => 'checklist', 'label' => 'Disciplines', 'virtual' => true, 'options' => 'discipline_options', 'help' => 'Visitors filter the portfolio by these. Add disciplines under Portfolio and publishing → Disciplines.'],
+                ['name' => 'external_url', 'type' => 'url', 'label' => 'Link to the live work', 'max' => 500, 'help' => 'Optional: the website, the published piece or the shop.'],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Cover image', 'side' => true],
+                ['name' => 'featured', 'type' => 'checkbox', 'label' => 'Featured', 'default' => 0, 'side' => true, 'help' => 'Featured projects come first.'],
+                status_field(),
+                sort_field(),
+                ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO title', 'max' => 200, 'seo' => true],
+                ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO description', 'max' => 300, 'seo' => true],
+            ],
+            'columns' => ['client' => 'Client', 'year' => 'Year', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'after_save' => 'portfolio_save_disciplines',
+            'load' => 'portfolio_load_extra',
+        ],
+        'disciplines' => [
+            'table' => 'portfolio_disciplines', 'item' => 'discipline', 'label' => 'Discipline', 'plural' => 'Disciplines', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 80, 'help' => 'e.g. Branding, Photography, Web design'],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name'],
+                sort_field(),
+            ],
+            'columns' => ['slug' => 'Filter link', 'sort' => 'Order'],
+        ],
+        'authors' => [
+            'table' => 'authors', 'item' => 'author', 'label' => 'Author', 'plural' => 'Authors', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 160],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name'],
+                ['name' => 'role_title', 'type' => 'text', 'label' => 'Role', 'max' => 160, 'help' => 'e.g. Contributing editor'],
+                ['name' => 'bio', 'type' => 'richtext', 'label' => 'Biography'],
+                ['name' => 'social', 'type' => 'social', 'label' => 'Links', 'virtual' => true],
+                ['name' => 'user_id', 'type' => 'select', 'label' => 'Staff account', 'options' => 'author_user_options', 'default' => '', 'side' => true, 'help' => 'Posts this account writes get this byline unless you choose others.'],
+                ['name' => 'photo_media_id', 'type' => 'media', 'label' => 'Photo', 'side' => true],
+                status_field(),
+                sort_field(),
+            ],
+            'columns' => ['role_title' => 'Role', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'validate' => 'author_validate',
+        ],
+        'series' => [
+            'table' => 'series', 'item' => 'series', 'label' => 'Series', 'plural' => 'Series', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 160],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name'],
+                ['name' => 'description', 'type' => 'textarea', 'label' => 'Description', 'max' => 1000],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Cover image', 'side' => true],
+                sort_field(),
+            ],
+            'columns' => ['slug' => 'URL', 'sort' => 'Order'],
+        ],
+        'issues' => [
+            'table' => 'issues', 'item' => 'issue', 'label' => 'Issue', 'plural' => 'Issues', 'permission' => 'content',
+            'title' => 'title', 'order' => 'number DESC',
+            'fields' => [
+                ['name' => 'number', 'type' => 'number', 'label' => 'Issue number', 'required' => true, 'min' => 1, 'max' => 99999],
+                ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 200, 'help' => 'e.g. The water issue'],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'title'],
+                ['name' => 'issue_date', 'type' => 'date', 'label' => 'Issue date'],
+                ['name' => 'editor_note', 'type' => 'richtext', 'label' => 'Editor’s note'],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Cover', 'side' => true],
+                status_field(SIMPLE_STATUSES, 'draft'),
+            ],
+            'columns' => ['number' => 'No.', 'issue_date' => 'Date', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'validate' => 'issue_validate',
+        ],
+        'podcast-shows' => [
+            'table' => 'podcast_shows', 'item' => 'podcast_show', 'label' => 'Podcast show', 'plural' => 'Podcast shows', 'permission' => 'content',
+            'title' => 'title', 'order' => 'sort, title',
+            'fields' => [
+                ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 200],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'title'],
+                ['name' => 'summary', 'type' => 'textarea', 'label' => 'Summary', 'max' => 600, 'help' => 'One or two sentences. Podcast apps show it under the title.'],
+                ['name' => 'description', 'type' => 'richtext', 'label' => 'About the show'],
+                ['name' => 'author_name', 'type' => 'text', 'label' => 'Host or author', 'max' => 160, 'help' => 'Shown as the author in podcast apps. Leave blank for the site name.'],
+                ['name' => 'owner_email', 'type' => 'email', 'label' => 'Owner email', 'help' => 'Apple Podcasts and Spotify send verification emails here. It is in the public feed.'],
+                ['name' => 'category', 'type' => 'select', 'label' => 'Category', 'options' => 'podcast_category_options', 'default' => 'Society & Culture'],
+                ['name' => 'language', 'type' => 'text', 'label' => 'Language code', 'max' => 12, 'default' => 'en', 'help' => 'e.g. en, en-gb, yo'],
+                ['name' => 'show_type', 'type' => 'select', 'label' => 'Episode order', 'options' => ['episodic' => 'Episodic (newest first)', 'serial' => 'Serial (listen in order)'], 'default' => 'episodic'],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Cover art', 'side' => true, 'help' => 'Square, at least 1400 × 1400 pixels (3000 is best).'],
+                ['name' => 'explicit', 'type' => 'checkbox', 'label' => 'Explicit content', 'default' => 0, 'side' => true],
+                status_field(),
+                sort_field(),
+            ],
+            'columns' => ['author_name' => 'Host', 'status' => 'Status'],
+            'filters' => ['status' => SIMPLE_STATUSES],
+            'validate' => 'podcast_show_validate',
+        ],
+        'episodes' => [
+            'table' => 'podcast_episodes', 'item' => 'episode', 'label' => 'Episode', 'plural' => 'Episodes', 'permission' => 'content',
+            'title' => 'title', 'order' => 'COALESCE(publish_at, created_at) DESC, id DESC',
+            'fields' => [
+                ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 200],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'title'],
+                ['name' => 'show_id', 'type' => 'select', 'label' => 'Show', 'options' => 'podcast_show_options', 'required' => true, 'int' => true],
+                ['name' => 'summary', 'type' => 'textarea', 'label' => 'Summary', 'max' => 600, 'help' => 'One or two sentences for lists and podcast apps.'],
+                ['name' => 'audio_media_id', 'type' => 'file', 'label' => 'Audio file', 'kinds' => ['audio'], 'accept' => 'audio', 'help' => 'MP3 or M4A, up to 100 MB. Or leave empty and paste a link below.'],
+                ['name' => 'audio_url', 'type' => 'url', 'label' => 'Or a link to the audio', 'max' => 500, 'help' => 'A direct link to the file on your podcast host (ends in .mp3 or .m4a).'],
+                ['name' => 'audio_length', 'type' => 'number', 'label' => 'File size in bytes (for a link)', 'min' => 0, 'max' => 999999999, 'default' => 0, 'help' => 'Podcast apps ask for it. Uploaded files fill it in themselves.'],
+                ['name' => 'audio_type', 'type' => 'select', 'label' => 'File type (for a link)', 'options' => PODCAST_AUDIO_TYPES, 'default' => 'audio/mpeg'],
+                ['name' => 'duration', 'type' => 'text', 'label' => 'Length', 'virtual' => true, 'max' => 12, 'help' => 'hours:minutes:seconds, e.g. 42:10 or 1:02:03.'],
+                ['name' => 'show_notes', 'type' => 'richtext', 'label' => 'Show notes'],
+                ['name' => 'transcript', 'type' => 'textarea', 'label' => 'Transcript', 'max' => 400000, 'help' => 'Plain text. Shown on the episode page for people who cannot listen.'],
+                ['name' => 'season', 'type' => 'number', 'label' => 'Season', 'min' => 1, 'max' => 9999, 'nullable' => true, 'side' => true],
+                ['name' => 'episode_number', 'type' => 'number', 'label' => 'Episode number', 'min' => 0, 'max' => 9999, 'nullable' => true, 'side' => true],
+                ['name' => 'episode_type', 'type' => 'select', 'label' => 'Type', 'options' => ['full' => 'Full episode', 'trailer' => 'Trailer', 'bonus' => 'Bonus'], 'default' => 'full', 'side' => true],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Episode art', 'side' => true, 'help' => 'Optional; the show’s cover is used otherwise.'],
+                ['name' => 'explicit', 'type' => 'checkbox', 'label' => 'Explicit content', 'default' => 0, 'side' => true],
+                ['name' => 'status', 'type' => 'select', 'label' => 'Status', 'options' => PUBLISH_STATUSES, 'default' => 'draft', 'side' => true],
+                ['name' => 'publish_at', 'type' => 'datetime', 'label' => 'Publish date', 'side' => true, 'help' => 'Future date + Scheduled publishes it automatically.'],
+            ],
+            'columns' => ['show_id' => 'Show', 'status' => 'Status', 'publish_at' => 'Date'],
+            'filters' => ['status' => PUBLISH_STATUSES, 'show_id' => 'podcast_show_options'],
+            'validate' => 'episode_validate',
+            'load' => 'episode_load_extra',
+        ],
+        'newsletter-topics' => [
+            'table' => 'newsletter_topics', 'item' => 'newsletter_topic', 'label' => 'Newsletter topic', 'plural' => 'Newsletter topics', 'permission' => 'communications',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 80, 'help' => 'e.g. New essays, Podcast episodes, Events'],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'Short name', 'from' => 'name'],
+                ['name' => 'description', 'type' => 'textarea', 'label' => 'Description', 'max' => 300, 'help' => 'Shown under the topic on the sign-up form.'],
+                ['name' => 'is_default', 'type' => 'checkbox', 'label' => 'Ticked on the sign-up form', 'default' => 1],
+                sort_field(),
+            ],
+            'columns' => ['description' => 'Description', 'sort' => 'Order'],
         ],
         'leader-groups' => [
             'table' => 'leader_groups', 'item' => 'leader_group', 'label' => 'Leader group', 'plural' => 'Leader groups', 'permission' => 'content',
@@ -367,7 +517,7 @@ function field_options(array $field): array
 {
     $o = $field['options'] ?? [];
     if (is_string($o)) {
-        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options'], true) ? $o() : [];
+        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options'], true) ? $o() : [];
     }
     return $o;
 }
@@ -491,7 +641,7 @@ function visibility_sql(string $alias = '', ?array $viewer = null, bool $hasVisi
 function publish_due(): int
 {
     $n = 0;
-    foreach (['posts', 'events', 'albums', 'downloads', 'pages', 'leaders', 'awards', 'faqs', 'branches'] as $table) {
+    foreach (['posts', 'events', 'albums', 'downloads', 'pages', 'leaders', 'awards', 'faqs', 'branches', 'podcast_episodes'] as $table) {
         $n += q("UPDATE " . db_ident($table) . " SET status = 'published' WHERE status = 'scheduled' AND publish_at <= UTC_TIMESTAMP()")->rowCount();
     }
     return $n;
@@ -708,7 +858,7 @@ function content_validate(array $type, array $input, ?array $existing = null): a
     }
 
     $hook = $type['validate'] ?? null;
-    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate'], true)) {
+    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate', 'author_validate', 'issue_validate', 'podcast_show_validate', 'episode_validate'], true)) {
         $data = $hook($data, $input, $errors, $existing);
     }
     return [$data, $errors];
@@ -786,7 +936,7 @@ function category_validate(array $data, array $input, array &$errors, ?array $ex
 function content_find(array $type, int $id): ?array
 {
     $row = q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
-    if ($row !== null && isset($type['load']) && in_array($type['load'], ['post_load_extra', 'event_load_extra', 'page_load_extra', 'leader_load_extra'], true)) {
+    if ($row !== null && isset($type['load']) && in_array($type['load'], ['post_load_extra', 'event_load_extra', 'page_load_extra', 'leader_load_extra', 'portfolio_load_extra', 'episode_load_extra'], true)) {
         $row = ($type['load'])($row);
     }
     return $row;
@@ -806,6 +956,9 @@ function content_media_ids(array $type, int $id): array
     if ($cols !== []) {
         $row = q_one('SELECT ' . implode(', ', array_map('db_ident', $cols)) . ' FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]) ?? [];
         $ids = array_values(array_filter(array_map('intval', $row)));
+    }
+    if ($type['table'] === 'portfolio_projects') {
+        $ids = array_merge($ids, array_map('intval', array_column(q_all('SELECT media_id FROM portfolio_items WHERE project_id = ? AND media_id IS NOT NULL', [$id]), 'media_id')));
     }
     if ($type['table'] === 'albums') {
         $ids = array_merge($ids, array_map('intval', array_column(q_all('SELECT media_id FROM album_photos WHERE album_id = ?', [$id]), 'media_id')));
@@ -829,6 +982,7 @@ function content_save(array $type, array $data, array $input, ?int $id = null, ?
 function content_save_row(array $type, array $data, array $input, ?int $id, ?int $userId): int
 {
     return db_tx(static function () use ($type, $data, $input, $id, $userId): int {
+        $isNew = $id === null;
         if ($id === null) {
             if ($type['has_author']) {
                 $data['author_id'] = $userId;
@@ -845,8 +999,11 @@ function content_save_row(array $type, array $data, array $input, ?int $id, ?int
             db_update($type['table'], $id, $data);
         }
         $hook = $type['after_save'] ?? null;
-        if (is_string($hook) && in_array($hook, ['post_save_tags', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services'], true)) {
+        if (is_string($hook) && in_array($hook, ['post_save_tags', 'post_after_save', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services', 'portfolio_save_disciplines'], true)) {
             $hook($id, $input);
+        }
+        if ($type['table'] === 'posts' && $isNew) {
+            post_default_author($id, $userId); // E3: the writer's byline
         }
         return $id;
     });
@@ -954,7 +1111,7 @@ function post_load_extra(array $row): array
     $row['category_name'] = $cat['name'] ?? '';
     $row['category_slug'] = $cat['slug'] ?? '';
     $row['base'] = $cat['base'] ?? 'news';
-    return $row;
+    return post_load_authors($row);
 }
 
 /**
@@ -1257,6 +1414,14 @@ function content_public_url(string $item, array $row): string
         'faq' => '/faq#faq-' . $row['id'],
         'service' => '/services/' . $row['slug'],
         'testimonial' => '/',
+        'project' => portfolio_url($row),
+        'discipline' => '/portfolio?discipline=' . rawurlencode((string) $row['slug']),
+        'author' => author_url($row),
+        'series' => series_url($row),
+        'issue' => issue_url($row),
+        'podcast_show' => podcast_show_url($row),
+        'episode' => episode_url($row),
+        'newsletter_topic' => '/newsletter',
         'branch' => '/branches#' . $row['slug'],
         'group' => '/groups#' . $row['slug'],
         'category' => '/' . $row['base'] . ($row['is_base'] ? '' : '?category=' . rawurlencode((string) $row['slug'])),
@@ -1279,6 +1444,9 @@ function admin_list_cells(array $type, array $rows): array
     }
     if (isset($type['columns']['group_id'])) {
         $lookups['group_id'] = leader_group_options();
+    }
+    if (isset($type['columns']['show_id'])) {
+        $lookups['show_id'] = podcast_show_options();
     }
     $counts = [];
     if ($ids && isset($type['columns']['registrations'])) {
@@ -1308,11 +1476,12 @@ function admin_list_cells(array $type, array $rows): array
                 'visibility' => [(string) $r['visibility'], 'badge', null],
                 'publish_at', 'start_at' => [$r[$col] ? fmt_date((string) $r[$col], 'j M Y, H:i') : '—', 'date', null],
                 'album_date', 'term_end' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
-                'category_id', 'group_id' => [(string) ($lookups[$col][(string) $r[$col]] ?? '—'), 'text', null],
+                'category_id', 'group_id', 'show_id' => [(string) ($lookups[$col][(string) $r[$col]] ?? '—'), 'text', null],
+                'issue_date' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
                 'registrations' => [(string) ($counts['registrations'][$id] ?? 0), 'link', '/admin/events/' . $id . '/registrations'],
                 'photos' => [(string) ($counts['photos'][$id] ?? 0), 'link', '/admin/albums/' . $id . '/photos'],
                 'posts' => [(string) ($counts['posts'][$id] ?? 0), 'text', null],
-                'slug' => ['/' . ($type['key'] === 'leader-groups' ? 'leaders/' : '') . $r['slug'], 'text', null],
+                'slug' => [match ($type['key']) { 'leader-groups' => '/leaders/' . $r['slug'], 'series' => '/series/' . $r['slug'], 'disciplines' => '/portfolio?discipline=' . $r['slug'], default => '/' . $r['slug'] }, 'text', null],
                 'base' => [ucfirst((string) $r['base']), 'text', null],
                 default => [(string) ($r[$col] ?? ''), 'text', null],
             };

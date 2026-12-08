@@ -140,6 +140,38 @@ function app_routes(): Router
     $r->get('/services/' . $slug, [Site\Services::class, 'show']);
     $r->get('/book', [Site\Bookings::class, 'form']);
     $r->post('/book', [Site\Bookings::class, 'send']);
+
+    // E3: portfolio, publishing, newsletter, podcast, reader comment sign-in
+    $r->get('/portfolio', [Site\Portfolio::class, 'index']);
+    $r->get('/portfolio/' . $slug, [Site\Portfolio::class, 'show']);
+    $r->get('/authors', [Site\Publishing::class, 'authors']);
+    $r->get('/authors/' . $slug, [Site\Publishing::class, 'author']);
+    $r->get('/authors/' . $slug . '/feed.xml', [Site\Publishing::class, 'authorFeed']);
+    $r->get('/feed/category/' . $slug . '.xml', [Site\Publishing::class, 'categoryFeed']);
+    $r->get('/series/' . $slug, [Site\Publishing::class, 'series']);
+    $r->get('/issues', [Site\Publishing::class, 'issues']);
+    $r->get('/issues/' . $slug, [Site\Publishing::class, 'issue']);
+    $r->get('/newsletter', [Site\Newsletter::class, 'form']);
+    $r->post('/newsletter', [Site\Newsletter::class, 'subscribe']);
+    $r->get('/newsletter/confirm/{token:[a-f0-9]{64}}', [Site\Newsletter::class, 'confirmForm']);
+    $r->post('/newsletter/confirm/{token:[a-f0-9]{64}}', [Site\Newsletter::class, 'confirm']);
+    $prefs = '/newsletter/preferences/{token:[A-Za-z0-9_-]{4,300}\.[a-f0-9]{32}}';
+    $r->get($prefs, [Site\Newsletter::class, 'preferences']);
+    $r->post($prefs, [Site\Newsletter::class, 'savePreferences']);
+    $r->post($prefs . '/unsubscribe', [Site\Newsletter::class, 'unsubscribe']);
+    $r->get($prefs . '/export', [Site\Newsletter::class, 'export']);
+    $r->post($prefs . '/delete', [Site\Newsletter::class, 'delete']);
+    $r->get('/podcast', [Site\Podcast::class, 'index']);
+    $r->get('/podcast/{show:[a-z0-9][a-z0-9-]*}', [Site\Podcast::class, 'showPage']);
+    $r->get('/podcast/{show:[a-z0-9][a-z0-9-]*}/feed.xml', [Site\Podcast::class, 'feed']);
+    $r->get('/podcast/{show:[a-z0-9][a-z0-9-]*}/' . $slug, [Site\Podcast::class, 'episode']);
+    $r->get('/comments/sign-in', [Site\Readers::class, 'form']);
+    $r->post('/comments/sign-in', [Site\Readers::class, 'request']);
+    $r->get('/comments/sign-in/{token:[a-f0-9]{64}}', [Site\Readers::class, 'linkForm']);
+    $r->post('/comments/sign-in/{token:[a-f0-9]{64}}', [Site\Readers::class, 'link']);
+    $r->get('/comments/account', [Site\Readers::class, 'account']);
+    $r->post('/comments/account/name', [Site\Readers::class, 'rename']);
+    $r->post('/comments/account/delete', [Site\Readers::class, 'delete']);
     $r->get('/awards', [Site\Directory::class, 'awards']);
     $r->get('/faq', [Site\Directory::class, 'faq']);
     $r->get('/branches', [Site\Directory::class, 'branches']);
@@ -290,6 +322,18 @@ function app_routes(): Router
     $r->post('/admin/hours/{id:\d+}/delete', [Admin\Hours::class, 'delete']);
     $r->post('/admin/hours/{id:\d+}/exceptions', [Admin\Hours::class, 'addException']);
     $r->post('/admin/hours/{id:\d+}/exceptions/{eid:\d+}/delete', [Admin\Hours::class, 'deleteException']);
+    // E3: portfolio galleries, newsletter subscribers
+    $r->get('/admin/portfolio/{id:\d+}/gallery', [Admin\Portfolio::class, 'gallery']);
+    $r->post('/admin/portfolio/{id:\d+}/gallery', [Admin\Portfolio::class, 'upload']);
+    $r->post('/admin/portfolio/{id:\d+}/gallery/video', [Admin\Portfolio::class, 'video']);
+    $r->post('/admin/portfolio/{id:\d+}/gallery/save', [Admin\Portfolio::class, 'save']);
+    $r->post('/admin/portfolio/{id:\d+}/gallery/{item:\d+}/move', [Admin\Portfolio::class, 'move']);
+    $r->post('/admin/portfolio/{id:\d+}/gallery/{item:\d+}/delete', [Admin\Portfolio::class, 'remove']);
+    $r->get('/admin/subscribers', [Admin\Subscribers::class, 'index']);
+    $r->get('/admin/subscribers.csv', [Admin\Subscribers::class, 'csv']);
+    $r->get('/admin/subscribers/{id:\d+}/export', [Admin\Subscribers::class, 'export']);
+    $r->post('/admin/subscribers/{id:\d+}/unsubscribe', [Admin\Subscribers::class, 'unsubscribe']);
+    $r->post('/admin/subscribers/{id:\d+}/delete', [Admin\Subscribers::class, 'delete']);
     $r->get('/admin/inbox', [Admin\Inbox::class, 'index']);
     $r->get('/admin/inbox/{id:\d+}', [Admin\Inbox::class, 'show']);
     $r->post('/admin/inbox/{id:\d+}/read', [Admin\Inbox::class, 'read']);
