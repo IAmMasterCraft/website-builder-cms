@@ -3102,6 +3102,15 @@ under MySQL 8's default sql_mode (global sql_mode restored afterwards).
   for screenshots (refuses the site's own database).
 - Font fallbacks in `theme_design_defaults()` are Bricolage Grotesque and
   Instrument Sans (no Inter default; stored Inter is kept and selectable).
+- Result: `bin/check` = lint + token grep + **496 unit/DB tests** + **849
+  smoke checks**, 0 failed under MariaDB's sql_mode and again under MySQL 8's
+  default set globally (restored to `STRICT_TRANS_TABLES,
+  ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`).
+  `layout-check.mjs`: 55 themes, 0 failures. Demo homes (business/coral,
+  creator/specimen, charity/ink): axe 0 violations at 1440 and 375, nothing
+  hidden with JS off or reduced motion, `sloplint --url --render` 0 FAIL.
+  Run `php dev-tools/demo-site.php --clean` before `bin/check` after using
+  the demo tool (the tests expect an empty test database).
 
 ## Known gaps / next steps
 
