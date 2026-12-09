@@ -1070,8 +1070,10 @@ function category_before_delete(int $id): void
  */
 function content_admin_list(array $type, array $filters, int $page = 1, int $per = 25): array
 {
-    $where = ['1=1'];
-    $params = [];
+    // G5: a chapter admin lists only their chapters' items.
+    [$scopeCond, $scopeParams] = scope_content_sql($type);
+    $where = [$scopeCond];
+    $params = $scopeParams;
     $q = trim((string) ($filters['q'] ?? ''));
     if ($q !== '') {
         $where[] = db_ident($type['title']) . ' LIKE ?';

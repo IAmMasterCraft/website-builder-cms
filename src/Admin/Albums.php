@@ -14,6 +14,7 @@ final class Albums
         if ($a === null) {
             abort(404);
         }
+        scope_require_chapter($a['chapter_id'] !== null ? (int) $a['chapter_id'] : null); // G5
         return $a;
     }
 

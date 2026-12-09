@@ -216,11 +216,13 @@ function admin_nav(?array $user): array
         ]],
     ];
     $out = [];
+    $scoped = admin_is_scoped($user);
     foreach ($groups as [$key, $label, $groupIcon, $links]) {
         $visible = [];
         foreach ($links as [$href, $text, $icon, $perm]) {
             // E1: links of switched-off features disappear (their pages answer 404).
-            if (($perm === null || user_can($user, $perm)) && feature_path_on($href)) {
+            // G5: a chapter admin sees only the screens that work inside a chapter.
+            if (($perm === null || user_can($user, $perm)) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
                 // D2: the pending payments count shows as a badge on its link.
                 $badge = match ($href) { '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(), default => 0 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
@@ -259,13 +261,16 @@ function admin_nav_active(array $nav, string $path): array
 function admin_chrome(): array
 {
     $user = current_user();
-    $unread = (int) q_val('SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL');
+    $scoped = admin_is_scoped($user);
+    // G5: a chapter admin's bell counts only their chapters' contact messages.
+    [$scopeCond, $scopeParams] = scope_sql('chapter_id', $user);
+    $unread = (int) q_val("SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND $scopeCond", $scopeParams);
     // E1: switched-off features add nothing to the bell.
-    $pendingComments = feature_on('comments') ? comments_reported_count() : 0;
-    $pendingJobs = feature_on('jobs') ? (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") : 0;
+    $pendingComments = feature_on('comments') && !$scoped ? comments_reported_count() : 0;
+    $pendingJobs = feature_on('jobs') && !$scoped ? (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") : 0;
     $messageReports = user_can($user, 'messages') && feature_on('messages') ? msg_reports_open_count() : 0;
     // D1: "N birthdays today" for the people who receive the birthday notices.
-    $birthdays = feature_on('birthdays') && birthday_is_recipient($user) ? birthday_count('today') : 0;
+    $birthdays = feature_on('birthdays') && !$scoped && birthday_is_recipient($user) ? birthday_count('today') : 0;
     // D2: payment reports waiting for review (one indexed COUNT per request).
     $payments = user_can($user, 'payments') && feature_on('payments') ? payment_pending_count() : 0;
     // E2: booking requests waiting for a first answer.
@@ -283,7 +288,9 @@ function admin_chrome(): array
         'notification_detail' => $detail,
         'notification_label' => admin_notification_label($detail),
         // C3: unread direct messages (own, plus the Team inbox with the messages permission).
-        'messages_unread' => $user !== null && feature_on('messages') ? msg_admin_badge($user) : 0,
+        'messages_unread' => $user !== null && feature_on('messages') && !$scoped ? msg_admin_badge($user) : 0,
+        // G5: the message centre is not open to chapter admins.
+        'messages_link' => feature_on('messages') && !$scoped,
     ];
 }
 

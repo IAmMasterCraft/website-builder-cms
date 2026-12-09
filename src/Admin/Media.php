@@ -37,6 +37,11 @@ final class Media
         $kind = query_param('kind');
         $folder = slugify(query_param('folder'), 80);
         [$where, $params] = self::filters($q, $kind, $folder);
+        // G5: a chapter admin's library is the files they uploaded (they may pick any library image in forms).
+        if (admin_is_scoped()) {
+            $where .= ' AND uploaded_by = ?';
+            $params[] = (int) current_user()['id'];
+        }
         $page = max(1, input_int('page', 1, true));
         $per = 48;
         $total = (int) q_val("SELECT COUNT(*) FROM media WHERE $where", $params);
@@ -102,6 +107,10 @@ final class Media
         $m = media_find((int) $p['id']);
         // C3: message attachments are private to the conversation, never library items.
         if ($m === null || in_array((string) $m['folder'], ['messages', 'receipts'], true)) {
+            abort(404);
+        }
+        // G5: a chapter admin edits, replaces and deletes only their own uploads.
+        if (admin_is_scoped() && (int) ($m['uploaded_by'] ?? 0) !== (int) current_user()['id']) {
             abort(404);
         }
         return $m;

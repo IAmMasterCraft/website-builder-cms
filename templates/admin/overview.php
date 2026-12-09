@@ -19,11 +19,16 @@ $attention = [
 $featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
 $cards = array_filter($cards, $featureOn);
 $attention = array_filter($attention, $featureOn);
+// G5: a chapter admin's overview counts their chapters only; the site-wide queues are left out.
+$scoped = !empty($counts['scoped']);
+if ($scoped) {
+    $attention = array_filter($attention, static fn (array $c): bool => in_array($c[0], ['Unread messages', 'Scheduled items'], true));
+}
 $hour = (int) (new DateTimeImmutable('now', site_tz()))->format('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 ?>
 <div class="page-head">
-  <div><h1><?= e($greeting) ?>, <?= e(explode(' ', (string) $user['display_name'])[0]) ?></h1><p>Here is what is happening on <?= e(setting('site.name')) ?>.</p></div>
+  <div><h1><?= e($greeting) ?>, <?= e(explode(' ', (string) $user['display_name'])[0]) ?></h1><p>Here is what is happening on <?= e(setting('site.name')) ?><?= ($scope_label ?? null) !== null ? ' in ' . e($scope_label) : '' ?>.</p></div>
   <div class="actions"><a class="btn ghost" href="/" target="_blank" rel="noopener"><?= icon('external') ?> View site</a></div>
 </div>
 
@@ -43,7 +48,7 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
         <?php if (user_can($user, 'pages_menus')): ?><a href="/admin/pages/new"><?= icon('file') ?> New page</a><?php endif ?>
         <?php if (user_can($user, 'gallery_media')): ?><?php if (feature_on('gallery')): ?><a href="/admin/albums/new"><?= icon('image') ?> New album</a><?php endif ?><a href="/admin/media"><?= icon('upload') ?> Upload media</a><?php endif ?>
         <?php if (user_can($user, 'pages_menus')): ?><a href="/admin/menus"><?= icon('menu') ?> Edit menus</a><?php endif ?>
-        <?php if (user_can($user, 'communications')): ?><?php if (feature_on('campaigns')): ?><a href="/admin/campaigns"><?= icon('mail') ?> New campaign</a><?php endif ?><?php if (feature_on('membership')): ?><a href="/admin/notices/new"><?= icon('bell') ?> New notice</a><?php endif ?><?php endif ?>
+        <?php if (user_can($user, 'communications')): ?><?php if (feature_on('campaigns')): ?><a href="/admin/campaigns"><?= icon('mail') ?> New campaign</a><?php endif ?><?php if (feature_on('membership') && !$scoped): ?><a href="/admin/notices/new"><?= icon('bell') ?> New notice</a><?php endif ?><?php endif ?>
         <?php if (user_can($user, 'radio') && feature_on('radio')): ?><a href="/admin/radio#upload"><?= icon('radio') ?> Upload to radio</a><?php endif ?>
       </div>
     </section>

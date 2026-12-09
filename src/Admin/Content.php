@@ -17,6 +17,17 @@ final class Content
         return $types[$p['type']];
     }
 
+    /** An item by id; 404 when missing or (G5) outside a chapter admin's chapters. */
+    private static function find(array $type, int $id): array
+    {
+        $row = content_find($type, $id);
+        if ($row === null) {
+            abort(404);
+        }
+        scope_require_row($type, $row);
+        return $row;
+    }
+
     public static function index(array $p): void
     {
         $type = self::type($p);
@@ -71,10 +82,7 @@ final class Content
     {
         $type = self::type($p);
         require_permission($type['permission']);
-        $row = content_find($type, (int) $p['id']);
-        if ($row === null) {
-            abort(404);
-        }
+        $row = self::find($type, (int) $p['id']);
         self::form($type, self::rowToValues($type, $row), [], $row);
     }
 
@@ -197,11 +205,15 @@ final class Content
         [$input, $uploadErrors] = self::input($type, (int) $user['id']);
         [$data, $errors] = content_validate($type, $input);
         $errors += $uploadErrors;
+        $errors += scope_content_errors($type, $data, null, $user); // G5: only inside the admin's chapters
         if ($errors) {
             self::form($type, $input, $errors, null, 422);
             return;
         }
         $id = content_save($type, $data, $input, null, (int) $user['id']);
+        if (admin_is_scoped($user)) {
+            scope_note_chapter(scope_row_chapter($type, $data + ['id' => $id]));
+        }
         audit('create', $type['item'], $id, (string) ($data[$type['title']] ?? ''));
         flash($type['label'] . ' created.');
         if ($type['key'] === 'pages' && q_val('SELECT sections FROM pages WHERE id = ?', [$id]) !== null) {
@@ -215,10 +227,7 @@ final class Content
         csrf_check();
         $type = self::type($p);
         $user = require_permission($type['permission']);
-        $row = content_find($type, (int) $p['id']);
-        if ($row === null) {
-            abort(404);
-        }
+        $row = self::find($type, (int) $p['id']);
         // Optimistic lock for pages (§12): warn when someone else saved first.
         if ($type['key'] === 'pages' && input_int('revision', -1) !== (int) $row['revision']) {
             $by = $row['updated_by'] ? (string) q_val('SELECT display_name FROM users WHERE id = ?', [$row['updated_by']]) : 'someone';
@@ -232,6 +241,7 @@ final class Content
         [$input, $uploadErrors] = self::input($type, (int) $user['id']);
         [$data, $errors] = content_validate($type, $input, $row);
         $errors += $uploadErrors;
+        $errors += scope_content_errors($type, $data, $row, $user); // G5: it stays inside the admin's chapters
         if ($errors) {
             self::form($type, $input + ['id' => $row['id']], $errors, $row, 422);
             return;
@@ -247,9 +257,10 @@ final class Content
         csrf_check();
         $type = self::type($p);
         require_permission($type['permission']);
-        $row = content_find($type, (int) $p['id']);
-        if ($row === null) {
-            abort(404);
+        $row = self::find($type, (int) $p['id']);
+        if (($problem = scope_delete_problem($type, $row)) !== null) {
+            flash($problem, 'error');
+            redirect('/admin/' . $type['key'] . '/' . $row['id'] . '/edit');
         }
         try {
             content_delete($type, (int) $row['id']);

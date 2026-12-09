@@ -65,6 +65,8 @@ try {
         impersonation_guard($method, $path);
         // E1: a switched-off feature's pages, actions and admin screens answer 404.
         feature_guard($path);
+        // G5: a chapter admin reaches only the admin screens that work inside a chapter (403 elsewhere).
+        scope_route_guard($path);
         $match = app_routes()->match($method, $path);
     }
     [$class, $action] = $match['handler'];

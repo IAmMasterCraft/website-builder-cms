@@ -71,6 +71,8 @@ function current_user(bool $refresh = false): ?array
         $user = q_one('SELECT id, email, role, status, session_version, display_name, last_login_at FROM users WHERE id = ?', [$id]);
         if ($user !== null) {
             $user['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ?', [$id]), 'permission');
+            // G5: the chapters a (non-super) admin is limited to; [] = not scoped.
+            $user['chapters'] = $user['role'] === 'admin' ? admin_chapter_ids($id) : [];
         }
         $cache = [$id => $user];
     }
@@ -121,7 +123,11 @@ function user_can(?array $user, string $permission): bool
     if ($permission === 'super_admin') {
         return false;
     }
-    return $user['role'] === 'admin' && in_array($permission, $user['permissions'] ?? [], true);
+    if ($user['role'] !== 'admin' || !in_array($permission, $user['permissions'] ?? [], true)) {
+        return false;
+    }
+    // G5: a chapter admin keeps only the keys that work inside a chapter.
+    return in_array($permission, SCOPED_PERMISSIONS, true) || user_scope_roots($user) === [];
 }
 
 /** Active account of any role except reader: may see members-only content. */
@@ -162,6 +168,8 @@ function require_staff(): array
     if (!is_staff($user)) {
         throw new HttpException(403);
     }
+    // G5: a chapter admin reaches only the admin screens that work inside a chapter.
+    scope_route_guard(request_path(), $user);
     return $user;
 }
 
@@ -339,18 +347,20 @@ function audit(string $action, string $itemType = '', ?int $itemId = null, strin
 {
     $imp = impersonation();
     if ($imp !== null) {
-        audit_as($imp['admin_id'], $imp['member_id'], $action, $itemType, $itemId, $summary);
+        audit_as($imp['admin_id'], $imp['member_id'], $action, $itemType, $itemId, $summary, scope_audit_label(['id' => $imp['admin_id'], 'role' => (string) q_val('SELECT role FROM users WHERE id = ?', [$imp['admin_id']])]));
         return;
     }
-    audit_as(current_user()['id'] ?? null, null, $action, $itemType, $itemId, $summary);
+    $user = current_user();
+    audit_as($user['id'] ?? null, null, $action, $itemType, $itemId, $summary, scope_audit_label($user));
 }
 
 /** Audit entry with an explicit actor (and optionally the account acted for). */
-function audit_as(?int $userId, ?int $onBehalfOf, string $action, string $itemType = '', ?int $itemId = null, string $summary = ''): void
+function audit_as(?int $userId, ?int $onBehalfOf, string $action, string $itemType = '', ?int $itemId = null, string $summary = '', ?string $chapter = null): void
 {
+    // G5: entries of a chapter admin record the chapter (see scope_audit_label()).
     q(
-        'INSERT INTO audit_log (user_id, on_behalf_of, action, item_type, item_id, summary, ip) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [$userId, $onBehalfOf, $action, $itemType, $itemId, mb_substr($summary, 0, 250), client_ip()]
+        'INSERT INTO audit_log (user_id, on_behalf_of, action, item_type, item_id, summary, chapter, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [$userId, $onBehalfOf, $action, $itemType, $itemId, mb_substr($summary, 0, 250), $chapter !== null ? mb_substr($chapter, 0, 255) : null, client_ip()]
     );
 }
 

@@ -42,6 +42,18 @@ $lockRole = $is_me || $last_super;
         </div>
         <?php if (isset($errors['permissions'])): ?><p class="error" id="u-perms-err"><?= e($errors['permissions']) ?></p><?php endif ?>
       </fieldset>
+      <?php if ($chapter_options !== []): $chosen = array_map('strval', array_filter((array) ($values['chapters'] ?? []), 'is_scalar')); ?>
+      <fieldset class="field" data-chapters<?= isset($errors['chapters']) ? ' aria-describedby="u-chapters-err"' : '' ?>><legend>Limit to <?= e(chapter_word(true, true)) ?></legend>
+        <input type="hidden" name="chapters_shown" value="1">
+        <p class="hint">Leave all unticked for an admin of the whole site. When you tick some, this admin works only on those <?= e(chapter_word(true, true)) ?> and their local <?= e(chapter_word(true, true)) ?>: their content, pages, members, messages and campaigns. They cannot change settings, design, menus, pages, users or payments. Ignored for super admins.</p>
+        <div class="perm-grid">
+        <?php foreach ($chapter_options as $ck => $cl): ?>
+          <label class="check"><input type="checkbox" name="chapters[]" value="<?= e((string) $ck) ?>"<?= in_array((string) $ck, $chosen, true) ? ' checked' : '' ?>> <?= e($cl) ?></label>
+        <?php endforeach ?>
+        </div>
+        <?php if (isset($errors['chapters'])): ?><p class="error" id="u-chapters-err"><?= e($errors['chapters']) ?></p><?php endif ?>
+      </fieldset>
+      <?php endif ?>
       <?php if (!$user): ?>
       <fieldset class="field"><legend>Password</legend>
         <label class="check"><input type="radio" name="password_mode" value="invite"<?= $v('password_mode') !== 'set' ? ' checked' : '' ?>> Email an invitation to choose a password (link works for <?= (int) STAFF_INVITE_HOURS ?> hours)</label>

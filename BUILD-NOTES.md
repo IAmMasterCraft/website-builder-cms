@@ -3324,6 +3324,148 @@ G9 currency, G6/G7, G8 docs and demo.
   permission matrix and CSRF sweep cover the new routes.
 - `bin/check`: 516 unit/DB tests, 870 smoke checks, 0 failed.
 
+## Addendum G stage 2: chapter admins (2026-12-09)
+
+Builds G5 of the spec's Addendum G (DG3: chapter admins handle their
+chapters' pages, content, members and newsletters). G9 currency, G6/G7 and
+G8 docs/demo are later stages.
+
+### What was built
+
+- **Migration 034** (`migrations/034_chapter_admins.sql`): `admin_chapters`
+  (user_id, chapter_id; both FKs cascade), `audit_log.chapter` (text: the
+  chapter's name and id, so it survives renames and deletes) and
+  `campaigns.chapter_id` (FK, SET NULL; back-filled from existing "members of
+  a chapter" audiences).
+- **`src/lib/scope.php`**, the one place the rules live:
+  `user_scope_roots()` / `admin_chapter_ids()` / `admin_chapters_set()`
+  (the chosen chapters), `admin_is_scoped()`, `admin_scope()` (chosen
+  chapters plus every chapter below them, any status; null = not scoped),
+  `scope_allows_chapter()`, `scope_sql($column)` (the WHERE condition used by
+  every list, count, search and export), `scope_content_sql()` /
+  `scope_require_row()` / `scope_require_chapter()` (404 for rows outside the
+  scope), `scope_content_errors()` / `scope_delete_problem()` (save and
+  delete rules), `scope_audience_error()` / `audience_chapter_id()`
+  (campaigns), `scope_route_patterns()` / `scope_route_allowed()` /
+  `scope_route_guard()` (routes), `scope_audit_label()` (audit).
+- **Permissions**: a scoped admin keeps only `SCOPED_PERMISSIONS` (content,
+  events, gallery_media, members, communications, essential_notices,
+  impersonate); `user_can()` answers false for pages_menus, radio, jobs,
+  messages, payments and bookings even when granted (the rows are kept, so
+  removing the scope restores them). Super admins are never scoped: making
+  an admin super admin clears their chapters.
+- **Routes**: `scope_route_guard()` runs in the front controller (after the
+  feature guard, so it also covers `/admin/messages`, whose handlers are the
+  member-side ones) and again inside `require_staff()` (so every admin
+  handler refuses even when called directly). It is an allow-list: a scoped
+  admin gets 403 on any admin path not in `scope_route_patterns()`, so admin
+  routes added later are closed to them until someone opens them on purpose.
+- **Data scoping** (every id-taking handler and every list):
+  - content (`Admin\Content` + `content_admin_list()`): posts, events, albums,
+    downloads, leaders by `chapter_id`, chapters by `id`; other content types
+    are closed. Edit/update/delete of an out-of-scope row: 404. New and edited
+    items must be tagged to a chapter in scope (the chapter field lists only
+    their chapters, no "whole site"; `scope_content_errors()` re-checks after
+    validation). Album photos and event registrations (list, CSV, status)
+    follow their album/event.
+  - chapters (`/admin/branches`): they edit their chapters and the local
+    ones below (pages, coordinator's desk, place, contact details). A chapter
+    they were given ("their top chapter") keeps its parent and cannot be
+    deleted by them. **They may create local (or state) chapters under one of
+    their chapters** (so a state coordinator can add LGAs); a new chapter's
+    parent must be in scope, and a lower chapter can only be moved between
+    parents in scope. The parent list offers their chapters plus the current
+    parents of their top chapters.
+  - members (`members_filter_sql()`, used by the list, search, filters, CSV
+    and bulk cards): `m.chapter_id` in scope. Member detail, edit, status,
+    delete, reset link, card, card code and notes answer 404 outside it; the
+    chapter override lists and accepts only their chapters; list counts are
+    scoped; bulk card ids of other chapters print nothing. Import, birthdays,
+    groups, custom fields and location lists are closed.
+  - impersonation: only members of their chapters (groups refused), through
+    `impersonation_refusal()`, so the confirm screen and the start are both
+    covered.
+  - campaigns: list and counts by `campaigns.chapter_id`; every campaign
+    route 404s outside the scope; a new campaign starts with "members of"
+    their first chapter; the audience picker offers only "members of one of
+    your chapters" with their chapters; saving any other audience keeps the
+    stored one and shows the error; sending re-checks the stored audience.
+    `campaigns.chapter_id` is set from the audience on every save (also for
+    unscoped admins) and copied by Duplicate.
+  - inbox: contact messages by `chapter_id` (list, search, counts, show,
+    read, reply, delete); the admin bell counts their unread only.
+  - media: upload is fine; the library lists, and edit/replace/delete accept,
+    only files they uploaded (404 otherwise). The picker still lists the
+    public library so they can reuse the site's images. Private files:
+    member photos only of their chapters' members, other private files only
+    their own (`media_can_view()`).
+- **Overview and navigation**: counts are of their chapters (members,
+  upcoming events, registrations, unread messages, posts, scheduled);
+  site-wide queues (comments, jobs, Team inbox, reports) and the birthday
+  card are hidden; the heading says "… in Lagos State". The sidebar keeps
+  only links the route guard allows; the messages icon is hidden. Admin
+  search covers only their chapters' content and their own media.
+- **Staff notices**: chapter admins are left out of the Team inbox staff,
+  birthday notices, payment, booking and job notices (each recipient query
+  has `NOT EXISTS (… admin_chapters …)`).
+- **Users and roles**: a "Limit to chapters" checklist (tree order) on the
+  admin form, shown while chapters are on (or while some are set); kept as
+  is when the form does not show it. The staff list shows "Only Lagos
+  State". Created/changed scopes are in the audit summary ("chapters whole
+  site -> Lagos State").
+- **Audit**: `audit()` writes `audit_log.chapter` for scoped admins (also
+  while they view the site as a member): the chapter of the row the request
+  worked on (noted by `scope_require_chapter()` / content store), otherwise
+  the admin's chapters. Shown on the audit log screen and in its CSV.
+
+### Interpretations
+
+- Out-of-scope rows answer **404**, not 403, so ids reveal nothing; global
+  screens answer **403**.
+- Untagged (global) content is outside every scope: a chapter admin can
+  neither see it in admin lists nor edit it.
+- Builder pages, menus, templates and the other content types (FAQ, awards,
+  categories, leader groups, testimonials, services, hours, portfolio,
+  publishing, newsletter topics, groups) are global: closed. Notices,
+  subscribers, email templates, the delivery log and suppressions are
+  global communications: closed. The message centre (`/admin/messages`)
+  is closed (it can reach any member).
+- **Payments: 403 for scoped admins** (the `payments` key is dropped) until
+  stage 3 (G9) scopes payments by chapter.
+- A scoped admin editing a member's address can move the member out of their
+  chapters (the chapter is recalculated from where they live); they then lose
+  access, which is the intended result.
+- Chapter admins need chapters switched on; with the feature off they cannot
+  create content (no chapter to tag), but they can still edit what is tagged.
+
+### Left open
+
+- Logged-in staff may preview draft posts, events, pages and albums on the
+  public site; a chapter admin can therefore preview other chapters' drafts
+  by URL (read only). Not changed.
+- The members list's "region" and custom-field filter values are site-wide
+  lists (values only, no members).
+- The posts form's author list shows staff names to a chapter admin.
+- Dues and payments by chapter: stage 3 (G9).
+- Help-centre page for chapter admins: G8 docs.
+
+### Checks
+
+- `tests/addendum_g5_test.php`: 9 tests (migration; scope and permission
+  keys; the route allow-list and 403 from `require_staff()`; content lists,
+  edit/update/delete 404s, tagging rules, search; chapter rules (own top
+  chapter, local chapters, moves, deletes); members list/filters/CSV/detail/
+  every member action/cards/override/impersonation; campaigns (choices,
+  default audience, refused audiences, list, every action 404s, stale
+  audience on send); inbox/registrations/albums/media; overview, staff
+  notices, users screen and audit).
+- `tests/smoke_addendum_g5.php` over HTTP: the permission matrix for a
+  scoped admin holding every key (every admin route; an independent list of
+  the chapter screens), then in-scope 200 / out-of-scope 404 for posts,
+  chapters, members, member CSV and search, impersonation, inbox, campaigns
+  and media, refused posts for another chapter or the whole site, the audit
+  chapter, overview and sidebar, and the users screen.
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);

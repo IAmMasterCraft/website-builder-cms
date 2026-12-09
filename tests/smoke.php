@@ -666,6 +666,9 @@ require __DIR__ . '/smoke_addendum_f.php';
 // Addendum G stage 1: chapters.
 require __DIR__ . '/smoke_addendum_g.php';
 
+// Addendum G stage 2: chapter admins (the permission matrix for a scoped admin).
+require __DIR__ . '/smoke_addendum_g5.php';
+
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';
 

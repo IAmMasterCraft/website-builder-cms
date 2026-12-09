@@ -16,6 +16,8 @@ final class Campaigns
         if ($c === null) {
             abort(404);
         }
+        // G5: a chapter admin opens only campaigns sent to their chapters.
+        scope_require_chapter($c['chapter_id'] !== null ? (int) $c['chapter_id'] : null);
         return $c;
     }
 
@@ -28,16 +30,19 @@ final class Campaigns
     {
         require_permission('communications');
         $status = query_param('status');
-        $where = array_key_exists($status, ['draft' => 1, 'scheduled' => 1, 'sending' => 1, 'paused' => 1, 'sent' => 1]) ? 'WHERE c.status = ?' : '';
+        $filtered = array_key_exists($status, ['draft' => 1, 'scheduled' => 1, 'sending' => 1, 'paused' => 1, 'sent' => 1]);
+        // G5: a chapter admin lists only campaigns sent to their chapters.
+        [$scopeCond, $scopeParams] = scope_sql('c.chapter_id');
+        $where = 'WHERE ' . $scopeCond . ($filtered ? ' AND c.status = ?' : '');
         $rows = q_all("SELECT c.*, u.display_name AS author,
                 (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id AND r.status = 'sent') AS sent_count,
                 (SELECT COUNT(*) FROM campaign_recipients r WHERE r.campaign_id = c.id AND r.status = 'failed') AS failed_count
-              FROM campaigns c LEFT JOIN users u ON u.id = c.created_by $where ORDER BY c.updated_at DESC LIMIT 200", $where !== '' ? [$status] : []);
-        $counts = ['' => (int) q_val('SELECT COUNT(*) FROM campaigns')];
-        foreach (q_all('SELECT status, COUNT(*) AS n FROM campaigns GROUP BY status') as $r) {
+              FROM campaigns c LEFT JOIN users u ON u.id = c.created_by $where ORDER BY c.updated_at DESC LIMIT 200", $filtered ? [...$scopeParams, $status] : $scopeParams);
+        $counts = ['' => (int) q_val("SELECT COUNT(*) FROM campaigns c WHERE $scopeCond", $scopeParams)];
+        foreach (q_all("SELECT c.status, COUNT(*) AS n FROM campaigns c WHERE $scopeCond GROUP BY c.status", $scopeParams) as $r) {
             $counts[$r['status']] = (int) $r['n'];
         }
-        render('admin/campaigns_index', ['title' => 'Campaigns', 'rows' => $rows, 'status' => $where !== '' ? $status : '', 'counts' => $counts], 'admin');
+        render('admin/campaigns_index', ['title' => 'Campaigns', 'rows' => $rows, 'status' => $filtered ? $status : '', 'counts' => $counts], 'admin');
     }
 
     public static function store(array $p): void
@@ -48,9 +53,15 @@ final class Campaigns
         if ($subject === '' || mb_strlen($subject) > 200) {
             $subject = 'News from ' . setting('site.name');
         }
+        // G5: a chapter admin's new campaign goes to their (first) chapter until they choose another of theirs.
+        $roots = user_scope_roots($user);
+        $audience = $roots !== [] ? ['type' => 'chapter', 'value' => (string) $roots[0], 'field_id' => 0] : audience_default();
+        if ($roots !== []) {
+            scope_note_chapter($roots[0]);
+        }
         $id = db_insert('campaigns', [
             'subject' => $subject, 'blocks' => json_encode(campaign_starter_blocks(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            'audience' => json_encode(audience_default(), JSON_THROW_ON_ERROR), 'created_by' => $user['id'],
+            'audience' => json_encode($audience, JSON_THROW_ON_ERROR), 'chapter_id' => audience_chapter_id($audience), 'created_by' => $user['id'],
         ]);
         audit('create', 'campaign', $id, $subject);
         redirect('/admin/campaigns/' . $id);
@@ -114,6 +125,11 @@ final class Campaigns
         [$blocks, $errors] = campaign_blocks_validate($raw);
         [$aud, $audErrors] = audience_validate($_POST);
         $errors += $audErrors;
+        // G5: a chapter admin sends only to the members of their chapters; anything else keeps the saved audience.
+        if (!$audErrors && ($scopeError = scope_audience_error($aud, $user)) !== null) {
+            $errors['audience'] = $scopeError;
+            $aud = audience_decode($c['audience']);
+        }
         $subject = input('subject');
         if ($subject === '' || mb_strlen($subject) > 200) {
             $errors['subject'] = 'Enter a subject line (up to 200 characters).';
@@ -126,7 +142,7 @@ final class Campaigns
         $saved = campaign_save_draft((int) $c['id'], [
             'subject' => $subject, 'preheader' => $pre, 'essential' => $essential ? 1 : 0,
             'blocks' => json_encode($blocks, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            'audience' => json_encode($aud, JSON_THROW_ON_ERROR),
+            'audience' => json_encode($aud, JSON_THROW_ON_ERROR), 'chapter_id' => audience_chapter_id($aud),
         ]);
         if (!$saved) {
             // Queued while this editor was open: the snapshot stays exactly as it was queued.
@@ -203,6 +219,10 @@ final class Campaigns
             flash('Fix the campaign content before sending (every block needs its details, and there must be at least one block).', 'error');
             redirect('/admin/campaigns/' . $c['id']);
         }
+        if (($scopeError = scope_audience_error(audience_decode($c['audience']), $user)) !== null) {
+            flash($scopeError, 'error');
+            redirect('/admin/campaigns/' . $c['id']);
+        }
         $reach = audience_resolve(audience_decode($c['audience']), true, null, (bool) $c['essential']);
         if ($reach['recipients'] === []) {
             flash('Nobody in this audience can receive the campaign (no one has email newsletters switched on). Choose another audience.', 'error');
@@ -244,7 +264,7 @@ final class Campaigns
         csrf_check();
         $user = require_permission('communications');
         $c = self::find((int) $p['id']);
-        $id = db_insert('campaigns', ['subject' => mb_substr('Copy of ' . $c['subject'], 0, 200), 'preheader' => $c['preheader'], 'blocks' => $c['blocks'], 'audience' => $c['audience'], 'created_by' => $user['id']]);
+        $id = db_insert('campaigns', ['subject' => mb_substr('Copy of ' . $c['subject'], 0, 200), 'preheader' => $c['preheader'], 'blocks' => $c['blocks'], 'audience' => $c['audience'], 'chapter_id' => $c['chapter_id'], 'created_by' => $user['id']]);
         audit('create', 'campaign', $id, 'copy of #' . $c['id']);
         flash('Copied. This is a new draft.');
         redirect('/admin/campaigns/' . $id);

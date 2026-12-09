@@ -6,11 +6,14 @@ namespace Admin;
 final class Dashboard
 {
     /** Overview counts (§7). Public so tests can check them. */
-    public static function counts(?\DateTimeImmutable $now = null): array
+    public static function counts(?\DateTimeImmutable $now = null, ?array $user = null): array
     {
         $now ??= new \DateTimeImmutable('now', utc());
         $weekAgo = $now->modify('-7 days')->format('Y-m-d H:i:s');
         $nowUtc = $now->format('Y-m-d H:i:s');
+        if ($user !== null && admin_scope($user) !== null) {
+            return self::scopedCounts($user, $weekAgo, $nowUtc);
+        }
         return [
             'members_active' => (int) q_val("SELECT COUNT(*) FROM users WHERE role IN ('member','group') AND status = 'active'"),
             'members_unverified' => (int) q_val("SELECT COUNT(*) FROM users WHERE role IN ('member','group') AND status = 'unverified'"),
@@ -24,6 +27,27 @@ final class Dashboard
             'message_reports' => msg_reports_open_count(),
             'posts_published' => (int) q_val('SELECT COUNT(*) FROM posts WHERE ' . published_sql()),
             'scheduled' => (int) q_val("SELECT (SELECT COUNT(*) FROM posts WHERE status = 'scheduled') + (SELECT COUNT(*) FROM events WHERE status = 'scheduled') + (SELECT COUNT(*) FROM pages WHERE status = 'scheduled')"),
+        ];
+    }
+
+    /** G5: the overview of a chapter admin counts only their chapters (global queues show 0 and are hidden). */
+    private static function scopedCounts(array $user, string $weekAgo, string $nowUtc): array
+    {
+        [$m, $mp] = scope_sql('m.chapter_id', $user);
+        [$c, $cp] = scope_sql('chapter_id', $user);
+        [$e, $ep] = scope_sql('e.chapter_id', $user);
+        $members = "SELECT COUNT(*) FROM users u JOIN members m ON m.user_id = u.id WHERE u.role = 'member' AND $m";
+        return [
+            'members_active' => (int) q_val("$members AND u.status = 'active'", $mp),
+            'members_unverified' => (int) q_val("$members AND u.status = 'unverified'", $mp),
+            'members_new_week' => (int) q_val("$members AND u.created_at >= ?", [...$mp, $weekAgo]),
+            'events_upcoming' => (int) q_val('SELECT COUNT(*) FROM events WHERE ' . published_sql() . " AND COALESCE(end_at, start_at) >= ? AND $c", [$nowUtc, ...$cp]),
+            'registrations_week' => (int) q_val("SELECT COALESCE(SUM(r.quantity), 0) FROM event_registrations r JOIN events e ON e.id = r.event_id WHERE r.status <> 'cancelled' AND r.created_at >= ? AND $e", [$weekAgo, ...$ep]),
+            'messages_unread' => (int) q_val("SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND $c", $cp),
+            'comments_pending' => 0, 'jobs_pending' => 0, 'team_unread' => 0, 'message_reports' => 0,
+            'posts_published' => (int) q_val('SELECT COUNT(*) FROM posts WHERE ' . published_sql() . " AND $c", $cp),
+            'scheduled' => (int) q_val("SELECT (SELECT COUNT(*) FROM posts WHERE status = 'scheduled' AND $c) + (SELECT COUNT(*) FROM events WHERE status = 'scheduled' AND $c)", [...$cp, ...$cp]),
+            'scoped' => true,
         ];
     }
 
@@ -62,7 +86,8 @@ final class Dashboard
         $cron = setting('cron.last_run');
         // D1: birthday card with Today / This week / This month tabs (?bday=week|month, works without JS).
         $birthdays = null;
-        if (feature_on('birthdays') && (user_can($user, 'members') || birthday_is_recipient($user))) {
+        // G5: the birthday list covers every member, so chapter admins do not get it.
+        if (feature_on('birthdays') && !admin_is_scoped($user) && (user_can($user, 'members') || birthday_is_recipient($user))) {
             $tab = in_array(query_param('bday'), ['week', 'month'], true) ? query_param('bday') : 'today';
             $today = (new \DateTimeImmutable('now', site_tz()))->setTime(0, 0);
             $birthdays = [
@@ -72,7 +97,8 @@ final class Dashboard
         }
         return [
             'title' => 'Overview',
-            'counts' => self::counts(),
+            'counts' => self::counts(null, $user),
+            'scope_label' => admin_is_scoped($user) ? scope_label(user_scope_roots($user)) : null,
             'birthdays' => $birthdays,
             'payments' => user_can($user, 'payments') && feature_on('payments') ? payment_dashboard() : null,
             'activity' => $activity,
@@ -91,15 +117,18 @@ final class Dashboard
         if ($q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
             foreach (content_types() as $key => $type) {
-                if (!user_can($user, $type['permission']) || !feature_path_on('/admin/' . $key)) {
+                if (!user_can($user, $type['permission']) || !feature_path_on('/admin/' . $key) || !scope_route_allowed('/admin/' . $key) && admin_is_scoped($user)) {
                     continue;
                 }
-                foreach (q_all('SELECT id, ' . db_ident($type['title']) . ' AS t FROM ' . db_ident($type['table']) . ' WHERE ' . db_ident($type['title']) . ' LIKE ? ORDER BY id DESC LIMIT 10', [$like]) as $r) {
+                // G5: a chapter admin finds only their chapters' items.
+                [$scopeCond, $scopeParams] = scope_content_sql($type, '', $user);
+                foreach (q_all('SELECT id, ' . db_ident($type['title']) . ' AS t FROM ' . db_ident($type['table']) . ' WHERE ' . db_ident($type['title']) . " LIKE ? AND $scopeCond ORDER BY id DESC LIMIT 10", [$like, ...$scopeParams]) as $r) {
                     $results[] = ['type' => $type['label'], 'title' => (string) $r['t'], 'url' => '/admin/' . $key . '/' . $r['id'] . '/edit'];
                 }
             }
             if (user_can($user, 'gallery_media')) {
-                foreach (q_all('SELECT id, title FROM media WHERE (title LIKE ? OR original_name LIKE ?) AND visibility <> \'private\' AND folder <> \'member-photos\' ORDER BY id DESC LIMIT 10', [$like, $like]) as $r) {
+                $own = admin_is_scoped($user) ? ' AND uploaded_by = ' . (int) $user['id'] : '';
+                foreach (q_all('SELECT id, title FROM media WHERE (title LIKE ? OR original_name LIKE ?) AND visibility <> \'private\' AND folder <> \'member-photos\'' . $own . ' ORDER BY id DESC LIMIT 10', [$like, $like]) as $r) {
                     $results[] = ['type' => 'Media', 'title' => (string) $r['title'], 'url' => '/admin/media/' . $r['id']];
                 }
             }

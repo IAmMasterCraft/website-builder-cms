@@ -54,6 +54,7 @@ function impersonation_target(int $userId): ?array
         $u['first_name'] = (string) $m['first_name'];
         $u['number'] = (string) ($m['member_number'] ?? '');
         $u['admin_url'] = '/admin/members/' . (int) $m['id'];
+        $u['chapter_id'] = $m['chapter_id'] !== null ? (int) $m['chapter_id'] : null;
         [$u['item_type'], $u['item_id']] = ['member', (int) $m['id']];
     } elseif ($u['role'] === 'group' && ($g = q_one('SELECT id, name, group_number, contact_person FROM groups_orgs WHERE user_id = ?', [$userId])) !== null) {
         $u['name'] = (string) $g['name'];
@@ -72,6 +73,10 @@ function impersonation_refusal(?array $target): ?string
 {
     // One generic message: it must not tell whether an id is staff or unused.
     if ($target === null || !in_array($target['role'], ['member', 'group'], true)) {
+        return 'This account cannot be viewed as a member. Only member and group accounts can.';
+    }
+    // G5: a chapter admin may only view members of their chapters (never group accounts).
+    if (admin_is_scoped() && ($target['role'] !== 'member' || !scope_allows_chapter($target['chapter_id'] ?? null))) {
         return 'This account cannot be viewed as a member. Only member and group accounts can.';
     }
     return null;

@@ -154,7 +154,7 @@ function job_update(array $job, array $data, array $user, ?DateTimeImmutable $no
 
 function job_notify_moderators(int $jobId, string $title, string $poster): void
 {
-    $mods = q_all("SELECT u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'jobs')))");
+    $mods = q_all("SELECT u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'jobs') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id)))");
     foreach ($mods as $m) {
         send_template_mail((string) $m['email'], explode(' ', (string) $m['display_name'])[0], 'job_pending', ['job_title' => $title, 'poster' => $poster, 'queue_url' => base_url('/admin/jobs')]);
     }

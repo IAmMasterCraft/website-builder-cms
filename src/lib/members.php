@@ -779,8 +779,10 @@ function group_signup(string $email, string $password, array $group, array $cust
  */
 function members_filter_sql(array $f): array
 {
-    $where = ["u.role = 'member'"];
-    $params = [];
+    // G5: a chapter admin only ever sees their chapters' members (lists, CSV, cards).
+    [$scopeCond, $scopeParams] = scope_sql('m.chapter_id');
+    $where = ["u.role = 'member'", $scopeCond];
+    $params = $scopeParams;
     $q = trim((string) ($f['q'] ?? ''));
     if ($q !== '') {
         $like = '%' . addcslashes($q, '%_\\') . '%';

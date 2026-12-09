@@ -238,12 +238,32 @@ function chapter_tree_options(?int $exclude = null): array
 /** Content tagging: optional chapter. */
 function chapter_options(): array
 {
+    // G5: a chapter admin tags content to one of their chapters (no "whole site" choice).
+    if (admin_is_scoped()) {
+        return scope_chapter_options();
+    }
     return ['' => 'None (the whole site)'] + chapter_tree_options();
 }
 
 /** The parent field of a chapter. */
 function chapter_parent_options(): array
 {
+    $user = current_user();
+    if (admin_is_scoped($user)) {
+        // G5: chapters in scope, plus the parents their own top chapters already have
+        // (kept as they are; scope_content_errors() refuses any other move).
+        $out = [];
+        $all = chapter_tree_options();
+        foreach (user_scope_roots($user) as $root) {
+            $parent = chapter_find($root)['parent_id'] ?? null;
+            if ($parent === null) {
+                $out[''] = 'None (top level)';
+            } elseif (isset($all[(string) $parent])) {
+                $out[(string) $parent] = $all[(string) $parent];
+            }
+        }
+        return $out + scope_chapter_options($user);
+    }
     return ['' => 'None (top level)'] + chapter_tree_options();
 }
 

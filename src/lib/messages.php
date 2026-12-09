@@ -136,7 +136,7 @@ function msg_team_staff_ids(): array
 {
     return array_map('intval', array_column(q_all(
         "SELECT u.id FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin'
-            OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'messages')))
+            OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'messages') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id)))
           ORDER BY u.id"
     ), 'id'));
 }

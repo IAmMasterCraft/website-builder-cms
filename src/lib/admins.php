@@ -44,6 +44,7 @@ function staff_list(string $q = '', string $status = ''): array
     foreach ($rows as &$r) {
         $r['permissions'] = $r['perms'] ? explode(',', (string) $r['perms']) : [];
         unset($r['perms']);
+        $r['chapters'] = $r['role'] === 'admin' ? admin_chapter_ids((int) $r['id']) : []; // G5
     }
     return $rows;
 }
@@ -54,6 +55,7 @@ function staff_find(int $id): ?array
     $u = q_one("SELECT id, email, display_name, role, status, last_login_at, created_at FROM users WHERE id = ? AND role IN ('super_admin','admin')", [$id]);
     if ($u !== null) {
         $u['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ? ORDER BY permission', [$id]), 'permission');
+        $u['chapters'] = $u['role'] === 'admin' ? admin_chapter_ids($id) : []; // G5
     }
     return $u;
 }
@@ -117,6 +119,13 @@ function staff_validate(array $in, ?array $existing): array
             $errors['permissions'] = 'Unknown permission.';
         }
     }
+    // G5: the chapters an admin is limited to (none = the whole site). Super admins are never limited.
+    $chapters = array_values(array_unique(array_map('intval', array_filter((array) ($in['chapters'] ?? []), static fn ($v): bool => is_string($v) && ctype_digit($v)))));
+    foreach ($chapters as $cid) {
+        if (chapter_find($cid) === null) {
+            $errors['chapters'] = 'Choose ' . chapter_word(true, true) . ' from the list.';
+        }
+    }
     if ($role === 'admin' && $perms === [] && !isset($errors['permissions'])) {
         $errors['permissions'] = 'Tick at least one area this admin may manage (or make them a super admin).';
     }
@@ -133,6 +142,7 @@ function staff_validate(array $in, ?array $existing): array
         'status' => $status,
         // Super admins hold every permission implicitly; stored rows only matter for admins.
         'permissions' => $role === 'admin' ? array_values(array_unique($perms)) : [],
+        'chapters' => $role === 'admin' ? $chapters : [],
         'password' => $password,
     ], $errors];
 }
@@ -145,6 +155,9 @@ function staff_create(array $data, bool $sendInvite): int
 {
     $password = $sendInvite ? bin2hex(random_bytes(24)) : (string) $data['password'];
     $id = create_user($data['email'], $password, $data['role'], $data['display_name'], 'active', $data['permissions']);
+    if (($data['chapters'] ?? []) !== [] && $data['role'] === 'admin') {
+        admin_chapters_set($id, $data['chapters']); // G5
+    }
     if ($sendInvite) {
         $token = create_password_reset($id, STAFF_INVITE_HOURS);
         send_template_mail($data['email'], explode(' ', $data['display_name'])[0], 'admin_invite', [
@@ -159,7 +172,7 @@ function staff_create(array $data, bool $sendInvite): int
 /**
  * Apply role / status / permission / identity changes to a staff account,
  * enforcing the last-super-admin rule.
- * @param array{display_name?:string,email?:string,role?:string,status?:string,permissions?:list<string>} $changes
+ * @param array{display_name?:string,email?:string,role?:string,status?:string,permissions?:list<string>,chapters?:list<int>} $changes
  * @throws LastSuperAdminException
  */
 function staff_apply_change(int $userId, array $changes): void
@@ -190,6 +203,10 @@ function staff_apply_change(int $userId, array $changes): void
         if (array_key_exists('permissions', $changes) || $role === 'super_admin') {
             set_user_permissions($userId, $role === 'admin' ? ($changes['permissions'] ?? []) : []);
         }
+        // G5: super admins are never limited to chapters.
+        if (array_key_exists('chapters', $changes) || $role === 'super_admin') {
+            admin_chapters_set($userId, $role === 'admin' ? ($changes['chapters'] ?? []) : []);
+        }
     });
 }
 
@@ -205,6 +222,15 @@ function staff_change_summary(array $before, array $after): string
     }
     if (isset($after['email']) && $after['email'] !== $before['email']) {
         $parts[] = 'email changed';
+    }
+    if (isset($after['chapters'])) {
+        $beforeC = $before['chapters'] ?? [];
+        $afterC = ($after['role'] ?? $before['role']) === 'admin' ? $after['chapters'] : [];
+        sort($beforeC);
+        sort($afterC);
+        if ($beforeC !== $afterC) {
+            $parts[] = 'chapters ' . ($beforeC === [] ? 'whole site' : scope_label($beforeC)) . ' -> ' . ($afterC === [] ? 'whole site' : scope_label($afterC));
+        }
     }
     if (isset($after['permissions'])) {
         $added = array_diff($after['permissions'], $before['permissions']);

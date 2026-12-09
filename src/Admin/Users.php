@@ -27,7 +27,7 @@ final class Users
     {
         require_permission('super_admin');
         $old = take_old_input();
-        $values = $old['values'] + ['display_name' => '', 'email' => '', 'role' => 'admin', 'status' => 'active', 'permissions' => [], 'password_mode' => 'invite'];
+        $values = $old['values'] + ['display_name' => '', 'email' => '', 'role' => 'admin', 'status' => 'active', 'permissions' => [], 'chapters' => [], 'password_mode' => 'invite'];
         self::form($values, $old['errors'], null, $old['errors'] ? 422 : 200);
     }
 
@@ -47,6 +47,8 @@ final class Users
             'title' => $user ? 'Edit ' . $user['display_name'] : 'New admin', 'values' => $values, 'errors' => $errors, 'user' => $user,
             'is_me' => $user !== null && $me !== null && (int) $me['id'] === (int) $user['id'],
             'perms' => admin_permissions_visible(), 'roles' => STAFF_ROLES, 'recent' => $recent,
+            // G5: chapters an admin can be limited to (offered while chapters are on, or when some are already set).
+            'chapter_options' => feature_on('branches') || ($user['chapters'] ?? []) !== [] ? chapter_tree_options() : [],
             'last_super' => $user !== null && $user['role'] === 'super_admin' && $user['status'] === 'active' && active_super_admin_count() <= 1,
         ], 'admin', $status);
     }
@@ -55,14 +57,14 @@ final class Users
     {
         csrf_check();
         require_permission('super_admin');
-        [$data, $errors] = staff_validate($_POST + ['permissions' => $_POST['permissions'] ?? []], null);
+        [$data, $errors] = staff_validate($_POST + ['permissions' => $_POST['permissions'] ?? [], 'chapters' => $_POST['chapters'] ?? []], null);
         if ($errors) {
             remember_input($_POST, $errors);
             redirect('/admin/users/new');
         }
         $invite = input('password_mode') !== 'set';
         $id = staff_create($data, $invite);
-        audit('create', 'user', $id, $data['email'] . ' as ' . $data['role'] . ($data['permissions'] ? ' (' . implode(', ', $data['permissions']) . ')' : ''));
+        audit('create', 'user', $id, $data['email'] . ' as ' . $data['role'] . ($data['permissions'] ? ' (' . implode(', ', $data['permissions']) . ')' : '') . ($data['chapters'] ? '; chapters ' . scope_label($data['chapters']) : ''));
         flash($invite ? 'Admin created. An invitation to choose a password was emailed to ' . $data['email'] . '.' : 'Admin created.');
         redirect('/admin/users/' . $id);
     }
@@ -73,7 +75,10 @@ final class Users
         $me = require_permission('super_admin');
         $u = self::staff($p);
         $isMe = (int) $me['id'] === (int) $u['id'];
-        $in = $_POST + ['permissions' => $_POST['permissions'] ?? []];
+        $in = $_POST + ['permissions' => $_POST['permissions'] ?? [], 'chapters' => $_POST['chapters'] ?? []];
+        if (!isset($_POST['chapters_shown'])) {
+            $in['chapters'] = array_map('strval', $u['chapters'] ?? []); // G5: not on the form (chapters off), kept as they were
+        }
         // E1: permissions of switched-off features are not shown, so they are kept as they were.
         $in['permissions'] = array_merge((array) $in['permissions'], array_values(array_diff($u['permissions'] ?? [], array_keys(admin_permissions_visible()))));
         if ($isMe) {
@@ -86,7 +91,7 @@ final class Users
             remember_input($_POST, $errors);
             redirect('/admin/users/' . $u['id']);
         }
-        $changes = ['display_name' => $data['display_name'], 'email' => $data['email'], 'role' => $data['role'], 'status' => $data['status'], 'permissions' => $data['permissions']];
+        $changes = ['display_name' => $data['display_name'], 'email' => $data['email'], 'role' => $data['role'], 'status' => $data['status'], 'permissions' => $data['permissions'], 'chapters' => $data['chapters']];
         try {
             staff_apply_change((int) $u['id'], $changes);
         } catch (\LastSuperAdminException $e) {

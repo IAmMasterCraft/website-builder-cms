@@ -29,7 +29,7 @@ $pages = (int) ceil($total / $per);
         <td><?php if ($r['user_id'] !== null): ?><a href="<?= e(url_with('/admin/audit', $query, ['user' => (string) $r['user_id'], 'page' => null])) ?>"><?= e($r['display_name'] ?? ('#' . $r['user_id'])) ?></a><?php else: ?><span class="muted">System</span><?php endif ?><?php if ($r['on_behalf_of'] !== null): ?><br><span class="badge warn">as <?= e($r['on_behalf_name'] ?? ('#' . $r['on_behalf_of'])) ?></span><?php endif ?></td>
         <td><span class="badge"><?= e($r['action']) ?></span></td>
         <td><?= e($r['item_type']) ?><?= $r['item_id'] !== null ? ' <span class="muted tabular">#' . (int) $r['item_id'] . '</span>' : '' ?></td>
-        <td class="small-text"><?= e($r['summary']) ?></td>
+        <td class="small-text"><?= e($r['summary']) ?><?php if (($r['chapter'] ?? null) !== null): ?><br><span class="badge"><?= e(chapter_word(false)) ?>: <?= e($r['chapter']) ?></span><?php endif ?></td>
         <td class="tabular small-text muted"><?= e($r['ip']) ?></td>
       </tr>
     <?php endforeach ?>

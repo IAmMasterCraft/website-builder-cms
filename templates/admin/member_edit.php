@@ -32,7 +32,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
         <div class="field"><label for="m-chapter"><?= e(chapter_word(false)) ?></label>
           <select id="m-chapter" name="chapter_choice" aria-describedby="m-chapter-hint<?= $che ? ' m-chapter-err' : '' ?>"<?= $che ? ' aria-invalid="true"' : '' ?>>
             <option value="">Automatic (from where they live)<?= $chv === '' ? ': ' . e($chapter !== null ? $chapter['name'] : 'none matches') : '' ?></option>
-            <?php foreach (chapter_tree_options() as $ov => $ol): ?><option value="<?= e((string) $ov) ?>"<?= (string) $ov === $chv ? ' selected' : '' ?>><?= e($ol) ?></option><?php endforeach ?>
+            <?php foreach (scope_chapter_options() as $ov => $ol): ?><option value="<?= e((string) $ov) ?>"<?= (string) $ov === $chv ? ' selected' : '' ?>><?= e($ol) ?></option><?php endforeach ?>
           </select>
           <p class="hint" id="m-chapter-hint">Normally worked out from where the member lives. Choose one to set it by hand; it stays until you set it back to automatic.</p>
           <?php if ($che): ?><p class="error" id="m-chapter-err"><?= e($che) ?></p><?php endif ?>

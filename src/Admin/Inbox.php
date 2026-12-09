@@ -12,6 +12,8 @@ final class Inbox
         if ($m === null) {
             abort(404);
         }
+        // G5: a chapter admin reads only messages sent to their chapters.
+        scope_require_chapter($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
         return $m;
     }
 
@@ -20,18 +22,20 @@ final class Inbox
         require_permission('communications');
         $filter = query_param('show');
         $filter = in_array($filter, ['unread', 'replied'], true) ? $filter : '';
-        $where = match ($filter) { 'unread' => 'WHERE read_at IS NULL', 'replied' => 'WHERE replied_at IS NOT NULL', default => '' };
+        // G5: a chapter admin sees only messages sent to their chapters.
+        [$scopeCond, $scopeParams] = scope_sql('chapter_id');
+        $where = 'WHERE ' . $scopeCond . match ($filter) { 'unread' => ' AND read_at IS NULL', 'replied' => ' AND replied_at IS NOT NULL', default => '' };
         $q = mb_substr(query_param('q'), 0, 100);
-        $params = [];
+        $params = $scopeParams;
         if ($q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
-            $where .= ($where === '' ? 'WHERE ' : ' AND ') . '(name LIKE ? OR email LIKE ? OR subject LIKE ? OR body LIKE ?)';
-            $params = [$like, $like, $like, $like];
+            $where .= ' AND (name LIKE ? OR email LIKE ? OR subject LIKE ? OR body LIKE ?)';
+            array_push($params, $like, $like, $like, $like);
         }
         $pg = paging(30);
         $rows = q_all("SELECT * FROM contact_messages $where ORDER BY created_at DESC, id DESC LIMIT {$pg['per']} OFFSET {$pg['offset']}", $params);
         $total = (int) q_val("SELECT COUNT(*) FROM contact_messages $where", $params);
-        $counts = q_one('SELECT COUNT(*) AS total, SUM(read_at IS NULL) AS unread, SUM(replied_at IS NOT NULL) AS replied FROM contact_messages');
+        $counts = q_one("SELECT COUNT(*) AS total, SUM(read_at IS NULL) AS unread, SUM(replied_at IS NOT NULL) AS replied FROM contact_messages WHERE $scopeCond", $scopeParams);
         render('admin/inbox_index', ['title' => 'Inbox', 'rows' => $rows, 'filter' => $filter, 'q' => $q, 'total' => $total, 'counts' => $counts, 'page' => $pg['page'], 'per' => $pg['per']], 'admin');
     }
 

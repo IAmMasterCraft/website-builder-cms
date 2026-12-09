@@ -11,6 +11,7 @@ final class Registrations
         if ($e === null) {
             abort(404);
         }
+        scope_require_chapter($e['chapter_id'] !== null ? (int) $e['chapter_id'] : null); // G5
         return $e;
     }
 

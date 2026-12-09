@@ -18,7 +18,7 @@
       <tr>
         <td class="title-cell"><a href="/admin/users/<?= (int) $r['id'] ?>"><?= e($r['display_name']) ?></a><?= $isMe ? ' <span class="badge">you</span>' : '' ?><br><span class="muted"><?= e($r['email']) ?></span></td>
         <td><span class="badge <?= $r['role'] === 'super_admin' ? 'members' : '' ?>"><?= e(STAFF_ROLES[$r['role']] ?? $r['role']) ?></span></td>
-        <td class="small-text"><?= $r['role'] === 'super_admin' ? 'Everything' : e(implode(', ', array_map(static fn (string $k): string => explode(' (', $perms[$k] ?? $k)[0], $r['permissions'])) ?: '—') ?></td>
+        <td class="small-text"><?= $r['role'] === 'super_admin' ? 'Everything' : e(implode(', ', array_map(static fn (string $k): string => explode(' (', $perms[$k] ?? $k)[0], $r['permissions'])) ?: '—') ?><?php if (($r['chapters'] ?? []) !== []): ?><br><span class="badge">Only <?= e(scope_label($r['chapters'])) ?></span><?php endif ?></td>
         <td><span class="badge <?= e($r['status']) ?>"><?= e($r['status']) ?></span></td>
         <td class="tabular"><?= $r['last_login_at'] ? e(fmt_datetime((string) $r['last_login_at'])) : 'never' ?></td>
         <td class="actions-cell">

@@ -461,8 +461,18 @@ function media_can_view(array $m, ?array $user): bool
         'public' => true,
         'members' => viewer_is_member($user),
         default => ($user !== null && (int) $m['uploaded_by'] === (int) $user['id'] && $user['status'] === 'active')
-            || ((string) $m['folder'] === 'member-photos' ? user_can($user, 'members') : is_staff($user)),
+            || ((string) $m['folder'] === 'member-photos' ? user_can($user, 'members') && media_member_photo_in_scope((int) $m['id'], $user) : is_staff($user) && !admin_is_scoped($user)),
     };
+}
+
+/** G5: a chapter admin sees the photos of their chapters' members only. */
+function media_member_photo_in_scope(int $mediaId, array $user): bool
+{
+    if (admin_scope($user) === null) {
+        return true;
+    }
+    $chapter = q_val('SELECT chapter_id FROM members WHERE photo_media_id = ? LIMIT 1', [$mediaId]);
+    return scope_allows_chapter($chapter !== null ? (int) $chapter : null, $user);
 }
 
 /** May this file be attached to content, sections or emails? Never member photos or other private files. */

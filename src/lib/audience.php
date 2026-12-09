@@ -228,13 +228,22 @@ function audience_choices(bool $subscribers = true): array
     } else {
         $types['chapter'] = 'Members of a ' . chapter_word(false, true) . ' (and its local ' . chapter_word(true, true) . ')';
     }
+    if (admin_is_scoped()) {
+        // G5: a chapter admin sends only to the members of their chapters.
+        $types = ['chapter' => 'Members of one of your ' . chapter_word(true, true) . ' (and its local ' . chapter_word(true, true) . ')'];
+    }
+    $scoped = admin_is_scoped();
+    if ($scoped) {
+        // The other pickers are not offered, so their lists are not sent either.
+        return ['topics' => [], 'types' => $types, 'membership_types' => [], 'regions' => [], 'location_slots' => geo_filter_slots(), 'chapters' => scope_chapter_options(), 'fields' => [], 'events' => []];
+    }
     return [
         'topics' => newsletter_topic_options(),
         'types' => $types,
         'membership_types' => $s['types'],
         'regions' => array_column(q_all("SELECT DISTINCT region FROM members WHERE region IS NOT NULL AND region <> '' ORDER BY region LIMIT 200"), 'region'),
         'location_slots' => geo_filter_slots(),
-        'chapters' => feature_on('branches') ? chapter_tree_options() : [],
+        'chapters' => feature_on('branches') ? scope_chapter_options() : [],
         'fields' => q_all("SELECT id, label, type, options FROM custom_fields WHERE applies_to = 'member' ORDER BY sort, label"),
         'events' => q_all('SELECT id, title, start_at FROM events ORDER BY start_at DESC LIMIT 60'),
     ];

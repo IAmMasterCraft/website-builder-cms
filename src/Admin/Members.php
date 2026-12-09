@@ -32,6 +32,8 @@ final class Members
         if ($m === null) {
             abort(404);
         }
+        // G5: members outside a chapter admin's chapters answer 404.
+        scope_require_chapter($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
         return $m;
     }
 
@@ -48,13 +50,15 @@ final class Members
         );
         media_preload(array_column($rows, 'photo_media_id'));
         $s = member_settings();
+        [$scopeCond, $scopeParams] = scope_sql('m.chapter_id');
         render('admin/members_index', [
             'title' => 'Members', 'rows' => $rows, 'can_impersonate' => user_can(current_user(), 'impersonate'), 'filters' => $f, 'total' => $total, 'page' => $page, 'per' => self::PER,
             'settings' => $s, 'fields' => array_values(array_filter(custom_fields('member'), static fn (array $cf): bool => !in_array($cf['type'], ['date', 'location'], true))),
+            // G5: counts within a chapter admin's chapters.
             'counts' => [
-                'active' => (int) q_val("SELECT COUNT(*) FROM members m JOIN users u ON u.id = m.user_id WHERE u.status = 'active' AND u.role = 'member'"),
-                'unverified' => (int) q_val("SELECT COUNT(*) FROM users WHERE status = 'unverified' AND role = 'member'"),
-                'deletion' => (int) q_val('SELECT COUNT(*) FROM members WHERE deletion_requested_at IS NOT NULL'),
+                'active' => (int) q_val("SELECT COUNT(*) FROM members m JOIN users u ON u.id = m.user_id WHERE u.status = 'active' AND u.role = 'member' AND $scopeCond", $scopeParams),
+                'unverified' => (int) q_val("SELECT COUNT(*) FROM members m JOIN users u ON u.id = m.user_id WHERE u.status = 'unverified' AND u.role = 'member' AND $scopeCond", $scopeParams),
+                'deletion' => (int) q_val("SELECT COUNT(*) FROM members m WHERE m.deletion_requested_at IS NOT NULL AND $scopeCond", $scopeParams),
             ],
         ], 'admin');
     }
@@ -179,7 +183,7 @@ final class Members
         $chaptersOn = feature_on('branches') && array_key_exists('chapter_choice', $_POST);
         if ($chaptersOn && input('chapter_choice') !== '') {
             $chapterChoice = input_int('chapter_choice');
-            if (chapter_find($chapterChoice) === null) {
+            if (chapter_find($chapterChoice) === null || !scope_allows_chapter($chapterChoice)) {
                 $errors['chapter_choice'] = 'Choose a ' . chapter_word(false, true) . ' from the list.';
             }
         }
@@ -324,7 +328,8 @@ final class Members
         require_permission('members');
         $ids = array_values(array_filter(array_map('intval', (array) ($_GET['ids'] ?? [])), static fn (int $i): bool => $i > 0));
         if ($ids) {
-            $rows = q_all('SELECT m.* FROM members m JOIN users u ON u.id = m.user_id WHERE m.id IN (' . db_placeholders(count($ids)) . ") AND m.member_number IS NOT NULL AND u.status = 'active' ORDER BY m.last_name, m.first_name LIMIT 400", $ids);
+            [$scopeCond, $scopeParams] = scope_sql('m.chapter_id'); // G5: ids of other chapters print nothing
+            $rows = q_all('SELECT m.* FROM members m JOIN users u ON u.id = m.user_id WHERE m.id IN (' . db_placeholders(count($ids)) . ") AND m.member_number IS NOT NULL AND u.status = 'active' AND $scopeCond ORDER BY m.last_name, m.first_name LIMIT 400", [...$ids, ...$scopeParams]);
         } else {
             [$where, $params] = members_filter_sql(self::filters());
             $rows = q_all("SELECT m.* FROM members m JOIN users u ON u.id = m.user_id WHERE $where AND m.member_number IS NOT NULL AND u.status = 'active' ORDER BY m.last_name, m.first_name LIMIT 400", $params);
