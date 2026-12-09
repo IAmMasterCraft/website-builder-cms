@@ -74,12 +74,12 @@ final class Payments
         $v = ['target' => '', 'amount' => '', 'paid_on' => payment_today(), 'method' => 'bank_transfer', 'reference' => '', 'payer_name' => '', 'note' => '', 'other_name' => '', 'from' => ''];
         $charge = (int) query_param('charge');
         $item = (int) query_param('item');
-        if ($charge > 0 && ($c = q_one('SELECT * FROM payment_charges WHERE id = ? AND member_id = ?', [$charge, (int) $member['id']])) !== null) {
+        if ($charge > 0 && ($c = q_one('SELECT c.*, i.currency FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ? AND c.member_id = ?', [$charge, (int) $member['id']])) !== null) {
             $v['target'] = 'c' . $charge;
-            $v['amount'] = money_input(payment_charge_balance($c) ?: null);
+            $v['amount'] = money_input(payment_charge_balance($c) ?: null, payment_item_currency($c));
         } elseif ($item > 0 && ($i = payment_item($item)) !== null && $i['applies_to'] === 'nobody') {
             $v['target'] = 'i' . $item;
-            $v['amount'] = money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null);
+            $v['amount'] = money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null, payment_item_currency($i));
         }
         $from = (int) query_param('from');
         if ($from > 0 && ($f = payment_reusable_receipt($from, (int) $member['id'])) !== null) {
@@ -96,7 +96,7 @@ final class Payments
         $from = (int) ($values['from'] ?? 0);
         self::page('form', 'Report a payment', [
             'user' => $user, 'member' => $member, 'values' => $values, 'errors' => $old['errors'], 'warnings' => self::takeWarnings(),
-            'choices' => payment_member_choices((int) $member['id']), 'record' => null,
+            'choices' => payment_member_choices((int) $member['id']), 'record' => null, 'currency' => member_currency((int) $member['id']),
             'from_record' => $from > 0 ? payment_reusable_receipt($from, (int) $member['id']) : null, 'held_receipt' => self::heldReceipt((int) $user['id'], $values),
         ]);
     }
@@ -151,11 +151,11 @@ final class Payments
         }
         $old = take_old_input();
         $target = $rec['charge_id'] !== null ? 'c' . $rec['charge_id'] : ($rec['item_id'] !== null ? 'i' . $rec['item_id'] : 'other');
-        $values = $old['values'] ?: ['target' => $target, 'amount' => money_input((int) $rec['amount_minor']), 'paid_on' => (string) $rec['paid_on'], 'method' => (string) $rec['method'],
+        $values = $old['values'] ?: ['target' => $target, 'amount' => money_input((int) $rec['amount_minor'], (string) $rec['currency']), 'paid_on' => (string) $rec['paid_on'], 'method' => (string) $rec['method'],
             'reference' => (string) $rec['reference'], 'payer_name' => (string) $rec['payer_name'], 'note' => (string) $rec['note'], 'other_name' => (string) $rec['other_name']];
         self::page('form', 'Edit payment #' . (int) $rec['id'], [
             'user' => $user, 'member' => $member, 'values' => $values, 'errors' => $old['errors'], 'warnings' => self::takeWarnings(),
-            'choices' => payment_member_choices((int) $member['id'], $rec), 'record' => $rec, 'from_record' => null, 'held_receipt' => null,
+            'choices' => payment_member_choices((int) $member['id'], $rec), 'record' => $rec, 'currency' => member_currency((int) $member['id']), 'from_record' => null, 'held_receipt' => null,
             'receipt' => $rec['receipt_media_id'] !== null ? media_find((int) $rec['receipt_media_id']) : null,
         ]);
     }

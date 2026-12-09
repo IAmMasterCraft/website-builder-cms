@@ -359,7 +359,7 @@ function chapter_validate(array $data, array $input, array &$errors, ?array $exi
             }
         }
     }
-    return $data;
+    return chapter_validate_currency($data, $input, $errors, $existing);
 }
 
 /** content_save hook: chapters changed, so members may need a new chapter. */
@@ -728,4 +728,128 @@ function chapters_by_country(string $q = '', string $country = '', string $level
     }
     uksort($groups, static fn (string $a, string $b): int => $a === '~' ? 1 : ($b === '~' ? -1 : strcasecmp($groups[$a]['label'], $groups[$b]['label'])));
     return $groups;
+}
+
+// ---- Currency (G9, decision DG8) ---------------------------------------------------------------
+
+/** The national chapter a chapter belongs to (itself when national), or null. */
+function chapter_national(?int $chapterId): ?array
+{
+    $c = $chapterId !== null ? chapter_find($chapterId) : null;
+    if ($c === null) {
+        return null;
+    }
+    foreach ([$c, ...chapter_ancestors($c)] as $a) {
+        if ($a['level'] === 'national') {
+            return $a;
+        }
+    }
+    return null;
+}
+
+/** A currency code as stored on a national chapter, when valid (else null: the site's). */
+function chapter_own_currency(array $c): ?string
+{
+    $code = strtoupper(trim((string) ($c['currency'] ?? '')));
+    return $c['level'] === 'national' && $code !== '' && isset(currency_table()[$code]) ? $code : null;
+}
+
+/**
+ * The currency a chapter prices in: its national chapter's currency (a
+ * national chapter's own), else the site currency. Null = no chapter = the site's.
+ */
+function chapter_currency(?int $chapterId): string
+{
+    $n = chapter_national($chapterId);
+    return ($n !== null ? chapter_own_currency($n) : null) ?? site_currency();
+}
+
+/** The currency a chapter row would have (level, parent_id, currency as saved). */
+function chapter_currency_of(array $row): string
+{
+    if (($row['level'] ?? 'local') === 'national') {
+        return chapter_own_currency($row) ?? site_currency();
+    }
+    return isset($row['parent_id']) && $row['parent_id'] !== null ? chapter_currency((int) $row['parent_id']) : site_currency();
+}
+
+/**
+ * Locked once anything was priced in the chapter's currency: a payment item
+ * (charges belong to items) or a payment record of the chapter or of any
+ * chapter below it.
+ */
+function chapter_currency_locked(int $chapterId): bool
+{
+    $ids = chapter_descendant_ids($chapterId);
+    if ($ids === []) {
+        return false;
+    }
+    $in = db_placeholders(count($ids));
+    return q_val("SELECT 1 FROM payment_items WHERE chapter_id IN ($in) LIMIT 1", $ids) !== null
+        || q_val("SELECT 1 FROM payments WHERE chapter_id IN ($in) LIMIT 1", $ids) !== null;
+}
+
+/** Currency choices for a national chapter's form: "" = the site's. @return array<string,string> */
+function chapter_currency_options(): array
+{
+    return ['' => 'The site’s currency (' . site_currency() . ')'] + currency_options();
+}
+
+/** The currency field is shown for national chapters to unscoped admins (chapter admins cannot change it). */
+function chapter_currency_field_shown(array $values): bool
+{
+    return ($values['level'] ?? '') === 'national' && !admin_is_scoped();
+}
+
+/**
+ * Validation for the currency (part of chapter_validate): set only on
+ * national chapters, by unscoped admins; refused when the chapter's
+ * currency (or, after a move or level change, its effective currency)
+ * would change while it is locked.
+ */
+function chapter_validate_currency(array $data, array $input, array &$errors, ?array $existing): array
+{
+    if (!admin_is_scoped() && array_key_exists('currency', $input)) {
+        $code = strtoupper(trim(is_string($input['currency']) ? $input['currency'] : ''));
+        if ($code === '') {
+            $data['currency'] = null;
+        } elseif (!isset(currency_table()[$code])) {
+            $errors['currency'] = 'Choose a currency from the list.';
+        } else {
+            $data['currency'] = $code;
+        }
+    }
+    if (($data['level'] ?? 'local') !== 'national') {
+        $data['currency'] = null; // state and local chapters use their national chapter's currency
+    }
+    if ($existing === null || isset($errors['currency'])) {
+        return $data;
+    }
+    $after = chapter_currency_of([
+        'level' => $data['level'] ?? $existing['level'],
+        'parent_id' => array_key_exists('parent_id', $data) ? $data['parent_id'] : $existing['parent_id'],
+        'currency' => array_key_exists('currency', $data) ? $data['currency'] : ($existing['currency'] ?? null),
+    ]);
+    if ($after !== chapter_currency((int) $existing['id']) && chapter_currency_locked((int) $existing['id'])) {
+        $own = array_key_exists('currency', $data) && ($data['currency'] ?? null) !== ($existing['currency'] ?? null);
+        $key = $own ? 'currency' : (($data['level'] ?? $existing['level']) !== $existing['level'] ? 'level' : 'parent_id');
+        $errors[$key] = 'This would change the currency of this ' . chapter_word(false, true) . ' (' . chapter_currency((int) $existing['id']) . ' to ' . $after
+            . '), which is locked: payment items or payments already use it.';
+    }
+    return $data;
+}
+
+/** before_delete hook: a chapter whose (non-site) currency is in use cannot be removed. */
+function chapter_before_delete(int $id): void
+{
+    if (chapter_currency($id) !== site_currency() && chapter_currency_locked($id)) {
+        throw new DomainException('This ' . chapter_word(false, true) . ' cannot be deleted: payment items or payments use its currency (' . chapter_currency($id) . ').');
+    }
+}
+
+/** The currency of a member's charges and payments: their chapter's. */
+function member_currency(int $memberId): string
+{
+    $cid = q_val('SELECT chapter_id FROM members WHERE id = ?', [$memberId]);
+    return chapter_currency($cid !== null ? (int) $cid : null);
 }

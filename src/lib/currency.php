@@ -242,3 +242,39 @@ function money_words(int $minor, ?string $code = null): string
     }
     return ($minor < 0 ? 'minus ' : '') . ucfirst($text);
 }
+
+// ---- Totals per currency (G9: amounts in different currencies are never added together) ---------
+
+/** Add an amount to a currency => minor units map. @param array<string,int> $totals */
+function money_add(array &$totals, string $code, int $minor): void
+{
+    $totals[$code] = ($totals[$code] ?? 0) + $minor;
+}
+
+/** Position of each currency in lists: the site currency first, then by code. @param list<string> $codes @return array<string,int> */
+function money_currency_order(array $codes): array
+{
+    $codes = array_values(array_unique(array_map('strval', $codes)));
+    usort($codes, static fn (string $a, string $b): int => [$a !== site_currency(), $a] <=> [$b !== site_currency(), $b]);
+    return array_flip($codes);
+}
+
+/** A currency => total map in display order (site currency first). @param array<string,int> $totals @return array<string,int> */
+function money_sorted(array $totals): array
+{
+    $out = [];
+    foreach (array_keys(money_currency_order(array_map('strval', array_keys($totals)))) as $code) {
+        $out[$code] = (int) $totals[$code];
+    }
+    return $out;
+}
+
+/** "£30.00", or "£30.00 · ₦5,000.00" for several currencies; zero in the site currency when empty. @param array<string,int> $totals */
+function money_totals(array $totals): string
+{
+    $parts = [];
+    foreach (money_sorted($totals) as $code => $minor) {
+        $parts[] = money($minor, $code);
+    }
+    return $parts !== [] ? implode(' · ', $parts) : money(0);
+}

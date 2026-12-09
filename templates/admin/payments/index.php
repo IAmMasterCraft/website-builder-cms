@@ -43,11 +43,13 @@
     </div>
     <?php endif ?>
   </div>
+  <?php if (empty($scoped)): /* G9: report emails list every chapter's reports: not for chapter admins */ ?>
   <form class="panel panel-body pay-inline-form" method="post" action="/admin/payments/preferences" id="payment-emails">
     <?= csrf_field() ?>
     <?= field_html('payment_emails', 'Email me about new payment reports', 'checkbox', $emails_on ? '1' : '0', null, ['hint' => 'At most one email every 15 minutes, listing the new and changed reports.']) ?>
     <button class="btn small ghost" type="submit"><?= icon('check') ?> Save</button>
     <?php if ($settings['separation']): ?><p class="hint">Separation of duties is on: you cannot approve payments you recorded yourself.</p><?php endif ?>
   </form>
+  <?php endif ?>
 </div>
 </div>

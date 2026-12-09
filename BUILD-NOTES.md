@@ -3442,11 +3442,11 @@ G8 docs/demo are later stages.
 
 - Logged-in staff may preview draft posts, events, pages and albums on the
   public site; a chapter admin can therefore preview other chapters' drafts
-  by URL (read only). Not changed.
+  by URL (read only). Fixed in stage 3 (`staff_can_preview()`).
 - The members list's "region" and custom-field filter values are site-wide
   lists (values only, no members).
 - The posts form's author list shows staff names to a chapter admin.
-- Dues and payments by chapter: stage 3 (G9).
+- Dues and payments by chapter: stage 3 (G9), done.
 - Help-centre page for chapter admins: G8 docs.
 
 ### Checks
@@ -3465,6 +3465,182 @@ G8 docs/demo are later stages.
   chapters, members, member CSV and search, impersonation, inbox, campaigns
   and media, refused posts for another chapter or the whole site, the audit
   chapter, overview and sidebar, and the users screen.
+
+## Addendum G stage 3: currency per chapter (2026-12-09)
+
+Builds G9 of the spec's Addendum G (decision DG8: per-chapter currency),
+scopes payments for chapter admins (stage 2 left them 403) and fixes the
+draft-preview gap from stage 2's open list. G6/G7 and G8 docs/demo are later
+stages.
+
+### What was built
+
+- **Migration 035** (`migrations/035_chapter_currency.sql`):
+  `branches.currency` (CHAR(3), NULL = the site's; national chapters only),
+  `payment_items.chapter_id` (FK, SET NULL) and `payment_items.currency`
+  (back-filled with the site currency; items that applied to "members of a
+  chapter" get that chapter), `payments.chapter_id` (FK, SET NULL: the
+  chapter a record was priced for; back-filled from its item).
+- **Where the currency is decided** (one place each):
+  - `chapter_currency(?int)` (`src/lib/chapters.php`): walks up to the
+    national chapter (`chapter_national()`), its valid `currency`, else
+    `site_currency()`. `chapter_currency_of($row)` does the same for a row
+    being saved; `member_currency($memberId)` = their chapter's.
+  - Items: `payment_item_validate()` sets `chapter_id` (the "Belongs to"
+    field; "members of a chapter" items belong to that chapter) and
+    `currency = chapter_currency(chapter_id)`, then parses the amount in that
+    currency. `payment_item_currency($item)` reads it everywhere (charges have
+    their item's currency).
+  - Payments: `payment_validate()` resolves the target first, then sets
+    `currency`/`chapter_id` (charge or item: the item's; "Other": the
+    member's chapter's) and parses the amount in it. Every creation path
+    (`payment_submit`, `payment_record`, member edit, `payment_reverse` which
+    copies both) stores what validation decided.
+- **Locking** (`chapter_currency_locked()`): a chapter's currency is locked
+  once a payment item or payment record of it or of any chapter below it
+  exists (charges always belong to items). `chapter_validate_currency()`
+  (called from `chapter_validate()`) refuses any save that would change the
+  chapter's *effective* currency while locked: a new currency, a level change
+  (national to state) or a move under another national chapter. Setting the
+  code it already uses (e.g. Nigeria explicitly NGN on an NGN site) is not a
+  change. `chapter_before_delete()` refuses deleting a chapter whose
+  non-site currency is in use (its children would fall back to the site
+  currency). An item's chapter and currency are fixed once it has charges or
+  payments; "Duplicate" keeps both.
+- **Admin field**: "Currency" on the chapter form (a select: "The site's
+  currency (GBP)" plus Gather's list), shown only for national chapters and
+  only to unscoped admins (a `show_fn` on the field; it is virtual and saved
+  by `chapter_validate`). State/local chapters always store NULL. A chapter
+  admin's save keeps the stored currency.
+- **Chapter items**: an item of a chapter applies only to that chapter's
+  members and those of the chapters below it (`payment_item_audience_sql()`
+  adds the chapter to everyone / type / location audiences; "chosen
+  members" accepts only them; optional items such as donations are offered
+  to members of the chapter or a chapter below it, and members cannot report
+  against another chapter's optional item). Untagged items behave as before.
+  The item form has "Belongs to" (chapters listed with their currency) and the
+  amount label names the currency.
+- **Totals per currency, never added** (helpers in `src/lib/currency.php`:
+  `money_add()`, `money_sorted()`, `money_currency_order()` (site currency
+  first, then by code), `money_totals()` ("£42.50 · ₦5,250.75")):
+  - `payment_report()`: rows per item/month/method *and currency*; `totals`
+    is currency => total (was `total`, one int).
+  - Reports page: each table gets a Currency column when more than one
+    currency appears; the stat cards show one amount per currency.
+  - `reportsCsv`: every row carries its own currency; one `total` row per
+    currency (was one row in `site_currency()`). Item CSV: amounts in the
+    item's decimals plus a `currency` column at the end.
+  - `payment_dashboard()` (overview card and reports): `month` per currency;
+    "most outstanding" ordered within the site currency first.
+  - `payment_member_totals()`: `outstanding` and `paid_year` per currency
+    (member's payments page, admin member tab, the member page button).
+  - `payments_totals_check()` (System health): the four grand totals grouped
+    by currency (charges by their item's), drift named per currency.
+    `payments_reconcile()` (nightly cron, `bin/payments-reconcile`) also
+    reports any record whose currency differs from its item's (report only).
+    System health lists national chapters with their own currency.
+  - Every amount on screen and in emails uses its own currency: item lists
+    and pages, charges, balances, reminders (`payment_queue_reminder`),
+    charge amount changes (parsed and logged in the item's currency),
+    audit summaries, the data export (charges carry `currency`).
+- **Forms**: the member's report form and the admin's record form show
+  "Amount (GBP)" with its symbol when every choice is in one currency (as
+  before); otherwise each choice names its currency and the label says "in
+  the currency of what you paid for". Choices carry `data-decimals` /
+  `data-symbol`; `payments.js` updates the symbol and the blur tidy-up from
+  the chosen option.
+- **Receipts**: `receipt_view_data()`, `money_words()` and the verify page
+  already used the record's currency; tests now prove it (₦ and "naira" on an
+  NGN receipt of a GBP site).
+- **Chapter admins and payments** (`src/lib/scope.php`): `payments` is now a
+  `SCOPED_PERMISSIONS` key. `scope_payment_sql()` = records of their
+  chapters' members or priced for their chapters; `scope_charge_sql()` =
+  charges of their members or of their chapters' items; items = tagged to
+  their chapters (`scope_sql('chapter_id')`). Every handler of
+  `Admin\Payments` applies them: queue, counts and badge
+  (`payment_pending_count()` is cached per scope), bulk approve, show /
+  prev / next, approve / reject / info / reverse / receipt (404 outside),
+  all payments and its CSV, record (member and item must be in scope: their
+  members' charges, site-wide items or their chapters' items), member tab,
+  charge changes, add charge, items list, item pages, CSV, edit / update /
+  status / duplicate / delete / remind / add members (404 outside), new
+  items (must belong to one of their chapters), reports and CSV, the
+  dashboard card. Receipt files (`payment_receipt_can_view()`): only of
+  records in scope. Audit entries name the record's chapter in scope (the
+  item's, else the member's).
+  Routes opened in `scope_route_patterns()`: `/admin/payments`,
+  `/bulk-approve`, `/all`, `/all.csv`, `/record`, `/reports`, `/reports.csv`,
+  `/items`, `/items/new`, `/items/{id}` (+ `.csv`, `/edit`, `/status`,
+  `/duplicate`, `/delete`, `/remind`, `/members`), `/member/{id}`
+  (+ `/charges`), `/charges/{id}`, `/{id}` (+ `/approve`, `/reject`,
+  `/info`, `/reverse`, `/receipt`).
+  Still 403: `/admin/settings/payments` (super admin), `/admin/payments/
+  preferences` (report emails list every chapter's reports; chapter admins
+  stay out of `payment_admins()`), `/admin/payments/items/{id}/message`
+  ("message unpaid" opens the message centre, which is closed to them).
+- **Draft preview fix** (stage 2 open item): `staff_can_preview($viewer,
+  $chapterId, $hasChapter)`. Posts, events and albums: a chapter admin
+  previews drafts/scheduled items of their chapters only; global and other
+  chapters' drafts answer 404 as for a visitor. Pages (incl. hidden ones),
+  magazine issues, portfolio projects and podcast episodes carry no
+  chapter: chapter admins see them as visitors do. Other staff unchanged.
+
+### Interpretations
+
+- "Tagged to a chapter" for dues and donations = the new item field "Belongs
+  to"; an item for "members of a chapter" belongs to that chapter. Donation
+  campaigns are optional items (applies to nobody, any amount) of a chapter:
+  the site has no other donation-pricing feature (the Donate section shows
+  details and links only).
+- "A member's charges use their chapter's currency": a chapter's item only
+  reaches that chapter's members, so their charges are in its currency;
+  site-wide items stay in the site currency for everyone (spec: untagged
+  items stay in the site currency). "Other" payments are in the member's
+  chapter's currency.
+- `payments.chapter_id` records the chapter a record was priced for (item's
+  chapter, or the member's chapter for "Other"); the lock and the chapter
+  admin scope use it, so later moves of the member do not change the record.
+- Locked = an item or a record exists for the chapter or a chapter below it
+  (a national chapter's currency is decided once for its whole tree). The
+  check compares effective currencies, so it also blocks level changes and
+  moves that would change the currency, and allows re-saving the same code.
+- The site currency keeps its stage-D lock (any item, charge or payment).
+- Chapter admins see payments "of their chapters' members or tagged to their
+  chapters": a payment of their member for a site-wide item is in scope (they
+  can approve it); the site-wide item's page is not (items are theirs only
+  when tagged). They cannot change chapter currencies (global financial
+  setting), add whole-site items or charge another chapter's item.
+- Reports never convert: one total per currency, site currency first.
+
+### Left open
+
+- Moving a member to another chapter does not move existing charges or
+  records (as before for audiences); their old records keep their currency.
+- A chapter deleted while in the site currency leaves its items untagged
+  (FK SET NULL) but priced as before.
+- The admin "All payments" list shows each amount in its currency but has no
+  currency filter; the item filter lists site-wide and in-scope items.
+- No help-centre page yet for chapter currencies and chapter admins'
+  payments (G8 docs).
+
+### Checks
+
+- `tests/addendum_g9_test.php`: 8 tests (migration; national/state/local
+  inheritance and the form field; locking incl. move and delete; pricing of
+  chapter items, charges, donations and every creation path; a two-currency
+  site whose report, CSV, dashboard, member totals, health check and
+  reconcile keep kobo and pence apart and whose per-currency totals match the
+  ledger; receipts and words in the payment's currency and the two-currency
+  report form; chapter admins' payment scope with 404s on every out-of-scope
+  row and 403 on settings/preferences; the draft preview fix).
+- `tests/addendum_g5_test.php` updated (payments kept and scoped).
+- `tests/smoke_addendum_g5.php`: the permission matrix's independent list now
+  includes the payment routes; over HTTP: in-scope payment 200 (in ₦) /
+  out-of-scope 404, approve refused, queue and CSV scoped, items, member tab,
+  reports, settings and preferences 403, an in-scope approve, the currency
+  field on national chapters only, a locked currency refused (422), draft
+  previews by scope.
+- `bin/check`: 533 unit/DB tests, 921 smoke checks, 0 failed.
 
 ## Known gaps / next steps
 

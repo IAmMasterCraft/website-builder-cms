@@ -3,11 +3,13 @@ $pct = (int) $item['expected_minor'] > 0 ? (int) min(100, floor((int) $item['col
 $tabList = [];
 foreach ($tabs as $k => $l) { $tabList[$k] = [$l, $counts[$k] ?? 0]; }
 $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
+$cur = payment_item_currency($item); // G9: the item's currency (its chapter's, else the site's)
+$scoped ??= false;
 ?>
 <div class="pay-admin">
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/payments/items">Dues and items</a> /</p><h1><?= e($item['name']) ?> <span class="badge"><?= e($item['status']) ?></span></h1>
-    <?= meta_html([e(PAYMENT_ITEM_KINDS[$item['item_kind']] ?? ''), e(money($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null)), e(payment_item_applies_label($item)), $item['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $item['due_date']))->format('j M Y')) : '', (int) $item['counts_as_dues'] ? 'counts as membership dues' : ''], 'meta-row', 'p') ?></div>
+    <?= meta_html([e(PAYMENT_ITEM_KINDS[$item['item_kind']] ?? ''), e(money($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null, $cur)), e(payment_item_applies_label($item)), $item['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $item['due_date']))->format('j M Y')) : '', (int) $item['counts_as_dues'] ? 'counts as membership dues' : ''], 'meta-row', 'p') ?></div>
   <div class="actions">
     <?php if ($item['status'] !== 'open'): ?><form method="post" action="/admin/payments/items/<?= (int) $item['id'] ?>/status"><?= csrf_field() ?><input type="hidden" name="status" value="open"><button class="btn accent" type="submit"><?= icon('check') ?> <?= $item['status'] === 'draft' ? 'Open for payments' : 'Re-open' ?></button></form>
     <?php else: ?><form method="post" action="/admin/payments/items/<?= (int) $item['id'] ?>/status" data-confirm="Close this item? Members can no longer report payments for it."><?= csrf_field() ?><input type="hidden" name="status" value="closed"><button class="btn ghost" type="submit">Close</button></form><?php endif ?>
@@ -18,9 +20,9 @@ $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
 </div>
 <?php if ($progress['pending']): ?><p class="notice-box" role="status">Creating charges in batches of 500: <?= (int) $progress['charges'] ?> of <?= (int) $progress['audience'] ?> members so far. Reload to see progress (cron adds a batch every minute).</p><?php endif ?>
 <dl class="pay-stats">
-  <div><dt>Expected</dt><dd class="tabular"><?= e(money((int) $item['expected_minor'])) ?></dd></div>
-  <div><dt>Collected</dt><dd class="tabular"><?= e(money((int) $item['collected_minor'])) ?></dd></div>
-  <div><dt>Outstanding</dt><dd class="tabular"><?= e(money((int) $item['outstanding_minor'])) ?></dd></div>
+  <div><dt>Expected</dt><dd class="tabular"><?= e(money((int) $item['expected_minor'], $cur)) ?></dd></div>
+  <div><dt>Collected</dt><dd class="tabular"><?= e(money((int) $item['collected_minor'], $cur)) ?></dd></div>
+  <div><dt>Outstanding</dt><dd class="tabular"><?= e(money((int) $item['outstanding_minor'], $cur)) ?></dd></div>
   <div><dt>Paid</dt><dd><?php if ($pct !== null): ?><progress class="pay-bar" max="100" value="<?= $pct ?>" aria-label="<?= $pct ?>% collected"><?= $pct ?>%</progress> <span class="tabular"><?= $pct ?>%</span><?php else: ?>—<?php endif ?></dd></div>
 </dl>
 <?php if ($item['description'] !== null && $item['description'] !== ''): ?><p class="muted"><?= nl2br(e((string) $item['description'])) ?></p><?php endif ?>
@@ -34,7 +36,7 @@ $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
       <?php if (!$rows): ?><tr><td colspan="5" class="empty-row">Nobody here.</td></tr><?php endif ?>
       <?php foreach ($rows as $r): ?>
         <tr><td><?= $r['member_id'] !== null ? '<a href="/admin/payments/member/' . (int) $r['member_id'] . '">' . e(trim($r['first_name'] . ' ' . $r['last_name'])) . '</a>' : e((string) $r['former_label']) ?><?= $r['waive_reason'] !== '' ? '<br><span class="muted small-text">' . e($r['waive_reason']) . '</span>' : '' ?></td>
-          <td class="tabular"><?= e((string) ($r['member_number'] ?? '')) ?></td><td class="tabular"><?= e(money((int) $r['amount_minor'])) ?></td><td class="tabular"><?= e(money((int) $r['paid_minor'])) ?></td><td class="tabular"><?= e(money(payment_charge_balance($r))) ?></td></tr>
+          <td class="tabular"><?= e((string) ($r['member_number'] ?? '')) ?></td><td class="tabular"><?= e(money((int) $r['amount_minor'], $cur)) ?></td><td class="tabular"><?= e(money((int) $r['paid_minor'], $cur)) ?></td><td class="tabular"><?= e(money(payment_charge_balance($r), $cur)) ?></td></tr>
       <?php endforeach ?>
       </tbody>
     </table></div>
@@ -49,6 +51,7 @@ $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
       <div class="panel-body"><p><?= e(pluralise($remind['send'], 'member')) ?> will get the “Payment reminder (sent by an admin)” email<?= $remind['skipped'] ? '; ' . (int) $remind['skipped'] . ' cannot be emailed (suppressed address)' : '' ?>. Each member gets at most one a day.</p>
         <button class="btn ghost" type="submit"<?= $remind['send'] === 0 ? ' disabled' : '' ?>><?= icon('send') ?> Send reminders</button></div>
     </form>
+    <?php if (!$scoped): /* G9: the message centre is not open to chapter admins */ ?>
     <form class="panel" method="post" action="/admin/payments/items/<?= (int) $item['id'] ?>/message">
       <?= csrf_field() ?>
       <div class="panel-head"><h2>Message unpaid</h2></div>
@@ -59,6 +62,7 @@ $unpaid = (int) $counts['unpaid'] + (int) $counts['part'];
         <button class="btn ghost" type="submit"><?= icon('message') ?> Send message</button>
       </div>
     </form>
+    <?php endif ?>
     <?php endif ?>
     <?php if ($item['applies_to'] === 'members' && $item['status'] !== 'closed'): ?>
     <section class="panel"><div class="panel-head"><h2>Add members</h2></div><div class="panel-body">

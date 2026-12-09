@@ -17,8 +17,8 @@ declare(strict_types=1);
  * An admin with no rows in admin_chapters is unscoped and works as before.
  */
 
-/** Permission keys a scoped admin keeps (payments, pages and menus, radio, jobs, messages and bookings are global). */
-const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate'];
+/** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9). */
+const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments'];
 
 /** Content types that carry a chapter (branches are the chapters themselves). */
 const SCOPED_CONTENT_TYPES = ['posts', 'events', 'albums', 'downloads', 'leaders', 'branches'];
@@ -205,7 +205,8 @@ function scope_chapter_options(?array $user = null): array
  * Admin paths a scoped admin may open (their permission key is still checked
  * by each handler, and each handler checks the item's chapter). Every other
  * admin path answers 403: settings, design, layout, menus, pages, features,
- * users, payments (until G9 scopes them), email settings, backups, demo
+ * users, payment settings, payment report emails, "message unpaid" (it
+ * opens the message centre), email settings, backups, demo
  * content, templates, subscribers, notices, groups, imports, birthdays, the
  * message centre, radio, jobs, comments and the global content types.
  * @return list<string>
@@ -226,6 +227,12 @@ function scope_route_patterns(): array
         '#^/admin/impersonate/\d+$#',
         '#^/admin/campaigns(/\d+(/preview|/test|/send|/cancel|/duplicate|/delete|/log|/retry|/resume)?)?$#',
         '#^/admin/inbox(/\d+(/read|/reply|/delete)?)?$#',
+        // G9: payments of their chapters' members and items of their chapters (each handler checks the row).
+        '#^/admin/payments(/bulk-approve|/all(\.csv)?|/record|/reports(\.csv)?)?$#',
+        '#^/admin/payments/items(/new|/\d+(\.csv|/edit|/status|/duplicate|/delete|/remind|/members)?)?$#',
+        '#^/admin/payments/member/\d+(/charges)?$#',
+        '#^/admin/payments/charges/\d+$#',
+        '#^/admin/payments/\d+(/approve|/reject|/info|/reverse|/receipt)?$#',
     ];
 }
 
@@ -321,4 +328,57 @@ function scope_audience_error(array $a, ?array $user = null): ?string
     }
     $cid = audience_chapter_id($a);
     return $cid !== null && scope_allows_chapter($cid, $user) ? null : 'Choose the members of one of your ' . chapter_word(true, true) . '.';
+}
+
+// ---- Payments (G9: chapter admins see their chapters' payments) -----------------------------------
+
+/**
+ * Condition for payment records (table alias $p) a chapter admin may work
+ * with: records of their chapters' members, and records priced for their
+ * chapters (an item of their chapter). ['1=1', []] when not scoped.
+ * @return array{0:string,1:list<int>}
+ */
+function scope_payment_sql(string $p = 'p', ?array $user = null): array
+{
+    $scope = admin_scope($user);
+    if ($scope === null) {
+        return ['1=1', []];
+    }
+    if ($scope === []) {
+        return ['1=0', []];
+    }
+    $in = db_placeholders(count($scope));
+    return ["($p.chapter_id IN ($in) OR $p.member_id IN (SELECT sm.id FROM members sm WHERE sm.chapter_id IN ($in)))", [...$scope, ...$scope]];
+}
+
+/** Condition for charges (alias $c): of their chapters' members, or of an item of their chapters. @return array{0:string,1:list<int>} */
+function scope_charge_sql(string $c = 'c', ?array $user = null): array
+{
+    $scope = admin_scope($user);
+    if ($scope === null) {
+        return ['1=1', []];
+    }
+    if ($scope === []) {
+        return ['1=0', []];
+    }
+    $in = db_placeholders(count($scope));
+    return ["($c.member_id IN (SELECT sm.id FROM members sm WHERE sm.chapter_id IN ($in)) OR $c.item_id IN (SELECT si.id FROM payment_items si WHERE si.chapter_id IN ($in)))", [...$scope, ...$scope]];
+}
+
+/**
+ * Draft preview on the public site (staff see drafts, scheduled and hidden
+ * items): a chapter admin previews only items of their chapters; anything
+ * else (global items, other chapters', types without a chapter) they see
+ * as a visitor does. $chapterId: the item's chapter; $hasChapter: false for
+ * types that carry no chapter (pages, issues, portfolio, podcasts).
+ */
+function staff_can_preview(?array $viewer, ?int $chapterId = null, bool $hasChapter = true): bool
+{
+    if (!is_staff($viewer)) {
+        return false;
+    }
+    if (admin_scope($viewer) === null) {
+        return true;
+    }
+    return $hasChapter && scope_allows_chapter($chapterId, $viewer);
 }

@@ -426,6 +426,9 @@ function content_types(): array
                 ['name' => 'description', 'type' => 'richtext', 'label' => 'Description'],
                 ['name' => 'desk_body', 'type' => 'richtext', 'label' => 'Coordinator’s desk', 'help' => 'A message from the coordinator, shown on the page.'],
                 ['name' => 'level', 'type' => 'select', 'label' => 'Level', 'options' => CHAPTER_LEVELS, 'default' => 'local', 'side' => true],
+                // G9: national chapters only (state and local ones use their national chapter's); saved by chapter_validate.
+                ['name' => 'currency', 'type' => 'select', 'label' => 'Currency', 'options' => 'chapter_currency_options', 'virtual' => true, 'side' => true, 'show_fn' => 'chapter_currency_field_shown',
+                    'help' => 'Dues, charges and donations of this country and its state and local ' . chapter_word(true, true) . ' are priced in it. Locked once it has a payment item or payment.'],
                 ['name' => 'parent_id', 'type' => 'select', 'label' => 'Part of', 'options' => 'chapter_parent_options', 'default' => '', 'int' => true, 'nullable' => true, 'side' => true, 'help' => 'A local one sits under a state or national one; a state one under a national one.'],
                 ['name' => 'desk_photo_media_id', 'type' => 'media', 'label' => 'Coordinator’s photo', 'side' => true],
                 status_field(),
@@ -435,6 +438,7 @@ function content_types(): array
             'filters' => ['level' => CHAPTER_LEVELS],
             'validate' => 'chapter_validate',
             'after_save' => 'chapter_after_save',
+            'before_delete' => 'chapter_before_delete',
         ],
         'groups' => [
             'table' => 'groups_orgs', 'item' => 'group', 'label' => 'Group', 'plural' => 'Groups', 'permission' => 'members',
@@ -537,7 +541,7 @@ function field_options(array $field): array
 {
     $o = $field['options'] ?? [];
     if (is_string($o)) {
-        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options', 'chapter_options', 'chapter_parent_options', 'chapter_leader_options'], true) ? $o() : [];
+        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options', 'chapter_options', 'chapter_parent_options', 'chapter_leader_options', 'chapter_currency_options'], true) ? $o() : [];
     }
     return $o;
 }
@@ -1038,7 +1042,7 @@ function content_save_row(array $type, array $data, array $input, ?int $id, ?int
 function content_delete(array $type, int $id): void
 {
     $hook = $type['before_delete'] ?? null;
-    if (is_string($hook) && $hook === 'category_before_delete') {
+    if (is_string($hook) && in_array($hook, ['category_before_delete', 'chapter_before_delete'], true)) {
         $hook($id);
     }
     db_tx(static function () use ($type, $id): void {

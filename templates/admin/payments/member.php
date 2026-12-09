@@ -8,7 +8,7 @@
     <?php if (user_can(current_user(), 'members')): ?><a class="btn ghost" href="/admin/members/<?= (int) $m['id'] ?>"><?= icon('user') ?> Member page</a><?php endif ?>
   </div>
 </div>
-<dl class="pay-stats"><div><dt>Outstanding (open items)</dt><dd class="tabular"><?= e(money($totals['outstanding'])) ?></dd></div><div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money($totals['paid_year'])) ?></dd></div></dl>
+<dl class="pay-stats"><div><dt>Outstanding (open items)</dt><dd class="tabular"><?= e(money_totals($totals['outstanding'])) ?></dd></div><div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money_totals($totals['paid_year'])) ?></dd></div></dl>
 <section class="panel" aria-labelledby="ch-title">
   <div class="panel-head"><h2 id="ch-title">Charges</h2></div>
   <div class="table-wrap"><table class="data">
@@ -20,14 +20,14 @@
       <tr id="charge-<?= (int) $c['id'] ?>">
         <td><a href="/admin/payments/items/<?= (int) $c['item_id'] ?>"><?= e($c['item_name']) ?></a><?= $c['item_status'] !== 'open' ? ' <span class="badge">' . e($c['item_status']) . '</span>' : '' ?>
           <?php foreach ($charge_events[(int) $c['id']] ?? [] as $ev): ?><br><span class="muted small-text"><?= e(fmt_date((string) $ev['created_at'])) ?>: <?= e(str_replace('_', ' ', (string) $ev['event_type'])) ?> by <?= e((string) ($ev['display_name'] ?? 'System')) ?>: <?= e((string) $ev['note']) ?></span><?php endforeach ?></td>
-        <td class="tabular"><?= e(money((int) $c['amount_minor'])) ?></td>
-        <td class="tabular"><?= e(money((int) $c['paid_minor'])) ?></td>
-        <td class="tabular"><?= e(money(payment_charge_balance($c))) ?></td>
+        <td class="tabular"><?= e(money((int) $c['amount_minor'], payment_item_currency($c))) ?></td>
+        <td class="tabular"><?= e(money((int) $c['paid_minor'], payment_item_currency($c))) ?></td>
+        <td class="tabular"><?= e(money(payment_charge_balance($c), payment_item_currency($c))) ?></td>
         <td><span class="badge"><?= e($c['charge_status'] === 'part' ? 'part-paid' : $c['charge_status']) ?></span><?= $c['waive_reason'] !== '' ? '<br><span class="muted small-text">' . e($c['waive_reason']) . '</span>' : '' ?></td>
         <td>
           <details><summary>Change<span class="sr-only"> <?= e($c['item_name']) ?></span></summary>
             <form method="post" action="/admin/payments/charges/<?= (int) $c['id'] ?>" class="pay-inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="amount">
-              <label for="ca-<?= (int) $c['id'] ?>">New amount</label><input type="text" id="ca-<?= (int) $c['id'] ?>" name="amount" inputmode="decimal" value="<?= e(money_input((int) $c['amount_minor'])) ?>" size="8">
+              <label for="ca-<?= (int) $c['id'] ?>">New amount</label><input type="text" id="ca-<?= (int) $c['id'] ?>" name="amount" inputmode="decimal" value="<?= e(money_input((int) $c['amount_minor'], payment_item_currency($c))) ?>" size="8">
               <label for="cr-<?= (int) $c['id'] ?>">Reason</label><input type="text" id="cr-<?= (int) $c['id'] ?>" name="reason" maxlength="255" required>
               <button class="btn small ghost" type="submit">Change amount</button></form>
             <form method="post" action="/admin/payments/charges/<?= (int) $c['id'] ?>" class="pay-inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="<?= (int) $c['waived'] ? 'unwaive' : 'waive' ?>">
@@ -41,7 +41,7 @@
   </table></div>
   <?php if ($addable): ?>
   <form method="post" action="/admin/payments/member/<?= (int) $m['id'] ?>/charges" class="panel-body pay-inline-form"><?= csrf_field() ?>
-    <label for="add-item">Add a charge</label><select id="add-item" name="item_id"><?php foreach ($addable as $i): ?><option value="<?= (int) $i['id'] ?>"><?= e($i['name']) ?> (<?= e(money((int) $i['amount_minor'])) ?>)</option><?php endforeach ?></select>
+    <label for="add-item">Add a charge</label><select id="add-item" name="item_id"><?php foreach ($addable as $i): ?><option value="<?= (int) $i['id'] ?>"><?= e($i['name']) ?> (<?= e(money((int) $i['amount_minor'], payment_item_currency($i))) ?>)</option><?php endforeach ?></select>
     <button class="btn small ghost" type="submit"><?= icon('plus') ?> Add</button></form>
   <?php endif ?>
 </section>

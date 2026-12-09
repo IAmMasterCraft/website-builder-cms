@@ -9,12 +9,15 @@ function initPayForm(form) {
   const amount = form.querySelector('[data-pay-amount]');
   const hint = form.querySelector('[data-pay-amount-hint]');
   const defaultHint = hint ? hint.textContent : '';
-  const decimals = Number(amount?.dataset.decimals ?? 2);
+  const symbol = form.querySelector('[data-pay-symbol]');
+  // G9: a choice may name its own currency (decimals and symbol); otherwise the field's.
+  const decimals = () => Number(target?.selectedOptions?.[0]?.dataset.decimals ?? amount?.dataset.decimals ?? 2);
 
   const sync = (fromUser) => {
     const opt = target?.selectedOptions?.[0];
     if (other) other.hidden = target?.value !== 'other' && !other.querySelector('[aria-invalid="true"]');
     if (!opt || !amount) return;
+    if (symbol && opt.dataset.symbol) symbol.textContent = opt.dataset.symbol;
     if (fromUser && opt.dataset.amount) amount.value = opt.dataset.amount;
     if (hint) {
       if (opt.dataset.balance) {
@@ -32,8 +35,9 @@ function initPayForm(form) {
     const raw = amount.value.replace(/[^\d.,]/g, '');
     if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d*)?$/.test(raw)) return;
     const [whole, frac = ''] = raw.split('.');
-    if (frac.length > decimals) return;
-    amount.value = decimals > 0 ? `${whole}.${frac.padEnd(decimals, '0')}` : whole;
+    const d = decimals();
+    if (frac.length > d) return;
+    amount.value = d > 0 ? `${whole}.${frac.padEnd(d, '0')}` : whole;
   });
 
   // Preview of the chosen receipt.

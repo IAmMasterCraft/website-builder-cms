@@ -55,7 +55,7 @@ final class Podcast
         $ep = $show !== null ? q_one('SELECT * FROM podcast_episodes WHERE show_id = ? AND slug = ?', [$show['id'], (string) $p['slug']]) : null;
         $live = $ep !== null && $show['status'] === 'published' && in_array($ep['status'], ['published', 'scheduled'], true)
             && ($ep['publish_at'] === null || $ep['publish_at'] <= utc_now());
-        $preview = !$live && $ep !== null && is_staff(current_user());
+        $preview = !$live && $ep !== null && staff_can_preview(current_user(), null, false);
         if ($ep === null || (!$live && !$preview)) {
             abort(404);
         }

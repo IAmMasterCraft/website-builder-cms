@@ -152,6 +152,9 @@ final class Events
         $row = q_one('SELECT * FROM events WHERE slug = ? AND ' . published_sql(), [$slug]);
         if ($row === null && is_staff(current_user())) {
             $row = q_one('SELECT * FROM events WHERE slug = ?', [$slug]);
+            if ($row !== null && !staff_can_preview(current_user(), $row['chapter_id'] !== null ? (int) $row['chapter_id'] : null)) {
+                $row = null; // G5: only their chapters' drafts for a chapter admin
+            }
         }
         if ($row === null) {
             abort(404);

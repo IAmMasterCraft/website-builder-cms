@@ -90,7 +90,7 @@ final class Publishing
         $issue = q_one('SELECT * FROM issues WHERE slug = ?', [(string) $p['slug']]);
         $preview = false;
         if ($issue !== null && $issue['status'] !== 'published') {
-            $preview = is_staff(current_user());
+            $preview = staff_can_preview(current_user(), null, false);
             if (!$preview) {
                 $issue = null;
             }

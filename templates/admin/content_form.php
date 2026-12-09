@@ -3,6 +3,8 @@ $key = $type['key'];
 $isBuilderPage = $key === 'pages' && $row !== null && $row['sections'] !== null;
 // E2: fields of a switched-off feature (e.g. a person's services) are left out.
 $fieldsOn = array_filter($type['fields'], static fn ($f) => !isset($f['feature']) || feature_on((string) $f['feature']));
+// G9: fields shown only in some cases (a national chapter's currency).
+$fieldsOn = array_filter($fieldsOn, static fn ($f) => !isset($f['show_fn']) || ($f['show_fn'] === 'chapter_currency_field_shown' && chapter_currency_field_shown($values)));
 $main = array_filter($fieldsOn, static fn ($f) => empty($f['side']) && empty($f['seo']) && !($isBuilderPage && $f['name'] === 'body'));
 $side = array_filter($fieldsOn, static fn ($f) => !empty($f['side']));
 $seo = array_filter($type['fields'], static fn ($f) => !empty($f['seo']));

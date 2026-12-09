@@ -25,13 +25,74 @@ final class Payments
         render('admin/payments/' . $view, $data + ['title' => $title, 'extra_css' => ['assets/css/payments.css']], 'admin', $status);
     }
 
+    /** A payment record in the admin's scope (404 otherwise). */
     private static function find(int $id): array
     {
         $p = payment_find($id);
-        if ($p === null) {
+        if ($p === null || !self::paymentInScope($id)) {
             throw new HttpException(404);
         }
+        self::noteChapter($p);
         return $p;
+    }
+
+    /** G9: a chapter admin works only with their chapters' members' records and records of their chapters' items. */
+    private static function paymentInScope(int $id): bool
+    {
+        if (admin_scope() === null) {
+            return true;
+        }
+        [$sc, $sp] = scope_payment_sql('p');
+        return q_val("SELECT 1 FROM payments p WHERE p.id = ? AND $sc", [$id, ...$sp]) !== null;
+    }
+
+    /** The audit entry of a chapter admin names the record's chapter (the item's, else the member's). */
+    private static function noteChapter(array $p): void
+    {
+        if (admin_scope() === null) {
+            return;
+        }
+        $mc = $p['member_id'] !== null ? q_val('SELECT chapter_id FROM members WHERE id = ?', [(int) $p['member_id']]) : null;
+        foreach ([$p['chapter_id'] ?? null, $mc] as $cid) {
+            if ($cid !== null && scope_allows_chapter((int) $cid)) {
+                scope_note_chapter((int) $cid);
+                return;
+            }
+        }
+    }
+
+    /** A payment item in the admin's scope (a chapter admin: items of their chapters), else 404. */
+    private static function findItem(int $id): array
+    {
+        $item = payment_item($id);
+        if ($item === null || !scope_allows_chapter($item['chapter_id'] !== null ? (int) $item['chapter_id'] : null)) {
+            throw new HttpException(404);
+        }
+        if (admin_scope() !== null) {
+            scope_note_chapter((int) $item['chapter_id']);
+        }
+        return $item;
+    }
+
+    /** A member (role member) in the admin's scope, else null. */
+    private static function scopedMember(int $id, string $select = 'm.*'): ?array
+    {
+        [$sc, $sp] = scope_sql('m.chapter_id');
+        $m = q_one("SELECT $select FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member' AND $sc", [$id, ...$sp]);
+        if ($m !== null && admin_scope() !== null && isset($m['chapter_id'])) {
+            scope_note_chapter((int) $m['chapter_id']);
+        }
+        return $m;
+    }
+
+    /** Items an admin may record payments or add charges for: a chapter admin's are their chapters' items. @return array{0:string,1:list<int>} */
+    private static function itemScopeSql(string $alias = 'payment_items', bool $withGlobal = false): array
+    {
+        if (admin_scope() === null) {
+            return ['1=1', []];
+        }
+        [$c, $params] = scope_sql($alias . '.chapter_id');
+        return [$withGlobal ? "($alias.chapter_id IS NULL OR $c)" : $c, $params];
     }
 
     /** Duplicate warnings for a page of records (one query for all their members). @return array<int,list<array>> */
@@ -74,8 +135,8 @@ final class Payments
     {
         $user = self::admin();
         [$afterAt, $afterId] = self::cursor(query_param('after'));
-        $params = [];
-        $where = "p.status = 'pending'";
+        [$sc, $params] = scope_payment_sql('p');
+        $where = "p.status = 'pending' AND $sc";
         if ($afterAt !== null) {
             $where .= ' AND (p.created_at > ? OR (p.created_at = ? AND p.id > ?))';
             array_push($params, $afterAt, $afterAt, $afterId);
@@ -86,7 +147,8 @@ final class Payments
         $last = end($rows);
         self::page('index', 'Payments', [
             'user' => $user, 'rows' => $rows, 'dups' => self::duplicates($rows), 'pending' => payment_pending_count(),
-            'needs_info' => (int) q_val("SELECT COUNT(*) FROM payments WHERE status = 'needs_info'"),
+            'needs_info' => (int) q_val("SELECT COUNT(*) FROM payments p WHERE p.status = 'needs_info' AND $sc", scope_payment_sql('p')[1]),
+            'scoped' => admin_scope() !== null,
             'next' => $more && $last ? $last['created_at'] . '|' . $last['id'] : null, 'first_page' => $afterAt === null,
             'emails_on' => (int) q_val('SELECT payment_emails FROM users WHERE id = ?', [(int) $user['id']]) === 1,
             'settings' => payment_settings(),
@@ -108,7 +170,8 @@ final class Payments
             flash('Tick the payments to approve first.', 'error');
             redirect('/admin/payments');
         }
-        $rows = q_all(self::rowsSql() . ' WHERE p.id IN (' . db_placeholders(count($ids)) . ") AND p.status = 'pending'", $ids);
+        [$sc, $sp] = scope_payment_sql('p');
+        $rows = q_all(self::rowsSql() . ' WHERE p.id IN (' . db_placeholders(count($ids)) . ") AND p.status = 'pending' AND $sc", [...$ids, ...$sp]);
         $dups = self::duplicates($rows);
         $versions = is_array($_POST['v'] ?? null) ? $_POST['v'] : [];
         $approved = 0;
@@ -154,14 +217,15 @@ final class Payments
     public static function show(array $p): void
     {
         $user = self::admin();
-        $rec = q_one(self::rowsSql() . ' WHERE p.id = ?', [(int) $p['id']]);
+        [$sc, $sp] = scope_payment_sql('p');
+        $rec = q_one(self::rowsSql() . " WHERE p.id = ? AND $sc", [(int) $p['id'], ...$sp]);
         if ($rec === null) {
             throw new HttpException(404);
         }
         $prev = $next = null;
         if ($rec['status'] === 'pending') {
-            $prev = q_val("SELECT id FROM payments WHERE status = 'pending' AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC, id DESC LIMIT 1", [$rec['created_at'], $rec['created_at'], $rec['id']]);
-            $next = q_val("SELECT id FROM payments WHERE status = 'pending' AND (created_at > ? OR (created_at = ? AND id > ?)) ORDER BY created_at, id LIMIT 1", [$rec['created_at'], $rec['created_at'], $rec['id']]);
+            $prev = q_val("SELECT id FROM payments p WHERE status = 'pending' AND (created_at < ? OR (created_at = ? AND id < ?)) AND $sc ORDER BY created_at DESC, id DESC LIMIT 1", [$rec['created_at'], $rec['created_at'], $rec['id'], ...$sp]);
+            $next = q_val("SELECT id FROM payments p WHERE status = 'pending' AND (created_at > ? OR (created_at = ? AND id > ?)) AND $sc ORDER BY created_at, id LIMIT 1", [$rec['created_at'], $rec['created_at'], $rec['id'], ...$sp]);
         }
         $dups = self::duplicates([$rec])[(int) $rec['id']] ?? [];
         self::page('show', 'Payment #' . (int) $rec['id'], [
@@ -176,7 +240,8 @@ final class Payments
     private static function afterReview(int $id): never
     {
         $rec = payment_find($id);
-        $next = $rec !== null ? q_val("SELECT id FROM payments WHERE status = 'pending' AND id <> ? ORDER BY created_at, id LIMIT 1", [$id]) : null;
+        [$sc, $sp] = scope_payment_sql('p');
+        $next = $rec !== null ? q_val("SELECT id FROM payments p WHERE status = 'pending' AND id <> ? AND $sc ORDER BY created_at, id LIMIT 1", [$id, ...$sp]) : null;
         redirect(input('return') === 'queue' || $next === null ? '/admin/payments' : '/admin/payments/' . (int) $next);
     }
 
@@ -276,8 +341,8 @@ final class Payments
     /** @return array{0:string,1:list<mixed>} */
     private static function filterSql(array $f): array
     {
-        $w = ['1 = 1'];
-        $params = [];
+        [$sc, $params] = scope_payment_sql('p');
+        $w = [$sc];
         if ($f['status'] === 'reversed') {
             $w[] = "p.status = 'approved' AND r.id IS NOT NULL";
         } elseif ($f['status'] === 'reversal') {
@@ -338,7 +403,7 @@ final class Payments
         $more = count($rows) > self::PER_PAGE;
         $rows = array_slice($rows, 0, self::PER_PAGE);
         self::page('all', 'All payments', [
-            'rows' => $rows, 'filters' => $f, 'items' => q_all('SELECT id, name FROM payment_items ORDER BY id DESC'),
+            'rows' => $rows, 'filters' => $f, 'items' => q_all('SELECT id, name FROM payment_items WHERE ' . self::itemScopeSql('payment_items', true)[0] . ' ORDER BY id DESC', self::itemScopeSql('payment_items', true)[1]),
             'next' => $more ? (int) end($rows)['id'] : null, 'paged' => $before > 0,
         ]);
     }
@@ -379,14 +444,15 @@ final class Payments
         $member = null;
         $mid = (int) query_param('member');
         if ($mid > 0) {
-            $member = q_one("SELECT m.*, u.email, u.status FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'", [$mid]);
+            $member = self::scopedMember($mid, 'm.*, u.email, u.status');
         }
         $q = mb_substr(query_param('q'), 0, 100);
         $matches = [];
         if ($member === null && $q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
+            [$sc, $sp] = scope_sql('m.chapter_id');
             $matches = q_all("SELECT m.id, m.first_name, m.last_name, m.member_number, u.email, u.status FROM members m JOIN users u ON u.id = m.user_id
-                               WHERE u.role = 'member' AND (m.member_number LIKE ? OR CONCAT(m.first_name, ' ', m.last_name) LIKE ? OR u.email LIKE ?) ORDER BY m.first_name, m.last_name LIMIT 30", [$like, $like, $like]);
+                               WHERE u.role = 'member' AND (m.member_number LIKE ? OR CONCAT(m.first_name, ' ', m.last_name) LIKE ? OR u.email LIKE ?) AND $sc ORDER BY m.first_name, m.last_name LIMIT 30", [$like, $like, $like, ...$sp]);
         }
         $old = take_old_input();
         $warnings = $_SESSION['pay_warnings'] ?? [];
@@ -395,13 +461,14 @@ final class Payments
         if ($member !== null) {
             // Admins may also record against any open item without a charge for this member.
             $have = array_map(static fn (array $c): int => (int) $c['item_id'], payment_member_charges((int) $member['id']));
-            $choices['optional'] = array_values(array_filter(q_all("SELECT * FROM payment_items WHERE status = 'open' ORDER BY name"), static fn (array $i): bool => !in_array((int) $i['id'], $have, true)));
+            [$ic, $ip] = self::itemScopeSql('payment_items', true);
+            $choices['optional'] = array_values(array_filter(q_all("SELECT * FROM payment_items WHERE status = 'open' AND $ic ORDER BY name", $ip), static fn (array $i): bool => !in_array((int) $i['id'], $have, true)));
         }
         $values = $old['values'] ?: ['target' => '', 'amount' => '', 'paid_on' => payment_today(), 'method' => 'cash', 'reference' => '', 'payer_name' => '', 'note' => '', 'other_name' => ''];
         if ($old['values'] === [] && ($c = (int) query_param('charge')) > 0) {
             $values['target'] = 'c' . $c;
         }
-        self::page('record', 'Record a payment', ['member' => $member, 'q' => $q, 'matches' => $matches, 'values' => $values, 'errors' => $old['errors'], 'warnings' => is_array($warnings) ? $warnings : [], 'choices' => $choices, 'settings' => payment_settings()]);
+        self::page('record', 'Record a payment', ['currency' => $member !== null ? member_currency((int) $member['id']) : site_currency(), 'member' => $member, 'q' => $q, 'matches' => $matches, 'values' => $values, 'errors' => $old['errors'], 'warnings' => is_array($warnings) ? $warnings : [], 'choices' => $choices, 'settings' => payment_settings()]);
     }
 
     public static function record(array $p): void
@@ -409,12 +476,19 @@ final class Payments
         csrf_check();
         $user = self::admin();
         $mid = input_int('member_id');
-        $member = q_one("SELECT m.* FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'", [$mid]);
+        $member = self::scopedMember($mid);
         if ($member === null) {
             flash('Choose the member first.', 'error');
             redirect('/admin/payments/record');
         }
         [$d, $errors, $warnings] = payment_validate($_POST, $mid, true);
+        // G9: a chapter admin records against the member's own charges, items of the whole site or of their chapters.
+        if (!isset($errors['target']) && $d['item_id'] !== null && $d['charge_id'] === null) {
+            [$ic, $ip] = self::itemScopeSql('payment_items', true);
+            if (q_val("SELECT 1 FROM payment_items WHERE id = ? AND $ic", [(int) $d['item_id'], ...$ip]) === null) {
+                $errors['target'] = 'Choose what the member paid for.';
+            }
+        }
         if ($errors || ($warnings && input('confirm') !== '1')) {
             remember_input($_POST, $errors);
             $_SESSION['pay_warnings'] = $errors ? [] : $warnings;
@@ -426,7 +500,7 @@ final class Payments
             remember_input($_POST, ['receipt' => (string) $error]);
             redirect('/admin/payments/record?member=' . $mid);
         }
-        audit('record', 'payment', (int) $id, money((int) $d['amount_minor']) . ' for ' . member_full_name($member) . ($error !== null ? ' (waiting: ' . $error . ')' : ''));
+        audit('record', 'payment', (int) $id, money((int) $d['amount_minor'], (string) $d['currency']) . ' for ' . member_full_name($member) . ($error !== null ? ' (waiting: ' . $error . ')' : ''));
         $status = (string) q_val('SELECT status FROM payments WHERE id = ?', [$id]);
         flash($status === 'approved' ? 'Payment recorded and confirmed; the member has a receipt.' : 'Payment recorded. Separation of duties is on: another admin must approve it.');
         redirect('/admin/payments/member/' . $mid);
@@ -437,7 +511,7 @@ final class Payments
     public static function member(array $p): void
     {
         self::admin();
-        $m = q_one("SELECT m.*, u.email, u.status FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'", [(int) $p['id']]);
+        $m = self::scopedMember((int) $p['id'], 'm.*, u.email, u.status');
         if ($m === null) {
             throw new HttpException(404);
         }
@@ -450,7 +524,11 @@ final class Payments
         }
         $records = q_all(self::rowsSql() . ' WHERE p.member_id = ? ORDER BY p.id DESC LIMIT 200', [(int) $m['id']]);
         $have = array_map(static fn (array $c): int => (int) $c['item_id'], $charges);
-        $addable = array_values(array_filter(q_all("SELECT id, name, amount_minor FROM payment_items WHERE status <> 'closed' AND amount_minor IS NOT NULL AND applies_to <> 'nobody' ORDER BY name"), static fn (array $i): bool => !in_array((int) $i['id'], $have, true)));
+        [$ic, $ip] = self::itemScopeSql();
+        // G9: items of the whole site, or of the member's chapter or a chapter above it.
+        $line = payment_member_chapter_line((int) $m['id']);
+        $lineSql = '(chapter_id IS NULL' . ($line !== [] ? ' OR chapter_id IN (' . db_placeholders(count($line)) . ')' : '') . ')';
+        $addable = array_values(array_filter(q_all("SELECT id, name, amount_minor, currency FROM payment_items WHERE status <> 'closed' AND amount_minor IS NOT NULL AND applies_to <> 'nobody' AND $ic AND $lineSql ORDER BY name", [...$ip, ...$line]), static fn (array $i): bool => !in_array((int) $i['id'], $have, true)));
         self::page('member', member_full_name($m) . ': payments', ['m' => $m, 'charges' => $charges, 'charge_events' => $chargeEvents, 'records' => $records, 'totals' => payment_member_totals((int) $m['id']), 'addable' => $addable]);
     }
 
@@ -459,7 +537,8 @@ final class Payments
     {
         csrf_check();
         $user = self::admin();
-        $c = q_one('SELECT c.*, i.name AS item_name FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ?', [(int) $p['id']]);
+        [$cc, $cp] = scope_charge_sql('c');
+        $c = q_one("SELECT c.*, i.name AS item_name FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ? AND $cc", [(int) $p['id'], ...$cp]);
         if ($c === null) {
             throw new HttpException(404);
         }
@@ -483,8 +562,12 @@ final class Payments
         csrf_check();
         self::admin();
         $mid = (int) $p['id'];
+        if (self::scopedMember($mid, 'm.id, m.chapter_id') === null) {
+            throw new HttpException(404);
+        }
         $item = payment_item(input_int('item_id'));
-        if ($item === null || q_val("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'", [$mid]) === null) {
+        [$ic, $ip] = self::itemScopeSql();
+        if ($item === null || q_val("SELECT 1 FROM payment_items WHERE id = ? AND $ic", [(int) $item['id'], ...$ip]) === null) {
             throw new HttpException(404);
         }
         $n = payment_item_add_members((int) $item['id'], [$mid]);
@@ -498,7 +581,8 @@ final class Payments
     public static function items(array $p): void
     {
         self::admin();
-        $items = q_all("SELECT * FROM payment_items ORDER BY FIELD(status, 'open', 'draft', 'closed'), due_date IS NULL, due_date DESC, id DESC");
+        [$ic, $ip] = self::itemScopeSql();
+        $items = q_all("SELECT * FROM payment_items WHERE $ic ORDER BY FIELD(status, 'open', 'draft', 'closed'), due_date IS NULL, due_date DESC, id DESC", $ip);
         self::page('items', 'Payment items', ['items' => $items, 'counts' => payment_item_status_counts(array_map(static fn (array $i): int => (int) $i['id'], $items))]);
     }
 
@@ -506,7 +590,21 @@ final class Payments
     {
         self::page('item_form', $item === null ? 'New payment item' : 'Edit ' . $item['name'], [
             'item' => $item, 'values' => $values, 'errors' => $errors, 'types' => member_settings()['types'], 'settings' => payment_settings(),
+            'chapter_choices' => self::chapterChoices(), 'scoped' => admin_scope() !== null,
         ], $status);
+    }
+
+    /** G9: chapters an item can belong to, with their currency ("" = the whole site, not for chapter admins). @return array<string,string> */
+    private static function chapterChoices(): array
+    {
+        if (!feature_on('branches')) {
+            return [];
+        }
+        $out = admin_scope() === null ? ['' => 'The whole site (' . site_currency() . ')'] : [];
+        foreach (scope_chapter_options() as $id => $label) {
+            $out[(string) $id] = $label . ' · ' . chapter_currency((int) $id);
+        }
+        return $out;
     }
 
     private static function itemValues(array $item): array
@@ -514,7 +612,8 @@ final class Payments
         $loc = geo_filter_decode((string) $item['applies_value']);
         return [
             'name' => $item['name'], 'description' => (string) $item['description'], 'item_kind' => $item['item_kind'],
-            'amount_mode' => $item['amount_minor'] === null ? 'any' : 'fixed', 'amount' => money_input($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null),
+            'amount_mode' => $item['amount_minor'] === null ? 'any' : 'fixed', 'amount' => money_input($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null, payment_item_currency($item)),
+            'chapter_id' => $item['chapter_id'] !== null ? (string) $item['chapter_id'] : '',
             'due_date' => (string) ($item['due_date'] ?? ''), 'allow_part' => (string) $item['allow_part'], 'applies_to' => $item['applies_to'],
             'membership_type' => $item['applies_to'] === 'membership_type' ? $item['applies_value'] : '',
             'chapter' => $item['applies_to'] === 'chapter' ? $item['applies_value'] : '',
@@ -550,7 +649,7 @@ final class Payments
     public static function editItem(array $p): void
     {
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         $old = take_old_input();
         self::itemForm($item, $old['values'] ?: self::itemValues($item), $old['errors']);
     }
@@ -559,6 +658,7 @@ final class Payments
     {
         csrf_check();
         self::admin();
+        self::findItem((int) $p['id']);
         // Review: the "locked once opened" check reads the item under a row lock, so an item
         // opened by another admin a moment ago cannot get a new amount or audience.
         $result = payments_tx(static function () use ($p): array {
@@ -590,6 +690,7 @@ final class Payments
         csrf_check();
         self::admin();
         $status = input('status') === 'closed' ? 'closed' : 'open';
+        self::findItem((int) $p['id']);
         $item = payment_item_set_status((int) $p['id'], $status);
         if ($item === null) {
             flash('Nothing changed.', 'error');
@@ -605,6 +706,7 @@ final class Payments
     {
         csrf_check();
         $user = self::admin();
+        self::findItem((int) $p['id']);
         $id = payment_item_duplicate((int) $p['id'], (int) $user['id']) ?? throw new HttpException(404);
         audit('duplicate', 'payment_item', $id, 'copy of item #' . (int) $p['id']);
         flash('Copy saved as a draft for the next period: check the name, amount and dates.');
@@ -615,7 +717,7 @@ final class Payments
     {
         csrf_check();
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         if ($item['status'] !== 'draft' || q_val('SELECT 1 FROM payments WHERE item_id = ? LIMIT 1', [(int) $item['id']]) !== null) {
             flash('Only draft items without payments can be deleted. Close the item instead.', 'error');
             redirect('/admin/payments/items/' . (int) $item['id']);
@@ -646,13 +748,13 @@ final class Payments
     public static function item(array $p): void
     {
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         [$tab, $rows, $next] = self::itemRows((int) $item['id'], 100);
         self::page('item', $item['name'], [
             'item' => $item, 'tab' => $tab, 'tabs' => self::ITEM_TABS, 'rows' => $rows, 'next' => $next,
             'counts' => payment_item_status_counts([(int) $item['id']])[(int) $item['id']], 'progress' => payment_item_progress($item),
             'remind' => payment_remind_count((int) $item['id']), 'q' => mb_substr(query_param('q'), 0, 100),
-            'matches' => $item['applies_to'] === 'members' && query_param('q') !== '' ? self::memberSearch(query_param('q'), (int) $item['id']) : [],
+            'matches' => $item['applies_to'] === 'members' && query_param('q') !== '' ? self::memberSearch(query_param('q'), (int) $item['id']) : [], 'scoped' => admin_scope() !== null,
             'payments' => (int) q_val("SELECT COUNT(*) FROM payments WHERE item_id = ? AND status = 'approved'", [(int) $item['id']]),
         ]);
     }
@@ -660,15 +762,16 @@ final class Payments
     private static function memberSearch(string $q, int $itemId): array
     {
         $like = '%' . addcslashes(mb_substr($q, 0, 100), '%_\\') . '%';
+        [$sc, $sp] = scope_sql('m.chapter_id');
         return q_all("SELECT m.id, m.first_name, m.last_name, m.member_number FROM members m JOIN users u ON u.id = m.user_id
                        WHERE u.role = 'member' AND u.status = 'active' AND (m.member_number LIKE ? OR CONCAT(m.first_name, ' ', m.last_name) LIKE ?)
-                         AND NOT EXISTS (SELECT 1 FROM payment_charges c WHERE c.item_id = ? AND c.member_id = m.id) ORDER BY m.first_name LIMIT 30", [$like, $like, $itemId]);
+                         AND NOT EXISTS (SELECT 1 FROM payment_charges c WHERE c.item_id = ? AND c.member_id = m.id) AND $sc ORDER BY m.first_name LIMIT 30", [$like, $like, $itemId, ...$sp]);
     }
 
     public static function itemCsv(array $p): void
     {
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         [$tab] = self::itemRows((int) $item['id'], 1);
         audit('export', 'payment_item', (int) $item['id'], $tab . ' CSV');
         header('Content-Type: text/csv; charset=utf-8');
@@ -676,7 +779,8 @@ final class Payments
         header('Cache-Control: no-store');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['member_number', 'name', 'email', 'amount', 'paid', 'balance', 'status', 'waive_reason'], ',', '"', '');
+        $cur = payment_item_currency($item);
+        fputcsv($out, ['member_number', 'name', 'email', 'amount', 'paid', 'balance', 'status', 'waive_reason', 'currency'], ',', '"', '');
         $after = 0;
         do {
             $rows = q_all('SELECT c.*, m.first_name, m.last_name, m.member_number, u.email FROM payment_charges c LEFT JOIN members m ON m.id = c.member_id LEFT JOIN users u ON u.id = m.user_id
@@ -684,7 +788,7 @@ final class Payments
             foreach ($rows as $r) {
                 $after = (int) $r['id'];
                 fputcsv($out, [csv_safe((string) ($r['member_number'] ?? '')), csv_safe($r['first_name'] !== null ? trim($r['first_name'] . ' ' . $r['last_name']) : (string) $r['former_label']), csv_safe((string) ($r['email'] ?? '')),
-                    money_input((int) $r['amount_minor']), money_input((int) $r['paid_minor']), money_input(payment_charge_balance($r)), $r['charge_status'], csv_safe((string) $r['waive_reason'])], ',', '"', '');
+                    money_input((int) $r['amount_minor'], $cur), money_input((int) $r['paid_minor'], $cur), money_input(payment_charge_balance($r), $cur), $r['charge_status'], csv_safe((string) $r['waive_reason']), $cur], ',', '"', '');
             }
         } while (count($rows) === 1000);
         fclose($out);
@@ -694,7 +798,7 @@ final class Payments
     {
         csrf_check();
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         $n = payment_remind_unpaid((int) $item['id']);
         audit('remind', 'payment_item', (int) $item['id'], $n . ' reminder(s) queued');
         flash($n > 0 ? pluralise($n, 'reminder') . ' queued; they go out with the email queue.' : 'No reminders queued (everyone has paid, was reminded today, or cannot be emailed).', $n > 0 ? 'success' : 'error');
@@ -706,7 +810,7 @@ final class Payments
     {
         csrf_check();
         $user = self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         $ids = array_map(static fn (array $r): int => (int) $r['user_id'], payment_unpaid_rows((int) $item['id']));
         if ($ids === []) {
             flash('Everyone has paid: there is nobody to message.', 'error');
@@ -726,7 +830,7 @@ final class Payments
     {
         csrf_check();
         self::admin();
-        $item = payment_item((int) $p['id']) ?? throw new HttpException(404);
+        $item = self::findItem((int) $p['id']);
         $n = payment_item_add_members((int) $item['id'], array_map('intval', input_list('member_ids')));
         audit('add_members', 'payment_item', (int) $item['id'], $n . ' member(s) added');
         flash($n > 0 ? pluralise($n, 'member') . ' added.' : 'Nobody added.', $n > 0 ? 'success' : 'error');
@@ -748,7 +852,7 @@ final class Payments
     {
         self::admin();
         [$from, $to] = self::range();
-        self::page('reports', 'Payment reports', ['from' => $from, 'to' => $to, 'r' => payment_report($from, $to), 'ytd' => payment_report(substr(payment_today(), 0, 4) . '-01-01', payment_today())['total'], 'dash' => payment_dashboard()]);
+        self::page('reports', 'Payment reports', ['from' => $from, 'to' => $to, 'r' => payment_report($from, $to), 'ytd' => payment_report(substr(payment_today(), 0, 4) . '-01-01', payment_today())['totals'], 'dash' => payment_dashboard()]);
     }
 
     public static function reportsCsv(array $p): void
@@ -763,16 +867,19 @@ final class Payments
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['group', 'name', 'payments', 'total', 'currency'], ',', '"', '');
+        // G9: one row per currency; amounts in different currencies are never added together.
         foreach ($r['items'] as $i) {
-            fputcsv($out, ['item', csv_safe($i['name']), (string) $i['n'], money_input((int) $i['total']), site_currency()], ',', '"', '');
+            fputcsv($out, ['item', csv_safe($i['name']), (string) $i['n'], money_input((int) $i['total'], $i['currency']), $i['currency']], ',', '"', '');
         }
         foreach ($r['months'] as $m) {
-            fputcsv($out, ['month', (string) $m['ym'], (string) $m['n'], money_input((int) $m['total']), site_currency()], ',', '"', '');
+            fputcsv($out, ['month', (string) $m['ym'], (string) $m['n'], money_input((int) $m['total'], (string) $m['currency']), (string) $m['currency']], ',', '"', '');
         }
         foreach ($r['methods'] as $m) {
-            fputcsv($out, ['method', PAYMENT_METHODS[$m['method']] ?? (string) $m['method'], (string) $m['n'], money_input((int) $m['total']), site_currency()], ',', '"', '');
+            fputcsv($out, ['method', PAYMENT_METHODS[$m['method']] ?? (string) $m['method'], (string) $m['n'], money_input((int) $m['total'], (string) $m['currency']), (string) $m['currency']], ',', '"', '');
         }
-        fputcsv($out, ['total', "$from to $to", '', money_input($r['total']), site_currency()], ',', '"', '');
+        foreach ($r['totals'] ?: [site_currency() => 0] as $code => $total) {
+            fputcsv($out, ['total', "$from to $to", '', money_input($total, (string) $code), (string) $code], ',', '"', '');
+        }
         fclose($out);
     }
 

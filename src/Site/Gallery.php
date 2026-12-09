@@ -22,6 +22,9 @@ final class Gallery
         $album = q_one('SELECT * FROM albums WHERE slug = ? AND ' . published_sql(), [$p['slug']]);
         if ($album === null && is_staff($viewer)) {
             $album = q_one('SELECT * FROM albums WHERE slug = ?', [$p['slug']]);
+            if ($album !== null && !staff_can_preview($viewer, $album['chapter_id'] !== null ? (int) $album['chapter_id'] : null)) {
+                $album = null; // G5: only their chapters' drafts for a chapter admin
+            }
         }
         if ($album === null) {
             abort(404);

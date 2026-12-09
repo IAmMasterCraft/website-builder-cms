@@ -410,6 +410,16 @@ function health_payment_items(): array
         $pending = (int) q_val('SELECT COUNT(*) FROM payment_items WHERE charges_pending = 1');
         $out[] = health_item('Dues charges', $pending === 0 ? 'ok' : 'warn', $pending === 0 ? 'no charges waiting to be created' : pluralise($pending, 'item') . ' still creating member charges (cron, 500 at a time)');
         $out[] = health_item('Site currency', 'ok', site_currency() . ' (' . currency_info()[0] . ')' . (payments_currency_locked() ? ': locked, items or payments use it' : ''));
+        // G9: national chapters with their own currency (totals above are checked per currency).
+        $own = [];
+        foreach (chapters_all() as $c) {
+            if (($code = chapter_own_currency($c)) !== null) {
+                $own[] = $c['name'] . ' ' . $code . (chapter_currency_locked((int) $c['id']) ? ' (locked)' : '');
+            }
+        }
+        if ($own !== []) {
+            $out[] = health_item('Chapter currencies', 'ok', implode(', ', $own) . '; other ' . chapter_word(true, true) . ' use ' . site_currency());
+        }
     } catch (Throwable $e) {
         $out[] = health_item('Payments', 'bad', 'check failed: ' . $e->getMessage());
     }

@@ -19,6 +19,11 @@ function g5_expected_reachable(string $path): bool
         '#^/admin/members(\.csv|/cards|/\d+(/[a-z-]+)?)?$#', '#^/admin/impersonate/\d+$#',                    // their members
         '#^/admin/campaigns(/|$)#', '#^/admin/inbox(/|$)#',                                                   // their newsletters and messages
         '#^/admin/media(/picker|/upload|/\d+(/replace|/delete)?)?$#',                                         // their uploads
+        // G9: their chapters' payments, items and charges (not payment settings, report emails or "message unpaid")
+        '#^/admin/payments(/all|/all\.csv|/record|/reports|/reports\.csv|/bulk-approve)?$#',
+        '#^/admin/payments/items(/new|/\d+|/\d+\.csv|/\d+/(edit|status|duplicate|delete|remind|members))?$#',
+        '#^/admin/payments/member/\d+(/charges)?$#', '#^/admin/payments/charges/\d+$#',
+        '#^/admin/payments/\d+(/approve|/reject|/info|/reverse|/receipt)?$#',
     ];
     foreach ($chapterScreens as $re) {
         if (preg_match($re, $path)) {
@@ -62,7 +67,7 @@ foreach ($adminRoutes as [$method, $pattern]) {
     }
 }
 check('G5: a chapter admin with every key gets 403 on every global admin route and reaches the chapter routes', $g5Wrong === [], implode('; ', array_slice($g5Wrong, 0, 10)));
-check('G5: … the matrix covered the chapter screens (' . count($g5Reach) . ' GET routes)', count($g5Reach) >= 25);
+check('G5: … the matrix covered the chapter screens (' . count($g5Reach) . ' GET routes)', count($g5Reach) >= 35);
 setting_set('features', $g5Features);
 
 // ---- Rows: in scope opens, out of scope answers 404 ------------------------------------------------
@@ -127,9 +132,56 @@ $r = $g5->get('/admin/search?q=G5');
 check('G5: admin search finds only the chapter’s items', str_contains($r['body'], 'G5 local news') && !str_contains($r['body'], 'G5 other news'));
 $r = $g5->get('/admin');
 check('G5: the overview names the chapter and the sidebar has no global screens', str_contains($r['body'], 'in G5 Nation')
-    && !str_contains($r['body'], 'href="/admin/settings"') && !str_contains($r['body'], 'href="/admin/pages"') && !str_contains($r['body'], 'href="/admin/payments"')
+    && !str_contains($r['body'], 'href="/admin/settings"') && !str_contains($r['body'], 'href="/admin/pages"') && !str_contains($r['body'], 'href="/admin/settings/payments"')
     && str_contains($r['body'], 'href="/admin/members"'));
 
 // The super admin sees the scope on Users and roles.
 status_is($admin, '/admin/users', 200, 'Only G5 Nation');
 status_is($admin, '/admin/users/' . $g5AdminId, 200, 'name="chapters[]"');
+
+// ---- G9: chapter admins and payments; chapter currency; draft previews ------------------------------------
+$g9Features = setting_fresh('features');
+setting_set('features', ['payments' => true, 'branches' => true] + (is_array($g9Features) ? $g9Features : []));
+q("UPDATE branches SET currency = 'NGN' WHERE id = ?", [$g5Nation]);
+chapters_reset();
+$g9Item = static function (string $name, int $chapter): int {
+    [$d, $errors] = payment_item_validate(['name' => $name, 'item_kind' => 'dues', 'amount' => '100', 'applies_to' => 'everyone', 'chapter_id' => (string) $chapter]);
+    return $errors ? 0 : db_insert('payment_items', $d + ['status' => 'open']);
+};
+$g9ItemIn = $g9Item('G9 local dues', $g5Local);
+$g9ItemOut = $g9Item('G9 other dues', $g5Other);
+check('G9: an item of a chapter is priced in its national chapter’s currency', q_val('SELECT currency FROM payment_items WHERE id = ?', [$g9ItemIn]) === 'NGN');
+$g9Pay = static fn (int $mid, int $chapter): int => db_insert('payments', ['member_id' => $mid, 'other_name' => 'G9 smoke', 'amount_minor' => 1000, 'currency' => chapter_currency($chapter),
+    'chapter_id' => $chapter, 'paid_on' => gmdate('Y-m-d'), 'method' => 'cash', 'status' => 'pending']);
+$g9PayIn = $g9Pay($g5MidIn, $g5Local);
+$g9PayOut = $g9Pay($g5MidOut, $g5Other);
+status_is($g5, '/admin/payments/' . $g9PayIn, 200, '₦10.00');
+status_is($g5, '/admin/payments/' . $g9PayOut, 404);
+check('G9: approving another chapter’s payment answers 404 and changes nothing', $g5->post('/admin/payments/' . $g9PayOut . '/approve', ['_csrf' => $g5Token])['status'] === 404
+    && q_val('SELECT status FROM payments WHERE id = ?', [$g9PayOut]) === 'pending');
+$r = $g5->get('/admin/payments');
+check('G9: the pending queue shows only the chapter’s reports', $r['status'] === 200 && str_contains($r['body'], '/admin/payments/' . $g9PayIn . '"') && !str_contains($r['body'], '/admin/payments/' . $g9PayOut . '"'));
+$r = $g5->get('/admin/payments/all.csv');
+check('G9: the payments CSV holds only the chapter’s records', $r['status'] === 200 && str_contains($r['body'], ',' . $g9PayIn . ',payment') && !str_contains($r['body'], ',' . $g9PayOut . ',payment'));
+status_is($g5, '/admin/payments/items/' . $g9ItemIn, 200, 'G9 local dues');
+status_is($g5, '/admin/payments/items/' . $g9ItemOut, 404);
+status_is($g5, '/admin/payments/member/' . $g5MidIn, 200);
+status_is($g5, '/admin/payments/member/' . $g5MidOut, 404);
+status_is($g5, '/admin/payments/reports', 200);
+status_is($g5, '/admin/settings/payments', 403);
+check('G9: report emails stay global (403)', $g5->post('/admin/payments/preferences', ['_csrf' => $g5Token, 'payment_emails' => '1'])['status'] === 403);
+$r = $g5->post('/admin/payments/' . $g9PayIn . '/approve', ['_csrf' => $g5Token, 'version' => payment_version(q_one('SELECT * FROM payments WHERE id = ?', [$g9PayIn]))]);
+check('G9: a chapter admin approves their chapter’s payment', $r['status'] === 303 && q_val('SELECT status FROM payments WHERE id = ?', [$g9PayIn]) === 'approved');
+status_is($admin, '/admin/payments/' . $g9PayOut, 200);
+status_is($admin, '/admin/branches/' . $g5Nation . '/edit', 200, 'name="currency"');
+check('G9: a state/local chapter form has no currency field', !str_contains($admin->get('/admin/branches/' . $g5Local . '/edit')['body'], 'name="currency"'));
+$r = $admin->post('/admin/branches/' . $g5Nation, ['_csrf' => meta_csrf($admin), 'name' => 'G5 Nation', 'slug' => 'g5-nation', 'level' => 'national', 'status' => 'published', 'currency' => 'GBP']);
+check('G9: a locked chapter currency cannot be changed over HTTP (422)', $r['status'] === 422 && q_val('SELECT currency FROM branches WHERE id = ?', [$g5Nation]) === 'NGN');
+setting_set('features', $g9Features);
+
+// Draft previews: a chapter admin previews their chapters' drafts only.
+$g9DraftIn = (int) db_insert('posts', ['title' => 'G9 local draft', 'slug' => 'g9-local-draft', 'category_id' => $g5Cat, 'status' => 'draft', 'chapter_id' => $g5Local, 'body' => '<p>x</p>']);
+$g9DraftOut = (int) db_insert('posts', ['title' => 'G9 other draft', 'slug' => 'g9-other-draft', 'category_id' => $g5Cat, 'status' => 'draft', 'chapter_id' => $g5Other, 'body' => '<p>x</p>']);
+status_is($g5, '/news/g9-local-draft', 200, 'G9 local draft');
+status_is($g5, '/news/g9-other-draft', 404);
+status_is($admin, '/news/g9-other-draft', 200, 'G9 other draft');

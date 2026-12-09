@@ -440,7 +440,7 @@ test('D2: reports group by item, month and method (ONLY_FULL_GROUP_BY safe); das
         }
         payment_approve(pay_report($m, 'other', '7', ['other_name' => 'Tea', 'paid_on' => '2026-02-06', 'method' => 'cash']), $admin);
         $r = payment_report('2026-01-01', '2026-12-31');
-        same(4200, $r['total']);
+        same(['GBP' => 4200], $r['totals']);
         same([['Gift', 3500, 3], ['Other', 700, 1]], array_map(static fn (array $x): array => [$x['name'], $x['total'], $x['n']], $r['items']));
         same([['2026-01', 3000], ['2026-02', 1200]], array_map(static fn (array $x): array => [$x['ym'], (int) $x['total']], $r['months']));
         same(['cash' => 2200, 'bank_transfer' => 2000], array_map('intval', array_column($r['methods'], 'total', 'method')));

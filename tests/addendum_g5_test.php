@@ -74,10 +74,10 @@ test('G5 scope: chosen chapters and their local chapters; unscoped admins and su
     same([$w['lagos'], $w['ikeja']], $scope, 'Lagos State and its local chapter');
     ok(scope_allows_chapter($w['ikeja']) && !scope_allows_chapter($w['ng']) && !scope_allows_chapter($w['gh']) && !scope_allows_chapter(null));
     // Only the keys that work inside a chapter.
-    foreach (['content', 'events', 'gallery_media', 'members', 'communications', 'impersonate', 'essential_notices'] as $k) {
+    foreach (['content', 'events', 'gallery_media', 'members', 'communications', 'impersonate', 'essential_notices', 'payments'] as $k) {
         ok(user_can(current_user(), $k), "keeps $k");
     }
-    foreach (['pages_menus', 'radio', 'jobs', 'messages', 'payments', 'bookings', 'super_admin'] as $k) {
+    foreach (['pages_menus', 'radio', 'jobs', 'messages', 'bookings', 'super_admin'] as $k) { // payments: scoped since G9
         ok(!user_can(current_user(), $k), "loses $k");
     }
     $plain = fixture_admin('admin', ['pages_menus', 'payments']);
@@ -100,7 +100,7 @@ test('G5 routes: a chapter admin reaches only chapter screens; every global scre
         ok(scope_route_allowed($path), "allowed: $path");
     }
     foreach (['/admin/settings', '/admin/settings/chapters', '/admin/design', '/admin/layout', '/admin/menus', '/admin/pages', '/admin/pages/1/builder', '/admin/settings/features',
-        '/admin/users', '/admin/audit', '/admin/backups', '/admin/health', '/admin/settings/demo', '/admin/settings/email', '/admin/payments', '/admin/payments/items',
+        '/admin/users', '/admin/audit', '/admin/backups', '/admin/health', '/admin/settings/demo', '/admin/settings/email', '/admin/payments/preferences', '/admin/payments/items/2/message',
         '/admin/settings/payments', '/admin/templates', '/admin/faqs', '/admin/awards', '/admin/categories', '/admin/leader-groups', '/admin/groups', '/admin/members/import',
         '/admin/members/birthdays', '/admin/custom-fields', '/admin/locations', '/admin/notices', '/admin/subscribers', '/admin/email-templates', '/admin/email-log',
         '/admin/messages', '/admin/messages/team', '/admin/radio', '/admin/jobs', '/admin/comments', '/admin/newsletter-topics', '/admin/bookings', '/admin/services'] as $path) {
@@ -119,10 +119,10 @@ test('G5 routes: a chapter admin reaches only chapter screens; every global scre
     // Navigation shows only what they may use.
     act_as($w['admin']);
     $nav = e_flat(admin_nav(current_user()));
-    foreach (['/admin/posts', '/admin/events', '/admin/branches', '/admin/members', '/admin/campaigns', '/admin/inbox', '/admin/media'] as $href) {
+    foreach (['/admin/posts', '/admin/events', '/admin/branches', '/admin/members', '/admin/campaigns', '/admin/inbox', '/admin/media', '/admin/payments'] as $href) {
         contains('"' . $href . '"', $nav);
     }
-    foreach (['/admin/settings', '/admin/pages', '/admin/menus', '/admin/payments', '/admin/users', '/admin/faqs', '/admin/notices', '/admin/messages', '/admin/members/birthdays'] as $href) {
+    foreach (['/admin/settings', '/admin/pages', '/admin/menus', '/admin/settings/payments', '/admin/users', '/admin/faqs', '/admin/notices', '/admin/messages', '/admin/members/birthdays'] as $href) {
         not_contains('"' . $href . '"', $nav);
     }
 });

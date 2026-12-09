@@ -71,6 +71,10 @@ final class Posts
         if ($row === null && is_staff($viewer)) {
             // Staff can preview drafts and scheduled posts.
             $row = q_one('SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE p.slug = ?', [$slug]);
+            // G5: a chapter admin previews only their chapters' drafts (others behave as for a visitor).
+            if ($row !== null && !staff_can_preview($viewer, $row['chapter_id'] !== null ? (int) $row['chapter_id'] : null)) {
+                $row = null;
+            }
         }
         if ($row === null) {
             abort(404);

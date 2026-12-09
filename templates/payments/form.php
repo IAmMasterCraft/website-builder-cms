@@ -4,7 +4,12 @@
 $v = static fn (string $k): string => (string) ($values[$k] ?? '');
 $err = static fn (string $k): ?string => $errors[$k] ?? null;
 $action = $record !== null ? '/account/payments/' . (int) $record['id'] : '/account/payments';
-$symbol = currency_info()[1];
+// G9: one currency (the usual case) gives "Amount (GBP)" with its symbol; several name the currency on each choice.
+$currencies = payment_choice_currencies($choices, $currency ?? site_currency());
+$single = count($currencies) === 1 ? $currencies[0] : null;
+$cur = $single ?? ($record !== null ? (string) $record['currency'] : ($currency ?? site_currency()));
+$symbol = currency_info($cur)[1];
+$tagCur = static fn (string $code): string => $single === null ? ' (' . $code . ')' : '';
 $sameReceipt = $from_record !== null && $from_record['receipt_media_id'] !== null;
 $fieldErr = static function (string $id, ?string $e): string { return $e !== null ? '<p class="error" id="' . e($id) . '-err">' . e($e) . '</p>' : ''; };
 $described = static function (string $id, ?string $e, bool $hint = false): string {
@@ -39,15 +44,15 @@ $described = static function (string $id, ?string $e, bool $hint = false): strin
           <option value="">Choose…</option>
           <?php if ($choices['charges']): ?><optgroup label="What you owe">
             <?php foreach ($choices['charges'] as $c): $bal = payment_charge_balance($c); ?>
-              <option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null)) ?>" data-balance="<?= e(money($bal)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?>: <?= e(money($bal)) ?> to pay<?= $c['due_date'] !== null ? ' (due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M')) . ')' : '' ?></option>
+              <?php $cc = payment_item_currency($c); ?><option value="c<?= (int) $c['id'] ?>" data-amount="<?= e(money_input($bal ?: null, $cc)) ?>" data-balance="<?= e(money($bal, $cc)) ?>" data-part="<?= (int) $c['allow_part'] ?>"<?= payment_choice_data($cc) ?><?= $v('target') === 'c' . $c['id'] ? ' selected' : '' ?>><?= e($c['item_name']) ?>: <?= e(money($bal, $cc)) ?> to pay<?= e($tagCur($cc)) ?><?= $c['due_date'] !== null ? ' (due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M')) . ')' : '' ?></option>
             <?php endforeach ?>
           </optgroup><?php endif ?>
           <?php if ($choices['optional']): ?><optgroup label="Optional">
             <?php foreach ($choices['optional'] as $i): ?>
-              <option value="i<?= (int) $i['id'] ?>" data-amount="<?= e(money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null)) ?>" data-part="<?= (int) $i['allow_part'] ?>"<?= $v('target') === 'i' . $i['id'] ? ' selected' : '' ?>><?= e($i['name']) ?><?= $i['amount_minor'] !== null ? ': ' . e(money((int) $i['amount_minor'])) : ': any amount' ?></option>
+              <?php $ic = payment_item_currency($i); ?><option value="i<?= (int) $i['id'] ?>" data-amount="<?= e(money_input($i['amount_minor'] !== null ? (int) $i['amount_minor'] : null, $ic)) ?>" data-part="<?= (int) $i['allow_part'] ?>"<?= payment_choice_data($ic) ?><?= $v('target') === 'i' . $i['id'] ? ' selected' : '' ?>><?= e($i['name']) ?><?= $i['amount_minor'] !== null ? ': ' . e(money((int) $i['amount_minor'], $ic)) : ': any amount' ?><?= e($tagCur($ic)) ?></option>
             <?php endforeach ?>
           </optgroup><?php endif ?>
-          <optgroup label="Something else"><option value="other"<?= $v('target') === 'other' ? ' selected' : '' ?>>Other (say what below)</option></optgroup>
+          <optgroup label="Something else"><option value="other"<?= payment_choice_data($currency ?? site_currency()) ?><?= $v('target') === 'other' ? ' selected' : '' ?>>Other (say what below)<?= e($tagCur($currency ?? site_currency())) ?></option></optgroup>
         </select>
         <?= $fieldErr('pf-target', $err('target')) ?>
       </div>
@@ -58,8 +63,8 @@ $described = static function (string $id, ?string $e, bool $hint = false): strin
       </div>
       <div class="pay-grid">
         <div class="field">
-          <label for="pf-amount">Amount (<?= e(site_currency()) ?>)</label>
-          <div class="pay-money"><span aria-hidden="true"><?= e($symbol) ?></span><input type="text" id="pf-amount" name="amount" inputmode="decimal" autocomplete="off" required value="<?= e($v('amount')) ?>"<?= $described('pf-amount', $err('amount'), true) ?> data-pay-amount data-decimals="<?= currency_decimals() ?>"></div>
+          <label for="pf-amount"><?= $single !== null ? 'Amount (' . e($single) . ')' : 'Amount (in the currency of what you paid for)' ?></label>
+          <div class="pay-money"><span aria-hidden="true" data-pay-symbol><?= e($symbol) ?></span><input type="text" id="pf-amount" name="amount" inputmode="decimal" autocomplete="off" required value="<?= e($v('amount')) ?>"<?= $described('pf-amount', $err('amount'), true) ?> data-pay-amount data-decimals="<?= currency_decimals($cur) ?>"></div>
           <p class="hint" id="pf-amount-hint" data-pay-amount-hint>The amount you paid. Part payments are fine unless the item says otherwise.</p>
           <?= $fieldErr('pf-amount', $err('amount')) ?>
         </div>

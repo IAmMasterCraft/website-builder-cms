@@ -4,21 +4,21 @@
   <section class="dash-card" aria-labelledby="owe-title">
     <div class="dash-card-head"><h2 id="owe-title">What I owe</h2><?php if (!$impersonating): ?><a class="btn accent small" href="/account/payments/new"><?= icon('plus') ?> Report a payment</a><?php endif ?></div>
     <dl class="pay-totals">
-      <div><dt>Outstanding</dt><dd class="tabular"><?= e(money($totals['outstanding'])) ?></dd></div>
-      <div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money($totals['paid_year'])) ?></dd></div>
+      <div><dt>Outstanding</dt><dd class="tabular"><?= e(money_totals($totals['outstanding'])) ?></dd></div>
+      <div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money_totals($totals['paid_year'])) ?></dd></div>
     </dl>
     <?php if (!$owe): ?>
       <p class="muted">You have nothing to pay at the moment. Thank you!</p>
     <?php else: ?>
       <ul class="pay-owe">
-        <?php foreach ($owe as $c): $overdue = $c['due_date'] !== null && $c['due_date'] < $today; ?>
+        <?php foreach ($owe as $c): $overdue = $c['due_date'] !== null && $c['due_date'] < $today; $cc = payment_item_currency($c); ?>
           <li>
             <div class="pay-owe-main">
               <h3><?= e($c['item_name']) ?><?= $overdue ? ' <span class="badge warn">Overdue</span>' : '' ?></h3>
-              <?= meta_html(['Amount ' . e(money((int) $c['amount_minor'])), 'paid ' . e(money((int) $c['paid_minor'])), $c['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M Y')) : ''], 'meta-row muted tabular', 'p') ?>
-              <?php if (($waiting[(int) $c['id']] ?? 0) > 0): ?><p class="small-text"><?= icon('clock') ?> <?= e(money($waiting[(int) $c['id']])) ?> reported, waiting for confirmation</p><?php endif ?>
+              <?= meta_html(['Amount ' . e(money((int) $c['amount_minor'], $cc)), 'paid ' . e(money((int) $c['paid_minor'], $cc)), $c['due_date'] !== null ? 'due ' . e((new DateTimeImmutable((string) $c['due_date']))->format('j M Y')) : ''], 'meta-row muted tabular', 'p') ?>
+              <?php if (($waiting[(int) $c['id']] ?? 0) > 0): ?><p class="small-text"><?= icon('clock') ?> <?= e(money($waiting[(int) $c['id']], $cc)) ?> reported, waiting for confirmation</p><?php endif ?>
             </div>
-            <p class="pay-owe-balance"><span class="muted">Balance</span> <strong class="tabular"><?= e(money(payment_charge_balance($c))) ?></strong></p>
+            <p class="pay-owe-balance"><span class="muted">Balance</span> <strong class="tabular"><?= e(money(payment_charge_balance($c), $cc)) ?></strong></p>
             <?php if (!$impersonating): ?><a class="btn small" href="/account/payments/new?charge=<?= (int) $c['id'] ?>">Report a payment<span class="sr-only"> for <?= e($c['item_name']) ?></span></a><?php endif ?>
           </li>
         <?php endforeach ?>

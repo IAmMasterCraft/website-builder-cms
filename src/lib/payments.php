@@ -74,17 +74,35 @@ function payments_tx(callable $fn, int $tries = 4): mixed
     }
 }
 
-/** Has any payment record been made (the currency can no longer change)? */
-/** Largest amount accepted anywhere: 1,000,000,000 major units (in minor units of the site currency). */
-function payment_max_minor(): int
+/** Largest amount accepted anywhere: 1,000,000,000 major units (in minor units of the currency; the site's by default). */
+function payment_max_minor(?string $code = null): int
 {
-    return 1_000_000_000 * 10 ** currency_decimals();
+    return 1_000_000_000 * 10 ** currency_decimals($code);
 }
 
 /** Message for an amount above payment_max_minor(), or null. */
-function payment_amount_problem(?int $minor): ?string
+function payment_amount_problem(?int $minor, ?string $code = null): ?string
 {
-    return $minor !== null && $minor > payment_max_minor() ? 'Amounts can be at most ' . money(payment_max_minor()) . '.' : null;
+    return $minor !== null && $minor > payment_max_minor($code) ? 'Amounts can be at most ' . money(payment_max_minor($code), $code) . '.' : null;
+}
+
+/**
+ * G9: the currency an item (and so its charges and the payments for it) is
+ * priced in, stored when the item is saved: its chapter's currency, or the
+ * site currency for items of the whole site.
+ */
+function payment_item_currency(array $item): string
+{
+    $code = strtoupper((string) ($item['currency'] ?? ''));
+    return isset(currency_table()[$code]) ? $code : site_currency();
+}
+
+/** Chapter ids whose items a member may choose: their chapter and the chapters above it. @return list<int> */
+function payment_member_chapter_line(int $memberId): array
+{
+    $cid = q_val('SELECT chapter_id FROM members WHERE id = ?', [$memberId]);
+    $c = $cid !== null ? chapter_find((int) $cid) : null;
+    return $c === null ? [] : array_map(static fn (array $a): int => (int) $a['id'], [$c, ...chapter_ancestors($c)]);
 }
 
 /**
@@ -113,14 +131,19 @@ function payment_text(string $v): string
     return trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', str_replace(["\r\n", "\r"], "\n", $v)));
 }
 
-/** Pending reports waiting for review (one indexed COUNT, cached per request). */
+/** Pending reports waiting for review (one indexed COUNT, cached per request; a chapter admin's count is of their scope). */
 function payment_pending_count(bool $refresh = false): int
 {
-    static $n = null;
-    if ($refresh || $n === null) {
-        $n = (int) q_val("SELECT COUNT(*) FROM payments WHERE status = 'pending'");
+    static $n = [];
+    if ($refresh) {
+        $n = [];
     }
-    return $n;
+    [$sc, $sp] = scope_payment_sql('payments');
+    $key = $sc . '|' . implode(',', $sp);
+    if (!isset($n[$key])) {
+        $n[$key] = (int) q_val("SELECT COUNT(*) FROM payments WHERE status = 'pending' AND $sc", $sp);
+    }
+    return $n[$key];
 }
 
 /** Today's date in the site time zone. */
@@ -192,6 +215,18 @@ function payment_charge_create(int $itemId, int $memberId, int $amount): ?int
 
 /** SQL (members m JOIN users u) for the members an item applies to. @return array{0:string,1:list<mixed>} */
 function payment_item_audience_sql(array $item): array
+{
+    [$cond, $params] = payment_item_audience_base_sql($item);
+    // G9: an item of a chapter applies only to the members of that chapter (and the chapters below it).
+    if (($item['chapter_id'] ?? null) !== null && $item['applies_to'] !== 'chapter') {
+        $ids = chapter_descendant_ids((int) $item['chapter_id']);
+        return $ids !== [] ? [$cond . ' AND m.chapter_id IN (' . db_placeholders(count($ids)) . ')', [...$params, ...$ids]] : [$cond . ' AND 1 = 0', $params];
+    }
+    return [$cond, $params];
+}
+
+/** @return array{0:string,1:list<mixed>} */
+function payment_item_audience_base_sql(array $item): array
 {
     $base = "u.role = 'member' AND u.status = 'active'";
     return match ($item['applies_to']) {
@@ -360,6 +395,10 @@ function payment_item_validate(array $in, ?array $existing = null): array
     if ($d['counts_as_dues'] === 0) {
         $d['covers_until'] = null;
     }
+    // G9: the item's chapter and currency cannot change once it has charges or payments (an open or
+    // closed item always has; a draft can have payments recorded by an admin).
+    $tagLocked = $existing !== null && ($locked || q_val('SELECT 1 FROM payments WHERE item_id = ? LIMIT 1', [(int) $existing['id']]) !== null
+        || q_val('SELECT 1 FROM payment_charges WHERE item_id = ? LIMIT 1', [(int) $existing['id']]) !== null);
     if ($locked) {
         foreach (['amount_minor', 'applies_to', 'applies_value'] as $k) {
             $d[$k] = $existing[$k];
@@ -370,19 +409,6 @@ function payment_item_validate(array $in, ?array $existing = null): array
         $d['applies_value'] = '';
         if (!isset(PAYMENT_APPLIES[$d['applies_to']])) {
             $errors['applies_to'] = 'Choose who this applies to.';
-        }
-        if ($any) {
-            $d['amount_minor'] = null;
-            if ($d['applies_to'] !== 'nobody') {
-                $errors['amount'] = '“Any amount” is for optional items (applies to nobody), such as donations.';
-            }
-        } else {
-            $d['amount_minor'] = money_parse((string) ($in['amount'] ?? ''));
-            if ($d['amount_minor'] === null || $d['amount_minor'] <= 0) {
-                $errors['amount'] = 'Enter the amount, e.g. ' . money_input(3000) . '.';
-            } elseif (($p = payment_amount_problem($d['amount_minor'])) !== null) {
-                $errors['amount'] = $p;
-            }
         }
         if ($d['applies_to'] === 'membership_type') {
             $d['applies_value'] = trim((string) ($in['membership_type'] ?? ''));
@@ -400,6 +426,41 @@ function payment_item_validate(array $in, ?array $existing = null): array
             $d['applies_value'] = (string) (int) ($in['chapter'] ?? 0);
             if (!feature_on('branches') || chapter_find((int) $d['applies_value']) === null) {
                 $errors['chapter'] = 'Choose a ' . chapter_word(false, true) . '.';
+            }
+        }
+    }
+    // G9: the chapter the item belongs to (an item for the members of a chapter belongs to that chapter) and its currency.
+    if ($tagLocked) {
+        $d['chapter_id'] = $existing['chapter_id'] !== null ? (int) $existing['chapter_id'] : null;
+        $d['currency'] = payment_item_currency($existing);
+    } else {
+        if ($d['applies_to'] === 'chapter') {
+            $d['chapter_id'] = (int) $d['applies_value'] > 0 && chapter_find((int) $d['applies_value']) !== null ? (int) $d['applies_value'] : null;
+        } else {
+            $tag = (int) ($in['chapter_id'] ?? 0);
+            $d['chapter_id'] = $tag > 0 ? $tag : null;
+            if ($tag > 0 && chapter_find($tag) === null) {
+                $errors['chapter_id'] = 'Choose a ' . chapter_word(false, true) . ', or the whole site.';
+                $d['chapter_id'] = null;
+            }
+        }
+        $d['currency'] = chapter_currency($d['chapter_id']);
+    }
+    if (admin_scope() !== null && !scope_allows_chapter($d['chapter_id'])) {
+        $errors['chapter_id'] = 'Choose one of your ' . chapter_word(true, true) . ': you can only add items for them.';
+    }
+    if (!$locked) {
+        if ($any) {
+            $d['amount_minor'] = null;
+            if ($d['applies_to'] !== 'nobody') {
+                $errors['amount'] = '“Any amount” is for optional items (applies to nobody), such as donations.';
+            }
+        } else {
+            $d['amount_minor'] = money_parse((string) ($in['amount'] ?? ''), $d['currency']);
+            if ($d['amount_minor'] === null || $d['amount_minor'] <= 0) {
+                $errors['amount'] = 'Enter the amount, e.g. ' . money_input(3000 * 10 ** max(0, currency_decimals($d['currency']) - 2), $d['currency']) . '.';
+            } elseif (($p = payment_amount_problem($d['amount_minor'], $d['currency'])) !== null) {
+                $errors['amount'] = $p;
             }
         }
     }
@@ -451,6 +512,7 @@ function payment_item_duplicate(int $itemId, int $userId): ?int
         'applies_value' => $item['applies_value'], 'include_new_members' => $item['include_new_members'], 'counts_as_dues' => $item['counts_as_dues'],
         'covers_until' => $plusYear($item['covers_until']), 'remind_enabled' => $item['remind_enabled'], 'remind_before_days' => $item['remind_before_days'],
         'remind_after_days' => $item['remind_after_days'], 'created_by' => $userId,
+        'chapter_id' => $item['chapter_id'], 'currency' => payment_item_currency($item), // G9: same chapter, same currency
     ]);
 }
 
@@ -511,7 +573,14 @@ function payment_receipt_can_view(int $mediaId, ?array $user): bool
         return false;
     }
     if (user_can($user, 'payments')) {
-        return true;
+        if (admin_scope($user) === null) {
+            return true;
+        }
+        // G9: a chapter admin sees receipts of the payments in their scope only.
+        [$sc, $sp] = scope_payment_sql('p', $user);
+        if (q_val("SELECT 1 FROM payments p WHERE p.receipt_media_id = ? AND $sc LIMIT 1", [$mediaId, ...$sp]) !== null) {
+            return true;
+        }
     }
     return q_val('SELECT 1 FROM payments p JOIN members m ON m.id = p.member_id WHERE p.receipt_media_id = ? AND m.user_id = ? LIMIT 1', [$mediaId, (int) $user['id']]) !== null;
 }
@@ -568,7 +637,7 @@ function payment_what(array $p): string
 function payment_member_charges(int $memberId, bool $openOnly = false): array
 {
     return q_all(
-        'SELECT c.*, i.name AS item_name, i.due_date, i.status AS item_status, i.allow_part, i.item_kind
+        'SELECT c.*, i.name AS item_name, i.due_date, i.status AS item_status, i.allow_part, i.item_kind, i.currency, i.chapter_id AS item_chapter_id
            FROM payment_charges c JOIN payment_items i ON i.id = c.item_id
           WHERE c.member_id = ?' . ($openOnly ? " AND i.status = 'open'" : '') . '
           ORDER BY (i.status = \'open\') DESC, i.due_date IS NULL, i.due_date, i.id',
@@ -580,21 +649,55 @@ function payment_member_charges(int $memberId, bool $openOnly = false): array
 function payment_member_choices(int $memberId, ?array $current = null): array
 {
     $charges = array_values(array_filter(payment_member_charges($memberId, true), static fn (array $c): bool => payment_charge_balance($c) > 0 || ($current !== null && (int) $current['charge_id'] === (int) $c['id'])));
-    $optional = q_all("SELECT * FROM payment_items WHERE status = 'open' AND applies_to = 'nobody' ORDER BY name");
+    // G9: optional items of the whole site, and of the member's chapter or a chapter above it.
+    $line = payment_member_chapter_line($memberId);
+    $optional = q_all("SELECT * FROM payment_items WHERE status = 'open' AND applies_to = 'nobody' AND (chapter_id IS NULL"
+        . ($line !== [] ? ' OR chapter_id IN (' . db_placeholders(count($line)) . ')' : '') . ') ORDER BY name', $line);
     // Open items with a charge for this member are paid through the charge.
     return ['charges' => $charges, 'optional' => $optional];
 }
 
-/** Totals for "What I owe": outstanding on open items and paid (approved, net of reversals) this year. */
+/**
+ * G9: the currencies a payment form can be in (its charges, optional items
+ * and, for "Other", the member's chapter's currency): one = a single amount
+ * label with its symbol; several = each choice names its currency.
+ * @return list<string>
+ */
+function payment_choice_currencies(array $choices, string $otherCurrency): array
+{
+    $out = [];
+    foreach ([...$choices['charges'], ...$choices['optional']] as $c) {
+        $out[] = payment_item_currency($c);
+    }
+    $out[] = $otherCurrency;
+    return array_keys(money_currency_order($out));
+}
+
+/** data- attributes of a payment form choice in a currency (decimals and symbol for the amount field). */
+function payment_choice_data(string $code): string
+{
+    return ' data-decimals="' . currency_decimals($code) . '" data-symbol="' . e(currency_info($code)[1]) . '" data-currency="' . e($code) . '"';
+}
+
+/**
+ * Totals for "What I owe": outstanding on open items and paid (approved, net
+ * of reversals) this year, one total per currency (G9: never added together).
+ * @return array{outstanding:array<string,int>, paid_year:array<string,int>, year:int}
+ */
 function payment_member_totals(int $memberId, ?DateTimeImmutable $now = null): array
 {
     $year = (int) ($now ?? new DateTimeImmutable('now', site_tz()))->setTimezone(site_tz())->format('Y');
-    $outstanding = 0;
+    $outstanding = [];
     foreach (payment_member_charges($memberId, true) as $c) {
-        $outstanding += payment_charge_balance($c);
+        if (($bal = payment_charge_balance($c)) !== 0) {
+            money_add($outstanding, payment_item_currency($c), $bal);
+        }
     }
-    $paid = (int) q_val("SELECT COALESCE(SUM(amount_minor), 0) FROM payments WHERE member_id = ? AND status = 'approved' AND paid_on BETWEEN ? AND ?", [$memberId, "$year-01-01", "$year-12-31"]);
-    return ['outstanding' => $outstanding, 'paid_year' => $paid, 'year' => $year];
+    $paid = [];
+    foreach (q_all("SELECT currency, SUM(amount_minor) AS total FROM payments WHERE member_id = ? AND status = 'approved' AND paid_on BETWEEN ? AND ? GROUP BY currency", [$memberId, "$year-01-01", "$year-12-31"]) as $r) {
+        money_add($paid, (string) $r['currency'], (int) $r['total']);
+    }
+    return ['outstanding' => money_sorted($outstanding), 'paid_year' => money_sorted($paid), 'year' => $year];
 }
 
 /**
@@ -644,7 +747,7 @@ function payment_validate(array $in, int $memberId, bool $byAdmin, ?array $exist
     $target = (string) ($in['target'] ?? '');
     $d = [
         'member_id' => $memberId, 'item_id' => null, 'charge_id' => null, 'other_name' => '',
-        'amount_minor' => money_parse((string) ($in['amount'] ?? '')),
+        'amount_minor' => null,
         'paid_on' => trim((string) ($in['paid_on'] ?? '')),
         'method' => (string) ($in['method'] ?? ''),
         'reference' => payment_line((string) ($in['reference'] ?? '')),
@@ -655,7 +758,7 @@ function payment_validate(array $in, int $memberId, bool $byAdmin, ?array $exist
     $balance = null;
     $item = null;
     if (preg_match('/^c(\d+)$/', $target, $m)) {
-        $c = q_one('SELECT c.*, i.status AS item_status, i.allow_part FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ? AND c.member_id = ?', [(int) $m[1], $memberId]);
+        $c = q_one('SELECT c.*, i.status AS item_status, i.allow_part, i.currency, i.chapter_id AS item_chapter_id FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ? AND c.member_id = ?', [(int) $m[1], $memberId]);
         if ($c === null || ($c['item_status'] !== 'open' && !$byAdmin && (int) ($existing['charge_id'] ?? 0) !== (int) $c['id'])) {
             $errors['target'] = 'Choose what you paid for.';
         } else {
@@ -667,7 +770,9 @@ function payment_validate(array $in, int $memberId, bool $byAdmin, ?array $exist
     } elseif (preg_match('/^i(\d+)$/', $target, $m)) {
         $i = payment_item((int) $m[1]);
         $hasCharge = $i !== null && q_val('SELECT id FROM payment_charges WHERE item_id = ? AND member_id = ?', [(int) $i['id'], $memberId]) !== null;
-        if ($i === null || $hasCharge || ($i['applies_to'] !== 'nobody' && !$byAdmin) || ($i['status'] !== 'open' && !$byAdmin && (int) ($existing['item_id'] ?? 0) !== (int) $i['id'])) {
+        // G9: members choose optional items of the whole site or of their own chapter line.
+        $otherChapter = $i !== null && !$byAdmin && $i['chapter_id'] !== null && !in_array((int) $i['chapter_id'], payment_member_chapter_line($memberId), true);
+        if ($i === null || $hasCharge || $otherChapter || ($i['applies_to'] !== 'nobody' && !$byAdmin) || ($i['status'] !== 'open' && !$byAdmin && (int) ($existing['item_id'] ?? 0) !== (int) $i['id'])) {
             $errors['target'] = $hasCharge ? 'This member has a charge for that item: choose the charge.' : 'Choose what you paid for.';
         } else {
             $d['item_id'] = (int) $i['id'];
@@ -684,15 +789,27 @@ function payment_validate(array $in, int $memberId, bool $byAdmin, ?array $exist
     } else {
         $errors['target'] = 'Choose what you paid for.';
     }
+    // G9: a payment is in its item's currency (and belongs to the item's chapter); an "Other"
+    // payment is in the member's chapter's currency. The amount is read in that currency.
+    if ($item !== null) {
+        $d['currency'] = payment_item_currency($item);
+        $d['chapter_id'] = ($item['item_chapter_id'] ?? $item['chapter_id'] ?? null) !== null ? (int) ($item['item_chapter_id'] ?? $item['chapter_id']) : null;
+    } else {
+        $mc = q_val('SELECT chapter_id FROM members WHERE id = ?', [$memberId]);
+        $d['chapter_id'] = $mc !== null ? (int) $mc : null;
+        $d['currency'] = chapter_currency($d['chapter_id']);
+    }
+    $cur = $d['currency'];
+    $d['amount_minor'] = money_parse((string) ($in['amount'] ?? ''), $cur);
     if ($d['amount_minor'] === null || $d['amount_minor'] <= 0) {
-        $errors['amount'] = 'Enter the amount paid, e.g. ' . money_input(2500) . '.';
-    } elseif (($tooBig = payment_amount_problem($d['amount_minor'])) !== null) {
+        $errors['amount'] = 'Enter the amount paid, e.g. ' . money_input(2500 * 10 ** max(0, currency_decimals($cur) - 2), $cur) . '.';
+    } elseif (($tooBig = payment_amount_problem($d['amount_minor'], $cur)) !== null) {
         $errors['amount'] = $tooBig;
     } elseif ($balance !== null && $item !== null) {
         if ((int) $item['allow_part'] === 0 && $d['amount_minor'] < $balance) {
-            $errors['amount'] = 'This item must be paid in full: ' . money($balance) . '.';
+            $errors['amount'] = 'This item must be paid in full: ' . money($balance, $cur) . '.';
         } elseif ($d['amount_minor'] > $balance) {
-            $warnings[] = 'The amount is more than the ' . ($d['charge_id'] !== null ? 'balance' : 'price') . ' (' . money($balance) . ').';
+            $warnings[] = 'The amount is more than the ' . ($d['charge_id'] !== null ? 'balance' : 'price') . ' (' . money($balance, $cur) . ').';
         }
     }
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $d['paid_on'], site_tz());
@@ -988,7 +1105,7 @@ function payment_reverse(int $id, array $admin, string $reason, ?DateTimeImmutab
             }
             $rid = db_insert('payments', [
                 'member_id' => $p['member_id'], 'item_id' => $p['item_id'], 'charge_id' => $p['charge_id'], 'other_name' => $p['other_name'],
-                'entry_type' => 'reversal', 'reverses_id' => $id, 'amount_minor' => -(int) $p['amount_minor'], 'currency' => $p['currency'],
+                'entry_type' => 'reversal', 'reverses_id' => $id, 'amount_minor' => -(int) $p['amount_minor'], 'currency' => $p['currency'], 'chapter_id' => $p['chapter_id'],
                 'paid_on' => payment_today($now), 'method' => $p['method'], 'reference' => $p['reference'], 'status' => 'approved',
                 'recorded_by' => (int) $admin['id'], 'reviewed_by' => (int) $admin['id'], 'reviewed_at' => $now->format('Y-m-d H:i:s'),
                 'review_note' => $reason, 'former_label' => $p['former_label'],
@@ -1057,23 +1174,24 @@ function payment_charge_waive(int $chargeId, array $admin, bool $waive, string $
 function payment_charge_set_amount(int $chargeId, array $admin, string $amountText, string $reason): ?string
 {
     $reason = trim($reason);
-    $amount = money_parse($amountText);
+    $cur = payment_item_currency(q_one('SELECT i.currency FROM payment_charges c JOIN payment_items i ON i.id = c.item_id WHERE c.id = ?', [$chargeId]) ?? []);
+    $amount = money_parse($amountText, $cur);
     if ($amount === null) {
         return 'Enter the new amount.';
     }
-    if (($p = payment_amount_problem($amount)) !== null) {
+    if (($p = payment_amount_problem($amount, $cur)) !== null) {
         return $p;
     }
     if ($reason === '' || mb_strlen($reason) > 255) {
         return 'Give a reason (up to 255 characters).';
     }
-    return payments_tx(static function () use ($chargeId, $admin, $amount, $reason): ?string {
+    return payments_tx(static function () use ($chargeId, $admin, $amount, $reason, $cur): ?string {
         $c = q_one('SELECT * FROM payment_charges WHERE id = ? FOR UPDATE', [$chargeId]);
         if ($c === null || (int) $c['amount_minor'] === $amount) {
             return 'Nothing to change.';
         }
         payment_charge_save($c, ['amount_minor' => $amount] + $c);
-        payment_event(null, $chargeId, (int) $admin['id'], 'admin', 'amount_changed', money((int) $c['amount_minor']) . ' → ' . money($amount) . ': ' . $reason);
+        payment_event(null, $chargeId, (int) $admin['id'], 'admin', 'amount_changed', money((int) $c['amount_minor'], $cur) . ' → ' . money($amount, $cur) . ': ' . $reason);
         return null;
     });
 }
@@ -1088,8 +1206,11 @@ function payment_item_add_members(int $itemId, array $memberIds): int
         if ($item === null || $item['amount_minor'] === null || $item['status'] === 'closed') {
             return;
         }
+        // G9: an item of a chapter is only for the members of that chapter (and the chapters below it).
+        $within = $item['chapter_id'] !== null ? chapter_descendant_ids((int) $item['chapter_id']) : null;
         foreach (array_unique(array_map('intval', $memberIds)) as $mid) {
-            if ($mid > 0 && q_val("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'", [$mid]) !== null
+            if ($mid > 0 && q_val("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND u.role = 'member'"
+                    . ($within !== null ? ' AND m.chapter_id IN (' . ($within !== [] ? db_placeholders(count($within)) : 'NULL') . ')' : ''), [$mid, ...($within ?? [])]) !== null
                 && payment_charge_create($itemId, $mid, (int) $item['amount_minor']) !== null) {
                 $n++;
             }
@@ -1235,8 +1356,8 @@ function payment_queue_reminder(array $item, array $c, string $template, string 
         return false;
     }
     $parts = email_template_render($template, [
-        'first_name' => (string) $c['first_name'], 'item' => (string) $item['name'], 'amount' => money((int) $c['amount_minor']),
-        'balance' => money(payment_charge_balance($c)), 'due_date' => $item['due_date'] !== null ? (new DateTimeImmutable((string) $item['due_date']))->format('j F Y') : 'no due date',
+        'first_name' => (string) $c['first_name'], 'item' => (string) $item['name'], 'amount' => money((int) $c['amount_minor'], payment_item_currency($item)),
+        'balance' => money(payment_charge_balance($c), payment_item_currency($item)), 'due_date' => $item['due_date'] !== null ? (new DateTimeImmutable((string) $item['due_date']))->format('j F Y') : 'no due date',
         'pay_url' => base_url('/account/payments'), 'bank_details' => trim(html_entity_decode(strip_tags(str_replace(['<br>', '</p>'], ["\n", "\n"], payment_settings()['bank_details'])), ENT_QUOTES | ENT_HTML5)),
     ]);
     try {
@@ -1347,6 +1468,11 @@ function payments_reconcile(bool $fix = false): array
             q('UPDATE payment_items SET expected_minor = ?, collected_minor = ?, outstanding_minor = ? WHERE id = ?', [(int) $i['expected_calc'], (int) $i['collected_calc'], (int) $i['outstanding_calc'], (int) $i['id']]);
         }
     }
+    // G9: a record in another currency than its item would be added to the item's totals. Never
+    // expected (the currency comes from the item); reported, not fixed (records are never edited).
+    foreach (q_all('SELECT p.id, p.currency, i.id AS item_id, i.currency AS item_currency FROM payments p JOIN payment_items i ON i.id = p.item_id WHERE p.currency <> i.currency ORDER BY p.id LIMIT 100') as $r) {
+        $drift[] = sprintf('payment #%d: currency %s differs from its item #%d (%s)', $r['id'], $r['currency'], $r['item_id'], $r['item_currency']);
+    }
     return $drift;
 }
 
@@ -1367,17 +1493,26 @@ function cron_payment_reconcile(): string
 
 /**
  * Cheap check for System health: grand totals of the maintained counters
- * against the ledger (four aggregate queries, no per-item work).
+ * against the ledger, per currency (four grouped queries, no per-item work;
+ * G9: amounts in different currencies are never added together).
  * @return array{ok:bool, detail:string}
  */
 function payments_totals_check(): array
 {
-    $paid = (int) q_val('SELECT COALESCE(SUM(paid_minor), 0) FROM payment_charges');
-    $paidLedger = (int) q_val("SELECT COALESCE(SUM(amount_minor), 0) FROM payments WHERE status = 'approved' AND charge_id IS NOT NULL");
-    $collected = (int) q_val('SELECT COALESCE(SUM(collected_minor), 0) FROM payment_items');
-    $collectedLedger = (int) q_val("SELECT COALESCE(SUM(amount_minor), 0) FROM payments WHERE status = 'approved' AND item_id IS NOT NULL");
-    $ok = $paid === $paidLedger && $collected === $collectedLedger;
-    return ['ok' => $ok, 'detail' => $ok ? 'totals match the payment records' : sprintf('charges paid %s vs ledger %s; items collected %s vs ledger %s', money($paid), money($paidLedger), money($collected), money($collectedLedger))];
+    $map = static fn (string $sql): array => array_map('intval', array_column(q_all($sql), 'total', 'currency'));
+    $paid = $map('SELECT i.currency, SUM(c.paid_minor) AS total FROM payment_charges c JOIN payment_items i ON i.id = c.item_id GROUP BY i.currency');
+    $paidLedger = $map("SELECT currency, SUM(amount_minor) AS total FROM payments WHERE status = 'approved' AND charge_id IS NOT NULL GROUP BY currency");
+    $collected = $map('SELECT currency, SUM(collected_minor) AS total FROM payment_items GROUP BY currency');
+    $collectedLedger = $map("SELECT currency, SUM(amount_minor) AS total FROM payments WHERE status = 'approved' AND item_id IS NOT NULL GROUP BY currency");
+    $problems = [];
+    $codes = array_unique(array_merge(array_keys($paid), array_keys($paidLedger), array_keys($collected), array_keys($collectedLedger)));
+    foreach (array_keys(money_sorted(array_fill_keys(array_map('strval', $codes), 0))) as $code) {
+        $a = [$paid[$code] ?? 0, $paidLedger[$code] ?? 0, $collected[$code] ?? 0, $collectedLedger[$code] ?? 0];
+        if ($a[0] !== $a[1] || $a[2] !== $a[3]) {
+            $problems[] = sprintf('%s: charges paid %s vs ledger %s; items collected %s vs ledger %s', $code, money($a[0], $code), money($a[1], $code), money($a[2], $code), money($a[3], $code));
+        }
+    }
+    return ['ok' => $problems === [], 'detail' => $problems === [] ? 'totals match the payment records' : implode(' | ', $problems)];
 }
 
 // ---- Reports ----------------------------------------------------------------------------------------
@@ -1385,13 +1520,19 @@ function payments_totals_check(): array
 /**
  * Totals of approved entries (reversals included) by item, by month and
  * by method for a date range (dates paid). ONLY_FULL_GROUP_BY safe.
+ * G9: every total is per currency (a row per item/month/method and
+ * currency; 'totals' is currency => total). A chapter admin's report covers
+ * their scope only.
  */
 function payment_report(string $from, string $to): array
 {
+    [$sc, $sp] = scope_payment_sql('payments');
+    $where = "status = 'approved' AND paid_on BETWEEN ? AND ? AND $sc";
+    $params = [$from, $to, ...$sp];
     $byItem = [];
-    foreach (q_all("SELECT item_id, other_name, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ? GROUP BY item_id, other_name", [$from, $to]) as $r) {
-        $key = $r['item_id'] !== null ? 'i' . $r['item_id'] : 'other';
-        $byItem[$key] ??= ['item_id' => $r['item_id'] !== null ? (int) $r['item_id'] : null, 'total' => 0, 'n' => 0];
+    foreach (q_all("SELECT item_id, other_name, currency, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE $where GROUP BY item_id, other_name, currency", $params) as $r) {
+        $key = ($r['item_id'] !== null ? 'i' . $r['item_id'] : 'other') . '|' . $r['currency'];
+        $byItem[$key] ??= ['item_id' => $r['item_id'] !== null ? (int) $r['item_id'] : null, 'currency' => (string) $r['currency'], 'total' => 0, 'n' => 0];
         $byItem[$key]['total'] += (int) $r['total'];
         $byItem[$key]['n'] += (int) $r['n'];
     }
@@ -1404,21 +1545,34 @@ function payment_report(string $from, string $to): array
         $row['name'] = $row['item_id'] !== null ? (string) ($names[$row['item_id']] ?? 'Item #' . $row['item_id']) : 'Other';
     }
     unset($row);
-    usort($byItem, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
-    $byMonth = q_all("SELECT DATE_FORMAT(paid_on, '%Y-%m') AS ym, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ? GROUP BY DATE_FORMAT(paid_on, '%Y-%m') ORDER BY ym", [$from, $to]);
-    $byMethod = q_all("SELECT method, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ? GROUP BY method ORDER BY total DESC", [$from, $to]);
-    $total = (int) q_val("SELECT COALESCE(SUM(amount_minor), 0) FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ?", [$from, $to]);
-    return ['items' => $byItem, 'months' => $byMonth, 'methods' => $byMethod, 'total' => $total];
+    $order = money_currency_order(array_column($byItem, 'currency'));
+    usort($byItem, static fn (array $a, array $b): int => [$order[$a['currency']], $b['total']] <=> [$order[$b['currency']], $a['total']]);
+    $byMonth = q_all("SELECT DATE_FORMAT(paid_on, '%Y-%m') AS ym, currency, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE $where GROUP BY DATE_FORMAT(paid_on, '%Y-%m'), currency ORDER BY ym, currency", $params);
+    $byMethod = q_all("SELECT method, currency, SUM(amount_minor) AS total, COUNT(*) AS n FROM payments WHERE $where GROUP BY method, currency ORDER BY total DESC", $params);
+    $order = money_currency_order(array_column($byMethod, 'currency'));
+    usort($byMethod, static fn (array $a, array $b): int => [$order[$a['currency']], (int) $b['total']] <=> [$order[$b['currency']], (int) $a['total']]);
+    $totals = [];
+    foreach (q_all("SELECT currency, SUM(amount_minor) AS total FROM payments WHERE $where GROUP BY currency", $params) as $r) {
+        money_add($totals, (string) $r['currency'], (int) $r['total']);
+    }
+    return ['items' => $byItem, 'months' => $byMonth, 'methods' => $byMethod, 'totals' => money_sorted($totals)];
 }
 
-/** Overview card: pending, collected this month, top outstanding open items. */
+/** Overview card: pending, collected this month (per currency), top outstanding open items (a chapter admin's: their scope). */
 function payment_dashboard(?DateTimeImmutable $now = null): array
 {
     $local = ($now ?? new DateTimeImmutable('now', utc()))->setTimezone(site_tz());
+    [$sc, $sp] = scope_payment_sql('payments');
+    [$ic, $ip] = scope_sql('chapter_id');
+    $month = [];
+    foreach (q_all("SELECT currency, SUM(amount_minor) AS total FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ? AND $sc GROUP BY currency", [$local->format('Y-m-01'), $local->format('Y-m-t'), ...$sp]) as $r) {
+        money_add($month, (string) $r['currency'], (int) $r['total']);
+    }
     return [
         'pending' => payment_pending_count(),
-        'month' => (int) q_val("SELECT COALESCE(SUM(amount_minor), 0) FROM payments WHERE status = 'approved' AND paid_on BETWEEN ? AND ?", [$local->format('Y-m-01'), $local->format('Y-m-t')]),
-        'outstanding' => q_all("SELECT id, name, outstanding_minor, expected_minor, collected_minor FROM payment_items WHERE status = 'open' AND outstanding_minor > 0 ORDER BY outstanding_minor DESC LIMIT 3"),
+        'month' => money_sorted($month),
+        // Ordered within each currency only (amounts in different currencies are not compared).
+        'outstanding' => q_all("SELECT id, name, currency, outstanding_minor, expected_minor, collected_minor FROM payment_items WHERE status = 'open' AND outstanding_minor > 0 AND $ic ORDER BY currency = ? DESC, currency, outstanding_minor DESC LIMIT 3", [...$ip, site_currency()]),
     ];
 }
 
@@ -1432,8 +1586,8 @@ function payments_export(int $userId): array
         return ['charges' => [], 'records' => []];
     }
     $charges = array_map(static fn (array $c): array => [
-        'item' => $c['item_name'], 'amount' => money_input((int) $c['amount_minor']), 'paid' => money_input((int) $c['paid_minor']),
-        'status' => $c['charge_status'], 'waived_reason' => $c['waive_reason'], 'due_date' => $c['due_date'],
+        'item' => $c['item_name'], 'amount' => money_input((int) $c['amount_minor'], payment_item_currency($c)), 'paid' => money_input((int) $c['paid_minor'], payment_item_currency($c)),
+        'currency' => payment_item_currency($c), 'status' => $c['charge_status'], 'waived_reason' => $c['waive_reason'], 'due_date' => $c['due_date'],
     ], payment_member_charges((int) $m['id']));
     $records = [];
     foreach (q_all('SELECT p.*, i.name AS item_name FROM payments p LEFT JOIN payment_items i ON i.id = p.item_id WHERE p.member_id = ? ORDER BY p.id', [(int) $m['id']]) as $p) {

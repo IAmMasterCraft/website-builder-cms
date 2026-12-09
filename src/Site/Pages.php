@@ -14,8 +14,8 @@ final class Pages
             return null;
         }
         $live = in_array($page['status'], ['published', 'scheduled'], true) && ($page['publish_at'] === null || $page['publish_at'] <= utc_now());
-        if (is_staff($viewer)) {
-            return $page;
+        if (staff_can_preview($viewer, null, false)) {
+            return $page; // G5: not for chapter admins (pages are global): they see what visitors see
         }
         if (!$live || $page['visibility'] === 'hidden') {
             return null;

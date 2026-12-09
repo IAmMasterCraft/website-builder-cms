@@ -28,7 +28,7 @@ final class Portfolio
     {
         $project = q_one("SELECT * FROM portfolio_projects WHERE slug = ? AND status = 'published'", [$p['slug']]);
         $preview = false;
-        if ($project === null && is_staff(current_user())) {
+        if ($project === null && staff_can_preview(current_user(), null, false)) {
             $project = q_one('SELECT * FROM portfolio_projects WHERE slug = ?', [$p['slug']]);
             $preview = $project !== null;
         }
