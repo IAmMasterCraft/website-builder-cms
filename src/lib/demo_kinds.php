@@ -239,7 +239,7 @@ function demo_business_home_sections(array $ph): array
             ['quote' => 'Our launch lunch was relaxed, generous and exactly on time.', 'name' => 'Northside Books', 'role' => 'Event catering', 'media_id' => null, 'rating' => ''],
         ], ['background' => 'soft']), 'statement'),
         layout_with_variant(builder_make('faq', ['eyebrow' => '', 'heading' => 'Good to know', 'count' => 3]), 'grid'),
-        layout_with_variant(builder_make('cta', ['eyebrow' => '', 'heading' => 'Book a class or ask about an event', 'button1_label' => 'Send a request', 'button1_url' => '/book', 'button2_label' => 'Contact us', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['supper']]), 'band'),
+        layout_with_variant(builder_make('cta', ['eyebrow' => '', 'heading' => 'Book a class or ask about an event', 'text' => 'Tell us the date and how many are coming. We reply by email.', 'button1_label' => 'Send a request', 'button1_url' => '/book', 'button2_label' => 'Contact us', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['supper']]), 'band'),
     ];
 }
 

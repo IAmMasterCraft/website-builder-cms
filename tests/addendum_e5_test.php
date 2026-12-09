@@ -329,3 +329,14 @@ test('E5 admin: Demo content screen, sidebar entry and help; bin/demo takes a ki
     contains('--kind=', $src);
     contains('demo_load(', $src);
 });
+
+test('E5 business and creator starter homes carry none of the charity default copy', function (): void {
+    preg_match_all("/\\\$ph\\['(\\w+)'\\]/", (string) file_get_contents(__DIR__ . '/../src/lib/demo_kinds.php'), $m);
+    $ph = array_fill_keys(array_unique($m[1]), 1);
+    foreach (['business' => demo_business_home_sections($ph), 'creator' => demo_creator_home_sections($ph)] as $kind => $sections) {
+        $text = json_encode($sections, JSON_THROW_ON_ERROR);
+        foreach (['Membership', 'membership', 'neighbours', 'Become a member', 'volunteer'] as $word) {
+            not_contains($word, $text, "$kind home contains charity copy: $word");
+        }
+    }
+});
