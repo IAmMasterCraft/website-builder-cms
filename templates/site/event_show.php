@@ -13,7 +13,7 @@ $inv = static fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="tru
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/events">Events</a></li><li><span aria-current="page"><?= e($event['title']) ?></span></li></ol></nav>
       <?php if ($event['status'] !== 'published' && !($event['status'] === 'scheduled' && $event['publish_at'] <= utc_now())): ?><p class="notice warn">Preview: this event is not published yet.</p><?php endif ?>
-      <h1><?= e($event['title']) ?></h1>
+      <h1 class="<?= e(fit_cls((string) $event['title'])) ?>"><?= fit_in((string) $event['title']) ?></h1>
       <?= meta_html(['<time datetime="' . e($start->format('Y-m-d')) . '">' . e($start->format('l j F Y')) . '</time>', $event['venue_name'] ? e($event['venue_name']) : ''], 'meta-row event-when', 'p') ?>
       <?php if ($event['summary']): ?><p><?= e($event['summary']) ?></p><?php endif ?>
       <?php if (!$locked && (int) $event['registration_open'] === 1 && !$is_past): ?><p class="hero-actions"><a class="btn highlight large" href="#register">Register now</a><a class="btn on-dark large" href="/events/<?= e($event['slug']) ?>.ics"><?= icon('calendar') ?> Add to calendar</a></p><?php endif ?>

@@ -472,3 +472,56 @@ main :is(h1, h2, h3) { overflow-wrap: break-word; }
 .logo-item > :is(a, span) { max-width: 100%; }
 @media (max-width: 30rem) { .logo-item > :is(a, span) { white-space: normal; line-height: 1.15; } }
 .logo-item > :is(a, span) > span { min-width: 0; overflow-wrap: break-word; }
+
+/* F6: display heads and figures are sized by their own column. Each word must
+   fit on one line: when the column is narrower than the longest word
+   (--lw characters, from fit_cls()) at the display size, the text shrinks to
+   fit. --fit-display / --fit-figure are the face's measured em per character
+   (themes/fonts.json, design.php). overflow-wrap stays only as a safety net. */
+.fit { container-type: inline-size; }
+.fit > .fit-t { display: block; font-size: max(0.4em, min(1em, 100cqi / (var(--lw, 12) * var(--fit-display, 0.8) * 1.04))); }
+.fit-figure > .fit-t { font-size: max(0.4em, min(1em, 100cqi / (var(--lw, 6) * var(--fit-figure, 0.7) * 1.04))); }
+.lw-2 { --lw: 2; }
+.lw-3 { --lw: 3; }
+.lw-4 { --lw: 4; }
+.lw-5 { --lw: 5; }
+.lw-6 { --lw: 6; }
+.lw-7 { --lw: 7; }
+.lw-8 { --lw: 8; }
+.lw-9 { --lw: 9; }
+.lw-10 { --lw: 10; }
+.lw-11 { --lw: 11; }
+.lw-12 { --lw: 12; }
+.lw-13 { --lw: 13; }
+.lw-14 { --lw: 14; }
+.lw-15 { --lw: 15; }
+.lw-16 { --lw: 16; }
+.lw-17 { --lw: 17; }
+.lw-18 { --lw: 18; }
+.lw-19 { --lw: 19; }
+.lw-20 { --lw: 20; }
+.lw-21 { --lw: 21; }
+.lw-22 { --lw: 22; }
+.lw-23 { --lw: 23; }
+.lw-24 { --lw: 24; }
+
+/* A fitted head measures its own column, so that column must not shrink-wrap
+   the head. Section heads (a flex row of copy and link) measure the whole row
+   instead: the copy keeps its natural width and the row wraps as it always
+   did, and no word can be wider than the row. Split heads keep a set basis. */
+.blk-head:not(.is-split):has(> div > .fit) { container-type: inline-size; }
+.blk-head:not(.is-split) > div > .fit { container-type: normal; }
+/* Mini radio player: the title sits beside the cover (it was auto-placed under
+   it, in the cover's 4.5rem column, after the full-width Tune in button). */
+.radio-player.size-mini > .rp-body { grid-column: 2; grid-row: 1; }
+/* The classic stats band is a flex row sized by its figures from 64rem: there
+   each figure keeps its natural width, so it needs no fitting. */
+@media (min-width: 64rem) {
+  .stats.is-band .fit-figure { container-type: normal; overflow-wrap: normal; }
+  .stats.is-band .fit-figure > .fit-t { font-size: 1em; }
+}
+/* The corridor centres its copy; the copy spans the row so the title keeps its measure. */
+.blk-hero.v-corridor .hero-copy { width: 100%; }
+.blk-donate.v-band .donate > :has(> .fit) { justify-self: stretch; }
+.blk-donate.v-band .donate > :has(> .fit) > * { margin-inline: auto; }
+.blk-cta.v-statement .cta-band > :has(> .fit) { justify-self: stretch; }

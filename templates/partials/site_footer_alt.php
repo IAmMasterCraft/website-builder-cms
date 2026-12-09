@@ -23,10 +23,10 @@ $linkList = static function (array $links, string $extraClass = ''): string {
 <footer class="site-footer ftr-<?= e($style) ?>">
   <div class="container">
     <?php if ($style === 'mast'): ?>
-      <p class="ftr-mast-word"><?= e($c['site_name']) ?></p>
+      <p class="ftr-mast-word <?= e(fit_cls((string) $c['site_name'])) ?>"><?= fit_in((string) $c['site_name']) ?></p>
       <?= view('partials/footer_grid', ['c' => $c, 'initial' => $initial, 'socialLabels' => $socialLabels]) ?>
     <?php elseif ($style === 'statement'): ?>
-      <h2 class="ftr-statement-line"><?= e($heading) ?></h2>
+      <h2 class="ftr-statement-line <?= e(fit_cls((string) $heading)) ?>"><?= fit_in((string) $heading) ?></h2>
       <?php if ($cta || ($fc['footer_cta_text'] ?? '') !== ''): ?>
         <div class="btn-row">
           <?php if ($cta): ?><a class="btn highlight large" href="<?= e($cta['href']) ?>"><?= e($cta['long']) ?></a><?php endif ?>

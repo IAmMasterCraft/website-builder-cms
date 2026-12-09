@@ -6,7 +6,7 @@
   </div>
   <div class="auth-main">
     <div class="auth-card">
-      <h1>Log in</h1>
+      <h1 class="<?= e(fit_cls('Log in')) ?>"><span class="fit-t">Log in</span></h1>
       <?= lead_in_html('Welcome back', '') ?>
       <p class="muted">Members and administrators use the same login.</p>
       <?php if ($err): ?><p class="flash error" role="alert" id="login-error"><?= icon('alert') ?><?= e($err) ?></p><?php endif ?>

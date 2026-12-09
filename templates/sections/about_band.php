@@ -2,7 +2,7 @@
 <div class="container">
   <div class="ab-head" data-reveal>
     <div>
-      <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+      <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     </div>
     <div class="ab-text">
       <?php $paras = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (string) $s['text']) ?: []))); ?>

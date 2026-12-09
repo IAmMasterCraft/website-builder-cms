@@ -22,14 +22,14 @@ $lead = lead_in_html($eyebrow, $intro);
 <?php if ($mode === 'split'): ?>
 <div class="blk-head is-split" data-reveal>
   <div>
-    <?php if ($heading !== ''): ?><<?= $h ?>><?= e($heading) ?></<?= $h ?>><?php endif ?>
+    <?php if ($heading !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $heading)) ?>"><?= fit_in((string) $heading) ?></<?= $h ?>><?php endif ?>
   </div>
   <?php if ($lead !== '' || $link !== ''): ?><div class="head-aside"><?= $lead ?><?= $link ?></div><?php endif ?>
 </div>
 <?php else: ?>
 <div class="blk-head<?= $mode === 'center' ? ' is-center' : '' ?>" data-reveal>
   <div>
-    <?php if ($heading !== ''): ?><<?= $h ?>><?= e($heading) ?></<?= $h ?>><?php endif ?>
+    <?php if ($heading !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $heading)) ?>"><?= fit_in((string) $heading) ?></<?= $h ?>><?php endif ?>
     <?= $lead ?>
   </div>
   <?= $link ?>

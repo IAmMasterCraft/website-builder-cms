@@ -1,6 +1,6 @@
 <div class="container">
   <div class="auth-card">
-    <h1>Reset your password</h1>
+    <h1 class="<?= e(fit_cls('Reset your password')) ?>"><span class="fit-t">Reset your password</span></h1>
     <p class="muted">Enter your email and we will send you a link to choose a new password.</p>
     <form class="form" method="post" action="/forgot-password" novalidate>
       <?= csrf_field() ?>

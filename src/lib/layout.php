@@ -598,3 +598,31 @@ function layout_with_variant(array $section, string $variant): array
     $section['settings'] = array_merge((array) ($section['settings'] ?? []), $v['set'], ['variant' => $variant]);
     return $section;
 }
+
+// ---- F6: display heads and figures sized by their column ----------------------
+
+/** Length of the longest run a line may not break inside (words break only at spaces, hyphens, dashes and slashes). */
+function fit_longest(string $text): int
+{
+    $max = 0;
+    foreach (preg_split('/[\s\x{2010}-\x{2014}\/-]+/u', $text) ?: [] as $word) {
+        $max = max($max, mb_strlen($word));
+    }
+    return max(2, min(24, $max));
+}
+
+/**
+ * Classes for a display head or figure: layout.css shrinks its text when the
+ * column is too narrow for the longest word at the display size, so a word
+ * never breaks across lines. Pair with fit_in() for the text.
+ */
+function fit_cls(string $text, bool $figure = false): string
+{
+    return 'fit' . ($figure ? ' fit-figure' : '') . ' lw-' . fit_longest($text);
+}
+
+/** The text of a fitted element, escaped, in its sizing span. */
+function fit_in(string $text, string $attrs = ''): string
+{
+    return '<span class="fit-t"' . $attrs . '>' . e($text) . '</span>';
+}

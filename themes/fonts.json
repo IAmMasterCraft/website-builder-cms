@@ -40,7 +40,12 @@
      "bytes": 50156,
      "from": "AlbertSans[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.741,
+    "mixed": 0.623,
+    "figures": 0.625
+   }
   },
   "anton": {
    "family": "Anton",
@@ -67,7 +72,12 @@
      "bytes": 33700,
      "from": "Anton-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.525,
+    "mixed": 0.526,
+    "figures": 0.594
+   }
   },
   "anybody": {
    "family": "Anybody",
@@ -97,7 +107,12 @@
      "bytes": 91332,
      "from": "Anybody[wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.748,
+    "mixed": 0.755,
+    "figures": 0.667
+   }
   },
   "archivo": {
    "family": "Archivo",
@@ -129,7 +144,12 @@
      "bytes": 181860,
      "from": "Archivo[wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.779,
+    "mixed": 0.662,
+    "figures": 0.715
+   }
   },
   "archivo-narrow": {
    "family": "Archivo Narrow",
@@ -162,7 +182,12 @@
      "bytes": 33008,
      "from": "ArchivoNarrow[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.612,
+    "mixed": 0.512,
+    "figures": 0.524
+   }
   },
   "atkinson-hyperlegible-mono": {
    "family": "Atkinson Hyperlegible Mono",
@@ -198,7 +223,12 @@
      "bytes": 24672,
      "from": "AtkinsonHyperlegibleMono[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.632,
+    "mixed": 0.632,
+    "figures": 0.632
+   }
   },
   "barlow": {
    "family": "Barlow",
@@ -260,7 +290,12 @@
      "bytes": 24604,
      "from": "Barlow-Bold.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.65,
+    "mixed": 0.582,
+    "figures": 0.58
+   }
   },
   "barlow-condensed": {
    "family": "Barlow Condensed",
@@ -288,7 +323,12 @@
      "bytes": 23524,
      "from": "BarlowCondensed-ExtraBold.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.504,
+    "mixed": 0.478,
+    "figures": 0.492
+   }
   },
   "big-shoulders-display": {
    "family": "Big Shoulders Display",
@@ -317,7 +357,12 @@
      "bytes": 60740,
      "from": "BigShouldersDisplay[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.496,
+    "mixed": 0.48,
+    "figures": 0.463
+   }
   },
   "bodoni-moda": {
    "family": "Bodoni Moda",
@@ -361,7 +406,12 @@
      "bytes": 69712,
      "from": "BodoniModa-Italic[opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.785,
+    "mixed": 0.656,
+    "figures": 0.727
+   }
   },
   "bowlby-one-sc": {
    "family": "Bowlby One SC",
@@ -398,7 +448,12 @@
      "unmodified": true,
      "sha256": "dc9f2325fb6bab327c26619a752b274b8f0f4022756d896450911e885609f071"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.819,
+    "mixed": 0.742,
+    "figures": 0.812
+   }
   },
   "bricolage-grotesque": {
    "family": "Bricolage Grotesque",
@@ -431,7 +486,12 @@
      "bytes": 190672,
      "from": "BricolageGrotesque[opsz,wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.654,
+    "mixed": 0.593,
+    "figures": 0.612
+   }
   },
   "bungee": {
    "family": "Bungee",
@@ -458,7 +518,12 @@
      "bytes": 23960,
      "from": "Bungee-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.734,
+    "mixed": 0.734,
+    "figures": 0.772
+   }
   },
   "chakra-petch": {
    "family": "Chakra Petch",
@@ -485,7 +550,12 @@
      "bytes": 19104,
      "from": "ChakraPetch-SemiBold.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.678,
+    "mixed": 0.604,
+    "figures": 0.63
+   }
   },
   "chivo": {
    "family": "Chivo",
@@ -515,7 +585,12 @@
      "bytes": 56896,
      "from": "Chivo[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.734,
+    "mixed": 0.647,
+    "figures": 0.639
+   }
   },
   "chivo-mono": {
    "family": "Chivo Mono",
@@ -546,7 +621,12 @@
      "bytes": 47480,
      "from": "ChivoMono[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "dm-mono": {
    "family": "DM Mono",
@@ -599,7 +679,12 @@
      "bytes": 12788,
      "from": "DMMono-Medium.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "epilogue": {
    "family": "Epilogue",
@@ -629,7 +714,12 @@
      "bytes": 65712,
      "from": "Epilogue[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.723,
+    "mixed": 0.683,
+    "figures": 0.629
+   }
   },
   "familjen-grotesk": {
    "family": "Familjen Grotesk",
@@ -658,7 +748,12 @@
      "bytes": 31152,
      "from": "FamiljenGrotesk[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.669,
+    "mixed": 0.593,
+    "figures": 0.638
+   }
   },
   "figtree": {
    "family": "Figtree",
@@ -696,7 +791,12 @@
      "bytes": 26540,
      "from": "Figtree[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.728,
+    "mixed": 0.62,
+    "figures": 0.639
+   }
   },
   "fraunces": {
    "family": "Fraunces",
@@ -729,7 +829,12 @@
      "bytes": 194128,
      "from": "Fraunces[SOFT,WONK,opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.731,
+    "mixed": 0.567,
+    "figures": 0.613
+   }
   },
   "funnel-display": {
    "family": "Funnel Display",
@@ -765,7 +870,12 @@
      "bytes": 23464,
      "from": "FunnelDisplay[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.747,
+    "mixed": 0.644,
+    "figures": 0.656
+   }
   },
   "funnel-sans": {
    "family": "Funnel Sans",
@@ -801,7 +911,12 @@
      "bytes": 23000,
      "from": "FunnelSans[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.708,
+    "mixed": 0.6,
+    "figures": 0.629
+   }
   },
   "gabarito": {
    "family": "Gabarito",
@@ -831,7 +946,12 @@
      "bytes": 44548,
      "from": "Gabarito[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.685,
+    "mixed": 0.598,
+    "figures": 0.577
+   }
   },
   "geist": {
    "family": "Geist",
@@ -863,7 +983,12 @@
      "bytes": 41800,
      "from": "Geist[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.753,
+    "mixed": 0.665,
+    "figures": 0.675
+   }
   },
   "geist-mono": {
    "family": "Geist Mono",
@@ -897,7 +1022,12 @@
      "bytes": 34744,
      "from": "GeistMono[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "geologica": {
    "family": "Geologica",
@@ -930,7 +1060,12 @@
      "bytes": 76544,
      "from": "Geologica[CRSV,SHRP,slnt,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.761,
+    "mixed": 0.669,
+    "figures": 0.722
+   }
   },
   "golos-text": {
    "family": "Golos Text",
@@ -967,7 +1102,12 @@
      "bytes": 51392,
      "from": "GolosText[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.75,
+    "mixed": 0.654,
+    "figures": 0.673
+   }
   },
   "grenze": {
    "family": "Grenze",
@@ -996,7 +1136,12 @@
      "bytes": 57852,
      "from": "Grenze[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.638,
+    "mixed": 0.523,
+    "figures": 0.586
+   }
   },
   "grenze-gotisch": {
    "family": "Grenze Gotisch",
@@ -1025,7 +1170,12 @@
      "bytes": 76040,
      "from": "GrenzeGotisch[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.655,
+    "mixed": 0.497,
+    "figures": 0.57
+   }
   },
   "hanken-grotesk": {
    "family": "Hanken Grotesk",
@@ -1061,7 +1211,12 @@
      "bytes": 49228,
      "from": "HankenGrotesk[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.707,
+    "mixed": 0.605,
+    "figures": 0.603
+   }
   },
   "hedvig-letters-serif": {
    "family": "Hedvig Letters Serif",
@@ -1097,7 +1252,12 @@
      "bytes": 46380,
      "from": "HedvigLettersSerif[opsz].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.746,
+    "mixed": 0.623,
+    "figures": 0.596
+   }
   },
   "host-grotesk": {
    "family": "Host Grotesk",
@@ -1134,7 +1294,12 @@
      "bytes": 29092,
      "from": "HostGrotesk[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.699,
+    "mixed": 0.612,
+    "figures": 0.702
+   }
   },
   "ibm-plex-mono": {
    "family": "IBM Plex Mono",
@@ -1179,7 +1344,12 @@
      "unmodified": true,
      "sha256": "a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "ibm-plex-sans": {
    "family": "IBM Plex Sans",
@@ -1212,7 +1382,12 @@
      "unmodified": true,
      "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.706,
+    "mixed": 0.621,
+    "figures": 0.694
+   }
   },
   "instrument-sans": {
    "family": "Instrument Sans",
@@ -1275,7 +1450,12 @@
      "bytes": 86684,
      "from": "InstrumentSans-Italic[wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.759,
+    "mixed": 0.651,
+    "figures": 0.632
+   }
   },
   "instrument-serif": {
    "family": "Instrument Serif",
@@ -1309,7 +1489,12 @@
      "bytes": 20932,
      "from": "InstrumentSerif-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.515,
+    "mixed": 0.454,
+    "figures": 0.44
+   }
   },
   "inter": {
    "family": "Inter",
@@ -1337,7 +1522,12 @@
      "bytes": 203708,
      "from": "Inter[opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.739,
+    "mixed": 0.632,
+    "figures": 0.677
+   }
   },
   "jetbrains-mono": {
    "family": "JetBrains Mono",
@@ -1371,7 +1561,12 @@
      "bytes": 52488,
      "from": "JetBrainsMono[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "jost": {
    "family": "Jost",
@@ -1407,7 +1602,12 @@
      "bytes": 41468,
      "from": "Jost[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.766,
+    "mixed": 0.629,
+    "figures": 0.714
+   }
   },
   "karla": {
    "family": "Karla",
@@ -1443,7 +1643,12 @@
      "bytes": 42500,
      "from": "Karla[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.725,
+    "mixed": 0.642,
+    "figures": 0.645
+   }
   },
   "league-gothic": {
    "family": "League Gothic",
@@ -1472,7 +1677,12 @@
      "bytes": 26704,
      "from": "LeagueGothic[wdth].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.381,
+    "mixed": 0.335,
+    "figures": 0.362
+   }
   },
   "libre-caslon-display": {
    "family": "Libre Caslon Display",
@@ -1501,7 +1711,12 @@
      "bytes": 25992,
      "from": "LibreCaslonDisplay-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.719,
+    "mixed": 0.493,
+    "figures": 0.542
+   }
   },
   "libre-franklin": {
    "family": "Libre Franklin",
@@ -1533,7 +1748,12 @@
      "bytes": 48308,
      "from": "LibreFranklin[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.781,
+    "mixed": 0.65,
+    "figures": 0.727
+   }
   },
   "literata": {
    "family": "Literata",
@@ -1563,7 +1783,12 @@
      "bytes": 205400,
      "from": "Literata[opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.771,
+    "mixed": 0.676,
+    "figures": 0.658
+   }
   },
   "lora": {
    "family": "Lora",
@@ -1592,7 +1817,12 @@
      "unmodified": true,
      "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.755,
+    "mixed": 0.626,
+    "figures": 0.646
+   }
   },
   "manrope": {
    "family": "Manrope",
@@ -1627,7 +1857,12 @@
      "bytes": 40724,
      "from": "Manrope[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.725,
+    "mixed": 0.649,
+    "figures": 0.676
+   }
   },
   "martian-mono": {
    "family": "Martian Mono",
@@ -1659,7 +1894,12 @@
      "bytes": 52992,
      "from": "MartianMono[wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.7,
+    "mixed": 0.7,
+    "figures": 0.7
+   }
   },
   "mona-sans": {
    "family": "Mona Sans",
@@ -1693,7 +1933,12 @@
      "unmodified": true,
      "sha256": "fd6e79634b5ae804a45aac7e2e3c2a325b41291fba59034f4732b0135b8475b3"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.771,
+    "mixed": 0.661,
+    "figures": 0.641
+   }
   },
   "newsreader": {
    "family": "Newsreader",
@@ -1743,7 +1988,12 @@
      "bytes": 239564,
      "from": "Newsreader-Italic[opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.872,
+    "mixed": 0.68,
+    "figures": 0.736
+   }
   },
   "nunito": {
    "family": "Nunito",
@@ -1774,7 +2024,12 @@
      "bytes": 68540,
      "from": "Nunito[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.723,
+    "mixed": 0.609,
+    "figures": 0.682
+   }
   },
   "onest": {
    "family": "Onest",
@@ -1804,7 +2059,12 @@
      "bytes": 62208,
      "from": "Onest[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.755,
+    "mixed": 0.638,
+    "figures": 0.657
+   }
   },
   "oswald": {
    "family": "Oswald",
@@ -1833,7 +2093,12 @@
      "bytes": 46956,
      "from": "Oswald[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.585,
+    "mixed": 0.516,
+    "figures": 0.623
+   }
   },
   "outfit": {
    "family": "Outfit",
@@ -1869,7 +2134,12 @@
      "bytes": 44440,
      "from": "Outfit[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.735,
+    "mixed": 0.612,
+    "figures": 0.607
+   }
   },
   "playfair-display": {
    "family": "Playfair Display",
@@ -1898,7 +2168,12 @@
      "unmodified": true,
      "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.764,
+    "mixed": 0.615,
+    "figures": 0.608
+   }
   },
   "prata": {
    "family": "Prata",
@@ -1925,7 +2200,12 @@
      "bytes": 16496,
      "from": "Prata-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.83,
+    "mixed": 0.645,
+    "figures": 0.643
+   }
   },
   "public-sans": {
    "family": "Public Sans",
@@ -1955,7 +2235,12 @@
      "bytes": 39768,
      "from": "PublicSans[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.754,
+    "mixed": 0.632,
+    "figures": 0.678
+   }
   },
   "radio-canada": {
    "family": "Radio Canada",
@@ -1985,7 +2270,12 @@
      "bytes": 78940,
      "from": "RadioCanada[wdth,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.715,
+    "mixed": 0.627,
+    "figures": 0.698
+   }
   },
   "radio-canada-big": {
    "family": "Radio Canada Big",
@@ -2018,7 +2308,12 @@
      "bytes": 25644,
      "from": "RadioCanadaBig[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.722,
+    "mixed": 0.623,
+    "figures": 0.606
+   }
   },
   "red-hat-display": {
    "family": "Red Hat Display",
@@ -2054,7 +2349,12 @@
      "bytes": 40292,
      "from": "RedHatDisplay[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.744,
+    "mixed": 0.622,
+    "figures": 0.628
+   }
   },
   "red-hat-mono": {
    "family": "Red Hat Mono",
@@ -2090,7 +2390,12 @@
      "bytes": 29700,
      "from": "RedHatMono[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.6,
+    "mixed": 0.6,
+    "figures": 0.6
+   }
   },
   "red-hat-text": {
    "family": "Red Hat Text",
@@ -2126,7 +2431,12 @@
      "bytes": 39792,
      "from": "RedHatText[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.767,
+    "mixed": 0.639,
+    "figures": 0.645
+   }
   },
   "saira-condensed": {
    "family": "Saira Condensed",
@@ -2155,7 +2465,12 @@
      "unmodified": true,
      "sha256": "8821cabbc8bb3b0727be0a82d192c96baadbaf608012aff557eaaced1897ae84"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.528,
+    "mixed": 0.468,
+    "figures": 0.508
+   }
   },
   "schibsted-grotesk": {
    "family": "Schibsted Grotesk",
@@ -2184,7 +2499,12 @@
      "bytes": 62936,
      "from": "SchibstedGrotesk[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.762,
+    "mixed": 0.666,
+    "figures": 0.67
+   }
   },
   "silkscreen": {
    "family": "Silkscreen",
@@ -2218,7 +2538,12 @@
      "bytes": 3708,
      "from": "Silkscreen-Bold.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.889,
+    "mixed": 0.889,
+    "figures": 0.875
+   }
   },
   "six-caps": {
    "family": "Six Caps",
@@ -2255,7 +2580,12 @@
      "unmodified": true,
      "sha256": "7b54a46671722fb670647c9c3951e6e618b6a9d876fc5d9ae34dfd311628ae5a"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.25,
+    "mixed": 0.25,
+    "figures": 0.281
+   }
   },
   "sofia-sans": {
    "family": "Sofia Sans",
@@ -2292,7 +2622,12 @@
      "bytes": 50764,
      "from": "SofiaSans[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.629,
+    "mixed": 0.57,
+    "figures": 0.639
+   }
   },
   "sofia-sans-extra-condensed": {
    "family": "Sofia Sans Extra Condensed",
@@ -2330,7 +2665,12 @@
      "bytes": 50852,
      "from": "SofiaSansExtraCondensed[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.393,
+    "mixed": 0.357,
+    "figures": 0.398
+   }
   },
   "source-serif-4": {
    "family": "Source Serif 4",
@@ -2375,7 +2715,12 @@
      "bytes": 211364,
      "from": "SourceSerif4-Italic[opsz,wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.638,
+    "mixed": 0.563,
+    "figures": 0.612
+   }
   },
   "spectral": {
    "family": "Spectral",
@@ -2435,7 +2780,12 @@
      "bytes": 31328,
      "from": "Spectral-Italic.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.792,
+    "mixed": 0.608,
+    "figures": 0.619
+   }
   },
   "syne": {
    "family": "Syne",
@@ -2471,7 +2821,12 @@
      "bytes": 44376,
      "from": "Syne[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 1.329,
+    "mixed": 1.113,
+    "figures": 1.051
+   }
   },
   "ultra": {
    "family": "Ultra",
@@ -2506,7 +2861,12 @@
      "bytes": 16872,
      "from": "Ultra-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.896,
+    "mixed": 0.81,
+    "figures": 0.733
+   }
   },
   "vollkorn": {
    "family": "Vollkorn",
@@ -2535,7 +2895,12 @@
      "bytes": 81396,
      "from": "Vollkorn[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.747,
+    "mixed": 0.65,
+    "figures": 0.63
+   }
   },
   "wix-madefor-display": {
    "family": "Wix Madefor Display",
@@ -2564,7 +2929,12 @@
      "bytes": 30316,
      "from": "WixMadeforDisplay[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.786,
+    "mixed": 0.662,
+    "figures": 0.664
+   }
   },
   "wix-madefor-text": {
    "family": "Wix Madefor Text",
@@ -2593,7 +2963,12 @@
      "bytes": 30844,
      "from": "WixMadeforText[wght].ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.76,
+    "mixed": 0.637,
+    "figures": 0.654
+   }
   },
   "yeseva-one": {
    "family": "Yeseva One",
@@ -2622,7 +2997,12 @@
      "unmodified": true,
      "sha256": "88362b33820f0011e163e67b1d570fecd442aa8c05eaac89d5162f9c40d9dac3"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.744,
+    "mixed": 0.649,
+    "figures": 0.621
+   }
   },
   "young-serif": {
    "family": "Young Serif",
@@ -2651,7 +3031,12 @@
      "bytes": 26216,
      "from": "YoungSerif-Regular.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.85,
+    "mixed": 0.67,
+    "figures": 0.621
+   }
   },
   "zilla-slab": {
    "family": "Zilla Slab",
@@ -2680,7 +3065,12 @@
      "bytes": 27728,
      "from": "ZillaSlab-Bold.ttf"
     }
-   ]
+   ],
+   "fit": {
+    "upper": 0.711,
+    "mixed": 0.591,
+    "figures": 0.574
+   }
   }
  }
 }

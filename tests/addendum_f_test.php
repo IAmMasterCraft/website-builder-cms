@@ -399,3 +399,49 @@ test('F E5 starter homes: charity, business and creator each have their own comp
     contains('hero/counter', $seq['business'], 'business: the booking is the hero');
     contains('hero/poster', $seq['creator'], 'creator: a full-bleed photograph');
 });
+
+// ---- F6: display heads and figures are sized by their column ----------------------------
+
+test('F6 fit: longest unbreakable word, classes, escaped text, font metrics and theme case tokens', function (): void {
+    same(10, fit_longest('Neighbours helping neighbours'));
+    same(6, fit_longest('1,200+'));
+    same(5, fit_longest('long-table tea'), 'hyphens may break');
+    same(4, fit_longest('24/7 help/line'), 'slashes may break');
+    same(2, fit_longest(''));
+    same(24, fit_longest(str_repeat('x', 60)), 'capped');
+    same('fit lw-11', fit_cls('Photography for all'));
+    same('fit fit-figure lw-7', fit_cls('£12,500', true));
+    same('<span class="fit-t">&lt;b&gt;Hi&lt;/b&gt;</span>', fit_in('<b>Hi</b>'));
+    same('<span class="fit-t" data-count>9</span>', fit_in('9', ' data-count'));
+    // Every bundled font has measured widths; unknown faces get the generous default.
+    foreach (design_fonts() as $key => $f) {
+        if (($f['files'] ?? null) !== null) {
+            ok(is_array($f['fit']), "$key has measured widths");
+        }
+    }
+    same(['upper' => 0.8, 'mixed' => 0.68, 'figures' => 0.68], design_font_fit('system-sans'));
+    $t = design_tokens(theme_design_defaults('werkstatt'));
+    same((string) design_font_fit('jost')['upper'], $t['--fit-upper']);
+    ok((float) $t['--fit-figure'] >= (float) design_font_fit('jetbrains-mono')['figures'], 'figures: the wider of heading and outlier faces');
+    ok(theme_display_upper('werkstatt'));
+    ok(!theme_display_upper('civic'));
+    ok(!theme_display_upper('../civic'));
+    contains(':root{--fit-display:var(--fit-upper)}', theme_css('werkstatt', false));
+    contains(':root{--fit-display:var(--fit-mixed)}', theme_css('civic', false));
+});
+
+test('F6 fit: hero, section heads, page heads and figures print the fitted markup', function (): void {
+    $html = builder_render([builder_make('hero', ['heading' => 'Neighbours <helping>']), builder_make('stats', ['heading' => 'In numbers', 'items' => [['metric' => 'custom', 'value' => '1,200+', 'label' => 'Meals'], ['metric' => 'custom', 'value' => '60', 'label' => 'Volunteers']]])], ['viewer' => null, 'page' => null, 'preview' => false]);
+    contains('class="hero-title fit lw-10"', $html);
+    contains('<span class="fit-t">Neighbours &lt;helping&gt;</span>', $html);
+    contains('<h2 class="fit lw-7"><span class="fit-t">In numbers</span></h2>', $html);
+    contains('class="stat-value fit fit-figure lw-6"><span class="fit-t" data-count>1,200+</span>', $html);
+    contains('class="stat-value fit fit-figure lw-6"><span class="fit-t" data-count>60</span>', $html, 'one size for the row');
+});
+
+test('F6 fit: page heads keep their text (404 and other error pages)', function (): void {
+    $html = view('site/error', ['status' => 404, 'message' => '']);
+    contains('<h1 class="fit lw-5"><span class="fit-t">We can’t find that page</span></h1>', $html);
+    $html = view('site/error', ['status' => 403, 'message' => 'No access']);
+    contains('<span class="fit-t">' . e(\Core\HttpException::reason(403)) . '</span>', $html);
+});

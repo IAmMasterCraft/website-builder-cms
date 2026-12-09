@@ -2,7 +2,7 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div>
-      <h1 id="hero-title"><?= e(setting('site.name')) ?></h1>
+      <h1 id="hero-title" class="<?= e(fit_cls((string) setting('site.name'))) ?>"><?= fit_in((string) setting('site.name')) ?></h1>
       <?= lead_in_html('Welcome', (string) setting('site.tagline'), ' class="lede"') ?>
       <div class="hero-actions">
         <?php if (feature_on('events')): ?><a class="btn highlight" href="/events">See what’s on</a><?php endif ?>

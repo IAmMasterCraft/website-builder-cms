@@ -1,7 +1,7 @@
 <?php /** @var array $s @var array $d @var string $h @var array $ctx */ $em = $d['embed']; ?>
 <?php if ($em === null && empty($ctx['preview'])) { return; } ?>
 <div class="container narrow-wide">
-  <?php if ($s['heading'] !== ''): ?><div class="blk-head"><div><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>></div></div><?php endif ?>
+  <?php if ($s['heading'] !== ''): ?><div class="blk-head"><div><<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>></div></div><?php endif ?>
   <figure class="embed-figure">
     <?php if ($em === null): ?>
       <p class="blk-empty">Paste a YouTube, Vimeo, Google Maps, Facebook page or X profile link in this section’s settings.</p>

@@ -3,7 +3,7 @@ $labels = ['valid' => ['Valid member card', 'This card is genuine and the member
 [$heading, $text, $ic] = $labels[$state]; ?>
 <section class="section">
   <div class="verify-card state-<?= e($state) ?>">
-    <div class="verify-status" role="status"><span class="verify-badge" aria-hidden="true"><?= icon($ic) ?></span><div><h1><?= e($heading) ?></h1><p><?= e($text) ?></p></div></div>
+    <div class="verify-status" role="status"><span class="verify-badge" aria-hidden="true"><?= icon($ic) ?></span><div><h1 class="<?= e(fit_cls((string) $heading)) ?>"><?= fit_in((string) $heading) ?></h1><p><?= e($text) ?></p></div></div>
     <?php if ($member !== null): ?>
       <div class="verify-holder">
         <?php if ($photo_url): ?><img src="<?= e($photo_url) ?>" alt="Photo of the card holder" width="160" height="160"><?php endif ?>

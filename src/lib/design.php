@@ -59,6 +59,7 @@ function design_fonts(): array
             'faces' => $f['faces'],
             'licence' => (string) ($f['licence'] ?? ''),
             'width' => (float) ($f['width'] ?? 0.5),
+            'fit' => is_array($f['fit'] ?? null) ? $f['fit'] : null,
         ];
     }
     uasort($out, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
@@ -76,6 +77,25 @@ function design_fonts(): array
  * was tuned with (advance per character over 0.54 em, measured at weight 700 by
  * dev-tools/measure-font-widths.mjs) step down in proportion, never below 0.72.
  */
+/**
+ * F6: how wide a font sets long words and figures, in em per character
+ * (measured by dev-tools/font-metrics.mjs; system fonts and unmeasured faces
+ * get a generous default). layout.css divides a column's width by the longest
+ * word's length times this to size a display head so no word ever breaks.
+ *
+ * @return array{upper: float, mixed: float, figures: float}
+ */
+function design_font_fit(string $fontKey): array
+{
+    $fit = design_fonts()[$fontKey]['fit'] ?? null;
+    $num = static fn (mixed $v, float $d): float => is_numeric($v) && (float) $v > 0.1 && (float) $v < 2 ? round((float) $v, 3) : $d;
+    return [
+        'upper' => $num($fit['upper'] ?? null, 0.8),
+        'mixed' => $num($fit['mixed'] ?? null, 0.68),
+        'figures' => $num($fit['figures'] ?? null, 0.68),
+    ];
+}
+
 function design_display_scale(string $fontKey): float
 {
     $w = (float) (design_fonts()[$fontKey]['width'] ?? 0.5);
@@ -272,6 +292,8 @@ function design_tokens(array $d): array
     [$s, $m, $l, $xl] = design_radius_scales()[$d['radius']]['values'];
     $fonts = design_fonts();
     $outlier = (string) ($d['outlier_font'] ?? '');
+    $fit = design_font_fit((string) $d['heading_font']);
+    $figures = max($fit['figures'], $outlier !== '' && isset($fonts[$outlier]) ? design_font_fit($outlier)['figures'] : 0.0);
     return [
         '--c-brand' => $brand,
         '--c-brand-strong' => $brandStrong,
@@ -291,6 +313,10 @@ function design_tokens(array $d): array
         '--font-body' => $fonts[$d['body_font']]['stack'],
         // A wide display face sets the site name and the display sizes a step smaller (E1/E4).
         '--display-scale' => (string) design_display_scale($d['heading_font']),
+        // F6: em per character of the heading face, for sizing display heads by their column.
+        '--fit-upper' => (string) $fit['upper'],
+        '--fit-mixed' => (string) $fit['mixed'],
+        '--fit-figure' => (string) $figures,
         '--radius-s' => $s . 'px',
         '--radius-m' => $m . 'px',
         '--radius-l' => $l . 'px',

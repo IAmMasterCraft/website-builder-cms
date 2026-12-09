@@ -31,7 +31,7 @@ $posture = (string) ($s['_variant'] ?? '');
     ?>
 <div class="container hero-text<?= $hasIndex ? ' has-index' : '' ?><?= $hasCounter ? ' has-counter' : '' ?>">
   <div class="hero-copy" data-reveal-group>
-    <<?= $h ?> class="hero-title" data-reveal><?= e($s['heading']) ?></<?= $h ?>>
+    <<?= $h ?> class="hero-title <?= e(fit_cls((string) $s['heading'])) ?>" data-reveal><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     <?= lead_in_html((string) $s['eyebrow'], (string) $s['text'], ' class="lede" data-reveal') ?>
     <?php if (!$hasCounter): ?><?= view('sections/_buttons', ['s' => $s, 'first' => 'highlight large', 'second' => 'on-dark large']) ?><?php endif ?>
   </div>
@@ -93,7 +93,7 @@ $posture = (string) ($s['_variant'] ?? '');
   </div>
   <div class="container hero-inner">
     <div class="hero-copy" data-reveal-group>
-      <<?= $h ?> class="hero-title" data-reveal><?= e($s['heading']) ?></<?= $h ?>>
+      <<?= $h ?> class="hero-title <?= e(fit_cls((string) $s['heading'])) ?>" data-reveal><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
       <?= lead_in_html((string) $s['eyebrow'], (string) $s['text'], ' class="lede" data-reveal') ?>
       <?= view('sections/_buttons', ['s' => $s, 'first' => 'highlight large', 'second' => 'on-dark large']) ?>
       <?= $proof() ?>
@@ -127,7 +127,7 @@ $posture = (string) ($s['_variant'] ?? '');
 <?php endif ?>
 <div class="container hero-grid<?= $centered ? ' hero-centered' : '' ?><?= !$centered && $slides ? ' has-media' : '' ?>">
   <div class="hero-copy" data-reveal-group>
-    <<?= $h ?> class="hero-title" data-reveal><?= e($s['heading']) ?></<?= $h ?>>
+    <<?= $h ?> class="hero-title <?= e(fit_cls((string) $s['heading'])) ?>" data-reveal><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     <?= lead_in_html((string) $s['eyebrow'], (string) $s['text'], ' class="lede" data-reveal') ?>
     <?= view('sections/_buttons', ['s' => $s, 'first' => 'highlight large', 'second' => 'on-dark large']) ?>
     <?= $proof() ?>

@@ -12,7 +12,7 @@ foreach ($seriesPosts as $i => $sp) {
     <div class="container narrow-wide">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/<?= e($post['base']) ?>"><?= e($base_label) ?></a></li><li><span aria-current="page"><?= e($post['title']) ?></span></li></ol></nav>
       <?php if ($is_preview): ?><p class="notice warn">Preview: this post is not published yet (<?= e($post['status']) ?>).</p><?php endif ?>
-      <h1><?= e($post['title']) ?></h1>
+      <h1 class="<?= e(fit_cls((string) $post['title'])) ?>"><?= fit_in((string) $post['title']) ?></h1>
       <?php if ($post['summary']): ?><p class="lede"><?= e($post['summary']) ?></p><?php endif ?>
       <?php if ($authors): ?>
         <p class="byline-line">By <?php foreach ($authors as $i => $a): ?><?= $i > 0 ? ($i === count($authors) - 1 ? ' and ' : ', ') : '' ?><a href="<?= e(author_url($a)) ?>" rel="author"><?= e($a['name']) ?></a><?php endforeach ?></p>

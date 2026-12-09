@@ -4,7 +4,7 @@ $query = array_filter(['category' => $category, 'q' => $q]);
 <section class="radio-hero on-dark">
   <div class="container">
     <nav class="breadcrumbs on-dark" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Radio</span></li></ol></nav>
-    <div class="radio-intro"><h1>Community radio</h1><p>Music, notices and conversations from the neighbourhood, live and on demand.</p></div>
+    <div class="radio-intro"><h1 class="<?= e(fit_cls('Community radio')) ?>"><span class="fit-t">Community radio</span></h1><p>Music, notices and conversations from the neighbourhood, live and on demand.</p></div>
     <?php if ($enabled): ?>
       <?= view('partials/radio_player', ['size' => 'full', 'heading' => setting('site.name') . ' Radio', 'headingTag' => 'h2']) ?>
     <?php else: ?>

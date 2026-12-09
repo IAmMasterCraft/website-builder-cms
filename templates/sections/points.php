@@ -3,7 +3,7 @@ $sub = $h === 'h1' ? 'h2' : 'h3';
 $style = in_array($s['style'], ['dots', 'checks', 'numbers'], true) ? $s['style'] : 'dots'; ?>
 <div class="container pt-grid">
   <div class="pt-copy" data-reveal>
-    <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+    <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     <?= lead_in_html((string) $s['eyebrow'], (string) $s['text']) ?>
     <?= view('sections/_button', ['s' => $s]) ?>
   </div>

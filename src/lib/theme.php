@@ -65,7 +65,26 @@ function theme_css(?string $key = null, bool $custom = true): string
         }
     }
     $css .= "/* design */\n" . design_tokens_css(design_tokens($design));
+    // F6: themes that set display heads in capitals size them by the capitals' width.
+    $css .= ':root{--fit-display:var(' . (theme_display_upper($key) ? '--fit-upper' : '--fit-mixed') . ")}\n";
     return $css;
+}
+
+/** Does the theme set its display heads (hero title, page and section heads) in capitals? */
+function theme_display_upper(string $key): bool
+{
+    $file = BASE . '/themes/' . $key . '/overrides.css';
+    if (!preg_match('/^[a-z0-9-]+$/', $key) || !is_file($file)) {
+        return false;
+    }
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents($file));
+    preg_match_all('/([^{}]+)\{([^{}]*)\}/', $css, $m, PREG_SET_ORDER);
+    foreach ($m as [, $selector, $body]) {
+        if (preg_match('/text-transform\s*:\s*uppercase/i', $body) && preg_match('/hero-title|page-hero|blk-head|\bh1\b|\bh2\b|stat-value|display/', $selector)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function theme_css_url(?string $key = null, bool $custom = true): string

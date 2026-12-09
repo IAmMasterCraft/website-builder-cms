@@ -355,7 +355,7 @@ check('check-in toggles a registration to attended', $r['status'] === 303 && q_v
 $homeId = (int) setting('home.page_id');
 check('demo home page is a builder page', $homeId > 0 && q_val('SELECT sections FROM pages WHERE id = ?', [$homeId]) !== null);
 $r = $visitor->get('/');
-check('home renders builder sections (hero h1, stats, events)', str_contains($r['body'], 'class="hero-title"') && str_contains($r['body'], 'blk-stats') && str_contains($r['body'], 'blk-upcoming-events'));
+check('home renders builder sections (hero h1, stats, events)', str_contains($r['body'], 'class="hero-title fit ') && str_contains($r['body'], 'blk-stats') && str_contains($r['body'], 'blk-upcoming-events'));
 $r = $admin->get("/admin/pages/$homeId/builder");
 check('builder editor loads with its config and picker', $r['status'] === 200 && str_contains($r['body'], 'id="builder-config"') && substr_count($r['body'], 'data-add-type=') === 30); // E3: Subscribe joins the picker with campaigns on
 $token = preg_match('/name="_csrf" value="([a-f0-9]{64})"/', $r['body'], $m) ? $m[1] : '';

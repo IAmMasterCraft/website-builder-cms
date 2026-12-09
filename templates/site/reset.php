@@ -1,6 +1,6 @@
 <div class="container">
   <div class="auth-card">
-    <h1>Choose a new password</h1>
+    <h1 class="<?= e(fit_cls('Choose a new password')) ?>"><span class="fit-t">Choose a new password</span></h1>
     <?php if (!$valid): ?>
       <p class="flash error" role="alert">This link has expired or was already used.</p>
       <p><a class="btn" href="/forgot-password">Request a new link</a></p>

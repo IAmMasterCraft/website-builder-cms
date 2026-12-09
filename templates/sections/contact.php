@@ -15,7 +15,7 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
 <div class="container">
   <div class="contact-grid<?= $s['show_form'] ? '' : ' no-form' ?>">
     <div>
-      <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+      <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
       <?php if ($s['intro'] !== ''): ?><p class="lede"><?= e($s['intro']) ?></p><?php endif ?>
       <?php if ($s['show_details']): ?>
         <ul class="event-facts contact-facts">

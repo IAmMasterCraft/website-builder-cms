@@ -10,7 +10,7 @@ $num = array_filter([$ep['season'] !== null ? 'Season ' . (int) $ep['season'] : 
         <?php if ($cover): ?><?= img_html($cover, '10rem', '', 'show-cover', false, 600) ?><?php endif ?>
         <div>
           <?php if ($num): ?><p class="episode-kicker"><?= e(implode(', ', $num)) ?></p><?php endif ?>
-          <h1><?= e($ep['title']) ?></h1>
+          <h1 class="<?= e(fit_cls((string) $ep['title'])) ?>"><?= fit_in((string) $ep['title']) ?></h1>
           <div class="article-meta">
             <span><?= icon('mic') ?><a href="<?= e(podcast_show_url($show)) ?>"><?= e($show['title']) ?></a></span>
             <span><?= icon('calendar') ?><time datetime="<?= e(iso_date((string) ($ep['publish_at'] ?: $ep['created_at']))) ?>"><?= e(fmt_date((string) ($ep['publish_at'] ?: $ep['created_at']), 'j F Y')) ?></time></span>

@@ -5,7 +5,7 @@
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/issues">Issues</a></li><li><span aria-current="page">No. <?= (int) $issue['number'] ?></span></li></ol></nav>
       <?php if ($is_preview): ?><p class="notice warn">Preview: this issue is not published yet.</p><?php endif ?>
       <p class="issue-number tabular">No. <?= (int) $issue['number'] ?><?php if ($issue['issue_date'] !== null): ?>, <time datetime="<?= e((string) $issue['issue_date']) ?>"><?= e(issue_date_label((string) $issue['issue_date'])) ?></time><?php endif ?></p>
-      <h1><?= e($issue['title']) ?></h1>
+      <h1 class="<?= e(fit_cls((string) $issue['title'])) ?>"><?= fit_in((string) $issue['title']) ?></h1>
     </div>
   </header>
   <div class="section">

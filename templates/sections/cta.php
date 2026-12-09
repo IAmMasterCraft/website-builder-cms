@@ -5,7 +5,7 @@ if ($tone === 'image' && $m === null) {
     $tone = 'dark';
 }
 $eyebrow = trim((string) ($s['eyebrow'] ?? ''));
-$copy = '<' . $h . '>' . e($s['heading']) . '</' . $h . '>' . lead_in_html($eyebrow, (string) $s['text']);
+$copy = '<' . $h . ' class="' . e(fit_cls((string) $s['heading'])) . '">' . fit_in((string) $s['heading']) . '</' . $h . '>' . lead_in_html($eyebrow, (string) $s['text']);
 $light = $tone === 'soft'; ?>
 <div class="container">
   <div class="cta-band tone-<?= e($tone) ?><?= $light ? '' : ' on-dark' ?>" data-reveal="zoom">

@@ -3,7 +3,7 @@ $base = '/newsletter/preferences/' . $token; ?>
 <section class="section">
   <div class="container narrow">
     <div class="auth-card prefs-card">
-      <h1>Newsletter preferences</h1>
+      <h1 class="<?= e(fit_cls('Newsletter preferences')) ?>"><span class="fit-t">Newsletter preferences</span></h1>
       <p>For <strong><?= e($email) ?></strong>.</p>
       <?php if ($sub === null): ?>
         <p>This address is not on the newsletter list. <a href="/newsletter">Sign up</a> to get it.</p>

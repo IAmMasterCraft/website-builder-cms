@@ -3111,6 +3111,37 @@ under MySQL 8's default sql_mode (global sql_mode restored afterwards).
   hidden with JS off or reduced motion, `sloplint --url --render` 0 FAIL.
   Run `php dev-tools/demo-site.php --clean` before `bin/check` after using
   the demo tool (the tests expect an empty test database).
+- **Display heads never break a word** (review fix): `fit_cls()` / `fit_in()`
+  (`src/lib/layout.php`) give every hero title, section head, page head,
+  CTA head, footer mast/statement line and stat/metric figure the class
+  `fit lw-N` (N = longest unbreakable word, from the server) and an inner
+  `.fit-t` span. The head is a size container; layout.css sets the span to
+  `min(1em, 100cqi / (N x em-per-character))`, so the text keeps its display
+  size and shrinks only when its column is narrower than the longest word.
+  Em per character per bundled font (capitals, mixed case, figures; widest of
+  several long words at weight 800) is measured by `dev-tools/font-metrics.mjs`
+  into `themes/fonts.json` "fit"; `design_tokens()` prints `--fit-upper`,
+  `--fit-mixed`, `--fit-figure` for the chosen faces, and `theme_css()` picks
+  capitals for the 12 themes whose overrides uppercase display heads
+  (`theme_display_upper()`). A row of figures shares one size (longest
+  figure). A size container must not sit in a shrink-wrapped column:
+  section heads (a flex row of copy and link; not the split ones) use the
+  whole head row as the container instead of the h2, so the row wraps as it
+  always did; the corridor hero's copy, the donate band and statement CTA
+  copy now span their (centred or start-aligned) row. The classic
+  stats band, a flex row sized by its figures from 64rem, keeps its figures
+  unfitted there. The mini radio player's title now sits beside its cover.
+  Lively's word split works inside the span. `layout-check.mjs` now fails
+  (a) any word in h1/h2/hero title/banner name/footer display line/figure
+  whose Range covers two line boxes and (b) any fitted head laid out
+  narrower than the same head without containment when that one fitted
+  every ancestor (a shrink-wrapped column), at 320, 375, 414, 768, 960,
+  1024, 1280, 1440 and 1920 px; the specimen pages carry long words
+  ("Photography", "Neighbours", "1,200+", "£12,500").
+  Result: 55 themes, 15,675 layouts measured, 0 failures; demo homes still
+  axe-clean, nothing hidden, `sloplint --render` 0 FAIL.
+  `bin/check` after the fix: 500 unit/DB tests, 849 smoke checks, 0 failed
+  (MariaDB sql_mode; no SQL changed).
 
 ## Known gaps / next steps
 

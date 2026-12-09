@@ -24,7 +24,7 @@ test('every section type renders with its default settings', function (): void {
         contains('blk-' . str_replace('_', '-', $type), $html, "rendered $type");
     }
     contains('data-section-id=', $html, 'preview marks sections');
-    contains('<h1 class="hero-title"', $html, 'first hero supplies the h1');
+    contains('<h1 class="hero-title fit ', $html, 'first hero supplies the h1');
     $public = builder_render($sections, ['viewer' => null, 'page' => null, 'preview' => false]);
     not_contains('data-section-id', $public, 'public render has no editor markers');
     contains('Off air', $public, 'radio placeholder until phase 6');
@@ -236,7 +236,7 @@ test('builder page renders for visitors and the page form keeps its search text'
     Site\Pages::renderPage(q_one('SELECT * FROM pages WHERE id = ?', [$id]), false);
     $html = (string) ob_get_clean();
     contains('blk-text-image', $html);
-    contains('<h1>Rendered page</h1>', $html, 'page hero supplies the h1 when there is no hero section');
+    contains('<h1 class="fit lw-8"><span class="fit-t">Rendered page</span></h1>', $html, 'page hero supplies the h1 when there is no hero section');
 });
 
 test('WCAG contrast maths', function (): void {

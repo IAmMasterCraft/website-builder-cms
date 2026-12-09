@@ -4,7 +4,7 @@ $uid = 'sc-' . substr(md5(json_encode($s['items']) . ($s['heading'] ?? '')), 0, 
 <div class="container sc-grid" data-showcase>
   <div class="sc-side">
     <div class="sc-sticky" data-reveal>
-      <?php if ($s['heading'] !== ''): ?><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>><?php endif ?>
+      <?php if ($s['heading'] !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>><?php endif ?>
       <?= lead_in_html((string) $s['eyebrow'], (string) $s['intro']) ?>
       <?= view('sections/_button', ['s' => $s, 'cls' => 'ghost']) ?>
       <ol class="sc-index">

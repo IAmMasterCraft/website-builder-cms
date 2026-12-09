@@ -8,7 +8,7 @@ $idp = 'sub-' . substr(md5((string) ($s['heading'] ?? '') . (string) ($ctx['inde
 <div class="container">
   <div class="subscribe-band<?= $s['layout'] === 'center' ? ' is-center' : '' ?>">
     <div class="subscribe-copy">
-      <?php if ($s['heading'] !== ''): ?><<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>><?php endif ?>
+      <?php if ($s['heading'] !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>><?php endif ?>
       <?php if ($s['intro'] !== '' || $s['eyebrow'] !== ''): ?><?= lead_in_html((string) $s['eyebrow'], (string) $s['intro']) ?><?php endif ?>
     </div>
     <div class="subscribe-form-wrap">

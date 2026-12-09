@@ -9,7 +9,7 @@
       <?php endforeach ?>
     </ol></nav>
     <?php endif ?>
-    <h1><?= e($heading) ?></h1>
+    <h1 class="<?= e(fit_cls((string) $heading)) ?>"><?= fit_in((string) $heading) ?></h1>
     <?php if (!empty($intro)): ?><p><?= e($intro) ?></p><?php endif ?>
   </div>
 </div>

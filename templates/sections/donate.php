@@ -2,7 +2,7 @@
 <div class="container">
   <div class="donate">
     <div>
-      <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+      <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
       <?php if ($s['text'] !== ''): ?><p class="lede"><?= e($s['text']) ?></p><?php endif ?>
       <?php if ($d['links']): ?>
         <div class="hero-actions">

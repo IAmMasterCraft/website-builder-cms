@@ -9,8 +9,10 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Split a heading's words into masked spans; the heading keeps its accessible
 // name in aria-label and the spans are hidden from assistive technology.
 function splitWords(el) {
-  if (el.children.length || el.classList.contains('is-split')) return false;
-  const text = (el.textContent ?? '').trim();
+  // F6: a fitted heading keeps its text in a sizing span; split inside that.
+  const target = el.querySelector(':scope > .fit-t') ?? el;
+  if (target.children.length || el.classList.contains('is-split')) return false;
+  const text = (target.textContent ?? '').trim();
   if (!text || text.length > 140) return false;
   el.setAttribute('aria-label', text);
   const frag = document.createDocumentFragment();
@@ -25,7 +27,7 @@ function splitWords(el) {
     outer.append(inner);
     frag.append(outer);
   });
-  el.replaceChildren(frag);
+  target.replaceChildren(frag);
   el.classList.add('is-split');
   return true;
 }

@@ -4,7 +4,7 @@ if (!$d['people'] && $s['hide_when_empty']) {
 } ?>
 <div class="container">
   <div class="blk-head"><div>
-    <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+    <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     <?php if ($s['intro'] !== ''): ?><p><?= e($s['intro']) ?></p><?php endif ?>
   </div></div>
   <?php if ($d['people']): ?>

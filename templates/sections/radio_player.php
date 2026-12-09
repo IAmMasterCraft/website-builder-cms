@@ -7,7 +7,7 @@
     <div class="radio-card size-<?= e($s['size']) ?>">
       <span class="radio-icon" aria-hidden="true"><?= icon('radio') ?></span>
       <div>
-        <<?= $h ?> class="h3"><?= e($s['heading']) ?></<?= $h ?>>
+        <<?= $h ?> class="h3 <?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
         <p class="muted"><span class="badge muted">Off air</span> Our community radio is not broadcasting right now. <a href="/radio">Listen to past programmes</a>.</p>
       </div>
     </div>

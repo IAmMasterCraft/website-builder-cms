@@ -6,7 +6,7 @@ $feed = base_url(podcast_feed_url($show)); ?>
     <div class="show-head">
       <?php if ($cover): ?><?= img_html($cover, '12rem', '', 'show-cover', false, 600) ?><?php endif ?>
       <div>
-        <h1><?= e($show['title']) ?></h1>
+        <h1 class="<?= e(fit_cls((string) $show['title'])) ?>"><?= fit_in((string) $show['title']) ?></h1>
         <?php if ((string) $show['summary'] !== ''): ?><p class="lede"><?= e($show['summary']) ?></p><?php endif ?>
         <p class="muted">Hosted by <?= e((string) ($show['author_name'] ?: setting('site.name'))) ?>. <?= e(pluralise($total, 'episode')) ?>.</p>
       </div>

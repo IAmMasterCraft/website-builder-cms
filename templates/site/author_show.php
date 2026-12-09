@@ -6,7 +6,7 @@ $labels = leader_social_networks(); ?>
     <div class="author-head">
       <?php if ($photo): ?><?= img_html($photo, '8rem', '', 'avatar', false, 400) ?><?php endif ?>
       <div>
-        <h1><?= e($author['name']) ?></h1>
+        <h1 class="<?= e(fit_cls((string) $author['name'])) ?>"><?= fit_in((string) $author['name']) ?></h1>
         <?php if ((string) $author['role_title'] !== ''): ?><p class="lede"><?= e($author['role_title']) ?></p><?php endif ?>
       </div>
     </div>

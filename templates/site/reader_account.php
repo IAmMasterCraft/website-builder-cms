@@ -2,7 +2,7 @@
 <section class="section">
   <div class="container narrow">
     <div class="auth-card">
-      <h1>Your reader account</h1>
+      <h1 class="<?= e(fit_cls('Your reader account')) ?>"><span class="fit-t">Your reader account</span></h1>
       <p>You are signed in as <strong><?= e($user['display_name']) ?></strong> (<?= e($user['email']) ?>) and can comment on posts. You have written <?= e(pluralise($comments, 'comment')) ?>.</p>
       <form class="form" method="post" action="/comments/account/name">
         <?= csrf_field() ?>

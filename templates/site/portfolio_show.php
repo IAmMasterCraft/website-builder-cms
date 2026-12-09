@@ -5,7 +5,7 @@ $facts = array_filter(['Client' => (string) ($project['client'] ?? ''), 'Year' =
     <div class="container narrow-wide">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/portfolio">Portfolio</a></li><li><span aria-current="page"><?= e($project['title']) ?></span></li></ol></nav>
       <?php if ($is_preview): ?><p class="notice warn">Preview: this project is not published yet.</p><?php endif ?>
-      <h1><?= e($project['title']) ?></h1>
+      <h1 class="<?= e(fit_cls((string) $project['title'])) ?>"><?= fit_in((string) $project['title']) ?></h1>
       <?php if (($project['summary'] ?? '') !== ''): ?><p class="lede"><?= e($project['summary']) ?></p><?php endif ?>
       <?php if ($facts || $project['disciplines']): ?>
         <dl class="project-facts">

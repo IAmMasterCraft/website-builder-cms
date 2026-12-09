@@ -7,12 +7,13 @@
   </figure>
   <?php endif ?>
   <div class="sm-copy" data-reveal>
-    <<?= $h ?>><?= e($s['heading']) ?></<?= $h ?>>
+    <<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>>
     <?= lead_in_html((string) $s['eyebrow'], (string) $s['text']) ?>
     <?= view('sections/_button', ['s' => $s, 'cls' => 'ghost']) ?>
     <?php if ($s['metrics']): ?>
+    <?php $fitAll = fit_cls(implode(' ', array_map(static fn (array $mt): string => (string) $mt['value'], $s['metrics'])), true); ?>
     <ul class="metrics" data-reveal-group>
-      <?php foreach ($s['metrics'] as $mt): ?><li class="metric" data-reveal><span class="metric-label"><?= e($mt['label']) ?></span><strong class="metric-value"<?= preg_match('/\d/', (string) $mt['value']) ? ' data-count' : '' ?>><?= e($mt['value']) ?></strong></li><?php endforeach ?>
+      <?php foreach ($s['metrics'] as $mt): ?><li class="metric" data-reveal><span class="metric-label"><?= e($mt['label']) ?></span><strong class="metric-value <?= e($fitAll) ?>"><?= fit_in((string) $mt['value'], preg_match('/\d/', (string) $mt['value']) ? ' data-count' : '') ?></strong></li><?php endforeach ?>
     </ul>
     <?php endif ?>
   </div>
