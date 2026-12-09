@@ -1,15 +1,17 @@
 # Design and themes *(super admin)*
 
 **Admin → Design** controls how the whole public site looks. Visitors see
-nothing new until you click **Apply** on a theme or **Save design**.
+nothing new until you apply a theme, save a layout or click **Save design**.
 
 ![The Design screen](../images/admin-design.webp)
 
-The screen has three parts, from top to bottom:
+The screen has four parts, from top to bottom:
 
 1. **Suggested for this site**: three themes picked for you.
 2. **Theme gallery**: every theme, with a search box and a genre filter.
-3. **Customise**: the colour, font and shape controls, with a live preview
+3. **Layout**: the header, footer, opening hero, section compositions,
+   motion and spacing (see [Layout](#layout) below).
+4. **Customise**: the colour, font and shape controls, with a live preview
    of your own pages beside them.
 
 ## Themes
@@ -65,14 +67,75 @@ see your current theme.
   your main menu.
 - **Desktop / Mobile**: check both widths.
 
-### Apply and Revert
+### Apply look only, or look and layout
 
-- **Apply** on a card makes that theme live at once, with its own colours and
-  fonts.
-- Gather keeps the theme you had before, together with your colour and font
-  changes. A **Revert to …** button appears at the top of the screen. It
-  puts the previous theme back exactly as it was.
-- Clicking **Revert** again swaps back. Only the latest switch is kept.
+Each card has two ways to preview and two ways to apply:
+
+- **Preview look** shows your pages in the theme's colours and fonts with
+  your current layout. **Preview look and layout** also shows the theme's
+  own header, footer, hero posture, section compositions and motion.
+- **Apply look only** makes the theme live with its own colours and fonts;
+  your layout stays as it is.
+- **Apply look and layout** also takes the theme's layout. On the card of
+  the theme you already use, **Use its layout** takes its layout and keeps
+  your colour and font changes.
+
+Gather keeps what you had before: the theme, your colour and font changes
+and the layout. A **Revert to the previous …** button appears at the top of
+the screen and puts them all back exactly as they were. Clicking **Revert**
+again swaps back. Only the latest change is kept.
+
+## Layout
+
+The layout is how the page is arranged, separately from its colours and
+fonts. A site that existed before layouts came in keeps **Gather classic**
+for every choice, so it looks exactly as it always did until you change
+something. A new site starts with the layout of the theme chosen in the
+installer.
+
+Choose each setting in the **Layout** panel. With JavaScript on, the preview
+below shows the change at once; **Save layout** makes it live. **Use …'s own
+layout** takes the current theme's layout; **Back to Gather classic** puts
+the original one back. Revert works for layout changes too.
+
+- **Header**:
+  - *Edge-aligned*: the name on the left, the menu on the right (classic).
+  - *Floating pill*: the bar sits in a rounded strip with space around it.
+  - *Masthead*: a large centred name over a rule, the menu below.
+  - *Slab*: a heavy full-width bar in the brand colour.
+  - *Search-led*: a visible search field instead of the search icon.
+  - *Banner*: a tall name and tagline above the bar; the bar stays when
+    you scroll.
+  - *Side rail*: the menu in a column down the left on wide screens. It
+    needs **Sticky header** (Header and footer screen); without it the
+    header stays edge-aligned.
+- **Footer**: *Index columns* (classic), *Mast* (the name very large over the
+  columns), *Statement* (one large line, your call-to-action buttons and the
+  links), *Colophon* (one paragraph with your details), *Newsletter first*
+  (only while the newsletter is on) or *Letter close* (your about text,
+  signed, with the date the site was last updated).
+- **Hero posture**: how the opening hero sits, for every hero set to
+  “Theme's choice” in the page builder. *Settled* and *Stage* put the
+  picture beside the words; *Banner*, *Ledge* and *Poster* put the words on a
+  full-width photograph; *Corridor* is words only, centred; *Counter* makes
+  the action the visual (subscribe, book, the next event or join, whichever
+  your site has); *Index* makes a list the hero: the next events, the latest
+  posts, services, projects or episodes.
+- **Section compositions**: *Gather classic* keeps each section as you set
+  it. A theme's name uses that theme's preferred compositions for every
+  section set to “Theme's choice”; neighbouring sections never get the same
+  one.
+- **Motion**: *Still* (nothing moves), *Subtle* (the header and headline
+  arrive, sections fade in as you scroll, buttons answer the pointer) or
+  *Lively* (also headlines that rise word by word and up to two pinned or
+  sideways-scrolling moments a page, never on prices, booking or forms).
+  Visitors who ask their device for less motion, and browsers without
+  JavaScript, always get the still page with everything showing.
+- **Density**: *Airy*, *Standard* or *Compact* spacing between and inside
+  sections. Wider screens get wider margins; the text width and the grids
+  stay the same.
+
+![The Layout panel](../images/admin-design-layout.webp)
 
 ## Customise: colours
 

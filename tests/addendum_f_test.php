@@ -349,7 +349,7 @@ test('F3 build: a new draft page from the structure; existing pages are untouche
     same(403, throws(HttpException::class, fn () => \Admin\Structures::create([]))->status, 'a member cannot');
     act_as(fixture_admin());
     $audit = (int) q_val('SELECT COUNT(*) FROM audit_log');
-    request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'long_document', 'title' => 'Our story']);
+    request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'long_document', 'title' => 'How the harbour fund works']);
     try {
         \Admin\Structures::create([]);
         throw new AssertionError('expected a redirect');
@@ -359,16 +359,16 @@ test('F3 build: a new draft page from the structure; existing pages are untouche
     }
     $page = q_one('SELECT * FROM pages WHERE id = ?', [(int) $m[1]]);
     same('draft', $page['status'], 'the new page is a draft');
-    same('Our story', $page['title']);
-    same('our-story', $page['slug']);
+    same('How the harbour fund works', $page['title']);
+    same('how-the-harbour-fund-works', $page['slug']);
     same('structure:long_document', $page['template']);
     $sections = builder_decode((string) $page['sections']);
     ok(count($sections) >= 6 && count($sections) <= 9);
     same($audit + 1, (int) q_val('SELECT COUNT(*) FROM audit_log'));
     same($pagesBefore, q_all('SELECT id, title, slug, status, sections FROM pages WHERE id <> ? ORDER BY id', [$page['id']]), 'no existing page changed');
     // The same title again gets its own address.
-    e_post(\Admin\Structures::class, 'create', ['structure' => 'long_document', 'title' => 'Our story'], '/admin/pages/structures');
-    same(1, (int) q_val("SELECT COUNT(*) FROM pages WHERE slug = 'our-story-2'"));
+    e_post(\Admin\Structures::class, 'create', ['structure' => 'long_document', 'title' => 'How the harbour fund works'], '/admin/pages/structures');
+    same(1, (int) q_val("SELECT COUNT(*) FROM pages WHERE slug = 'how-the-harbour-fund-works-2'"));
     // A structure the site cannot build is refused.
     request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'catalogue']);
     ob_start();
@@ -379,4 +379,23 @@ test('F3 build: a new draft page from the structure; existing pages are untouche
     contains('Long document', $html);
     contains('name="structure" value="long_document"', $html);
     contains('Not available yet', $html);
+    db()->exec("DELETE FROM pages WHERE template LIKE 'structure:%'");
+});
+
+// ---- Stage 4: the three starter homes have distinct layouts --------------------------------
+
+test('F E5 starter homes: charity, business and creator each have their own compositions, with no layout warnings', function (): void {
+    $seq = [];
+    foreach (['home', 'business', 'creator'] as $k) {
+        $sections = builder_fresh_ids(builder_starter_templates()[$k]['sections']);
+        $seq[$k] = implode(' ', array_map(static fn (array $s): string => $s['type'] . '/' . ($s['settings']['variant'] ?? ''), $sections));
+        foreach (array_slice($sections, 1) as $s) {
+            ok(($s['settings']['variant'] ?? '') !== '' || in_array($s['type'], ['features', 'testimonials', 'logos', 'split_metrics', 'hero'], true), "$k: {$s['type']} has a composition");
+        }
+        $warn = array_filter(layout_warnings($sections, ['sections' => 'civic', 'hero' => 'settled'] + LAYOUT_CLASSIC), static fn (array $w): bool => $w['kind'] === 'neighbours');
+        same([], array_values($warn), "$k has no identical neighbours");
+    }
+    same(3, count(array_unique($seq)));
+    contains('hero/counter', $seq['business'], 'business: the booking is the hero');
+    contains('hero/poster', $seq['creator'], 'creator: a full-bleed photograph');
 });

@@ -23,11 +23,19 @@ export function initReveal() {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-in');
+      // F2: a rail reveals all its cards together (the ones scrolled to the side never meet the viewport).
+      const group = entry.target.matches('.comp-rail') ? entry.target.querySelectorAll('[data-reveal]') : [entry.target];
+      group.forEach((el) => el.classList.add('is-in'));
       io.unobserve(entry.target);
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  const rails = new Set();
   items.forEach((el) => {
+    const rail = el.closest('.comp-rail');
+    if (rail) {
+      if (!rails.has(rail)) { rails.add(rail); io.observe(rail); }
+      return;
+    }
     const r = el.getBoundingClientRect();
     if (r.top < vh * 0.92 && r.bottom > 0) {
       requestAnimationFrame(() => el.classList.add('is-in'));

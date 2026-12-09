@@ -155,6 +155,8 @@ const shots = [
   // Admin: system
   ['admin-design', '/admin/design', { vp: D, who: 'admin', h: 1400, wait: 1500 }],
   ['admin-design-preview', '/admin/design?try=riso', { vp: D, who: 'admin', scrollTo: '#preview', wait: 1800 }],
+  ['admin-design-layout', '/admin/design', { vp: D, who: 'admin', scrollTo: '#layout', wait: 1200 }],
+  ['admin-structures', '/admin/pages/structures', { vp: D, who: 'admin', h: 1100, wait: 800 }],
   ['admin-features', '/admin/settings/features', { vp: D, who: 'admin', h: 1500 }],
   ['admin-settings', '/admin/settings', { vp: D, who: 'admin', h: 1500 }],
   ['admin-users', '/admin/users', { vp: D, who: 'admin' }],

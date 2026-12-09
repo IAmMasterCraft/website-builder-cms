@@ -460,26 +460,26 @@ function demo_home_sections(array $ph, string $festivalUrl): array
             'slides' => [['media_id' => $ph['wave'], 'caption' => 'Saturday walking group'], ['media_id' => $ph['festival'], 'caption' => 'Harbour festival'], ['media_id' => $ph['cleanup'], 'caption' => 'Park clean-up']],
             'float_title' => 'Next up: Harbour festival', 'float_text' => 'Quayside Green, free for everyone', 'float_url' => $festivalUrl, 'float_icon' => 'calendar',
         ], ['background' => 'dark', 'width' => 'full']),
-        builder_make('upcoming_events', ['eyebrow' => '', 'heading' => 'What’s on next', 'intro' => 'Free, friendly and open to everyone. Some events ask you to book a place.', 'count' => 3, 'layout' => 'cards', 'link_label' => 'Open the calendar', 'link_url' => '/events/calendar'], ['background' => 'none']),
+        layout_with_variant(builder_make('upcoming_events', ['eyebrow' => '', 'heading' => 'What’s on next', 'intro' => 'Free, friendly and open to everyone. Some events ask you to book a place.', 'count' => 3, 'layout' => 'cards', 'link_label' => 'Open the calendar', 'link_url' => '/events/calendar'], ['background' => 'none']), 'schedule'),
         builder_make('features', ['eyebrow' => '', 'heading' => 'Four ways we bring people together', 'intro' => 'Hover over a card to see a little of each programme in action.', 'head_layout' => 'center', 'columns' => '4', 'style' => 'reveal', 'cards' => [
             ['icon' => 'calendar', 'title' => 'Festivals and events', 'text' => 'The Harbour festival, coffee mornings, suppers and more, all year round.', 'link_label' => 'See events', 'link_url' => '/events', 'media_id' => $ph['field']],
             ['icon' => 'utensils', 'title' => 'Food support', 'text' => 'A weekly food bank and hot meals, run with dignity and no questions asked.', 'link_label' => 'How it works', 'link_url' => '/get-involved', 'media_id' => $ph['sorting']],
             ['icon' => 'graduation-cap', 'title' => 'Youth programmes', 'text' => 'Storytelling, workshops and clubs with local schools.', 'link_label' => 'Youth projects', 'link_url' => '/projects', 'media_id' => $ph['story']],
             ['icon' => 'hand-heart', 'title' => 'A warm welcome', 'text' => 'Friendly advice and a helping hand for newcomers and anyone going through a hard time.', 'link_label' => 'Get in touch', 'link_url' => '/contact', 'media_id' => $ph['helpdesk']],
         ]], ['background' => 'soft']),
-        builder_make('stats', ['eyebrow' => '', 'heading' => '', 'intro' => '', 'layout' => 'band', 'items' => [
+        layout_with_variant(builder_make('stats', ['eyebrow' => '', 'heading' => '', 'intro' => '', 'layout' => 'band', 'items' => [
             ['metric' => 'events', 'value' => '', 'label' => 'Events organised', 'icon' => 'calendar-check'],
             ['metric' => 'branches', 'value' => '', 'label' => 'Local branches', 'icon' => 'pin'],
             ['metric' => 'groups', 'value' => '', 'label' => 'Affiliated groups', 'icon' => 'users'],
             ['metric' => 'photos', 'value' => '', 'label' => 'Photos shared', 'icon' => 'image'],
-        ]], ['background' => 'dark', 'spacing' => 'compact']),
-        builder_make('latest_posts', ['eyebrow' => '', 'heading' => 'News and stories', 'head_layout' => 'split', 'intro' => 'Updates from the committee, volunteers and projects.', 'count' => 4, 'layout' => 'magazine', 'link_label' => 'All news', 'link_url' => '/news']),
+        ]], ['background' => 'dark', 'spacing' => 'compact']), 'band'),
+        layout_with_variant(builder_make('latest_posts', ['eyebrow' => '', 'heading' => 'News and stories', 'head_layout' => 'split', 'intro' => 'Updates from the committee, volunteers and projects.', 'count' => 4, 'layout' => 'magazine', 'link_label' => 'All news', 'link_url' => '/news']), 'lead'),
         demo_testimonials_section(['eyebrow' => '', 'heading' => 'What members say', 'intro' => 'What being part of Harbourside means to the people who make it happen.', 'head_layout' => 'split'], [
             ['quote' => 'I moved here knowing nobody. Within a month I had friends, a garden plot and a reason to get up on Saturday mornings.', 'name' => 'Ama Owusu', 'role' => 'Member and trustee', 'media_id' => $ph['family'], 'rating' => '5'],
             ['quote' => 'The food bank volunteers treated my family with such kindness when we needed it most. Now I help on Thursdays myself.', 'name' => 'Joseph Adeyemi', 'role' => 'Volunteer, then secretary', 'media_id' => $ph['elder2'], 'rating' => '5'],
             ['quote' => 'The festival is the best day of the year: stalls, a brass band and the whole street out together.', 'name' => 'Helen Carter', 'role' => 'Festival volunteer', 'media_id' => $ph['smiling'], 'rating' => '5'],
         ], ['background' => 'soft']),
-        builder_make('gallery', ['eyebrow' => '', 'heading' => 'Life by the harbour', 'count' => 6, 'layout' => 'mosaic', 'link_label' => 'Browse every album', 'link_url' => '/gallery']),
+        layout_with_variant(builder_make('gallery', ['eyebrow' => '', 'heading' => 'Life by the harbour', 'count' => 6, 'layout' => 'mosaic', 'link_label' => 'Browse every album', 'link_url' => '/gallery']), 'rail'),
         builder_make('logos', ['eyebrow' => '', 'heading' => 'Working with', 'permission' => true, 'sample' => true, 'items' => [
             ['name' => 'Harbour Town Council', 'media_id' => null, 'icon' => 'landmark', 'url' => ''],
             ['name' => 'Quayside Fund', 'media_id' => null, 'icon' => 'hand-heart', 'url' => ''],
@@ -487,7 +487,7 @@ function demo_home_sections(array $ph, string $festivalUrl): array
             ['name' => 'Marina Arts Trust', 'media_id' => null, 'icon' => 'palette', 'url' => ''],
             ['name' => 'Seaview School', 'media_id' => null, 'icon' => 'graduation-cap', 'url' => ''],
         ]], ['background' => 'soft']),
-        builder_make('cta', ['eyebrow' => '', 'heading' => 'Your neighbourhood needs you', 'text' => 'Join free today: a digital member card, first news of every event and a real say in what we do next.', 'button1_label' => 'Join us today', 'button1_url' => '/join', 'button2_label' => 'Ways to give', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['selfie']]),
+        layout_with_variant(builder_make('cta', ['eyebrow' => '', 'heading' => 'Your neighbourhood needs you', 'text' => 'Join free today: a digital member card, first news of every event and a real say in what we do next.', 'button1_label' => 'Join us today', 'button1_url' => '/join', 'button2_label' => 'Ways to give', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['selfie']]), 'statement'),
     ];
 }
 

@@ -223,23 +223,23 @@ function demo_seed_business(int $userId): void
 function demo_business_home_sections(array $ph): array
 {
     return [
-        builder_make('hero', [
+        layout_with_variant(builder_make('hero', [
             'layout' => 'split', 'height' => 'tall', 'eyebrow' => '', 'heading' => 'Cook with us',
             'text' => 'Hands-on cookery classes, private dinners at home and catering for the days that matter.',
             'button1_label' => 'Book a class', 'button1_url' => '/book', 'button2_label' => 'See prices', 'button2_url' => '/prices',
             'slides' => [['media_id' => $ph['dining'], 'caption' => '']],
-        ]),
-        builder_make('services', ['eyebrow' => '', 'heading' => 'Classes, dining and catering', 'intro' => 'Every class ends at the long table.', 'layout' => 'grid', 'show_prices' => true, 'count' => 3, 'link_label' => 'Everything we offer', 'link_url' => '/services'], ['background' => 'soft']),
-        builder_make('hours', ['eyebrow' => '', 'heading' => 'Opening hours', 'show_exceptions' => true]),
-        builder_make('price_list', ['eyebrow' => '', 'heading' => 'Prices', 'intro' => 'Ingredients, aprons and recipes are included in every class.', 'note' => 'Catering is priced per guest.'], ['background' => 'soft']),
-        builder_make('leaders', ['eyebrow' => '', 'heading' => 'Meet the cooks', 'head_layout' => 'split', 'count' => 3, 'link_label' => 'The team', 'link_url' => '/leaders']),
-        demo_testimonials_section(['eyebrow' => '', 'heading' => 'What guests say', 'head_layout' => 'split'], [
+        ]), 'counter'),
+        layout_with_variant(builder_make('services', ['eyebrow' => '', 'heading' => 'Classes, dining and catering', 'intro' => 'Every class ends at the long table.', 'layout' => 'grid', 'show_prices' => true, 'count' => 3, 'link_label' => 'Everything we offer', 'link_url' => '/services'], ['background' => 'soft']), 'table'),
+        layout_with_variant(builder_make('hours', ['eyebrow' => '', 'heading' => 'Opening hours', 'show_exceptions' => true]), 'split'),
+        layout_with_variant(builder_make('price_list', ['eyebrow' => '', 'heading' => 'Prices', 'show_summary' => false, 'intro' => 'Ingredients, aprons and recipes are included in every class.', 'note' => 'Catering is priced per guest.'], ['background' => 'soft']), 'rows'),
+        layout_with_variant(builder_make('leaders', ['eyebrow' => '', 'heading' => 'Meet the cooks', 'head_layout' => 'split', 'count' => 3, 'link_label' => 'The team', 'link_url' => '/leaders']), 'rail'),
+        layout_with_variant(demo_testimonials_section(['eyebrow' => '', 'heading' => 'What guests say', 'head_layout' => 'split'], [
             ['quote' => 'I finally know how to hold a knife properly, and supper at the end was the best part.', 'name' => 'Sam Ortiz', 'role' => 'Knife skills evening', 'media_id' => null, 'rating' => ''],
             ['quote' => 'They cooked for our anniversary at home and left the kitchen cleaner than they found it.', 'name' => 'Ruth Adebayo', 'role' => 'Private dining', 'media_id' => null, 'rating' => ''],
             ['quote' => 'Our launch lunch was relaxed, generous and exactly on time.', 'name' => 'Northside Books', 'role' => 'Event catering', 'media_id' => null, 'rating' => ''],
-        ], ['background' => 'soft']),
-        builder_make('faq', ['eyebrow' => '', 'heading' => 'Good to know', 'count' => 4]),
-        builder_make('cta', ['eyebrow' => '', 'heading' => 'Book a class or ask about an event', 'text' => 'Choose a date or two and we will confirm by email.', 'button1_label' => 'Send a request', 'button1_url' => '/book', 'button2_label' => 'Contact us', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['supper']]),
+        ], ['background' => 'soft']), 'statement'),
+        layout_with_variant(builder_make('faq', ['eyebrow' => '', 'heading' => 'Good to know', 'count' => 3]), 'grid'),
+        layout_with_variant(builder_make('cta', ['eyebrow' => '', 'heading' => 'Book a class or ask about an event', 'button1_label' => 'Send a request', 'button1_url' => '/book', 'button2_label' => 'Contact us', 'button2_url' => '/contact', 'tone' => 'image', 'media_id' => $ph['supper']]), 'band'),
     ];
 }
 
@@ -360,19 +360,19 @@ function demo_seed_creator(int $userId): void
 function demo_creator_home_sections(array $ph): array
 {
     return [
-        builder_make('hero', [
+        layout_with_variant(builder_make('hero', [
             'layout' => 'split', 'height' => 'tall', 'eyebrow' => '', 'heading' => 'Pictures and stories from a working coast',
             'text' => 'Photography, a magazine and a podcast about the people who live and work by the water.',
             'button1_label' => 'See the work', 'button1_url' => '/portfolio', 'button2_label' => 'Read the latest issue', 'button2_url' => '/issues',
             'slides' => [['media_id' => $ph['street'], 'caption' => '']],
-        ]),
-        builder_make('portfolio', ['eyebrow' => '', 'heading' => 'Selected work', 'featured_only' => true, 'count' => 3, 'link_label' => 'All projects', 'link_url' => '/portfolio'], ['background' => 'soft']),
-        builder_make('latest_issue', ['eyebrow' => '', 'heading' => 'The latest issue', 'articles' => 3, 'link_label' => 'All issues', 'link_url' => '/issues']),
-        builder_make('latest_episodes', ['eyebrow' => '', 'heading' => 'From the podcast', 'count' => 2, 'link_label' => 'All episodes', 'link_url' => '/podcast'], ['background' => 'soft']),
-        builder_make('latest_posts', ['eyebrow' => '', 'heading' => 'From the journal', 'count' => 3, 'layout' => 'grid', 'link_label' => 'The journal', 'link_url' => '/blog']),
-        builder_make('text_image', ['eyebrow' => '', 'heading' => 'A small studio by the water', 'image_position' => 'left', 'media_id' => $ph['porch'],
+        ]), 'poster'),
+        layout_with_variant(builder_make('portfolio', ['eyebrow' => '', 'heading' => 'Selected work', 'featured_only' => true, 'count' => 3, 'link_label' => 'All projects', 'link_url' => '/portfolio'], ['background' => 'soft']), 'bento'),
+        layout_with_variant(builder_make('latest_issue', ['eyebrow' => '', 'heading' => 'The latest issue', 'articles' => 3, 'link_label' => 'All issues', 'link_url' => '/issues']), 'index'),
+        layout_with_variant(builder_make('latest_episodes', ['eyebrow' => '', 'heading' => 'From the podcast', 'count' => 2, 'link_label' => 'All episodes', 'link_url' => '/podcast'], ['background' => 'soft']), 'grid'),
+        layout_with_variant(builder_make('latest_posts', ['eyebrow' => '', 'heading' => 'From the journal', 'count' => 3, 'layout' => 'grid', 'link_label' => 'The journal', 'link_url' => '/blog']), 'index'),
+        layout_with_variant(builder_make('text_image', ['eyebrow' => '', 'heading' => 'A small studio by the water', 'image_position' => 'left', 'media_id' => $ph['porch'],
             'body' => demo_html('We take on a few commissions each season, and spend the rest of the time on the magazine and the podcast.'),
-            'button_label' => 'About the studio', 'button_url' => '/about'], ['background' => 'soft']),
-        builder_make('subscribe', ['eyebrow' => '', 'heading' => 'Get the next issue by email', 'intro' => 'One email when a new issue or episode is out. Unsubscribe in one click.']),
+            'button_label' => 'About the studio', 'button_url' => '/about'], ['background' => 'soft']), 'split'),
+        layout_with_variant(builder_make('subscribe', ['eyebrow' => '', 'heading' => 'Get the next issue by email', 'intro' => 'One email when a new issue or episode is out. Unsubscribe in one click.']), 'form'),
     ];
 }

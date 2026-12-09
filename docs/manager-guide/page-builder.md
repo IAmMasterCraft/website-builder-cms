@@ -122,6 +122,20 @@ The **History** tab lists the last 20 saved versions. **Preview** one to look
 at it and **Restore** to bring it back. Restoring creates a new draft, so
 nothing is lost, and you still need to **Publish**.
 
+### Composition
+
+Every section's settings start with **Composition** (for a hero, **Hero
+posture**): small pictures of the ways the section can be arranged, such as
+grid, rows, table, bento, rail (scrolls sideways), statement, split, index or
+schedule. Choosing one also sets the section's own layout options.
+
+- **Theme's choice** (the first picture) follows the Design screen's
+  **Layout** setting; the label shows what it currently gives. Under Gather
+  classic the section keeps its own layout options.
+- **Layout checks** under the section list warn, without stopping you, when
+  two neighbouring sections have the same composition, or when more than a
+  third of the sections below the hero are led by photographs.
+
 ### Section style
 
 Every section has the same **Style** tab:
@@ -346,6 +360,22 @@ templates are made from the page builder with **Save as template** or
 **Save page as template**.
 
 ![Templates](../images/admin-templates.webp)
+
+## Page structures
+
+**Pages → Templates** and the **New page** form link to **Page structures**
+(*/admin/pages/structures*). A structure is a whole-page shape filled from
+what is already on your site: Photographic, Index-first, Portfolio grid, Long
+document, Quote-led, Catalogue, Narrative workflow, Stat-led, Manifesto and
+Split studio. Each lists its sections as small pictures.
+
+- Only the structures your content supports are offered (for example
+  Catalogue needs services; Stat-led needs at least two real counted
+  figures, never invented ones). The others are listed under **Not
+  available yet**.
+- **Build the draft page** makes a new **draft** page of 6 to 9 sections
+  with its own address and opens it in the page builder, where you can
+  preview it, change anything and publish it. No existing page is changed.
 
 ## Tips
 

@@ -3033,6 +3033,76 @@ comment held, export by POST, no preference link on the unsubscribe page).
 tests and 834 smoke checks, 0 failed, under MariaDB's sql_mode and again
 under MySQL 8's default sql_mode (global sql_mode restored afterwards).
 
+## Addendum F: layout variety (2026-12-08/09)
+
+- **Setting `layout`** (`src/lib/layout.php`): header, footer, hero, motion,
+  sections, density. `LAYOUT_CLASSIC` = the pre-F look; migration 032 stores
+  it for existing installs, so they render exactly as before (all F CSS in
+  `public/assets/css/layout.css` is keyed on new classes or on `data-motion` /
+  `data-density`, printed only when not classic). New installs: the installer
+  theme step stores `layout_theme_defaults($theme)`.
+- **Theme defaults**: `theme.json` → `layout` {header, footer, hero, motion,
+  density, prefer[]}. Generated for the 50 Hallmark themes by
+  `dev-tools/build-hallmark-themes.php` (`theme_layout()`: genre pools picked
+  by crc32, motion from the theme's motion line); hand-set for the 5 Gather
+  themes. Every header and footer style (except opt-in newsletter footer) is
+  some theme's default; all three motion presets occur.
+- **F1 chrome**: `templates/layouts/site.php` prints `hdr-<style>` and the
+  banner; `templates/partials/site_footer_alt.php` holds the five new footers
+  (columns stays in the original markup, now split into `footer_grid` and
+  `footer_bottom` partials). Rail falls back to edge without a sticky
+  header; newsletter footer to columns while the newsletter is off. Overlay
+  heroes only with edge, masthead, search and pill. `header.js` measures any
+  overlap of brand, nav and actions to switch to the overlay menu (one mobile
+  menu pattern for all styles).
+- **F2 compositions**: `layout_variant_table()` maps every section type to 2-8
+  variants [label, composition, classic settings it sets, photo-led]. Field
+  `variant` (type `variant`) is prepended to every schema by
+  `Section::fields()`; an explicit choice writes its settings on save;
+  "Theme's choice" resolves in `layout_resolve()` from the theme's `prefer`
+  list, never repeating the previous composition. `_wrap.php` adds
+  `v-<variant> comp-<composition>`. Builder: picture radio cards (sprite
+  symbols `comp-*`, `pos-*`, `theme` in `sections.svg`), legacy layout fields
+  hidden unless they decide, warnings from `layout_warnings()` (neighbours,
+  photos over a third) in the config and every save response. Rails get
+  `tabindex=0` and a name from `rails.js`; their cards reveal together.
+  Hero postures corridor/counter/index have their own markup in
+  `sections/hero.php` (`Hero::indexRows()`, `Hero::counter()`).
+- **F3 structures** (`src/lib/structures.php`, `Admin\Structures`,
+  `/admin/pages/structures`): ten shapes, offered only when
+  `structure_content()` has what they need (Stat-led: two counted figures
+  above zero); each builds 6-9 sections with explicit compositions from the
+  site's name, tagline, about text and first public album photo. POST makes
+  a new draft page (unique slug, `template = structure:<key>`), audited,
+  303 to the builder.
+- **F4 motion**: tokens `--ease-out` (one curve), `--dur-base`, `--stagger`
+  in `themes/base.css`; `boot.js` adds `motion-load`; `motion-presets.js`
+  (Lively): word split with aria-label + aria-hidden spans, signature
+  moments (pinned/rail/statement, max two, never prices/booking/forms) with
+  `animation-timeline: view()` and an IntersectionObserver fallback. Still
+  turns off reveals, counters and parallax. Theme "still" overrides now
+  apply only without `data-motion`. Density tokens `--density`,
+  `--space-section-ratio`, `--gutter`, `--gap-grid`.
+- **F5**: `theme_switch($theme, $custom, ?$layout)` keeps the previous
+  layout in `site.theme_previous`; Revert restores it. `POST
+  /admin/design/layout` (super admin; `reset=theme|classic`). Staff preview:
+  `?theme_preview=<key>&layout_preview=1`, `?layout_try=header:x,motion:y`.
+- **E5 starters**: charity, business and creator homes (demos and starter
+  templates) now set explicit compositions (`layout_with_variant()`):
+  business = booking counter hero, services table, hours split, price rows,
+  team rail; creator = poster hero, portfolio bento, issue index, episodes
+  grid, journal index; charity = events schedule, stats band, posts lead,
+  gallery rail, statement close.
+- **Checks**: `bin/check` greps `layout.css` for raw hex, font names,
+  easing curves and timings. `dev-tools/layout-specimen.php` writes hidden
+  draft pages `/layout-specimen-1..8` (every composition);
+  `dev-tools/layout-check.mjs` measures header/hero/footer/specimen pages in
+  every theme (320-1920 px, JS off, reduced motion);
+  `dev-tools/demo-site.php` rebuilds the TEST database as one kind's demo
+  for screenshots (refuses the site's own database).
+- Font fallbacks in `theme_design_defaults()` are Bricolage Grotesque and
+  Instrument Sans (no Inter default; stored Inter is kept and selectable).
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);

@@ -587,3 +587,14 @@ function layout_warnings(array $sections, ?array $layout = null): array
     }
     return $out;
 }
+
+/** A built section set to an explicit composition (with the classic settings it stands for); used by the starters and demos. */
+function layout_with_variant(array $section, string $variant): array
+{
+    $v = layout_section_variants((string) $section['type'])[$variant] ?? null;
+    if ($v === null) {
+        throw new InvalidArgumentException('Unknown composition ' . $section['type'] . '.' . $variant);
+    }
+    $section['settings'] = array_merge((array) ($section['settings'] ?? []), $v['set'], ['variant' => $variant]);
+    return $section;
+}
