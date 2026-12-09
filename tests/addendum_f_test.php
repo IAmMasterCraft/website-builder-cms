@@ -445,3 +445,16 @@ test('F6 fit: page heads keep their text (404 and other error pages)', function 
     $html = view('site/error', ['status' => 403, 'message' => 'No access']);
     contains('<span class="fit-t">' . e(\Core\HttpException::reason(403)) . '</span>', $html);
 });
+
+test('F6 figures: stats and metrics lists carry their item count for orphan-free columns', function (): void {
+    $items = array_map(static fn (int $i): array => ['metric' => 'custom', 'value' => (string) (10 * $i), 'label' => 'Item ' . $i], range(1, 4));
+    $html = builder_render([builder_make('stats', ['heading' => 'In numbers', 'items' => $items])], ['viewer' => null, 'page' => null, 'preview' => false]);
+    contains('<div class="figs"><ul class="stats is-cards n-4"', $html);
+    $html = builder_render([builder_make('split_metrics', ['metrics' => array_slice(array_map(static fn (array $m): array => ['value' => $m['value'], 'label' => $m['label']], $items), 0, 3)])], ['viewer' => null, 'page' => null, 'preview' => false]);
+    contains('<div class="figs"><ul class="metrics n-3"', $html);
+    $css = (string) file_get_contents(BASE . '/public/assets/css/layout.css');
+    // Four items never fall as three plus one; three never as two plus one.
+    not_contains('.n-4 { --cols: 3; }', $css);
+    not_contains('.n-3 { --cols: 2; }', $css);
+    contains('.figs > .stats.is-band.n-4 { --cols: 2; }', $css);
+});

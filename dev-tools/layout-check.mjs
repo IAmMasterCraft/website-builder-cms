@@ -12,6 +12,7 @@
 //     title, banner name, footer mast/statement line, stat and metric figures):
 //     each word's Range must sit on one line box. Words break only at spaces,
 //     hyphens and slashes; overflow-wrap is a safety net, never the layout;
+//   - a stats or figure list whose last row is a single card under a fuller row;
 //   - a fitted head (.fit, a size container) laid out narrower than the same
 //     head without containment when that one fits (no shrink-wrapped column).
 // Usage:
@@ -116,11 +117,19 @@ function measure(scope) {
       }
     }
   });
+  if (scope === 'main' || scope === 'hero') document.querySelectorAll('main :is(.stats, .metrics)').forEach((ul) => {
+    if (!visible(ul) || getComputedStyle(ul).display === 'flex') return;
+    const rows = new Map();
+    [...ul.children].forEach((li) => { const t = Math.round(li.getBoundingClientRect().top); rows.set(t, (rows.get(t) || 0) + 1); });
+    const counts = [...rows.values()];
+    if (counts.length > 1 && counts[counts.length - 1] === 1 && counts[0] > 1) problems.push(`orphan card: ${[...ul.classList].join('.')} rows ${counts.join('+')}`);
+  });
   if (scope !== 'hidden') {
     const fits = [...document.querySelectorAll('.fit')].filter((el) => visible(el) && box(el));
     const before = fits.map((el) => el.getBoundingClientRect().width);
-    // Without any size container that holds a fitted head, and at full size.
-    const boxes = [...new Set([...document.querySelectorAll('.fit-t')].flatMap((t) => { const up = []; for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).containerType === 'inline-size') up.push(a); return up; }))];
+    // Without any size container that holds a fitted head, and at full size
+    // (.figs stays: it sets the column count of stats and figure grids).
+    const boxes = [...new Set([...document.querySelectorAll('.fit-t')].flatMap((t) => { const up = []; for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).containerType === 'inline-size' && !a.classList.contains('figs')) up.push(a); return up; }))];
     boxes.forEach((el) => { el.style.containerType = 'normal'; });
     fits.forEach((el) => { const t = el.querySelector(':scope > .fit-t'); if (t) t.style.fontSize = '1em'; });
     const after = fits.map((el) => el.getBoundingClientRect().width);

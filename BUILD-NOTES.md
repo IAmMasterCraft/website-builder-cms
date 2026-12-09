@@ -3142,6 +3142,18 @@ under MySQL 8's default sql_mode (global sql_mode restored afterwards).
   axe-clean, nothing hidden, `sloplint --render` 0 FAIL.
   `bin/check` after the fix: 500 unit/DB tests, 849 smoke checks, 0 failed
   (MariaDB sql_mode; no SQL changed).
+- **No orphan cards in stats and figure grids** (review follow-up): the
+  stats and metrics lists sit in a `.figs` size container and carry `n-N`
+  (item count); layout.css steps only through column counts that suit N
+  (4: 1, 2 or 4 across; 3: 1 or 3; 5: 1, 3 or 5; 6: 1, 2, 3 or 6; 2: 1 or 2),
+  each once every card has its usual minimum width (cards and rules 12rem,
+  band 15rem, metrics 10rem, figures 12rem). Four stats at 800 px fall 2 x 2
+  instead of 3 + 1. The classic band stays a flex row from 64rem. The side
+  rail's two-column rule no longer applies to stats. `layout-check.mjs`
+  fails a stats/figure list whose last row is one card under a fuller row
+  (and leaves `.figs` alone when it compares fitted heads).
+  Result: 55 themes, 15,675 layouts, 0 failures; `bin/check` 501 unit/DB
+  tests, 849 smoke checks, 0 failed.
 
 ## Known gaps / next steps
 

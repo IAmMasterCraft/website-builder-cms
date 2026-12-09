@@ -3,7 +3,7 @@ $layout = in_array($s['layout'] ?? 'cards', ['cards', 'band', 'rules'], true) ? 
 <div class="container">
   <?= view('sections/_head', ['s' => $s, 'h' => $h]) ?>
   <?php $fitAll = fit_cls(implode(' ', array_map('strval', (array) ($d['values'] ?? []))), true); // one size for the row ?>
-  <ul class="stats is-<?= e($layout) ?>" role="list" data-reveal-group>
+  <div class="figs"><ul class="stats is-<?= e($layout) ?> n-<?= min(6, count($s['items'])) ?>" role="list" data-reveal-group>
     <?php foreach ($s['items'] as $i => $item): $v = (string) ($d['values'][$i] ?? ''); $ic = (string) ($item['icon'] ?? ''); ?>
       <li class="stat" data-reveal>
         <?php if ($ic !== '' && array_key_exists($ic, icon_options())): ?><span class="icon-tile" aria-hidden="true"><?= icon($ic) ?></span><?php endif ?>
@@ -11,5 +11,5 @@ $layout = in_array($s['layout'] ?? 'cards', ['cards', 'band', 'rules'], true) ? 
         <span class="stat-label"><?= e($item['label']) ?></span>
       </li>
     <?php endforeach ?>
-  </ul>
+  </ul></div>
 </div>

@@ -30,7 +30,7 @@ test('A6 sections: defaults validate and render with their own markup', function
         db_insert('testimonials', ['quote' => $quote, 'name' => 'Person ' . $i, 'permission' => 1, 'status' => 'published', 'sort' => $i]);
     }
     $expect = [
-        'split_metrics' => 'class="metrics"', 'about_band' => 'class="ab-head"', 'process' => 'data-steps', 'points' => 'points style-dots',
+        'split_metrics' => 'class="metrics n-', 'about_band' => 'class="ab-head"', 'process' => 'data-steps', 'points' => 'points style-dots',
         'showcase' => 'class="sc-num"', 'testimonials' => 'data-carousel', 'tiers' => 'tier is-featured', 'logos' => 'class="marquee-track"',
     ];
     foreach ($expect as $type => $needle) {

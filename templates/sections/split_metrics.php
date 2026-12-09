@@ -12,9 +12,9 @@
     <?= view('sections/_button', ['s' => $s, 'cls' => 'ghost']) ?>
     <?php if ($s['metrics']): ?>
     <?php $fitAll = fit_cls(implode(' ', array_map(static fn (array $mt): string => (string) $mt['value'], $s['metrics'])), true); ?>
-    <ul class="metrics" data-reveal-group>
+    <div class="figs"><ul class="metrics n-<?= min(6, count($s['metrics'])) ?>" data-reveal-group>
       <?php foreach ($s['metrics'] as $mt): ?><li class="metric" data-reveal><span class="metric-label"><?= e($mt['label']) ?></span><strong class="metric-value <?= e($fitAll) ?>"><?= fit_in((string) $mt['value'], preg_match('/\d/', (string) $mt['value']) ? ' data-count' : '') ?></strong></li><?php endforeach ?>
-    </ul>
+    </ul></div>
     <?php endif ?>
   </div>
 </div>
