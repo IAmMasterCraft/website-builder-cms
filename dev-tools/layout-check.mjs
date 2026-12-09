@@ -9,7 +9,8 @@
 //   - content left hidden with JavaScript off or with reduced motion
 //     (an element of a section with opacity 0 after load);
 //   - a word broken across lines in a display head or figure (h1, h2, hero
-//     title, banner name, footer mast/statement line, stat and metric figures):
+//     title, banner name, footer mast/statement line, stat and metric figures,
+//     point titles):
 //     each word's Range must sit on one line box. Words break only at spaces,
 //     hyphens and slashes; overflow-wrap is a safety net, never the layout;
 //   - a stats or figure list whose last row is a single card under a fuller row;
@@ -100,7 +101,7 @@ function measure(scope) {
     }
   }
   // Display heads and figures: no word may span two line boxes.
-  const heads = scope === 'header' ? '.site-header .brand, .banner-name' : scope === 'footer' ? '.ftr-mast-word, .ftr-statement-line, .site-footer h2' : 'main :is(h1, h2, .hero-title, .stat-value, .metric-value, .sm-chip-value)';
+  const heads = scope === 'header' ? '.site-header .brand, .banner-name' : scope === 'footer' ? '.ftr-mast-word, .ftr-statement-line, .site-footer h2' : 'main :is(h1, h2, .hero-title, .stat-value, .metric-value, .sm-chip-value, .point > h3)';
   if (scope !== 'hidden') document.querySelectorAll(heads).forEach((el) => {
     if (!visible(el) || !box(el) || el.closest('[hidden], .sr-only, [aria-hidden="true"]')) return;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -128,8 +129,8 @@ function measure(scope) {
     const fits = [...document.querySelectorAll('.fit')].filter((el) => visible(el) && box(el));
     const before = fits.map((el) => el.getBoundingClientRect().width);
     // Without any size container that holds a fitted head, and at full size
-    // (.figs stays: it sets the column count of stats and figure grids).
-    const boxes = [...new Set([...document.querySelectorAll('.fit-t')].flatMap((t) => { const up = []; for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).containerType === 'inline-size' && !a.classList.contains('figs')) up.push(a); return up; }))];
+    // (.figs and .points stay: they set the column layout of stats, figure grids and points).
+    const boxes = [...new Set([...document.querySelectorAll('.fit-t')].flatMap((t) => { const up = []; for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).containerType === 'inline-size' && !a.classList.contains('figs') && !a.classList.contains('points')) up.push(a); return up; }))];
     boxes.forEach((el) => { el.style.containerType = 'normal'; });
     fits.forEach((el) => { const t = el.querySelector(':scope > .fit-t'); if (t) t.style.fontSize = '1em'; });
     const after = fits.map((el) => el.getBoundingClientRect().width);

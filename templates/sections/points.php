@@ -11,7 +11,7 @@ $style = in_array($s['style'], ['dots', 'checks', 'numbers'], true) ? $s['style'
     <?php if (trim((string) $s['list_label']) !== ''): ?><p class="pt-label"><?= e($s['list_label']) ?></p><?php endif ?>
     <ul class="points style-<?= e($style) ?>" data-reveal-group>
       <?php foreach ($s['points'] as $p): ?>
-        <li class="point" data-reveal><span class="point-mark" aria-hidden="true"><?= $style === 'checks' ? icon('check') : '' ?></span><<?= $sub ?>><?= e($p['title']) ?></<?= $sub ?>><?php if (($p['text'] ?? '') !== ''): ?><p><?= e($p['text']) ?></p><?php endif ?></li>
+        <li class="point" data-reveal><span class="point-mark" aria-hidden="true"><?= $style === 'checks' ? icon('check') : '' ?></span><<?= $sub ?> class="<?= e(fit_cls((string) $p['title'])) ?>"><?= fit_in((string) $p['title']) ?></<?= $sub ?>><?php if (($p['text'] ?? '') !== ''): ?><p><?= e($p['text']) ?></p><?php endif ?></li>
       <?php endforeach ?>
     </ul>
   </div>

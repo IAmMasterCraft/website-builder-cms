@@ -120,6 +120,12 @@ function design_button_styles(): array
     return ['pill' => 'Pill', 'rounded' => 'Rounded corners', 'square' => 'Square'];
 }
 
+/** Header logo heights: a wide or detailed logo reads better larger. @return array<string, array{label:string, px:int}> */
+function design_logo_sizes(): array
+{
+    return ['standard' => ['label' => 'Standard', 'px' => 44], 'large' => ['label' => 'Large', 'px' => 60], 'xlarge' => ['label' => 'Extra large', 'px' => 76]];
+}
+
 /** Unicode coverage of every self-hosted file (one file per face). */
 const FONT_UNICODE_RANGE = 'U+0000-024F,U+0250-02FF,U+0300-036F,U+1D00-1DBF,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2100-2122,U+2190-2193,U+2212,U+2215,U+2C60-2C7F,U+A720-A7FF,U+FB00-FB06,U+FEFF,U+FFFD';
 
@@ -247,6 +253,7 @@ function theme_design_defaults(string $theme): array
         'body_font' => array_key_exists((string) ($d['body_font'] ?? ''), design_fonts()) ? (string) $d['body_font'] : 'instrument-sans',
         'radius' => array_key_exists((string) ($d['radius'] ?? ''), design_radius_scales()) ? (string) $d['radius'] : 'rounded',
         'button' => array_key_exists((string) ($d['button'] ?? ''), design_button_styles()) ? (string) $d['button'] : 'pill',
+        'logo' => 'standard',
         // E4: the theme's figure face (Hallmark "outlier"); not an owner setting.
         'outlier_font' => array_key_exists((string) ($d['outlier_font'] ?? ''), design_fonts()) ? (string) $d['outlier_font'] : '',
     ];
@@ -263,7 +270,7 @@ function design_effective(?string $theme = null, ?array $custom = null): array
             $out[$k] = strtolower($custom[$k]);
         }
     }
-    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles()] as $k => $allowed) {
+    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes()] as $k => $allowed) {
         if (isset($custom[$k]) && is_string($custom[$k]) && array_key_exists($custom[$k], $allowed)) {
             $out[$k] = $custom[$k];
         }
@@ -321,6 +328,7 @@ function design_tokens(array $d): array
         '--radius-m' => $m . 'px',
         '--radius-l' => $l . 'px',
         '--radius-xl' => $xl . 'px',
+        '--logo-h' => (design_logo_sizes()[(string) ($d['logo'] ?? '')]['px'] ?? 44) . 'px',
         '--button-radius' => match ($d['button']) { 'square' => $s . 'px', 'rounded' => $m . 'px', default => '999px' },
     ] + ($outlier !== '' && isset($fonts[$outlier]) ? ['--font-outlier-face' => $fonts[$outlier]['stack']] : []);
 }
@@ -363,8 +371,8 @@ function design_validate(array $input): array
         }
         $out[$k] = $v;
     }
-    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles()] as $k => $allowed) {
-        $v = (string) ($input[$k] ?? '');
+    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes()] as $k => $allowed) {
+        $v = (string) ($input[$k] ?? ($k === 'logo' ? 'standard' : '')); // older forms post no logo size
         if (!array_key_exists($v, $allowed)) {
             $errors[$k] = 'Choose one of the options.';
         }

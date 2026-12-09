@@ -172,6 +172,9 @@ darker brand colour or a different accent.
 - **Corner radius**: **Square**, **Sharp**, **Soft**, **Rounded** or **Extra
   round** corners on cards, images and buttons.
 - **Button style**: **Pill**, **Rounded corners** or **Square** buttons.
+- **Logo size**: **Standard**, **Large** or **Extra large**. Choose a larger
+  size when your logo is wide or has small lettering that is hard to read in
+  the header.
 
 Very wide display fonts set the site name and the large headings a step
 smaller, so they still fit a phone screen.

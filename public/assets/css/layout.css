@@ -392,7 +392,11 @@
 
 /* -- Grid: even columns. -- */
 .blk-points.v-grid .pt-grid { grid-template-columns: 1fr; }
-.blk-points.v-grid .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--gap-grid); }
+.blk-points.v-grid .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--gap-grid); }
+/* Grid cards are narrow: a step smaller title, and the description always under it. */
+.blk-points.v-grid .point { grid-template-columns: auto minmax(0, 1fr); }
+.blk-points.v-grid .point > :is(h3, h4) { font-size: var(--step-1); }
+.blk-points.v-grid .point > :is(h3, h4), .blk-points.v-grid .point p { grid-column: 2; }
 .blk-showcase.v-grid .sc-grid { display: block; }
 .blk-showcase.v-grid .sc-sticky { position: static; }
 .blk-showcase.v-grid .sc-index { display: none; }

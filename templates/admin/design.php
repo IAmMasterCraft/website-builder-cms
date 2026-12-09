@@ -1,7 +1,7 @@
 <?php
 /** @var array $themes @var array $gallery @var array $genres @var string $genre @var string $search @var array $suggested @var ?array $previous
  *  @var string $active @var string $theme @var array $pages @var string $page @var array $values @var array $errors @var array $fonts
- *  @var array $radii @var array $buttons @var array $report @var array $config */
+ *  @var array $radii @var array $buttons @var array $logos @var array $report @var array $config */
 $err = static fn (string $k): string => isset($errors[$k]) ? '<p class="error" id="d-' . e($k) . '-err">' . e($errors[$k]) . '</p>' : '';
 $aria = static fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" aria-describedby="d-' . e($k) . '-err"' : '';
 $keep = array_filter(['genre' => $genre, 'q' => $search, 'page' => $page !== '/' ? $page : '']);
@@ -170,6 +170,10 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
       </fieldset>
       <fieldset class="field"><legend>Button style</legend>
         <div class="segmented"><?php foreach ($buttons as $bk => $bl): ?><label><input type="radio" name="button" value="<?= e($bk) ?>"<?= $values['button'] === $bk ? ' checked' : '' ?>><span><?= e($bl) ?></span></label><?php endforeach ?></div><?= $err('button') ?>
+      </fieldset>
+      <fieldset class="field"><legend>Logo size</legend>
+        <div class="segmented"><?php foreach ($logos as $lk => $l): ?><label><input type="radio" name="logo" value="<?= e($lk) ?>"<?= ($values['logo'] ?? 'standard') === $lk ? ' checked' : '' ?>><span><?= e($l['label']) ?></span></label><?php endforeach ?></div><?= $err('logo') ?>
+        <p class="hint">For a wide or detailed logo. Shown in the site header.</p>
       </fieldset>
     </div></section>
 

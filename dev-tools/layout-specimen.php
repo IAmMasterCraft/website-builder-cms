@@ -68,6 +68,13 @@ for ($n = 1; $n <= $pages; $n++) {
                 }
             }
         }
+        if ($type === 'points') {
+            // Long single-word titles, most without a description (a values list): never broken mid-word.
+            $s['settings']['points'] = [
+                ['title' => 'Determination', 'text' => ''], ['title' => 'Effectiveness', 'text' => ''],
+                ['title' => 'Responsibility', 'text' => ''], ['title' => 'Accountability', 'text' => 'Every level answers to the members.'],
+            ];
+        }
         if ($type === 'hero') {
             array_unshift($sections, $s);
         } else {

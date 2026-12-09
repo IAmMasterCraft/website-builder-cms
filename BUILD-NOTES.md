@@ -3155,6 +3155,27 @@ under MySQL 8's default sql_mode (global sql_mode restored afterwards).
   Result: 55 themes, 15,675 layouts, 0 failures; `bin/check` 501 unit/DB
   tests, 849 smoke checks, 0 failed.
 
+## Fixes found building the DIRAi site (2026-12-09)
+
+- **Logo size** (Design screen): Standard 44px, Large 60px or Extra large
+  76px header logo (`design_logo_sizes()`, design key `logo`, token
+  `--logo-h`). Forms posted without the field save as Standard; unknown
+  values are refused. Tests: `tests/logo_size_test.php`.
+- **Point titles no longer break mid-word.** A point without a description
+  kept an empty third column that squeezed its title, and grid cards were
+  too narrow for long words. Now:
+  - the description moves beside the title only when the list is at least
+    36rem wide (a container query on `.points`);
+  - a title without a description spans the row;
+  - grid cards are at least 18rem, with a step smaller title;
+  - titles are fitted by their longest word (`fit_cls`/`fit_in`);
+  - the base track is `minmax(0, 1fr)`, which also stops a sideways scroll
+    at 320px.
+- **Layout check covers this case.** The specimen's points use long
+  single-word titles, most without a description, and `layout-check.mjs`
+  checks point titles for broken words. Containment is left on `.points`,
+  which sets its own columns, as it already was on `.figs`. Before the fix:
+  26 failures in two themes; after: 0.
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);

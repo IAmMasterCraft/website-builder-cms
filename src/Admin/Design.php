@@ -57,6 +57,7 @@ final class Design
             'fonts' => design_fonts(),
             'radii' => design_radius_scales(),
             'buttons' => design_button_styles(),
+            'logos' => design_logo_sizes(),
             'report' => design_contrast_report($values + ['surface' => $defaults['surface']]),
             'config' => ['defaults' => [$theme => $defaults], 'fonts' => array_map(static fn (array $f): string => $f['stack'], design_fonts()),
                 'radii' => array_map(static fn (array $r): array => $r['values'], design_radius_scales()),
