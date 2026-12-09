@@ -25,6 +25,13 @@ else
   echo "not a git checkout: skipped"
 fi
 
+echo "== Theme portability (Addendum F)"
+# layout.css styles every theme: colours, fonts, easing, timings and spacing come from tokens only.
+raw=$(grep -nE '#[0-9a-fA-F]{3,8}\b|cubic-bezier|font-family|\b(Inter|Roboto|Arial|Helvetica)\b|(rgb|hsl)a?\((\s*[0-9])' public/assets/css/layout.css || true)
+raw+=$(grep -nE '[^-a-z(][0-9.]+m?s\b' public/assets/css/layout.css | grep -vE 'var\(--|steps\(' || true)
+if [ -n "$raw" ]; then echo "Raw values outside token blocks in layout.css:"; echo "$raw"; exit 1; fi
+echo "layout.css uses tokens only"
+
 echo "== Unit and database tests"
 "$PHP" tests/run.php | grep -A3 -E '^FAIL|^[0-9]+ tests, '
 

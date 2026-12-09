@@ -203,6 +203,7 @@ function builder_clean_field(array $f, mixed $raw, array &$errors, string $path,
             }
             return $v;
         case 'select':
+        case 'variant':
             $v = is_scalar($raw) ? (string) $raw : '';
             $options = builder_options($f);
             if (!array_key_exists($v, $options)) {
@@ -295,10 +296,15 @@ function builder_validate_settings(string $type, array $raw): array
     }
     $errors = [];
     $out = [];
-    $schema = $class::schema();
+    $schema = $class::fields();
     foreach ($schema as $f) {
         $value = array_key_exists($f['key'], $raw) ? $raw[$f['key']] : ($f['default'] ?? null);
         $out[$f['key']] = builder_clean_field($f, $value, $errors, $f['key'], builder_field_active($f, $raw + $class::defaults()));
+    }
+    // F2: an explicit composition also stores the classic settings it stands for.
+    $variant = (string) ($out['variant'] ?? '');
+    if ($variant !== '') {
+        $out = array_merge($out, layout_section_variants($type)[$variant]['set'] ?? []);
     }
     return [$out, $errors];
 }
@@ -463,6 +469,8 @@ function builder_render(array $sections, array $ctx): string
     $html = '';
     $preview = !empty($ctx['preview']);
     $firstVisible = true;
+    // F2: every section's composition, worked out in page order (theme choices never repeat a neighbour).
+    $resolved = layout_resolve($preview ? $sections : array_values(array_filter($sections, static fn (array $s): bool => empty($s['hidden']))));
     foreach ($sections as $s) {
         $class = builder_section_class((string) ($s['type'] ?? ''));
         if ($class === null || (!empty($s['hidden']) && !$preview)) {
@@ -476,6 +484,7 @@ function builder_render(array $sections, array $ctx): string
             continue;
         }
         $settings = (is_array($s['settings'] ?? null) ? $s['settings'] : []) + $class::defaults();
+        $settings = layout_apply_variant((string) $s['type'], $settings, $resolved[(string) ($s['id'] ?? '')]['variant'] ?? null);
         $style = (is_array($s['style'] ?? null) ? $s['style'] : []) + $class::defaultStyle();
         $sctx = $ctx + ['heading_tag' => 'h2'];
         if ($firstVisible && $s['type'] === 'hero' && empty($s['hidden'])) {

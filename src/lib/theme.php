@@ -220,10 +220,13 @@ function theme_gallery(string $genre = '', string $search = ''): array
 function theme_previous(): ?array
 {
     $p = setting('site.theme_previous');
-    if (!is_array($p) || !is_string($p['theme'] ?? null) || !array_key_exists($p['theme'], theme_list()) || $p['theme'] === active_theme()) {
+    if (!is_array($p) || !is_string($p['theme'] ?? null) || !array_key_exists($p['theme'], theme_list())
+        || ($p['theme'] === active_theme() && (!is_array($p['layout'] ?? null) || layout_clean($p['layout']) === layout_saved()))) {
         return null;
     }
-    return ['theme' => $p['theme'], 'design' => is_array($p['design'] ?? null) ? $p['design'] : []];
+    return ['theme' => $p['theme'], 'design' => is_array($p['design'] ?? null) ? $p['design'] : [],
+        // F5: the layout in use before the switch (older records have none: the layout is left as it is).
+        'layout' => is_array($p['layout'] ?? null) ? layout_clean($p['layout']) : null];
 }
 
 /**
@@ -231,14 +234,18 @@ function theme_previous(): ?array
  * changes, the one in use is kept as the previous theme so Revert brings it
  * back with its own colours and fonts.
  */
-function theme_switch(string $theme, array $custom): void
+function theme_switch(string $theme, array $custom, ?array $layout = null): void
 {
     $current = active_theme();
-    if ($theme !== $current) {
-        setting_set('site.theme_previous', ['theme' => $current, 'design' => (array) setting('design', [])]);
+    $currentLayout = layout_saved();
+    if ($theme !== $current || ($layout !== null && $layout !== $currentLayout)) {
+        setting_set('site.theme_previous', ['theme' => $current, 'design' => (array) setting('design', []), 'layout' => $currentLayout]);
     }
     setting_set('site.theme', $theme);
     setting_set('design', $custom);
+    if ($layout !== null) {
+        setting_set('layout', layout_clean($layout)); // F5: "Look and layout"
+    }
     favicon_ensure(null, true); // the letter tile follows the new colours at once
 }
 

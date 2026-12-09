@@ -77,7 +77,7 @@ $r = $admin->submit('/admin/settings/features', '/admin/settings/features', ['re
 check('E1: reset to the kind defaults brings the feature back', $r['status'] === 303 && $visitor->get('/events')['status'] === 200);
 $r = $admin->submit('/admin/design', '/admin/design/apply', ['theme' => 'riso']);
 check('E4: one-click apply from the gallery', $r['status'] === 303 && str_contains($visitor->get('/')['body'], 't=riso'));
-check('E4: the Design screen then offers Revert', str_contains($admin->get('/admin/design')['body'], 'Revert to Civic'));
+check('E4: the Design screen then offers Revert', str_contains($admin->get('/admin/design')['body'], 'Revert to the previous Civic theme'));
 $r = $admin->submit('/admin/design', '/admin/design/revert', []);
 check('E4: Revert brings the previous theme back', $r['status'] === 303 && str_contains($visitor->get('/')['body'], 't=civic'));
 $try = $admin->get('/admin/design?try=darkroom&genre=atmospheric')['body'];

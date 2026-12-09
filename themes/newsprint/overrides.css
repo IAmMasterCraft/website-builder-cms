@@ -12,4 +12,4 @@ body { line-height: var(--body-leading); }
 .prose a:hover, .rich a:hover { text-decoration-thickness: 2px; }
 :is(input:not([type=checkbox], [type=radio]), select, textarea) { border-radius: 0; }
 main img[srcset]:not(.blk-logos img, .avatar-stack img) { filter: var(--photo-filter); }
-.js.reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+.js.reveal-ready:not([data-motion]) [data-reveal] { opacity: 1; transform: none; transition: none; }

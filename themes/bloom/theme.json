@@ -47,5 +47,30 @@
         "radius": "rounded",
         "button": "pill",
         "outlier_font": "young-serif"
+    },
+    "layout": {
+        "header": "banner",
+        "footer": "mast",
+        "hero": "poster",
+        "motion": "lively",
+        "density": "airy",
+        "prefer": [
+            "pinned",
+            "rail",
+            "showcase",
+            "statement",
+            "split",
+            "schedule",
+            "index",
+            "rows",
+            "band",
+            "bento",
+            "grid",
+            "figures",
+            "steps",
+            "form",
+            "table",
+            "offer"
+        ]
     }
 }

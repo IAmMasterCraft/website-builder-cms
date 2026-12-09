@@ -44,5 +44,30 @@
         "radius": "none",
         "button": "square",
         "outlier_font": "ibm-plex-mono"
+    },
+    "layout": {
+        "header": "slab",
+        "footer": "colophon",
+        "hero": "settled",
+        "motion": "still",
+        "density": "standard",
+        "prefer": [
+            "rows",
+            "split",
+            "grid",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

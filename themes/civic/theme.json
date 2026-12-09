@@ -1,19 +1,44 @@
 {
-  "name": "Civic",
-  "description": "Navy and teal with a clean modern sans and a warm gold highlight: calm, trustworthy, easy to read.",
-  "swatches": [
-    "#12355b",
-    "#0b7577",
-    "#f2b246",
-    "#f2f5f8"
-  ],
-  "design": {
-    "brand": "#12355b",
-    "accent": "#0b7577",
-    "surface": "#f8fbfe",
-    "heading_font": "manrope",
-    "body_font": "instrument-sans",
-    "radius": "rounded",
-    "button": "pill"
-  }
+    "name": "Civic",
+    "description": "Navy and teal with a clean modern sans and a warm gold highlight: calm, trustworthy, easy to read.",
+    "swatches": [
+        "#12355b",
+        "#0b7577",
+        "#f2b246",
+        "#f2f5f8"
+    ],
+    "design": {
+        "brand": "#12355b",
+        "accent": "#0b7577",
+        "surface": "#f8fbfe",
+        "heading_font": "manrope",
+        "body_font": "instrument-sans",
+        "radius": "rounded",
+        "button": "pill"
+    },
+    "layout": {
+        "header": "edge",
+        "footer": "columns",
+        "hero": "settled",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "split",
+            "grid",
+            "rows",
+            "steps",
+            "figures",
+            "band",
+            "table",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
+    }
 }

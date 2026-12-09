@@ -44,5 +44,30 @@
         "radius": "soft",
         "button": "rounded",
         "outlier_font": "red-hat-mono"
+    },
+    "layout": {
+        "header": "slab",
+        "footer": "columns",
+        "hero": "settled",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "rows",
+            "split",
+            "grid",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

@@ -223,8 +223,8 @@ function theme_design_defaults(string $theme): array
         'brand' => hex_valid((string) ($d['brand'] ?? '')) ? strtolower((string) $d['brand']) : '#12355b',
         'accent' => hex_valid((string) ($d['accent'] ?? '')) ? strtolower((string) $d['accent']) : '#0b7577',
         'surface' => hex_valid((string) ($d['surface'] ?? '')) ? strtolower((string) $d['surface']) : '#ffffff',
-        'heading_font' => array_key_exists((string) ($d['heading_font'] ?? ''), design_fonts()) ? (string) $d['heading_font'] : 'inter',
-        'body_font' => array_key_exists((string) ($d['body_font'] ?? ''), design_fonts()) ? (string) $d['body_font'] : 'inter',
+        'heading_font' => array_key_exists((string) ($d['heading_font'] ?? ''), design_fonts()) ? (string) $d['heading_font'] : 'bricolage-grotesque', // F: no Inter, Roboto or Arial as defaults
+        'body_font' => array_key_exists((string) ($d['body_font'] ?? ''), design_fonts()) ? (string) $d['body_font'] : 'instrument-sans',
         'radius' => array_key_exists((string) ($d['radius'] ?? ''), design_radius_scales()) ? (string) $d['radius'] : 'rounded',
         'button' => array_key_exists((string) ($d['button'] ?? ''), design_button_styles()) ? (string) $d['button'] : 'pill',
         // E4: the theme's figure face (Hallmark "outlier"); not an owner setting.

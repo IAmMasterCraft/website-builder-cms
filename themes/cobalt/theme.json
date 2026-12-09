@@ -42,5 +42,30 @@
         "radius": "soft",
         "button": "pill",
         "outlier_font": "jetbrains-mono"
+    },
+    "layout": {
+        "header": "edge",
+        "footer": "statement",
+        "hero": "banner",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "rows",
+            "split",
+            "grid",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

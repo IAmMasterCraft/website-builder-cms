@@ -239,6 +239,7 @@ function app_routes(): Router
     $r->post('/admin/design', [Admin\Design::class, 'update']);
     $r->post('/admin/design/apply', [Admin\Design::class, 'apply']);
     $r->post('/admin/design/revert', [Admin\Design::class, 'revert']);
+    $r->post('/admin/design/layout', [Admin\Design::class, 'layout']);
     $r->get('/admin/layout', [Admin\Layout::class, 'edit']);
     $r->post('/admin/layout', [Admin\Layout::class, 'update']);
 

@@ -48,5 +48,30 @@
         "radius": "none",
         "button": "pill",
         "outlier_font": "chivo-mono"
+    },
+    "layout": {
+        "header": "edge",
+        "footer": "colophon",
+        "hero": "settled",
+        "motion": "still",
+        "density": "standard",
+        "prefer": [
+            "split",
+            "grid",
+            "rows",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

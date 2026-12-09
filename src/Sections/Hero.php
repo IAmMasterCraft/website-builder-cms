@@ -30,6 +30,8 @@ final class Hero extends Section
                     ['key' => 'media_id', 'type' => 'media', 'label' => 'Image', 'required' => true],
                     ['key' => 'caption', 'type' => 'text', 'label' => 'Caption', 'max' => 120],
                 ]],
+            ['key' => 'index_source', 'type' => 'select', 'label' => 'List in an Index hero', 'options' => ['auto' => 'Chosen for the kind of site', 'events' => 'Upcoming events', 'posts' => 'Latest posts', 'services' => 'Services', 'projects' => 'Portfolio projects', 'episodes' => 'Podcast episodes'], 'default' => 'auto',
+                'show_if' => ['variant', ['index']], 'help' => 'Used when the hero’s posture is Index (chosen here or by the theme).'],
             ['key' => 'autoplay', 'type' => 'checkbox', 'label' => 'Move the slider on automatically', 'default' => false, 'help' => 'Pauses on hover and focus; off for visitors who prefer reduced motion.'],
             ['key' => 'kenburns', 'type' => 'checkbox', 'label' => 'Slow zoom on the photos', 'default' => true, 'show_if' => ['layout', ['fullscreen']]],
             ['key' => 'video_media_id', 'type' => 'media', 'kind' => 'video', 'label' => 'Background video (optional)', 'show_if' => ['layout', ['fullscreen']],
@@ -66,6 +68,89 @@ final class Hero extends Section
             $v = media_find((int) $settings['video_media_id']);
             $video = $v !== null && $v['kind'] === 'video' && $v['visibility'] === 'public' ? $v : null;
         }
-        return ['slides' => $slides, 'video' => $video, 'avatars' => array_values(array_filter(self::mediaFor($settings['proof_avatars'] ?? [])))];
+        $out = ['slides' => $slides, 'video' => $video, 'avatars' => array_values(array_filter(self::mediaFor($settings['proof_avatars'] ?? [])))];
+        $posture = (string) ($settings['_variant'] ?? '');
+        if ($posture === 'index') {
+            $out['index'] = self::indexRows((string) ($settings['index_source'] ?? 'auto'), $ctx);
+        } elseif ($posture === 'counter') {
+            $out['counter'] = self::counter($ctx);
+        }
+        return $out;
+    }
+
+    /**
+     * F1 Index posture: the site's own list as the hero (title, link, one fact).
+     * @return array{source:string, label:string, href:string, rows:list<array{title:string, href:string, meta:string, time:?string}>}
+     */
+    public static function indexRows(string $source, array $ctx): array
+    {
+        $order = match (true) {
+            $source !== 'auto' => [$source],
+            site_kind() === 'business' => ['services', 'events', 'posts'],
+            site_kind() === 'creator' => ['projects', 'episodes', 'posts'],
+            default => ['events', 'posts'],
+        };
+        foreach ($order as $src) {
+            $rows = [];
+            if ($src === 'events' && feature_on('events')) {
+                foreach (UpcomingEvents::data(['count' => 6] + UpcomingEvents::defaults(), $ctx)['events'] as $ev) {
+                    $rows[] = ['title' => (string) $ev['title'], 'href' => event_url($ev), 'meta' => fmt_datetime($ev['start_at']), 'time' => iso_date($ev['start_at'])];
+                }
+                $label = ['Upcoming events', '/events'];
+            } elseif ($src === 'posts') {
+                foreach (posts_latest(6, $ctx['viewer'] ?? null) as $p) {
+                    $rows[] = ['title' => (string) $p['title'], 'href' => post_url($p), 'meta' => fmt_date($p['publish_at']), 'time' => iso_date($p['publish_at'])];
+                }
+                $label = ['Latest news', '/news'];
+            } elseif ($src === 'services' && feature_on('services')) {
+                foreach (services_published('', 6, true) as $sv) {
+                    $rows[] = ['title' => (string) $sv['name'], 'href' => '/services/' . rawurlencode((string) $sv['slug']), 'meta' => service_price_label($sv), 'time' => null];
+                }
+                $label = ['All services', '/services'];
+            } elseif ($src === 'projects' && feature_on('portfolio')) {
+                foreach (portfolio_published('', 6) as $pr) {
+                    $rows[] = ['title' => (string) $pr['title'], 'href' => portfolio_url($pr), 'meta' => implode(', ', array_filter([(string) ($pr['client'] ?? ''), $pr['year'] !== null ? (string) $pr['year'] : ''])), 'time' => null];
+                }
+                $label = ['All work', '/portfolio'];
+            } elseif ($src === 'episodes' && feature_on('podcast')) {
+                foreach (episodes_published(null, 6)['rows'] as $ep) {
+                    $rows[] = ['title' => (string) $ep['title'], 'href' => episode_url($ep), 'meta' => fmt_date((string) ($ep['publish_at'] ?: $ep['created_at'])), 'time' => iso_date((string) ($ep['publish_at'] ?: $ep['created_at']))];
+                }
+                $label = ['All episodes', '/podcast'];
+            }
+            if ($rows !== []) {
+                return ['source' => $src, 'label' => $label[0], 'href' => link_available($label[1]) ? $label[1] : '', 'rows' => $rows];
+            }
+        }
+        return ['source' => '', 'label' => '', 'href' => '', 'rows' => []];
+    }
+
+    /** F1 Counter posture: the visitor's main action, set large (sign-up, booking, next event or joining). */
+    public static function counter(array $ctx): array
+    {
+        $order = match (site_kind()) {
+            'business' => ['book', 'subscribe', 'event'],
+            'creator' => ['subscribe', 'book', 'event'],
+            default => ['event', 'join', 'subscribe'],
+        };
+        foreach ($order as $kind) {
+            if ($kind === 'subscribe' && newsletter_on()) {
+                return ['kind' => 'subscribe'];
+            }
+            if ($kind === 'book' && feature_on('bookings')) {
+                $services = array_values(array_filter(services_published('', 6, true), 'service_bookable'));
+                return ['kind' => 'book', 'services' => array_slice($services, 0, 4)];
+            }
+            if ($kind === 'event' && feature_on('events')) {
+                $events = UpcomingEvents::data(['count' => 3] + UpcomingEvents::defaults(), $ctx)['events'];
+                if ($events !== []) {
+                    return ['kind' => 'event', 'events' => $events];
+                }
+            }
+            if ($kind === 'join' && feature_on('membership')) {
+                return ['kind' => 'join'];
+            }
+        }
+        return ['kind' => ''];
     }
 }

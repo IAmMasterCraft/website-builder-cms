@@ -42,5 +42,30 @@
         "body_font": "chivo",
         "radius": "none",
         "button": "pill"
+    },
+    "layout": {
+        "header": "pill",
+        "footer": "statement",
+        "hero": "counter",
+        "motion": "still",
+        "density": "compact",
+        "prefer": [
+            "grid",
+            "rail",
+            "bento",
+            "band",
+            "statement",
+            "steps",
+            "figures",
+            "split",
+            "offer",
+            "rows",
+            "showcase",
+            "index",
+            "schedule",
+            "form",
+            "table",
+            "pinned"
+        ]
     }
 }

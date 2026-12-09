@@ -225,6 +225,8 @@ final class Wizard
             return;
         }
         setting_set('site.theme', $theme);
+        // Addendum F5: a new site starts with the theme's look and its layout.
+        setting_set('layout', layout_theme_defaults($theme));
         redirect('/install/content');
     }
 

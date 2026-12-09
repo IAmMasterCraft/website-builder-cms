@@ -57,17 +57,24 @@ abstract class Section
         ]);
     }
 
+    /** The schema plus the composition field (Addendum F2) when the type offers compositions. */
+    public static function fields(): array
+    {
+        $variant = layout_variant_field(static::KEY);
+        return $variant !== null ? array_merge([$variant], static::schema()) : static::schema();
+    }
+
     /** Defaults for every top-level field. */
     public static function defaults(): array
     {
         $out = [];
-        foreach (static::schema() as $f) {
+        foreach (static::fields() as $f) {
             $out[$f['key']] = $f['default'] ?? match ($f['type']) {
                 'checkbox' => false,
                 'number' => $f['min'] ?? 0,
                 'repeater' => [],
                 'media' => null,
-                'select' => is_array($f['options'] ?? null) ? (string) array_key_first($f['options']) : '',
+                'select', 'variant' => is_array($f['options'] ?? null) ? (string) array_key_first($f['options']) : '',
                 default => '',
             };
         }

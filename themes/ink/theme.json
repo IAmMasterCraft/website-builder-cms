@@ -41,5 +41,30 @@
         "radius": "rounded",
         "button": "pill",
         "outlier_font": "ibm-plex-mono"
+    },
+    "layout": {
+        "header": "banner",
+        "footer": "colophon",
+        "hero": "corridor",
+        "motion": "still",
+        "density": "airy",
+        "prefer": [
+            "index",
+            "table",
+            "rows",
+            "statement",
+            "split",
+            "showcase",
+            "schedule",
+            "figures",
+            "steps",
+            "grid",
+            "form",
+            "band",
+            "rail",
+            "bento",
+            "pinned",
+            "offer"
+        ]
     }
 }

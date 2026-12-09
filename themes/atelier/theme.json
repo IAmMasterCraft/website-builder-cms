@@ -47,5 +47,30 @@
         "radius": "none",
         "button": "square",
         "outlier_font": "hanken-grotesk"
+    },
+    "layout": {
+        "header": "masthead",
+        "footer": "letter",
+        "hero": "index",
+        "motion": "lively",
+        "density": "airy",
+        "prefer": [
+            "rows",
+            "index",
+            "table",
+            "statement",
+            "split",
+            "showcase",
+            "schedule",
+            "figures",
+            "steps",
+            "grid",
+            "form",
+            "band",
+            "rail",
+            "bento",
+            "pinned",
+            "offer"
+        ]
     }
 }

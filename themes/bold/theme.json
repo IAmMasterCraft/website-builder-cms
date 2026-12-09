@@ -1,19 +1,44 @@
 {
-  "name": "Bold",
-  "description": "Near-black, crisp white and one strong crimson accent with a confident display grotesk: modern, striking, agency-made.",
-  "swatches": [
-    "#111214",
-    "#c8102e",
-    "#f4f4f1",
-    "#ffffff"
-  ],
-  "design": {
-    "brand": "#111214",
-    "accent": "#c8102e",
-    "surface": "#fcfcf8",
-    "heading_font": "bricolage-grotesque",
-    "body_font": "instrument-sans",
-    "radius": "rounded",
-    "button": "square"
-  }
+    "name": "Bold",
+    "description": "Near-black, crisp white and one strong crimson accent with a confident display grotesk: modern, striking, agency-made.",
+    "swatches": [
+        "#111214",
+        "#c8102e",
+        "#f4f4f1",
+        "#ffffff"
+    ],
+    "design": {
+        "brand": "#111214",
+        "accent": "#c8102e",
+        "surface": "#fcfcf8",
+        "heading_font": "bricolage-grotesque",
+        "body_font": "instrument-sans",
+        "radius": "rounded",
+        "button": "square"
+    },
+    "layout": {
+        "header": "slab",
+        "footer": "statement",
+        "hero": "poster",
+        "motion": "lively",
+        "density": "compact",
+        "prefer": [
+            "bento",
+            "grid",
+            "band",
+            "rail",
+            "statement",
+            "steps",
+            "figures",
+            "split",
+            "offer",
+            "rows",
+            "showcase",
+            "index",
+            "schedule",
+            "form",
+            "table",
+            "pinned"
+        ]
+    }
 }

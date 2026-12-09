@@ -39,6 +39,7 @@ function e_reset(): void
     setting_set('site.theme', 'civic');
     setting_set('design', []);
     setting_set('site.theme_previous', null);
+    setting_set('layout', LAYOUT_CLASSIC);
 }
 
 /** Flatten nested arrays of strings (admin nav, menus) into one string. */
@@ -363,7 +364,9 @@ test('E4 Design screen: gallery, suggestions, preview pages; permissions and CSR
     contains('/theme-preview/riso.webp', $html);
     contains('<optgroup label="Serif">', $html, 'font picker grouped');
     contains('src="/?theme_preview=civic"', $html);
-    same(57, substr_count($html, 'action="/admin/design/apply"'), '54 gallery cards + 3 suggestions; the current theme has no Apply');
+    // F5: every card has an apply form (the current theme's offers "Use its layout" only).
+    same(58, substr_count($html, 'action="/admin/design/apply"'), '55 gallery cards + 3 suggestions');
+    same(57, substr_count($html, 'name="with" value="look"'), 'the current theme has no "Apply look only"');
     not_contains('/admin/design/revert', $html, 'no Revert before a switch');
     $html = e_get(\Admin\Design::class, 'edit', '/admin/design', ['genre' => 'atmospheric', 'q' => 'dark']);
     preg_match('/Showing (\d+) of 55 themes/', $html, $m);
@@ -394,14 +397,14 @@ test('E4 apply and revert: the previous theme and its customisations come back, 
     same('/admin/design', e_post(\Admin\Design::class, 'apply', ['theme' => 'riso'], '/admin/design/apply'));
     same('riso', active_theme());
     same([], setting('design'), 'a gallery apply uses the theme’s own look');
-    same(['theme' => 'bold', 'design' => ['brand' => '#204060']], theme_previous());
+    same(['theme' => 'bold', 'design' => ['brand' => '#204060'], 'layout' => LAYOUT_CLASSIC], theme_previous());
     contains('set aside', (string) ($_SESSION['flash']['message'] ?? ''));
     same('/admin/design', e_post(\Admin\Design::class, 'revert', [], '/admin/design/revert'));
     same('bold', active_theme());
     same(['brand' => '#204060'], setting('design'), 'customisations restored');
     same('riso', theme_previous()['theme'] ?? null, 'Revert again goes back to Riso');
     $html = e_get(\Admin\Design::class, 'edit', '/admin/design');
-    contains('Revert to Riso', $html);
+    contains('Revert to the previous Riso theme', $html);
     request('POST', '/admin/design/apply', ['_csrf' => csrf_token(), 'theme' => 'nope']);
     ob_start();
     \Admin\Design::apply([]);

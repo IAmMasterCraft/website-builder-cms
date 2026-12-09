@@ -12,6 +12,11 @@ if ($type === 'hero' && ($settings['layout'] ?? '') === 'fullscreen') {
 } elseif ($type === 'hero' && $background === 'brand') {
     $classes[] = 'hero';
 }
+// F2: the resolved composition (none under the classic layout).
+if (($settings['_variant'] ?? '') !== '') {
+    $classes[] = 'v-' . $settings['_variant'];
+    $classes[] = 'comp-' . (layout_section_variants($type)[$settings['_variant']]['comp'] ?? 'none');
+}
 if ($preview && !empty($section['hidden'])) {
     $classes[] = 'is-hidden-preview';
 }

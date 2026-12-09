@@ -4,9 +4,13 @@
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasIO = 'IntersectionObserver' in window;
+// Addendum F4: the owner's motion preset (html[data-motion]); none = the theme's classic motion.
+const preset = document.documentElement.dataset.motion ?? 'classic';
+const still = preset === 'still';
+const calm = still || preset === 'subtle';
 
 export function initReveal() {
-  if (reduced || !hasIO) return;
+  if (reduced || !hasIO || still) return;
   const items = [...document.querySelectorAll('[data-reveal]')];
   if (!items.length) return;
   // Stagger: children of a [data-reveal-group] get their index as --i.
@@ -46,7 +50,7 @@ function parseCount(text) {
 
 export function initCounters() {
   const counters = document.querySelectorAll('[data-count]');
-  if (!counters.length || reduced || !hasIO) return;
+  if (!counters.length || reduced || !hasIO || calm) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -71,7 +75,7 @@ export function initCounters() {
 }
 
 export function initParallax() {
-  if (reduced) return;
+  if (reduced || calm) return;
   const layers = [...document.querySelectorAll('.hero-parallax')];
   if (!layers.length) return;
   let ticking = false;
@@ -92,7 +96,7 @@ export function initParallax() {
 export function initSteps() {
   const lists = [...document.querySelectorAll('[data-steps]')];
   if (!lists.length) return;
-  if (reduced) {
+  if (reduced || still) {
     lists.forEach((l) => l.querySelectorAll('.step').forEach((s) => s.classList.add('is-done')));
     return;
   }

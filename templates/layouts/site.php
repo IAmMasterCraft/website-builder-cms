@@ -7,7 +7,7 @@ $socialLabels = ['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram
 $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 ?>
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js"<?= $c['layout']['motion'] !== 'classic' ? ' data-motion="' . e($c['layout']['motion']) . '"' : '' ?><?= $c['layout']['density'] !== 'classic' ? ' data-density="' . e($c['layout']['density']) . '"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php endforeach ?><?php foreach (head_preloads() as $tag): ?><?= $tag ?>
 <?php endforeach ?><link rel="stylesheet" href="<?= e($c['theme_css']) ?>">
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('assets/css/layout.css')) ?>">
 <?php foreach ($extra_css ?? [] as $css): ?><link rel="stylesheet" href="<?= e(asset($css)) ?>">
 <?php endforeach ?><script src="<?= e(asset('assets/js/boot.js')) ?>"></script>
 <script type="module" src="<?= e(asset('assets/js/site.js')) ?>"></script>
@@ -36,7 +37,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php endif ?>
 <?= business_jsonld_html() ?>
 </head>
-<?php $overlay = (bool) page_flag('overlay_header') && !$c['flash']; $bodyClasses = trim(($body_class ?? '') . ($c['topbar'] ? ' has-topbar' : '') . ($overlay ? ' has-overlay-header' : '') . (is_impersonating() ? ' is-impersonating' : '')); ?>
+<?php $hs = $c['header_style']; $overlay = (bool) page_flag('overlay_header') && !$c['flash'] && in_array($hs, ['edge', 'masthead', 'search', 'pill'], true); $bodyClasses = trim(($body_class ?? '') . ($c['topbar'] ? ' has-topbar' : '') . ($overlay ? ' has-overlay-header' : '') . ($hs === 'rail' ? ' hdr-rail-on' : '') . (is_impersonating() ? ' is-impersonating' : '')); ?>
 <body class="<?= e($bodyClasses) ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <?= view('partials/impersonation_banner') ?>
@@ -70,7 +71,15 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
   </div>
 </div>
 <?php endif ?>
-<header class="site-header<?= $c['sticky'] ? ' sticky' : '' ?><?= $overlay ? ' is-overlay' : '' ?>">
+<?php if ($hs === 'banner'): ?>
+<div class="site-banner">
+  <div class="container">
+    <a class="banner-name" href="/"><?php if ($c['logo']): ?><?= img_html($c['logo'], '400px', $c['site_name'], '', false, 800) ?><?php else: ?><?= e($c['site_name']) ?><?php endif ?></a>
+    <?php if ($c['tagline'] !== ''): ?><p class="banner-tagline"><?= e($c['tagline']) ?></p><?php endif ?>
+  </div>
+</div>
+<?php endif ?>
+<header class="site-header<?= $c['sticky'] ? ' sticky' : '' ?><?= $overlay ? ' is-overlay' : '' ?> hdr-<?= e($hs) ?>">
   <div class="container">
     <a class="brand" href="/">
       <?php if ($c['logo']): ?>
@@ -105,7 +114,11 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
     </nav>
     <div class="header-actions">
       <?php if ($c['listen_live']): ?><a class="btn small ghost listen-live" href="/radio"><?= icon('radio') ?> <span class="ll-text">Listen live</span></a><?php endif ?>
+      <?php if ($hs === 'search'): ?>
+      <form class="header-search" role="search" method="get" action="/search"><label class="sr-only" for="hdr-q">Search this site</label><input type="search" id="hdr-q" name="q" maxlength="100" placeholder="Search"><button class="search-link" type="submit"><?= icon('search') ?><span class="sr-only">Search</span></button></form>
+      <?php else: ?>
       <a class="search-link" href="/search"><?= icon('search') ?><span class="sr-only">Search</span></a>
+      <?php endif ?>
       <?php if ($c['show_auth'] && $c['user'] === null && $c['cta']): ?><a class="btn small accent header-cta" href="<?= e($c['cta']['href']) ?>"><?= e($c['cta']['label']) ?></a><?php endif ?>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav"><?= icon('menu', 'icon when-closed') ?><?= icon('close', 'icon when-open') ?> <span class="nav-toggle-label">Menu</span></button>
     </div>
@@ -118,6 +131,9 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?= $content ?>
 </main>
 <?php $fc = $c['footer_cta']; $word = mb_strlen($c['site_name']) > 14 ? (preg_split('/\s+/', $c['site_name'])[0] ?? $c['site_name']) : $c['site_name']; ?>
+<?php if ($c['footer_style'] !== 'columns'): ?>
+<?= view('partials/site_footer_alt', ['c' => $c, 'fc' => $fc, 'style' => $c['footer_style'], 'socialLabels' => $socialLabels]) ?>
+<?php else: ?>
 <footer class="site-footer">
   <div class="container">
     <?php if ($fc['footer_cta'] && $fc['footer_cta_heading'] !== ''): ?>
@@ -133,63 +149,12 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
       </div>
     </div>
     <?php endif ?>
-    <div class="footer-grid">
-      <?php foreach ($c['footer_blocks'] as $i => $b): $headingId = 'footer-col-' . $i; ?>
-        <?php if ($b['widget'] === 'about'): ?>
-          <div class="footer-about">
-            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><?= e($initial) ?></span><span><?= e($c['site_name']) ?></span></a>
-            <?php if ($b['text'] !== ''): ?><p><?= e($b['text']) ?></p><?php endif ?>
-            <?php if ($c['social']): ?>
-            <ul class="social" aria-label="Social media">
-              <?php foreach ($c['social'] as $network => $url): ?>
-                <li><a href="<?= e($url) ?>" rel="noopener" target="_blank"><?= icon($network) ?><span class="sr-only"><?= e($socialLabels[$network] ?? $network) ?> (opens in a new tab)</span></a></li>
-              <?php endforeach ?>
-            </ul>
-            <?php endif ?>
-          </div>
-        <?php elseif ($b['widget'] === 'menu'): ?>
-          <nav aria-labelledby="<?= $headingId ?>">
-            <h2 id="<?= $headingId ?>"><?= e($b['title']) ?></h2>
-            <ul><?php foreach ($b['items'] as $item): ?><li><a href="<?= e($item['href']) ?>"<?= $item['new_tab'] ? ' target="_blank" rel="noopener"' : '' ?>><?= e($item['label']) ?></a></li><?php endforeach ?></ul>
-          </nav>
-        <?php else: ?>
-          <div>
-            <h2><?= e($b['title']) ?></h2>
-            <?php if ($b['widget'] === 'latest_posts'): ?>
-              <ul><?php foreach ($b['posts'] as $p): ?><li><a href="<?= e(post_url($p)) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?></ul>
-            <?php elseif ($b['widget'] === 'contact'): ?>
-              <ul class="footer-contact">
-                <?php if ($c['address'] !== ''): ?><li><?= icon('pin') ?><span><?= e($c['address']) ?></span></li><?php endif ?>
-                <?php if ($c['phone'] !== ''): ?><li><?= icon('phone') ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $c['phone'])) ?>"><?= e($c['phone']) ?></a></li><?php endif ?>
-                <?php if ($c['email'] !== ''): ?><li><?= icon('mail') ?><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a></li><?php endif ?>
-              </ul>
-            <?php elseif ($b['widget'] === 'social'): ?>
-              <ul class="footer-social"><?php foreach ($c['social'] as $network => $url): ?><li><a href="<?= e($url) ?>" rel="noopener" target="_blank"><?= icon($network) ?> <?= e($socialLabels[$network] ?? $network) ?><span class="sr-only"> (opens in a new tab)</span></a></li><?php endforeach ?></ul>
-            <?php elseif ($b['widget'] === 'donate'): ?>
-              <p><?= e($b['text']) ?></p>
-              <?php foreach ($b['links'] as $l): ?><p><a class="btn small highlight" href="<?= e($l['url']) ?>" target="_blank" rel="noopener"><?= icon('heart') ?> <?= e($l['label']) ?><span class="sr-only"> (opens in a new tab)</span></a></p><?php endforeach ?>
-            <?php elseif ($b['widget'] === 'join'): ?>
-              <p><?= e($b['text']) ?></p>
-              <p><a class="btn small highlight" href="/join">Join us</a></p>
-            <?php endif ?>
-          </div>
-        <?php endif ?>
-      <?php endforeach ?>
-    </div>
-    <div class="footer-bottom">
-      <?= meta_html(['&copy; ' . e($c['year']) . ' ' . e($c['site_name']), $c['charity_number'] !== '' ? 'Registered charity ' . e($c['charity_number']) : ''], 'meta-row', 'p') ?>
-      <ul>
-        <li><a href="/feed.xml">RSS</a></li>
-        <li><a href="/sitemap.xml">Sitemap</a></li>
-        <li><a href="/search">Search</a></li>
-        <?php if (help_member_guide_access() === 'public' || $c['user'] !== null): ?><li><a href="/help">Help</a></li><?php endif ?>
-        <?php if ($c['analytics'] !== null && $c['analytics']['cookies']): ?><li><button type="button" class="link-button" data-cookie-settings hidden>Cookie settings</button></li><?php endif ?>
-        <li><a class="to-top" href="#main" data-to-top>Back to top</a></li>
-      </ul>
-    </div>
+    <?= view('partials/footer_grid', ['c' => $c, 'initial' => $initial, 'socialLabels' => $socialLabels]) ?>
+    <?= view('partials/footer_bottom', ['c' => $c]) ?>
   </div>
   <?php if ($fc['footer_word']): ?><p class="footer-word" aria-hidden="true"><?= e($word) ?></p><?php endif ?>
 </footer>
+<?php endif ?>
 <?php if ($c['analytics'] !== null && $c['analytics']['cookies']): ?>
 <section class="cookie-banner" data-cookie-banner hidden aria-labelledby="cookie-title">
   <div class="container cookie-inner">

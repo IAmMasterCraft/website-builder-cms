@@ -57,7 +57,39 @@ function site_chrome(): array
         // No analytics inside the builder/design preview frames.
         'analytics' => $themePreview || str_starts_with($path, '/admin') ? null : analytics_config(),
         'year' => (new DateTimeImmutable('now', site_tz()))->format('Y'),
+        // Addendum F: header and footer styles and the motion preset.
+        'layout' => $layout = layout_effective(),
+        'header_style' => layout_header_style($layout, (bool) setting('header.sticky', true)),
+        'footer_style' => layout_footer_style($layout),
     ];
+}
+
+/** F1: every footer link in one flat list (footer menus, then the standard links), for the one-line footers. @return list<array{label:string, href:string, new_tab:bool}> */
+function footer_links_flat(array $blocks): array
+{
+    $out = [];
+    $seen = [];
+    foreach ($blocks as $b) {
+        foreach ($b['widget'] === 'menu' ? $b['items'] : [] as $item) {
+            foreach (array_merge([$item], $item['children'] ?? []) as $node) {
+                $href = (string) $node['href'];
+                if (!isset($seen[$href])) {
+                    $seen[$href] = true;
+                    $out[] = ['label' => (string) $node['label'], 'href' => $href, 'new_tab' => (bool) ($node['new_tab'] ?? false)];
+                }
+            }
+        }
+    }
+    return $out;
+}
+
+/** F1 letter close: when the site's published content last changed (a real date, never invented). */
+function site_last_updated(): ?string
+{
+    $a = q_val("SELECT MAX(updated_at) FROM pages WHERE status = 'published'");
+    $b = q_val("SELECT MAX(updated_at) FROM posts WHERE status = 'published'");
+    $max = max((string) ($a ?? ''), (string) ($b ?? ''));
+    return $max !== '' ? $max : null;
 }
 
 /** The footer's call-to-action strip and big wordmark (Header and footer screen). */

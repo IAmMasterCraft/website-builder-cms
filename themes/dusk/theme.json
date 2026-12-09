@@ -44,5 +44,30 @@
         "body_font": "wix-madefor-text",
         "radius": "rounded",
         "button": "pill"
+    },
+    "layout": {
+        "header": "search",
+        "footer": "statement",
+        "hero": "banner",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "grid",
+            "rows",
+            "split",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

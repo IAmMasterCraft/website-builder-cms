@@ -43,5 +43,30 @@
         "radius": "none",
         "button": "square",
         "outlier_font": "archivo-narrow"
+    },
+    "layout": {
+        "header": "slab",
+        "footer": "statement",
+        "hero": "settled",
+        "motion": "still",
+        "density": "compact",
+        "prefer": [
+            "grid",
+            "rail",
+            "bento",
+            "band",
+            "statement",
+            "steps",
+            "figures",
+            "split",
+            "offer",
+            "rows",
+            "showcase",
+            "index",
+            "schedule",
+            "form",
+            "table",
+            "pinned"
+        ]
     }
 }

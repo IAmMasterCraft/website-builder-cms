@@ -139,7 +139,7 @@ function init(config) {
   pageForm?.querySelectorAll('[data-no-js-only]').forEach((el) => { el.hidden = true; });
   pageSelect?.addEventListener('change', () => {
     if (!frame) return;
-    frame.src = `${pageSelect.value}?theme_preview=${encodeURIComponent(theme)}`;
+    frame.src = `${pageSelect.value}?theme_preview=${encodeURIComponent(theme)}${frame.dataset.frameExtra ?? ''}`;
     frame.title = `Preview of ${pageSelect.selectedOptions[0]?.textContent ?? 'the site'} in this theme`;
   });
 
@@ -154,6 +154,20 @@ function init(config) {
     btn.addEventListener('click', (e) => { if (!window.confirm(btn.dataset.confirmClick)) e.preventDefault(); });
   });
   update();
+}
+
+// F1/F4: the Layout form previews in the frame as the owner changes it (Save makes it live).
+const layoutForm = document.querySelector('[data-layout-form]');
+const layoutFrame = document.querySelector('[data-preview-frame]');
+if (layoutForm && layoutFrame) {
+  const show = () => {
+    const parts = ['header', 'footer', 'hero', 'motion', 'density', 'sections'].map((k) => `${k}:${layoutForm.elements.namedItem(k)?.value ?? ''}`);
+    const extra = `&layout_try=${encodeURIComponent(parts.join(','))}`;
+    layoutFrame.dataset.frameExtra = extra;
+    const page = document.querySelector('[data-preview-page] select[name="page"]')?.value ?? '/';
+    layoutFrame.src = `${page}?theme_preview=${encodeURIComponent(layoutFrame.dataset.theme ?? '')}${extra}`;
+  };
+  layoutForm.querySelectorAll('select').forEach((sel) => sel.addEventListener('change', show));
 }
 
 // Gallery: filter the cards as the owner types or picks a genre (the form still works without JS).

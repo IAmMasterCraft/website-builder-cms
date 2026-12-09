@@ -43,5 +43,30 @@
         "radius": "rounded",
         "button": "pill",
         "outlier_font": "dm-mono"
+    },
+    "layout": {
+        "header": "edge",
+        "footer": "colophon",
+        "hero": "counter",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "split",
+            "grid",
+            "rows",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

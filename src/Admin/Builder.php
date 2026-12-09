@@ -56,10 +56,12 @@ final class Builder
     {
         $types = [];
         foreach (builder_section_types() as $key => $class) {
-            $schema = array_map([self::class, 'resolveField'], $class::schema());
+            $schema = array_map([self::class, 'resolveField'], $class::fields());
             $types[$key] = [
                 'label' => $class::LABEL, 'description' => $class::DESCRIPTION, 'group' => $class::GROUP,
                 'schema' => $schema, 'defaults' => $class::defaults(), 'style' => $class::defaultStyle(),
+                // F2: the compositions (with the classic settings each stands for) and their preview pictures.
+                'variants' => array_map(static fn (array $v): array => ['label' => $v['label'], 'comp' => $v['comp'], 'set' => $v['set']], layout_section_variants($key)),
             ];
         }
         $mediaIds = [];
@@ -87,6 +89,10 @@ final class Builder
             'styleOptions' => ['background' => BUILDER_BACKGROUNDS, 'spacing' => BUILDER_SPACING, 'width' => BUILDER_WIDTHS],
             'media' => $media,
             'templates' => $templates,
+            'layout' => ['sections' => ($l = layout_saved())['sections'], 'hero' => $l['hero'],
+                'theme_choice' => array_map(static fn (array $r): ?string => $r['variant'], layout_resolve($sections, $l)),
+                'compositions' => layout_compositions()],
+            'warnings' => layout_warnings($sections),
             'urls' => [
                 'save' => '/admin/pages/' . $page['id'] . '/builder',
                 'preview' => '/admin/pages/' . $page['id'] . '/preview',
@@ -100,7 +106,7 @@ final class Builder
     /** Resolve option providers so the browser gets plain lists. */
     private static function resolveField(array $f): array
     {
-        if ($f['type'] === 'select') {
+        if ($f['type'] === 'select' || $f['type'] === 'variant') {
             $opts = builder_options($f);
             $f['options'] = array_map(static fn ($v, $l): array => ['value' => (string) $v, 'label' => (string) $l], array_keys($opts), $opts);
         }
@@ -129,6 +135,8 @@ final class Builder
         json_out([
             'revision' => $revision,
             'ids' => array_column($sections, 'id'),
+            'warnings' => layout_warnings($sections),
+            'theme_choice' => array_map(static fn (array $r): ?string => $r['variant'], layout_resolve($sections, layout_saved())),
             'errors' => (object) $errors,
             'saved_at' => fmt_date(utc_now(), 'H:i'),
         ]);

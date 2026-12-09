@@ -7,6 +7,8 @@ import { initRadio } from './radio.js';
 import { initHeader } from './header.js';
 import { initReveal, initCounters, initParallax, initSteps } from './motion.js';
 import { initHero } from './hero.js';
+import { initMotionPresets } from './motion-presets.js';
+import { initRails } from './rails.js';
 import { initCarousels } from './carousel.js';
 import { initAccordions, initShowcase } from './accordion.js';
 
@@ -14,6 +16,8 @@ initHeader();
 initMessages();
 initPayments();
 initReveal();
+initMotionPresets();
+  initRails();
 initHero();
 
 // Copy-link share button (shown only when the clipboard API exists).

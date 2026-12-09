@@ -8,4 +8,4 @@ body { line-height: var(--body-leading); }
 .prose a, .rich a { color: var(--c-ink); text-decoration-color: var(--c-accent); text-underline-offset: 0.15em; }
 .prose a:hover, .rich a:hover { text-decoration-thickness: 2px; }
 main img[srcset]:not(.blk-logos img, .avatar-stack img) { filter: var(--photo-filter); }
-.js.reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+.js.reveal-ready:not([data-motion]) [data-reveal] { opacity: 1; transform: none; transition: none; }

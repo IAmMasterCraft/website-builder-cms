@@ -44,5 +44,30 @@
         "radius": "soft",
         "button": "rounded",
         "outlier_font": "atkinson-hyperlegible-mono"
+    },
+    "layout": {
+        "header": "pill",
+        "footer": "statement",
+        "hero": "banner",
+        "motion": "still",
+        "density": "standard",
+        "prefer": [
+            "rows",
+            "split",
+            "grid",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

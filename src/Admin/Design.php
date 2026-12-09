@@ -22,7 +22,7 @@ final class Design
         self::form($theme, $theme === $active ? design_effective($theme) : theme_design_defaults($theme), []);
     }
 
-    private static function form(string $theme, array $values, array $errors, int $status = 200): void
+    private static function form(string $theme, array $values, array $errors, int $status = 200, array $layoutErrors = []): void
     {
         $themes = theme_list();
         $genre = query_param('genre');
@@ -33,7 +33,13 @@ final class Design
         $page = array_key_exists($page, $pages) ? $page : '/';
         $active = active_theme();
         $defaults = theme_design_defaults($theme);
+        // F5: preview a tried theme with its own layout (header, footer, hero, sections, motion).
+        $withLayout = query_param('layout') === '1';
         render('admin/design', [
+            'with_layout' => $withLayout,
+            'layout' => layout_saved(),
+            'layout_errors' => $layoutErrors,
+            'theme_layout' => layout_theme_defaults($theme),
             'title' => 'Design',
             'themes' => $themes,
             'gallery' => theme_gallery($genre, $search),
@@ -71,9 +77,16 @@ final class Design
         }
         $from = active_theme();
         $hadCustom = (array) setting('design', []) !== [];
-        theme_switch($theme, []);
-        audit('update', 'design', null, 'theme ' . $from . ' to ' . $theme);
+        // F5: "Look only" keeps the layout; "Look and layout" also takes the theme's header, footer, hero, sections and motion.
+        $withLayout = input('with') === 'layout';
+        // Taking the current theme's layout keeps the owner's colour and font changes.
+        theme_switch($theme, $withLayout && $theme === $from ? (array) setting('design', []) : [], $withLayout ? layout_theme_defaults($theme) : null);
+        audit('update', 'design', null, 'theme ' . $from . ' to ' . $theme . ($withLayout ? ' (look and layout)' : ' (look only)'));
         $name = theme_list()[$theme]['name'];
+        if ($withLayout) {
+            flash(($theme === $from ? 'The site now uses ' . $name . '’s own layout:' : $name . ' is now the site’s theme, with its own') . ' header, footer, hero posture, section compositions and motion. Revert brings back the previous look and layout.');
+            redirect('/admin/design');
+        }
         flash($theme === $from
             ? 'The ' . $name . ' theme is back to its own colours, fonts and shapes.'
             : $name . ' is now the site’s theme.' . ($hadCustom ? ' Your colour and font changes were set aside with the previous theme; Revert brings them back.' : ''));
@@ -91,10 +104,37 @@ final class Design
             redirect('/admin/design');
         }
         $from = active_theme();
-        theme_switch($previous['theme'], $previous['design']);
-        audit('update', 'design', null, 'revert theme ' . $from . ' to ' . $previous['theme']);
+        theme_switch($previous['theme'], $previous['design'], $previous['layout']);
+        audit('update', 'design', null, 'revert theme ' . $from . ' to ' . $previous['theme'] . ($previous['layout'] !== null ? ' with its layout' : ''));
         flash('Back to the ' . theme_list()[$previous['theme']]['name'] . ' theme. Revert again to return to ' . theme_list()[$from]['name'] . '.');
         redirect('/admin/design');
+    }
+
+    /** F1/F4: the site's header, footer, hero posture, section compositions and motion (the owner can change each). */
+    public static function layout(array $p): void
+    {
+        csrf_check();
+        require_permission('super_admin');
+        if (input('reset') === 'classic') {
+            $values = LAYOUT_CLASSIC;
+        } elseif (input('reset') === 'theme') {
+            $values = layout_theme_defaults(active_theme());
+        } else {
+            [$values, $errors] = layout_validate($_POST);
+            if ($errors) {
+                self::form(active_theme(), design_effective(), [], 422, $errors);
+                return;
+            }
+        }
+        $before = layout_saved();
+        if ($values !== $before) {
+            setting_set('site.theme_previous', ['theme' => active_theme(), 'design' => (array) setting('design', []), 'layout' => $before]);
+        }
+        setting_set('layout', $values);
+        $changed = array_keys(array_diff_assoc($values, $before));
+        audit('update', 'design', null, 'layout' . ($changed ? ': ' . implode(', ', array_map(static fn (string $k): string => $k . ' ' . $values[$k], $changed)) : ' unchanged'));
+        flash($changed ? 'Layout saved. Revert brings back the previous one.' : 'Nothing changed in the layout.');
+        redirect('/admin/design#layout');
     }
 
     public static function update(array $p): void

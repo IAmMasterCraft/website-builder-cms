@@ -41,5 +41,30 @@
         "radius": "sharp",
         "button": "square",
         "outlier_font": "silkscreen"
+    },
+    "layout": {
+        "header": "masthead",
+        "footer": "statement",
+        "hero": "poster",
+        "motion": "subtle",
+        "density": "compact",
+        "prefer": [
+            "rail",
+            "bento",
+            "grid",
+            "band",
+            "statement",
+            "steps",
+            "figures",
+            "split",
+            "offer",
+            "rows",
+            "showcase",
+            "index",
+            "schedule",
+            "form",
+            "table",
+            "pinned"
+        ]
     }
 }

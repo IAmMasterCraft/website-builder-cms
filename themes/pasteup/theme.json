@@ -43,5 +43,30 @@
         "body_font": "newsreader",
         "radius": "none",
         "button": "pill"
+    },
+    "layout": {
+        "header": "masthead",
+        "footer": "statement",
+        "hero": "settled",
+        "motion": "still",
+        "density": "compact",
+        "prefer": [
+            "grid",
+            "rail",
+            "bento",
+            "band",
+            "statement",
+            "steps",
+            "figures",
+            "split",
+            "offer",
+            "rows",
+            "showcase",
+            "index",
+            "schedule",
+            "form",
+            "table",
+            "pinned"
+        ]
     }
 }

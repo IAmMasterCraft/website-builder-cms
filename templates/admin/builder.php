@@ -55,6 +55,10 @@ $statusLabel = match (true) {
         <div data-list-view>
           <p class="hint">Drag sections to reorder, or use the arrow buttons. Click a section here or in the preview to edit it.</p>
           <ol class="section-list" data-section-list aria-label="Sections on this page"></ol>
+          <div class="layout-warnings" data-layout-warnings role="status" hidden>
+            <h3 class="h4">Layout checks</h3>
+            <ul data-layout-warning-list></ul>
+          </div>
           <p class="empty-list muted" data-empty hidden>This page has no sections yet. Add one to get started.</p>
           <div class="panel-buttons">
             <button type="button" class="btn small" data-open-picker><?= icon('plus') ?> Add section</button>

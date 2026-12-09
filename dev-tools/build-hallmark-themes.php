@@ -591,6 +591,8 @@ function convert_theme(array $t, array $fontKeys): array
         'paper' => $dark ? 'dark' : (lum($paper) > 0.7 ? 'light' : 'mid'),
         'swatches' => [$paper, $ink, $highlight, $paper3],
         'design' => $design,
+        // Addendum F: the theme's own layout (header, footer, hero posture, motion, composition preferences).
+        'layout' => theme_layout($slug, (string) $h['genre'], $motion, $still),
     ];
 
     // tokens.css
@@ -727,7 +729,8 @@ function convert_theme(array $t, array $fontKeys): array
     }
     $O[] = 'main img[srcset]:not(.blk-logos img, .avatar-stack img) { filter: var(--photo-filter); }';
     if ($still) {
-        $O[] = '.js.reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }';
+        // Addendum F: only under the classic motion; a chosen motion preset (html[data-motion]) decides otherwise.
+        $O[] = '.js.reveal-ready:not([data-motion]) [data-reveal] { opacity: 1; transform: none; transition: none; }';
         $notes['kept'][] = 'still pages: no scroll reveal or hover lift';
     }
     if ($dark) {
@@ -740,6 +743,43 @@ function convert_theme(array $t, array $fontKeys): array
         $notes['lost'][] = 'print or screen effects on display type';
     }
     return ['json' => $json, 'tokens' => $tokensCss, 'overrides' => $overrides, 'notes' => $notes];
+}
+
+/**
+ * Addendum F: a layout that suits the theme. The genre sets the pools (editorial
+ * themes lean to mastheads, colophons, corridors and rows; atmospheric ones to
+ * banners, posters and showcases; playful ones to slabs, statements and bentos;
+ * modern-minimal ones to edge bars, settled heroes and splits); a hash of the
+ * theme's name picks within them, so two themes of one genre rarely share all
+ * four. Motion follows the theme's Motion line (still, one reveal, or alive).
+ */
+function theme_layout(string $slug, string $genre, string $motionLine, bool $still): array
+{
+    $pools = [
+        'editorial' => [['masthead', 'edge', 'banner', 'search'], ['colophon', 'mast', 'letter', 'statement'], ['corridor', 'index', 'ledge', 'settled'],
+            ['rows', 'index', 'table', 'statement', 'split', 'showcase', 'schedule', 'figures', 'steps', 'grid', 'form', 'band', 'rail', 'bento', 'pinned', 'offer']],
+        'modern-minimal' => [['edge', 'pill', 'search', 'rail', 'slab'], ['columns', 'statement', 'colophon'], ['settled', 'banner', 'counter', 'stage'],
+            ['split', 'grid', 'rows', 'table', 'figures', 'steps', 'band', 'form', 'index', 'schedule', 'showcase', 'bento', 'statement', 'rail', 'pinned', 'offer']],
+        'atmospheric' => [['banner', 'pill', 'masthead', 'slab'], ['mast', 'statement', 'letter'], ['poster', 'ledge', 'banner', 'stage'],
+            ['showcase', 'pinned', 'rail', 'statement', 'split', 'schedule', 'index', 'rows', 'band', 'bento', 'grid', 'figures', 'steps', 'form', 'table', 'offer']],
+        'playful' => [['slab', 'pill', 'edge', 'masthead'], ['statement', 'mast', 'columns'], ['stage', 'counter', 'poster', 'settled'],
+            ['bento', 'grid', 'rail', 'band', 'statement', 'steps', 'figures', 'split', 'offer', 'rows', 'showcase', 'index', 'schedule', 'form', 'table', 'pinned']],
+    ];
+    [$headers, $footers, $heroes, $prefer] = $pools[$genre] ?? $pools['modern-minimal'];
+    $pick = static fn (array $pool, string $salt): string => $pool[crc32($slug . '|' . $salt) % count($pool)];
+    // Rotate the three most wanted compositions so themes of one genre differ.
+    $r = crc32($slug . '|prefer') % 3;
+    $head = array_slice($prefer, 0, 3);
+    $prefer = array_merge(array_slice($head, $r), array_slice($head, 0, $r), array_slice($prefer, 3));
+    $line = trim($motionLine);
+    $motion = match (true) {
+        $still || (bool) preg_match('/^(State only|Static|Quiet|Concrete does not move|Printed, so still|The press does not tween|Paper physics|Departure-board|Mostly still|Nothing glides|Still)/i', $line) => 'still',
+        (bool) preg_match('/drift|turns slowly|field runs|unfurl|plays on|pins land|rise in|resolves|Water moves|breathing|Sticker physics|spring posture|Guides draw|draws in|in view/i', $line) => 'lively',
+        default => 'subtle',
+    };
+    // Density: editorial and atmospheric themes breathe; playful ones pack tighter.
+    $density = match ($genre) { 'editorial', 'atmospheric' => 'airy', 'playful' => 'compact', default => 'standard' };
+    return ['header' => $pick($headers, 'header'), 'footer' => $pick($footers, 'footer'), 'hero' => $pick($heroes, 'hero'), 'motion' => $motion, 'density' => $density, 'prefer' => $prefer];
 }
 
 function hue_close(?array $a, ?array $b): bool

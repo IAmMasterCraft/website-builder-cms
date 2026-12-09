@@ -43,6 +43,14 @@
   --section-y-roomy: clamp(5.5rem, 3.5rem + 8vw, 10.5rem);
   --container: 80rem;
   --container-wide: 96rem;
+  /* Addendum F: the three widths content sits in (the measure never grows past
+     them; at 1920 px only the gutters grow), and the negative-space scale a
+     layout's density multiplies (section padding, grid gaps). */
+  --container-content: var(--container);
+  --container-full: 100%;
+  --density: 1;
+  --space-section-ratio: 1;
+  --gap-grid: clamp(1rem, 0.6rem + 1.6vw, 2rem);
   --container-narrow: 46rem;
   --header-h: 4.75rem;
 
@@ -75,7 +83,11 @@
   --overlay-light: linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.12) 0%, rgb(var(--scrim-rgb) / 0.06) 45%, rgb(var(--scrim-rgb) / 0.62) 100%);
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Addendum F: one primary easing for every motion preset; a base duration and a
+     stagger cadence. Presets may tune the values, never add a second curve. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-base: 0.8s;
+  --stagger: 0.08s;
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 150ms;
   --dur-2: 280ms;

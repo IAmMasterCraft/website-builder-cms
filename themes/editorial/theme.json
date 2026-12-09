@@ -42,5 +42,30 @@
         "body_font": "source-serif-4",
         "radius": "none",
         "button": "square"
+    },
+    "layout": {
+        "header": "masthead",
+        "footer": "letter",
+        "hero": "index",
+        "motion": "still",
+        "density": "airy",
+        "prefer": [
+            "table",
+            "rows",
+            "index",
+            "statement",
+            "split",
+            "showcase",
+            "schedule",
+            "figures",
+            "steps",
+            "grid",
+            "form",
+            "band",
+            "rail",
+            "bento",
+            "pinned",
+            "offer"
+        ]
     }
 }

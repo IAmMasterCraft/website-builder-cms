@@ -23,7 +23,11 @@ export function initHeader() {
   // on one row; otherwise the Menu button opens the overlay (.is-compact).
   const wide = window.matchMedia('(min-width: 64rem)');
   const mobile = { get matches() { return !wide.matches || header.classList.contains('is-compact'); } };
+  // Addendum F1: the side rail never needs the menu button on wide screens (its
+  // list runs down the rail); every other style must fit on its own rows.
+  const rail = header.classList.contains('hdr-rail');
   const fits = () => {
+    if (rail) return true;
     const box = (el) => el?.getBoundingClientRect();
     const items = [...(nav?.querySelectorAll(':scope > ul > li') ?? [])].map(box).filter((b) => b && b.width);
     if (!items.length) return true;
@@ -32,10 +36,12 @@ export function initHeader() {
     const nameBox = box(name);
     const actions = box(header.querySelector('.header-actions'));
     const row = header.querySelector('.container');
-    const brandRight = Math.max(brand?.right ?? 0, nameBox?.right ?? 0);
     const gap = 8;
-    if (brandRight + gap > items[0].left) return false;
-    if (actions && items[items.length - 1].right + gap > actions.left) return false;
+    // Two boxes clash when they share a line and come within the gap of each other.
+    const clash = (a, b) => a && b && a.width && b.width && a.top < b.bottom && b.top < a.bottom && a.left < b.right + gap && b.left < a.right + gap;
+    const brandExt = brand && nameBox ? new DOMRect(Math.min(brand.left, nameBox.left), Math.min(brand.top, nameBox.top), Math.max(brand.right, nameBox.right) - Math.min(brand.left, nameBox.left), Math.max(brand.bottom, nameBox.bottom) - Math.min(brand.top, nameBox.top)) : brand;
+    if (items.some((b) => clash(brandExt, b) || clash(actions, b))) return false;
+    if (clash(brandExt, actions)) return false;
     if (items.some((b) => Math.abs(b.top - items[0].top) > 2)) return false;
     if (row && row.scrollWidth > row.clientWidth + 1) return false;
     if (name && nameBox) {
@@ -127,7 +133,7 @@ export function initHeader() {
     // Desktop: open on hover too, with a short grace period when leaving.
     let leave = null;
     li.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse' || mobile.matches) return;
+      if (e.pointerType !== 'mouse' || mobile.matches || rail) return;
       clearTimeout(leave);
       closeAll(li);
       if (!li.classList.contains('open')) hoverAt = Date.now();
@@ -135,7 +141,7 @@ export function initHeader() {
       btn?.setAttribute('aria-expanded', 'true');
     });
     li.addEventListener('pointerleave', (e) => {
-      if (e.pointerType !== 'mouse' || mobile.matches) return;
+      if (e.pointerType !== 'mouse' || mobile.matches || rail) return;
       leave = setTimeout(() => { li.classList.remove('open'); btn?.setAttribute('aria-expanded', 'false'); }, 180);
     });
   });

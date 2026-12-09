@@ -27,6 +27,7 @@ function init() {
     timer: null,
     templates: config.templates ?? [],
     media: config.media ?? {},
+    themeChoice: config.layout?.theme_choice ?? {},
   };
   const types = config.types;
   const list = $('[data-section-list]');
@@ -306,17 +307,31 @@ function init() {
     return allowed.some((a) => (typeof a === 'boolean' ? Boolean(v) === a : String(v ?? '') === String(a)));
   }
 
+  let currentType = '';
+  let currentId = '';
   function buildSettings(s) {
     const t = types[s.type];
+    currentType = s.type;
+    currentId = s.id;
     settingsForm.replaceChildren(...t.schema.map((f) => field(f, s.settings, f.key, () => refreshConditions(settingsForm, t.schema, s.settings))));
     refreshConditions(settingsForm, t.schema, s.settings);
     showErrors();
   }
+  // F2: the classic Layout settings a composition stands for show only while the
+  // section is on the theme's choice under the classic layout (where they decide).
+  function legacyHidden(f, values) {
+    const t = types[currentType];
+    if (!t?.variants || values?.variant === undefined) return false;
+    const keys = new Set(Object.values(t.variants).flatMap((v) => Object.keys(v.set ?? {})));
+    if (!keys.has(f.key)) return false;
+    const classic = currentType === 'hero' ? config.layout?.hero === 'classic' : config.layout?.sections === 'classic';
+    return !(String(values.variant ?? '') === '' && classic);
+  }
   function refreshConditions(container, schema, values) {
     schema.forEach((f) => {
-      if (!f.show_if) return;
       const node = container.querySelector(`:scope > [data-key="${f.key}"]`);
-      if (node) node.hidden = !fieldActive(f, values);
+      if (!node) return;
+      if (f.show_if || legacyHidden(f, values)) node.hidden = !fieldActive(f, values) || legacyHidden(f, values);
     });
   }
 
@@ -364,6 +379,43 @@ function init() {
         wrap.append(h('span', { class: 'label', id: `${id}-lbl`, text: f.label }), rt);
         initRichText(rt);
         break;
+      }
+      case 'variant': {
+        // F2: the compositions as small pictures (radio cards); the theme's choice first.
+        const t = types[currentType] ?? {};
+        const fs = h('fieldset', { class: 'variant-picker' }, h('legend', { text: f.label }));
+        const grid = h('div', { class: 'variant-grid' });
+        const name = `${id}-v`;
+        (f.options ?? []).forEach((o, i) => {
+          const v = o.value === '' ? null : t.variants?.[o.value];
+          // The theme's current pick is shown only while the section follows it.
+          const following = o.value === '' && String(value ?? '') === '';
+          const now = following ? (state.themeChoice?.[currentId] ?? null) : null;
+          const pic = o.value === '' ? 'theme' : (currentType === 'hero' ? `pos-${o.value}` : `comp-${v?.comp ?? 'grid'}`);
+          let label = o.label;
+          if (following) label = now && t.variants?.[now] ? `${o.label} (now: ${t.variants[now].label})` : `${o.label} (now: the classic layout)`;
+          const input = h('input', { type: 'radio', name, id: `${id}-${i}`, value: o.value, checked: String(value ?? '') === o.value,
+            onchange: () => {
+              obj[f.key] = o.value;
+              if (v?.set) Object.assign(obj, v.set);
+              onAnyChange?.();
+              changed();
+              buildSettings(find(currentId));
+              settingsForm.querySelector('.variant-picker input:checked')?.focus();
+            } });
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 64 40');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.setAttribute('focusable', 'false');
+          const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+          use.setAttribute('href', `${config.urls.thumbs}#${pic}`);
+          svg.append(use);
+          grid.append(h('label', { class: 'variant-card', for: `${id}-${i}` }, input, svg, h('span', { text: label })));
+        });
+        fs.append(grid);
+        if (hint) fs.append(hint);
+        wrap.append(fs);
+        return wrap;
       }
       case 'select': {
         const sel = h('select', { id, onchange: (e) => set(e.target.value) },
@@ -514,6 +566,8 @@ function init() {
         });
       }
       state.errors = data.errors && typeof data.errors === 'object' ? data.errors : {};
+      state.themeChoice = data.theme_choice ?? state.themeChoice;
+      renderWarnings(Array.isArray(data.warnings) ? data.warnings : []);
       const n = Object.keys(state.errors).length;
       setSaveState(n ? `Saved at ${data.saved_at}, but ${n} section${n === 1 ? ' needs' : 's need'} attention` : `Saved at ${data.saved_at}`, n ? 'error' : 'saved');
       $('[data-unpublished]').hidden = false;
@@ -530,6 +584,15 @@ function init() {
       if (state.queued) { state.queued = false; if (state.dirty) save(); }
     }
     return ok;
+  }
+
+  // F2: Hallmark's page rules as gentle warnings (never blocking a save).
+  function renderWarnings(warnings) {
+    const box = $('[data-layout-warnings]');
+    const ul = $('[data-layout-warning-list]');
+    if (!box || !ul) return;
+    ul.replaceChildren(...warnings.map((w) => h('li', { text: w.message })));
+    box.hidden = warnings.length === 0;
   }
 
   // ---- preview iframe --------------------------------------------------------
@@ -641,5 +704,6 @@ function init() {
   }));
 
   renderList();
+  renderWarnings(Array.isArray(config.warnings) ? config.warnings : []);
   setSaveState('All changes saved', 'saved');
 }

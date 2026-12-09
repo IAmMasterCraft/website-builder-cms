@@ -45,5 +45,30 @@
         "radius": "none",
         "button": "square",
         "outlier_font": "mona-sans"
+    },
+    "layout": {
+        "header": "banner",
+        "footer": "mast",
+        "hero": "banner",
+        "motion": "subtle",
+        "density": "airy",
+        "prefer": [
+            "pinned",
+            "rail",
+            "showcase",
+            "statement",
+            "split",
+            "schedule",
+            "index",
+            "rows",
+            "band",
+            "bento",
+            "grid",
+            "figures",
+            "steps",
+            "form",
+            "table",
+            "offer"
+        ]
     }
 }

@@ -5,7 +5,7 @@
 $err = static fn (string $k): string => isset($errors[$k]) ? '<p class="error" id="d-' . e($k) . '-err">' . e($errors[$k]) . '</p>' : '';
 $aria = static fn (string $k): string => isset($errors[$k]) ? ' aria-invalid="true" aria-describedby="d-' . e($k) . '-err"' : '';
 $keep = array_filter(['genre' => $genre, 'q' => $search, 'page' => $page !== '/' ? $page : '']);
-$tryUrl = static fn (string $key): string => '/admin/design?' . http_build_query(['try' => $key] + $keep) . '#preview';
+$tryUrl = static fn (string $key, bool $layout = false): string => '/admin/design?' . http_build_query(['try' => $key] + ($layout ? ['layout' => '1'] : []) + $keep) . '#preview';
 $name = $themes[$theme]['name'];
 $card = static function (string $key, array $t, string $idPrefix) use ($active, $theme, $tryUrl): string {
     ob_start(); ?>
@@ -19,13 +19,13 @@ $card = static function (string $key, array $t, string $idPrefix) use ($active, 
       <p class="muted theme-desc"><?= e($t['summary']) ?></p>
       <p class="theme-meta"><span class="badge"><?= e(theme_genre_label($t)) ?></span><?php if ($key === $active): ?> <span class="badge ok">Current theme</span><?php elseif ($key === $theme): ?> <span class="badge brand">In the preview</span><?php endif ?></p>
       <div class="theme-actions">
-        <a class="btn small ghost" href="<?= e($tryUrl($key)) ?>" aria-describedby="<?= e($idPrefix . $key) ?>">Preview</a>
-        <?php if ($key !== $active): ?>
-        <form method="post" action="/admin/design/apply">
+        <a class="btn small ghost" href="<?= e($tryUrl($key)) ?>" aria-describedby="<?= e($idPrefix . $key) ?>">Preview look</a>
+        <a class="btn small ghost" href="<?= e($tryUrl($key, true)) ?>" aria-describedby="<?= e($idPrefix . $key) ?>">Preview look and layout</a>
+        <form method="post" action="/admin/design/apply" class="apply-choices">
           <?= csrf_field() ?><input type="hidden" name="theme" value="<?= e($key) ?>">
-          <button class="btn small accent" type="submit" aria-describedby="<?= e($idPrefix . $key) ?>">Apply</button>
+          <?php if ($key !== $active): ?><button class="btn small accent" type="submit" name="with" value="look" aria-describedby="<?= e($idPrefix . $key) ?>">Apply look only</button><?php endif ?>
+          <button class="btn small<?= $key === $active ? ' accent' : '' ?>" type="submit" name="with" value="layout" aria-describedby="<?= e($idPrefix . $key) ?>"><?= $key === $active ? 'Use its layout' : 'Apply look and layout' ?></button>
         </form>
-        <?php endif ?>
       </div>
     </li>
     <?php return (string) ob_get_clean();
@@ -41,8 +41,9 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
 <?php if ($previous !== null): ?>
 <form class="panel panel-body revert-bar" method="post" action="/admin/design/revert">
   <?= csrf_field() ?>
-  <p>The site used the <strong><?= e($themes[$previous['theme']]['name']) ?></strong> theme before <strong><?= e($themes[$active]['name']) ?></strong>.</p>
-  <button class="btn small ghost" type="submit"><?= icon('history') ?> Revert to <?= e($themes[$previous['theme']]['name']) ?></button>
+  <?php if ($previous['theme'] !== $active): ?><p>The site used the <strong><?= e($themes[$previous['theme']]['name']) ?></strong> theme before <strong><?= e($themes[$active]['name']) ?></strong><?= $previous['layout'] !== null && $previous['layout'] !== $layout ? ', with a different layout' : '' ?>.</p>
+  <?php else: ?><p>The layout changed. Revert brings back the one you had before.</p><?php endif ?>
+  <button class="btn small ghost" type="submit"><?= icon('history') ?> Revert to the previous <?= $previous['theme'] !== $active ? e($themes[$previous['theme']]['name']) . ' theme' : 'layout' ?></button>
 </form>
 <?php endif ?>
 
@@ -77,6 +78,41 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
     <ul class="theme-grid" role="list" data-gallery>
       <?php foreach ($gallery as $key => $t): ?><?= $card($key, $t, 'tg-') ?><?php endforeach ?>
     </ul>
+  </div>
+</section>
+
+<section class="panel" id="layout" aria-labelledby="layout-title">
+  <div class="panel-head"><h2 id="layout-title">Layout</h2></div>
+  <div class="panel-body">
+    <p class="hint">How the header, footer, opening hero, sections and motion are arranged, separately from the colours and fonts. Changes show in the preview below as you choose; Save makes them live. Gather classic is the layout every site had before these choices existed.</p>
+    <?php if ($layout_errors): ?><div class="flash error" role="alert"><?= icon('alert') ?><span>Please choose one of the options for each setting.</span></div><?php endif ?>
+    <form method="post" action="/admin/design/layout" class="fields" data-layout-form>
+      <?= csrf_field() ?>
+      <?php
+      $selects = [
+          'header' => ['Header', layout_header_styles()],
+          'footer' => ['Footer', layout_footer_styles()],
+          'hero' => ['Hero posture (heroes set to “Theme’s choice”)', ['classic' => ['Gather classic', 'Each hero keeps its own Layout setting.']] + layout_hero_postures()],
+          'sections' => ['Section compositions (sections set to “Theme’s choice”)', ['classic' => ['Gather classic', 'Each section keeps its own Layout setting.']] + [$active => ['As ' . $themes[$active]['name'] . ' prefers', 'Splits, rows, grids, rails and the rest in the order this theme favours; neighbours never repeat.']] + ($layout['sections'] !== 'classic' && $layout['sections'] !== $active ? [$layout['sections'] => ['As ' . $themes[$layout['sections']]['name'] . ' prefers', '']] : [])],
+          'motion' => ['Motion', ['classic' => ['Gather classic', 'What the theme always did.']] + layout_motion_presets()],
+          'density' => ['Density', ['classic' => ['Gather classic', 'The spacing every site had before.']] + layout_densities()],
+      ];
+      foreach ($selects as $k => [$label, $opts]): ?>
+        <div class="field">
+          <label for="l-<?= e($k) ?>"><?= e($label) ?></label>
+          <select id="l-<?= e($k) ?>" name="<?= e($k) ?>"<?= isset($layout_errors[$k]) ? ' aria-invalid="true" aria-describedby="l-' . e($k) . '-err"' : '' ?>>
+            <?php foreach ($opts as $ok => [$ol, $oh]): ?><option value="<?= e($ok) ?>"<?= $layout[$k] === $ok ? ' selected' : '' ?>><?= e($ol) ?><?= $oh !== '' ? ': ' . e($oh) : '' ?></option><?php endforeach ?>
+          </select>
+          <?php if (isset($layout_errors[$k])): ?><p class="error" id="l-<?= e($k) ?>-err"><?= e($layout_errors[$k]) ?></p><?php endif ?>
+        </div>
+      <?php endforeach ?>
+      <p class="hint">The side rail needs the sticky header (Header and footer screen); without it the header stays edge-aligned. Newsletter first shows only while the newsletter is on.</p>
+      <div class="form-actions">
+        <button class="btn accent" type="submit"><?= icon('check') ?> Save layout</button>
+        <button class="btn ghost" type="submit" name="reset" value="theme">Use <?= e($themes[$active]['name']) ?>’s own layout</button>
+        <button class="btn ghost" type="submit" name="reset" value="classic">Back to Gather classic</button>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -146,7 +182,7 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
   <div class="design-preview">
     <div class="preview-bar">
       <form class="preview-page" method="get" action="/admin/design#preview" data-preview-page>
-        <?php foreach (['try' => $theme !== $active ? $theme : '', 'genre' => $genre, 'q' => $search] as $hk => $hv): if ($hv === '') { continue; } ?><input type="hidden" name="<?= e($hk) ?>" value="<?= e($hv) ?>"><?php endforeach ?>
+        <?php foreach (['try' => $theme !== $active ? $theme : '', 'layout' => $with_layout ? '1' : '', 'genre' => $genre, 'q' => $search] as $hk => $hv): if ($hv === '') { continue; } ?><input type="hidden" name="<?= e($hk) ?>" value="<?= e($hv) ?>"><?php endforeach ?>
         <label for="p-page">Preview page</label>
         <select id="p-page" name="page"><?php foreach ($pages as $pp => $pl): ?><option value="<?= e($pp) ?>"<?= $pp === $page ? ' selected' : '' ?>><?= e($pl) ?></option><?php endforeach ?></select>
         <button class="btn small ghost" type="submit" data-no-js-only>Show</button>
@@ -156,7 +192,7 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
         <button type="button" data-width="390px" aria-pressed="false" hidden>Mobile</button>
       </div>
     </div>
-    <div class="preview-frame-wrap"><iframe src="<?= e(theme_preview_url($page, $theme)) ?>" title="Preview of <?= e($pages[$page]) ?> in the <?= e($name) ?> theme" data-preview-frame data-theme="<?= e($theme) ?>"></iframe></div>
+    <div class="preview-frame-wrap"><iframe src="<?= e(theme_preview_url($page, $theme) . ($with_layout ? '&layout_preview=1' : '')) ?>" title="Preview of <?= e($pages[$page]) ?> in the <?= e($name) ?> theme<?= $with_layout ? ' with its layout' : '' ?>" data-preview-frame data-theme="<?= e($theme) ?>"<?= $with_layout ? ' data-frame-extra="&amp;layout_preview=1"' : '' ?>></iframe></div>
   </div>
 </div>
 <script type="module" src="<?= e(asset('assets/js/design.js')) ?>"></script>

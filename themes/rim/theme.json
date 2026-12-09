@@ -41,5 +41,30 @@
         "radius": "none",
         "button": "square",
         "outlier_font": "geist-mono"
+    },
+    "layout": {
+        "header": "edge",
+        "footer": "columns",
+        "hero": "counter",
+        "motion": "subtle",
+        "density": "standard",
+        "prefer": [
+            "grid",
+            "rows",
+            "split",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }

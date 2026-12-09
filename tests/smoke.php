@@ -213,6 +213,10 @@ $themePage = $admin->get('/install/theme')['body'];
 check('E4: the theme step offers three suggestions for the kind and all 55 themes', str_contains($themePage, 'Suggested for your kind of site') && substr_count($themePage, 'name="theme"') === 55);
 $r = $admin->submit('/install/theme', '/install/theme', ['theme' => 'civic']);
 check('installer saves the theme', $r['status'] === 303 && $r['location'] === '/install/content');
+settings_all([]);
+check('F5: a new site starts with the chosen theme’s layout', setting('layout') === layout_theme_defaults('civic'));
+// The rest of the smoke test checks the classic look, as an install from before Addendum F has it.
+setting_set('layout', LAYOUT_CLASSIC);
 $t = microtime(true);
 $r = $admin->submit('/install/content', '/install/content', ['demo' => '1']);
 check(sprintf('installer loads demo content and locks itself (%.1fs)', microtime(true) - $t), $r['status'] === 303 && $r['location'] === '/admin');
@@ -655,6 +659,9 @@ require __DIR__ . '/smoke_addendum_e2.php';
 
 // Addendum E3: portfolio, publishing, newsletter, podcast, reader comments.
 require __DIR__ . '/smoke_addendum_e3.php';
+
+// Addendum F: layouts (header, footer, hero, sections, motion, density).
+require __DIR__ . '/smoke_addendum_f.php';
 
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';

@@ -43,5 +43,30 @@
         "radius": "none",
         "button": "pill",
         "outlier_font": "archivo-narrow"
+    },
+    "layout": {
+        "header": "masthead",
+        "footer": "letter",
+        "hero": "index",
+        "motion": "still",
+        "density": "airy",
+        "prefer": [
+            "rows",
+            "index",
+            "table",
+            "statement",
+            "split",
+            "showcase",
+            "schedule",
+            "figures",
+            "steps",
+            "grid",
+            "form",
+            "band",
+            "rail",
+            "bento",
+            "pinned",
+            "offer"
+        ]
     }
 }

@@ -44,5 +44,30 @@
         "body_font": "geologica",
         "radius": "sharp",
         "button": "pill"
+    },
+    "layout": {
+        "header": "slab",
+        "footer": "columns",
+        "hero": "counter",
+        "motion": "lively",
+        "density": "standard",
+        "prefer": [
+            "split",
+            "grid",
+            "rows",
+            "table",
+            "figures",
+            "steps",
+            "band",
+            "form",
+            "index",
+            "schedule",
+            "showcase",
+            "bento",
+            "statement",
+            "rail",
+            "pinned",
+            "offer"
+        ]
     }
 }
