@@ -295,3 +295,88 @@ test('F2 warnings: identical neighbours and photo-heavy pages', function (): voi
     same([], layout_warnings([['id' => 'x', 'type' => 'rich_text', 'settings' => []]]));
 });
 
+// ---- F3: page structures ---------------------------------------------------------------
+
+/** Enough content for the text-led structures: an about text, posts and questions. */
+function f_structure_content(): void
+{
+    setting_set('site.footer_about', 'A volunteer-run association by the harbour.');
+    settings_all([]);
+    if ((int) q_val("SELECT COUNT(*) FROM posts WHERE title LIKE 'F3 post %'") === 0) {
+        for ($i = 1; $i <= 3; $i++) {
+            e3_post_row(['title' => "F3 post $i", 'slug' => "f3-post-$i"]);
+        }
+        for ($i = 1; $i <= 3; $i++) {
+            fixture_content('faqs', ['question' => "F3 question $i?", 'answer' => '<p>An answer.</p>', 'status' => 'published']);
+        }
+    }
+}
+
+test('F3 structures: about ten shapes; only those the content supports are offered, each 6 to 9 sections with explicit compositions', function (): void {
+    same(10, count(page_structures()));
+    f_structure_content();
+    $avail = page_structures_available();
+    ok(isset($avail['long_document']), 'about text, posts and questions build a long document');
+    ok(!isset($avail['portfolio_grid']), 'no projects, no portfolio grid');
+    ok(!isset($avail['catalogue']), 'no services, no catalogue');
+    foreach ($avail as $key => $st) {
+        $n = count($st['sections']);
+        ok($n >= 6 && $n <= 9, "$key has $n sections");
+        same('hero', $st['sections'][0]['type'], "$key opens with a hero");
+        foreach ($st['sections'] as $s) {
+            ok(($s['settings']['variant'] ?? '') !== '', "$key: {$s['type']} has a composition");
+            ok(section_available($s['type']), "$key: {$s['type']} is switched on");
+        }
+        same([], array_values(array_filter(layout_warnings(builder_fresh_ids($st['sections'])), static fn (array $w): bool => $w['kind'] === 'neighbours')), "$key never repeats a neighbour");
+        $text = json_encode($st['sections']);
+        not_contains('Write something here', (string) $text, "$key has no placeholder copy");
+    }
+});
+
+test('F3 Stat-led is offered only with at least two real counted figures', function (): void {
+    $h = structure_content();
+    same(count($h['figures']) >= 2, isset(page_structures_available()['stat_led']));
+});
+
+test('F3 build: a new draft page from the structure; existing pages are untouched; CSRF, permission, audit, 303', function (): void {
+    f_structure_content();
+    act_as(fixture_admin());
+    $pagesBefore = q_all('SELECT id, title, slug, status, sections FROM pages ORDER BY id');
+    request('POST', '/admin/pages/structures', ['structure' => 'long_document']);
+    same(419, throws(HttpException::class, fn () => \Admin\Structures::create([]))->status, 'no token');
+    act_as(fixture_member());
+    request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'long_document']);
+    same(403, throws(HttpException::class, fn () => \Admin\Structures::create([]))->status, 'a member cannot');
+    act_as(fixture_admin());
+    $audit = (int) q_val('SELECT COUNT(*) FROM audit_log');
+    request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'long_document', 'title' => 'Our story']);
+    try {
+        \Admin\Structures::create([]);
+        throw new AssertionError('expected a redirect');
+    } catch (Redirect $r) {
+        same(303, $r->status);
+        ok(preg_match('#^/admin/pages/(\d+)/builder$#', $r->location, $m) === 1, 'goes to the builder');
+    }
+    $page = q_one('SELECT * FROM pages WHERE id = ?', [(int) $m[1]]);
+    same('draft', $page['status'], 'the new page is a draft');
+    same('Our story', $page['title']);
+    same('our-story', $page['slug']);
+    same('structure:long_document', $page['template']);
+    $sections = builder_decode((string) $page['sections']);
+    ok(count($sections) >= 6 && count($sections) <= 9);
+    same($audit + 1, (int) q_val('SELECT COUNT(*) FROM audit_log'));
+    same($pagesBefore, q_all('SELECT id, title, slug, status, sections FROM pages WHERE id <> ? ORDER BY id', [$page['id']]), 'no existing page changed');
+    // The same title again gets its own address.
+    e_post(\Admin\Structures::class, 'create', ['structure' => 'long_document', 'title' => 'Our story'], '/admin/pages/structures');
+    same(1, (int) q_val("SELECT COUNT(*) FROM pages WHERE slug = 'our-story-2'"));
+    // A structure the site cannot build is refused.
+    request('POST', '/admin/pages/structures', ['_csrf' => csrf_token(), 'structure' => 'catalogue']);
+    ob_start();
+    \Admin\Structures::create([]);
+    contains('Choose one of the structures this site can build.', (string) ob_get_clean());
+    // The screen lists them, escaped.
+    $html = e_get(\Admin\Structures::class, 'index', '/admin/pages/structures');
+    contains('Long document', $html);
+    contains('name="structure" value="long_document"', $html);
+    contains('Not available yet', $html);
+});

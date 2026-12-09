@@ -233,6 +233,8 @@ function app_routes(): Router
     $r->get('/admin/pages/{id:\d+}/preview', [Admin\Builder::class, 'preview']);
     $r->post('/admin/pages/{id:\d+}/revisions/{rev:\d+}/restore', [Admin\Builder::class, 'restore']);
     $r->post('/admin/pages/{id:\d+}/templates', [Admin\Builder::class, 'saveTemplate']);
+    $r->get('/admin/pages/structures', [Admin\Structures::class, 'index']);
+    $r->post('/admin/pages/structures', [Admin\Structures::class, 'create']);
     $r->get('/admin/templates', [Admin\Builder::class, 'templates']);
     $r->post('/admin/templates/{id:\d+}/delete', [Admin\Builder::class, 'deleteTemplate']);
     $r->get('/admin/design', [Admin\Design::class, 'edit']);

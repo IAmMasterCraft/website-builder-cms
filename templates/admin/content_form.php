@@ -37,7 +37,7 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
       <?php if ($key === 'pages' && $row === null): ?>
         <div class="field"><label for="f-start_template">Start from</label>
           <select id="f-start_template" name="start_template" aria-describedby="f-start_template-hint"><?php foreach (builder_template_choices() as $tv => $tl): ?><option value="<?= e($tv) ?>"<?= (string) ($values['start_template'] ?? '') === $tv ? ' selected' : '' ?>><?= e($tl) ?></option><?php endforeach ?></select>
-          <p class="hint" id="f-start_template-hint">A starter layout opens the new page in the page builder with ready-made sections. “Blank page” gives a simple text page (you can switch it to sections later).</p></div>
+          <p class="hint" id="f-start_template-hint">A starter layout opens the new page in the page builder with ready-made sections. “Blank page” gives a simple text page (you can switch it to sections later). To have a page built from your existing content, use <a href="/admin/pages/structures">Page structures</a>.</p></div>
       <?php endif ?>
       <?php if ($seo): ?>
         <details class="seo"<?= isset($errors['seo_title']) || isset($errors['seo_description']) ? ' open' : '' ?>><summary>Search engine settings</summary><div class="fields">

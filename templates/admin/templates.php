@@ -1,5 +1,5 @@
 <?php /** @var array $rows @var array $starters */ ?>
-<div class="page-head"><div><h1>Templates</h1><p>Reusable sections and page layouts. Save new ones from the page builder (“Save as template”); start a new page from one under <a href="/admin/pages/new">New page</a>.</p></div></div>
+<div class="page-head"><div><h1>Templates</h1><p>Reusable sections and page layouts. Save new ones from the page builder (“Save as template”); start a new page from one under <a href="/admin/pages/new">New page</a>, or build a draft page from your content in one of the <a href="/admin/pages/structures">page structures</a>.</p></div></div>
 <section class="panel">
   <div class="panel-head"><h2>Saved templates</h2></div>
   <div class="table-wrap">
