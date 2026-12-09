@@ -22,7 +22,7 @@ use Core\UploadException;
 const PAYMENT_METHODS = ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash', 'pos' => 'POS / card machine', 'mobile_money' => 'Mobile money', 'cheque' => 'Cheque', 'other' => 'Other'];
 const PAYMENT_ITEM_KINDS = ['dues' => 'Dues', 'levy' => 'Levy', 'event_fee' => 'Event fee', 'donation' => 'Donation', 'other' => 'Other'];
 const PAYMENT_STATUSES = ['pending' => 'Pending', 'needs_info' => 'Needs info', 'approved' => 'Approved', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn'];
-const PAYMENT_APPLIES = ['everyone' => 'Everyone active', 'membership_type' => 'A membership type', 'location' => 'Members in a location', 'members' => 'Chosen members', 'nobody' => 'Nobody (optional: members choose it, e.g. donations)'];
+const PAYMENT_APPLIES = ['everyone' => 'Everyone active', 'membership_type' => 'A membership type', 'location' => 'Members in a location', 'chapter' => 'Members of a chapter (and its local chapters)', 'members' => 'Chosen members', 'nobody' => 'Nobody (optional: members choose it, e.g. donations)'];
 const PAYMENT_RECEIPT_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 const PAYMENT_RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 const PAYMENT_CHARGE_BATCH = 500;
@@ -200,14 +200,30 @@ function payment_item_audience_sql(array $item): array
         'location' => ($f = geo_filter_decode((string) $item['applies_value'])) !== null
             ? (static function () use ($base, $f): array { [$c, $p] = geo_filter_sql($f); return [$base . ' AND ' . $c, $p]; })()
             : [$base . ' AND 1 = 0', []],
+        // G4: the members of a chapter and the chapters below it.
+        'chapter' => ($ids = chapter_descendant_ids((int) $item['applies_value'])) !== []
+            ? [$base . ' AND m.chapter_id IN (' . db_placeholders(count($ids)) . ')', $ids]
+            : [$base . ' AND 1 = 0', []],
         default => [$base . ' AND 1 = 0', []],
     };
 }
 
-/** Does an item create charges automatically (everyone, a type, a location)? */
+/** Who an item can apply to (the chapter choice only while chapters are on, in the owner's word). @return array<string,string> */
+function payment_applies_options(): array
+{
+    $out = PAYMENT_APPLIES;
+    if (!feature_on('branches')) {
+        unset($out['chapter']);
+    } else {
+        $out['chapter'] = 'Members of a ' . chapter_word(false, true) . ' (and its local ' . chapter_word(true, true) . ')';
+    }
+    return $out;
+}
+
+/** Does an item create charges automatically (everyone, a type, a location, a chapter)? */
 function payment_item_has_audience(array $item): bool
 {
-    return in_array($item['applies_to'], ['everyone', 'membership_type', 'location'], true) && $item['amount_minor'] !== null;
+    return in_array($item['applies_to'], ['everyone', 'membership_type', 'location', 'chapter'], true) && $item['amount_minor'] !== null;
 }
 
 /**
@@ -273,7 +289,7 @@ function cron_payment_charges(): string
 function payment_charges_for_new_member(int $memberId): int
 {
     $n = 0;
-    foreach (q_all("SELECT * FROM payment_items WHERE status = 'open' AND include_new_members = 1 AND amount_minor IS NOT NULL AND applies_to IN ('everyone','membership_type','location')") as $item) {
+    foreach (q_all("SELECT * FROM payment_items WHERE status = 'open' AND include_new_members = 1 AND amount_minor IS NOT NULL AND applies_to IN ('everyone','membership_type','location','chapter')") as $item) {
         [$cond, $params] = payment_item_audience_sql($item);
         if (q_val('SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE ' . $cond . ' AND m.id = ?', [...$params, $memberId]) === null) {
             continue;
@@ -380,6 +396,11 @@ function payment_item_validate(array $in, ?array $existing = null): array
                 $errors['location'] = 'Choose a country (and optionally a state and area).';
             }
             $d['applies_value'] = $value;
+        } elseif ($d['applies_to'] === 'chapter') {
+            $d['applies_value'] = (string) (int) ($in['chapter'] ?? 0);
+            if (!feature_on('branches') || chapter_find((int) $d['applies_value']) === null) {
+                $errors['chapter'] = 'Choose a ' . chapter_word(false, true) . '.';
+            }
         }
     }
     if ($d['applies_to'] === 'nobody' || $d['applies_to'] === 'members') {
@@ -455,6 +476,7 @@ function payment_item_applies_label(array $item): string
     return match ($item['applies_to']) {
         'membership_type' => 'Membership type: ' . $item['applies_value'],
         'location' => ($f = geo_filter_decode((string) $item['applies_value'])) !== null ? geo_filter_label($f) : 'A location',
+        'chapter' => ($c = chapter_find((int) $item['applies_value'])) !== null ? 'Members of ' . $c['name'] . ' (and its local ' . chapter_word(true, true) . ')' : 'Members of a ' . chapter_word(false, true),
         default => PAYMENT_APPLIES[$item['applies_to']] ?? '',
     };
 }

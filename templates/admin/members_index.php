@@ -18,6 +18,10 @@ $pages = (int) ceil($total / $per);
     <select id="ms" name="status"><option value="">All statuses</option><?php foreach (['active' => 'Active', 'unverified' => 'Awaiting verification', 'suspended' => 'Suspended', 'expired' => 'Card expired', 'deletion' => 'Deletion requested'] as $k => $l): ?><option value="<?= $k ?>"<?= $filters['status'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?></select>
     <label for="mt" class="sr-only">Membership type</label>
     <select id="mt" name="type"><option value="">All types</option><?php foreach ($settings['types'] as $t): ?><option<?= $filters['type'] === $t ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach ?></select>
+    <?php if (feature_on('branches') && chapters_all() !== []): ?>
+      <label for="mc" class="sr-only"><?= e(chapter_word(false)) ?></label>
+      <select id="mc" name="chapter"><option value="">All <?= e(chapter_word(true, true)) ?></option><?php foreach (chapter_tree_options() as $cv => $cl): ?><option value="<?= e((string) $cv) ?>"<?= $filters['chapter'] === (string) $cv ? ' selected' : '' ?>><?= e($cl) ?></option><?php endforeach ?></select>
+    <?php endif ?>
     <?php if ($filters['region'] !== ''): ?><input type="hidden" name="region" value="<?= e($filters['region']) ?>"><?php endif ?>
     <?php if ($fields): ?>
       <label for="mf" class="sr-only">Custom field</label>

@@ -175,7 +175,10 @@ function app_routes(): Router
     $r->post('/comments/account/delete', [Site\Readers::class, 'delete']);
     $r->get('/awards', [Site\Directory::class, 'awards']);
     $r->get('/faq', [Site\Directory::class, 'faq']);
-    $r->get('/branches', [Site\Directory::class, 'branches']);
+    // Addendum G2: chapters (branches became chapters; the old address redirects).
+    $r->get('/branches', [Site\Chapters::class, 'legacy']);
+    $r->get('/chapters', [Site\Chapters::class, 'index']);
+    $r->get('/chapters/' . $slug, [Site\Chapters::class, 'show']);
     $r->get('/groups', [Site\Directory::class, 'groups']);
 
     // Admin
@@ -192,6 +195,10 @@ function app_routes(): Router
     $r->get('/admin/settings/features', [Admin\Features::class, 'edit']);
     $r->post('/admin/settings/features', [Admin\Features::class, 'update']);
     $r->post('/admin/settings/kind', [Admin\Features::class, 'kind']);
+    // Addendum G: chapter wording, counts, global content and the members' chapter recalculation (super admin).
+    $r->get('/admin/settings/chapters', [Admin\ChapterSettings::class, 'edit']);
+    $r->post('/admin/settings/chapters', [Admin\ChapterSettings::class, 'update']);
+    $r->post('/admin/settings/chapters/recalculate', [Admin\ChapterSettings::class, 'recalculate']);
     // E5: demo content and its removal.
     $r->get('/admin/settings/demo', [Admin\Demo::class, 'show']);
     $r->post('/admin/settings/demo/remove', [Admin\Demo::class, 'remove']);

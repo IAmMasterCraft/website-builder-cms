@@ -18,7 +18,7 @@
 <section class="section tight soft" aria-label="At a glance">
   <div class="container stats">
     <?php if (feature_on('events')): ?><div class="stat"><strong><?= (int) $stats['events'] ?></strong><span>events organised</span></div><?php endif ?>
-    <?php if (feature_on('branches')): ?><div class="stat"><strong><?= (int) $stats['branches'] ?></strong><span>local branches</span></div>
+    <?php if (feature_on('branches')): ?><div class="stat"><strong><?= (int) $stats['branches'] ?></strong><span>local <?= e(chapter_word(true, true)) ?></span></div>
     <div class="stat"><strong><?= (int) $stats['groups'] ?></strong><span>affiliated groups</span></div><?php endif ?>
     <?php if (feature_on('gallery')): ?><div class="stat"><strong><?= (int) $stats['photos'] ?></strong><span>photos shared</span></div><?php endif ?>
   </div>

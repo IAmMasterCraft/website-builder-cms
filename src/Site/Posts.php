@@ -25,8 +25,11 @@ final class Posts
         $when = array_key_exists($when, ARCHIVE_FILTERS) ? $when : '';
         $category = slugify(query_param('category'));
         $tag = slugify(query_param('tag'));
+        // G3: news of one chapter (and its local chapters); unknown chapters show everything.
+        $chapterFilter = chapter_filter(slugify(query_param('chapter')));
+        $chapter = $chapterFilter !== null ? (string) $chapterFilter[0]['slug'] : '';
         $pg = paging(9);
-        $result = posts_public($base, ['when' => $when, 'category' => $category, 'tag' => $tag], $pg['per'], $pg['offset'], $viewer);
+        $result = posts_public($base, ['when' => $when, 'category' => $category, 'tag' => $tag] + ($chapterFilter !== null ? ['chapter_ids' => $chapterFilter[1]] : []), $pg['per'], $pg['offset'], $viewer);
         $result['rows'] = posts_with_bylines($result['rows']);
         media_preload(array_column($result['rows'], 'cover_media_id'));
         engagement_preload('post', array_map('intval', array_column($result['rows'], 'id')));
@@ -49,7 +52,9 @@ final class Posts
             'categories' => $categories,
             'tag' => $tag,
             'tag_name' => $tagName,
-            'query' => array_filter(['when' => $when, 'category' => $category, 'tag' => $tag]),
+            'query' => array_filter(['when' => $when, 'category' => $category, 'tag' => $tag, 'chapter' => $chapter]),
+            'chapter' => $chapter,
+            'chapters' => chapter_filter_options('posts'),
             'canonical' => '/' . $base,
             'feeds' => $category !== '' && isset($categories[$category]) ? [$categories[$category] . ' feed' => '/feed/category/' . $category . '.xml'] : [],
         ]);

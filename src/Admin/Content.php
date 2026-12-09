@@ -90,6 +90,9 @@ final class Content
             if ($f['type'] === 'money') {
                 $values[$f['name']] = isset($row[$f['name']]) ? money_input((int) $row[$f['name']]) : '';
             }
+            if ($f['type'] === 'place') {
+                $values += geo_form_values(chapter_place($row), $f['name']); // G1: place_country, place_state, place_area
+            }
             if ($f['type'] === 'social') {
                 $social = json_decode((string) ($row['social'] ?? ''), true);
                 foreach (is_array($social) ? $social : [] as $k => $v) {
@@ -143,7 +146,7 @@ final class Content
      * Collect form input; handle direct uploads for media/file fields.
      * @return array{0:array,1:array<string,string>}
      */
-    private static function input(array $type, int $userId): array
+    private static function input(array $type, int $userId, bool $uploads = true): array
     {
         $input = [];
         $errors = [];
@@ -153,7 +156,7 @@ final class Content
             }
         }
         foreach ($type['fields'] as $f) {
-            if (!in_array($f['type'], ['media', 'file'], true)) {
+            if (!$uploads || !in_array($f['type'], ['media', 'file'], true)) {
                 continue;
             }
             $name = $f['name'];
@@ -186,6 +189,11 @@ final class Content
         csrf_check();
         $type = self::type($p);
         $user = require_permission($type['permission']);
+        if (isset($_POST['_loc_refresh'])) {
+            // G1 without JavaScript: show the next location list, nothing is saved.
+            self::form($type, self::input($type, (int) $user['id'], false)[0], [], null);
+            return;
+        }
         [$input, $uploadErrors] = self::input($type, (int) $user['id']);
         [$data, $errors] = content_validate($type, $input);
         $errors += $uploadErrors;
@@ -216,6 +224,10 @@ final class Content
             $by = $row['updated_by'] ? (string) q_val('SELECT display_name FROM users WHERE id = ?', [$row['updated_by']]) : 'someone';
             flash('This page was edited by ' . $by . ' at ' . fmt_date($row['updated_at'], 'H:i') . ' while you were working. Your changes were not saved: reload and try again.', 'error');
             redirect('/admin/pages/' . $row['id'] . '/edit');
+        }
+        if (isset($_POST['_loc_refresh'])) {
+            self::form($type, self::input($type, (int) $user['id'], false)[0] + ['id' => $row['id']], [], $row);
+            return;
         }
         [$input, $uploadErrors] = self::input($type, (int) $user['id']);
         [$data, $errors] = content_validate($type, $input, $row);

@@ -33,7 +33,7 @@ function menu_list_targets(): array
         'leaders' => [kind_word('leaders'), '/leaders'],
         'awards' => ['Awards', '/awards'],
         'faq' => ['FAQ', '/faq'],
-        'branches' => ['Branches', '/branches'],
+        'branches' => [chapter_word(), '/chapters'],
         'groups' => ['Groups', '/groups'],
         'search' => ['Search', '/search'],
         'login' => ['Log in', '/login'],

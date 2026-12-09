@@ -520,6 +520,7 @@ function media_references(int $id): array
         ['leaders', 'photo_media_id', 'name', 'Leader', '/admin/leaders/%d/edit', false],
         ['awards', 'photo_media_id', 'recipient', 'Award', '/admin/awards/%d/edit', false],
         ['groups_orgs', 'logo_media_id', 'name', 'Group', '/admin/groups/%d/edit', false],
+        ['branches', 'desk_photo_media_id', 'name', 'Coordinator’s photo', '/admin/branches/%d/edit', false],
         ['members', 'photo_media_id', 'first_name', 'Member photo', '/admin', false],
         ['radio_media', 'media_id', 'title', 'Radio programme', '/admin/radio/media/%d', false],
         ['radio_media', 'cover_media_id', 'title', 'Radio cover', '/admin/radio/media/%d', false],

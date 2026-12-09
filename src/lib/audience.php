@@ -15,6 +15,8 @@ function audience_types(): array
         'all_members' => 'All active members',
         'membership_type' => 'Members of one membership type',
         'location' => 'Members by location (where they live, origin, nationality…)',
+        // G4: a chapter and the chapters below it (while chapters are on).
+        'chapter' => 'Members of a chapter (and its local chapters)',
         'region' => 'Members in a region (as typed before the location lists)',
         'custom_field' => 'Members with a custom field value',
         'birthday_month' => 'Members with a birthday this month',
@@ -52,6 +54,12 @@ function audience_validate(array $in): array
                 : (string) ($in['value'] ?? '');
             if (geo_filter_decode($a['value']) === null) {
                 $errors['audience'] = 'Choose which location and at least a country from the lists.';
+            }
+            break;
+        case 'chapter':
+            $a['value'] = (string) (int) ($in['audience_chapter'] ?? $in['value'] ?? 0);
+            if (chapter_find((int) $a['value']) === null) {
+                $errors['audience'] = 'Choose a ' . chapter_word(false, true) . '.';
             }
             break;
         case 'region':
@@ -108,6 +116,7 @@ function audience_label(array $a): string
     return match ($a['type']) {
         'membership_type' => 'Members: ' . $a['value'],
         'region' => 'Members in ' . $a['value'],
+        'chapter' => ($c = chapter_find((int) $a['value'])) !== null ? 'Members of ' . $c['name'] . ' (and its local ' . chapter_word(true, true) . ')' : 'Members of a ' . chapter_word(false, true),
         'location' => ($f = geo_filter_decode($a['value'])) !== null ? 'Members by ' . geo_filter_label($f) : 'Members by location',
         'custom_field' => 'Members where ' . (string) (q_val('SELECT label FROM custom_fields WHERE id = ?', [$a['field_id']]) ?? 'field') . ' = ' . $a['value'],
         'event' => 'Registered for ' . (string) (q_val('SELECT title FROM events WHERE id = ?', [(int) $a['value']]) ?? 'an event'),
@@ -129,6 +138,9 @@ function audience_sql(array $a, ?DateTimeImmutable $now = null): array
             return [$member . ' AND m.membership_type = ?', [$a['value']]];
         case 'region':
             return [$member . ' AND m.region = ?', [$a['value']]];
+        case 'chapter':
+            $ids = chapter_descendant_ids((int) $a['value']);
+            return $ids === [] ? [$member . ' AND 1 = 0', []] : [$member . ' AND m.chapter_id IN (' . db_placeholders(count($ids)) . ')', $ids];
         case 'location':
             $f = geo_filter_decode($a['value']);
             if ($f === null) {
@@ -211,12 +223,18 @@ function audience_choices(bool $subscribers = true): array
     if (!$subscribers || !newsletter_on()) {
         unset($types['subscribers']);
     }
+    if (!feature_on('branches')) {
+        unset($types['chapter']);
+    } else {
+        $types['chapter'] = 'Members of a ' . chapter_word(false, true) . ' (and its local ' . chapter_word(true, true) . ')';
+    }
     return [
         'topics' => newsletter_topic_options(),
         'types' => $types,
         'membership_types' => $s['types'],
         'regions' => array_column(q_all("SELECT DISTINCT region FROM members WHERE region IS NOT NULL AND region <> '' ORDER BY region LIMIT 200"), 'region'),
         'location_slots' => geo_filter_slots(),
+        'chapters' => feature_on('branches') ? chapter_tree_options() : [],
         'fields' => q_all("SELECT id, label, type, options FROM custom_fields WHERE applies_to = 'member' ORDER BY sort, label"),
         'events' => q_all('SELECT id, title, start_at FROM events ORDER BY start_at DESC LIMIT 60'),
     ];

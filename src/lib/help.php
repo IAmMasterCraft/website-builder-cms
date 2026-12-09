@@ -475,6 +475,7 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/awards' => 'manager-guide/awards',
         '/admin/faqs' => 'manager-guide/faqs',
         '/admin/branches' => 'manager-guide/branches-groups',
+        '/admin/settings/chapters' => 'manager-guide/branches-groups',
         '/admin/groups' => 'manager-guide/branches-groups',
         '/admin/members' => 'manager-guide/members',
         '/admin/impersonate' => 'manager-guide/members#log-in-as-a-member',

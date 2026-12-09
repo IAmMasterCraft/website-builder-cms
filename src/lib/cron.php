@@ -38,6 +38,8 @@ function cron_jobs_all(): array
         // E3: newsletter sign-ups never confirmed, reader accounts whose link was never opened.
         'newsletter_cleanup' => ['every' => 60, 'run' => 'cron_newsletter_cleanup'],
         'readers_cleanup' => ['every' => 60, 'run' => 'cron_readers_cleanup'],
+        // G4: members' chapters recalculated in batches after chapters change.
+        'chapters_recalc' => ['every' => 1, 'run' => 'cron_chapters_recalc'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
     ];

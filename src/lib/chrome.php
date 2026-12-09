@@ -142,7 +142,8 @@ function admin_nav(?array $user): array
             ['/admin/awards', 'Awards', 'award', 'content'],
             ['/admin/faqs', 'FAQ', 'help', 'content'],
             ['/admin/testimonials', 'Testimonials', 'quote', 'content'],
-            ['/admin/branches', 'Branches', 'pin', 'content'],
+            ['/admin/branches', chapter_word(), 'pin', 'content'],
+            ['/admin/settings/chapters', chapter_word() . ' settings', 'settings', 'super_admin'],
         ]],
         ['business', 'Bookings and services', 'calendar-check', [
             ['/admin/bookings', 'Bookings', 'inbox', 'bookings'],

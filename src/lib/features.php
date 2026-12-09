@@ -122,10 +122,11 @@ function feature_registry(): array
             'sections' => ['awards'],
         ],
         'branches' => [
-            'label' => 'Branches and groups', 'built' => true,
-            'help' => 'Branches, affiliated groups with their own logins, and the directory section.',
-            'paths' => ['/branches', '/groups', '/join/group', '/admin/branches', '/admin/groups'],
-            'sections' => ['directory'],
+            'label' => 'Chapters (branches) and groups', 'built' => true,
+            'help' => 'Chapters or branches (national, state and local, with their own pages, content and members), affiliated groups with their own logins, and the directory, chapters and chapter news sections.',
+            'paths' => ['/branches', '/chapters', '/groups', '/join/group', '/admin/branches', '/admin/groups', '/admin/settings/chapters'],
+            'sections' => ['directory', 'chapters', 'chapter_feed'],
+            'cron' => ['chapters_recalc'],
         ],
         'donations' => [
             'label' => 'Donations', 'built' => true,

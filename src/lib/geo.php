@@ -399,6 +399,9 @@ function member_locations_save(int $memberId, array $locations): void
                admin1_name = VALUES(admin1_name), admin2_code = VALUES(admin2_code), admin2_name = VALUES(admin2_name), locality = VALUES(locality)',
             [$memberId, $slot, $row['country_code'], $row['country_name'], $row['admin1_code'], $row['admin1_name'], $row['admin2_code'], $row['admin2_name'], $row['locality']]);
     }
+    if (array_key_exists('residence', $locations)) {
+        member_chapter_refresh($memberId); // G4: where they live decides their chapter
+    }
 }
 
 /** Snapshot columns on members for the residence and nationality locations. */

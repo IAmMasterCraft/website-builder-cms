@@ -1,0 +1,711 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Addendum G stage 1: chapters (G1-G4).
+ *
+ * Chapters grow out of branches (DG1): one table, `branches`, and the
+ * feature key `branches`; the owner picks the public word (Branches,
+ * Chapters or Groups). A chapter has a level (national, state/region,
+ * local), a parent, a place from the location lists, a coordinator, contact
+ * details, a coordinator's desk and a status. Posts, events, albums,
+ * downloads and leaders carry an optional chapter_id (no chapter = global).
+ *
+ * A member's chapter (members.chapter_id) is the deepest published chapter
+ * whose place matches where the member lives (local area, then state, then
+ * country), unless an admin set it by hand (members.chapter_override = 1).
+ * When chapters change, every member is recalculated in the background by
+ * the cron job chapters_recalc, in batches (state in the setting
+ * chapters.recalc: gen = requested generation, done = finished generation,
+ * cursor = last member id handled for gen).
+ */
+
+const CHAPTER_LEVELS = ['national' => 'National', 'state' => 'State or region', 'local' => 'Local'];
+const CHAPTER_LEVEL_DEPTH = ['national' => 1, 'state' => 2, 'local' => 3];
+/** Public word => [singular, plural]. */
+const CHAPTER_WORDS = ['branches' => ['Branch', 'Branches'], 'chapters' => ['Chapter', 'Chapters'], 'groups' => ['Group', 'Groups']];
+const CHAPTER_RECALC_BATCH = 500;
+/** Seconds one cron run spends recalculating before it leaves the rest for the next minute. */
+const CHAPTER_RECALC_SECONDS = 20;
+
+// ---- Settings and wording ------------------------------------------------------------
+
+/** @return array{word:string, member_count:bool, global_content:bool} */
+function chapter_settings(): array
+{
+    $s = (array) setting('chapters', []);
+    $word = (string) ($s['word'] ?? 'branches');
+    return [
+        'word' => isset(CHAPTER_WORDS[$word]) ? $word : 'branches',
+        'member_count' => ($s['member_count'] ?? false) === true,
+        'global_content' => ($s['global_content'] ?? false) === true,
+    ];
+}
+
+/** The owner's public word: "Chapters", "chapter", ... */
+function chapter_word(bool $plural = true, bool $lower = false): string
+{
+    $w = CHAPTER_WORDS[chapter_settings()['word']][$plural ? 1 : 0];
+    return $lower ? strtolower($w) : $w;
+}
+
+// ---- Reading chapters ----------------------------------------------------------------
+
+/**
+ * Every chapter (any status), id => row, in tree order is not implied.
+ * Cached per request; chapters_reset() clears it after a change.
+ * @return array<int, array<string,mixed>>
+ */
+function chapters_all(bool $reset = false): array
+{
+    static $all = null;
+    if ($reset) {
+        $all = null;
+        return [];
+    }
+    if ($all === null) {
+        $all = [];
+        foreach (q_all('SELECT * FROM branches ORDER BY sort, name, id') as $r) {
+            $all[(int) $r['id']] = $r;
+        }
+    }
+    return $all;
+}
+
+function chapters_reset(): void
+{
+    chapters_all(true);
+    chapter_match_index(true);
+}
+
+function chapter_is_published(array $c): bool
+{
+    return $c['status'] === 'published' || ($c['status'] === 'scheduled' && $c['publish_at'] !== null && $c['publish_at'] <= utc_now());
+}
+
+function chapter_find(int $id): ?array
+{
+    return chapters_all()[$id] ?? null;
+}
+
+/** A published chapter by its slug, or null. */
+function chapter_by_slug(string $slug): ?array
+{
+    foreach (chapters_all() as $c) {
+        if ($c['slug'] === $slug && chapter_is_published($c)) {
+            return $c;
+        }
+    }
+    return null;
+}
+
+function chapter_url(array $c): string
+{
+    return '/chapters/' . $c['slug'];
+}
+
+function chapter_depth(array $c): int
+{
+    return CHAPTER_LEVEL_DEPTH[(string) $c['level']] ?? 3;
+}
+
+/** The chapter's place as a location (geo_empty keys), or null when none is set. */
+function chapter_place(array $c): ?array
+{
+    $loc = array_intersect_key($c + geo_empty(), geo_empty());
+    $loc['locality'] = null;
+    return geo_is_empty($loc) ? null : $loc;
+}
+
+/** "Ikeja, Lagos, Nigeria" or the old free-text region for branches without a place. */
+function chapter_place_label(array $c): string
+{
+    $place = chapter_place($c);
+    return $place !== null ? geo_display($place) : trim((string) ($c['region'] ?? ''));
+}
+
+/** How deep the place goes: 0 none, 1 country, 2 state/region, 3 local area. */
+function chapter_place_depth(array $c): int
+{
+    if (($c['country_code'] ?? null) === null || $c['country_code'] === '') {
+        return 0;
+    }
+    if ((string) ($c['admin1_code'] ?? '') === '' && (string) ($c['admin1_name'] ?? '') === '') {
+        return 1;
+    }
+    return (string) ($c['admin2_code'] ?? '') === '' && (string) ($c['admin2_name'] ?? '') === '' ? 2 : 3;
+}
+
+/**
+ * Chapters in tree order (each parent followed by its children), with their depth in the tree.
+ * @return list<array{0:array,1:int}>
+ */
+function chapter_tree(?array $rows = null): array
+{
+    $rows ??= chapters_all();
+    $kids = [];
+    foreach ($rows as $id => $c) {
+        $parent = $c['parent_id'] !== null && isset($rows[(int) $c['parent_id']]) ? (int) $c['parent_id'] : 0;
+        $kids[$parent][] = (int) $id;
+    }
+    $out = [];
+    $seen = [];
+    $walk = static function (int $parent, int $depth) use (&$walk, &$out, &$seen, $kids, $rows): void {
+        foreach ($kids[$parent] ?? [] as $id) {
+            if (isset($seen[$id])) {
+                continue; // never loop on bad data
+            }
+            $seen[$id] = true;
+            $out[] = [$rows[$id], $depth];
+            $walk($id, $depth + 1);
+        }
+    };
+    $walk(0, 0);
+    foreach ($rows as $id => $c) {
+        if (!isset($seen[(int) $id])) {
+            $out[] = [$c, 0]; // part of a cycle: still listed
+        }
+    }
+    return $out;
+}
+
+/** A chapter and all chapters below it (ids). @return list<int> */
+function chapter_descendant_ids(int $id, bool $publishedOnly = false): array
+{
+    $all = chapters_all();
+    if (!isset($all[$id])) {
+        return [];
+    }
+    $kids = [];
+    foreach ($all as $cid => $c) {
+        if ($c['parent_id'] !== null) {
+            $kids[(int) $c['parent_id']][] = (int) $cid;
+        }
+    }
+    $out = [];
+    $queue = [$id];
+    while ($queue !== []) {
+        $cur = array_shift($queue);
+        if (isset($out[$cur])) {
+            continue;
+        }
+        if ($publishedOnly && $cur !== $id && !chapter_is_published($all[$cur])) {
+            continue; // an unpublished chapter hides its branch of the tree
+        }
+        $out[$cur] = true;
+        foreach ($kids[$cur] ?? [] as $k) {
+            $queue[] = $k;
+        }
+    }
+    return array_keys($out);
+}
+
+/** Parent chain, nearest first. @return list<array> */
+function chapter_ancestors(array $c): array
+{
+    $all = chapters_all();
+    $out = [];
+    $seen = [(int) $c['id'] => true];
+    while ($c['parent_id'] !== null && isset($all[(int) $c['parent_id']]) && !isset($seen[(int) $c['parent_id']])) {
+        $c = $all[(int) $c['parent_id']];
+        $seen[(int) $c['id']] = true;
+        $out[] = $c;
+    }
+    return $out;
+}
+
+/** Published chapters directly under a chapter. @return list<array> */
+function chapter_children(int $id): array
+{
+    return array_values(array_filter(chapters_all(), static fn (array $c): bool => (int) $c['parent_id'] === $id && chapter_is_published($c)));
+}
+
+// ---- Option lists ----------------------------------------------------------------------
+
+/** Chapters as tree-ordered options ("— Lagos State (State or region)"). @return array<string,string> */
+function chapter_tree_options(?int $exclude = null): array
+{
+    $out = [];
+    foreach (chapter_tree() as [$c, $depth]) {
+        if ($exclude !== null && (int) $c['id'] === $exclude) {
+            continue;
+        }
+        $out[(string) $c['id']] = str_repeat('— ', $depth) . $c['name'] . ' (' . (CHAPTER_LEVELS[$c['level']] ?? $c['level']) . ')' . (chapter_is_published($c) ? '' : ' [draft]');
+    }
+    return $out;
+}
+
+/** Content tagging: optional chapter. */
+function chapter_options(): array
+{
+    return ['' => 'None (the whole site)'] + chapter_tree_options();
+}
+
+/** The parent field of a chapter. */
+function chapter_parent_options(): array
+{
+    return ['' => 'None (top level)'] + chapter_tree_options();
+}
+
+/** The coordinator field: a leader of the site, or none (then the typed name is used). */
+function chapter_leader_options(): array
+{
+    $out = ['' => 'Not one of our leaders (type the name below)'];
+    foreach (q_all('SELECT l.id, l.name, l.role_title FROM leaders l ORDER BY l.name LIMIT 500') as $l) {
+        $out[(string) $l['id']] = $l['name'] . ($l['role_title'] !== '' ? ' (' . $l['role_title'] . ')' : '');
+    }
+    return $out;
+}
+
+/** Builder: any chapter or one chapter (published ones). */
+function chapter_any_options(): array
+{
+    $out = ['' => 'Every ' . chapter_word(false, true)];
+    foreach (chapter_tree() as [$c, $depth]) {
+        if (chapter_is_published($c)) {
+            $out[(string) $c['id']] = str_repeat('— ', $depth) . $c['name'];
+        }
+    }
+    return $out;
+}
+
+/** Countries that have published chapters. @return array<string,string> code => name */
+function chapter_countries(): array
+{
+    $out = [];
+    foreach (chapters_all() as $c) {
+        if (chapter_is_published($c) && (string) $c['country_code'] !== '') {
+            $out[(string) $c['country_code']] = geo_country_name((string) $c['country_code']) ?: (string) $c['country_name'];
+        }
+    }
+    asort($out, SORT_FLAG_CASE | SORT_STRING);
+    return $out;
+}
+
+function chapter_country_any_options(): array
+{
+    return ['' => 'Every country'] + chapter_countries();
+}
+
+function chapter_level_any_options(): array
+{
+    return ['' => 'Every level'] + CHAPTER_LEVELS;
+}
+
+// ---- Validation (content type hook) ---------------------------------------------------------
+
+/** The place field: country, then state/region, then local area, all optional. */
+function chapter_place_config(): array
+{
+    return geo_config(['levels' => 3, 'required' => 0, 'label' => 'Place', 'country_label' => 'Country']);
+}
+
+/**
+ * content_validate hook for chapters: the place (from the location lists),
+ * a place no deeper than the level, a parent one level up or more, no loops.
+ */
+function chapter_validate(array $data, array $input, array &$errors, ?array $existing): array
+{
+    [$loc, $locErrors] = geo_validate($input, 'place', chapter_place_config());
+    $errors += $locErrors;
+    $loc ??= geo_empty();
+    foreach (['country_code', 'country_name', 'admin1_code', 'admin1_name', 'admin2_code', 'admin2_name'] as $k) {
+        $data[$k] = ($loc[$k] ?? null) === '' ? null : ($loc[$k] ?? null);
+    }
+    $depth = CHAPTER_LEVEL_DEPTH[(string) ($data['level'] ?? 'local')] ?? 3;
+    $placeDepth = chapter_place_depth($data);
+    if ($placeDepth > $depth && !isset($errors['level'])) {
+        $errors['place_country'] = $depth === 1
+            ? 'A national ' . chapter_word(false, true) . ' covers a whole country: leave the state/region and local area empty.'
+            : 'A state or region ' . chapter_word(false, true) . ' covers a whole state or region: leave the local area empty.';
+    }
+    $selfId = isset($existing['id']) ? (int) $existing['id'] : null;
+    $parentId = $data['parent_id'] ?? null;
+    if ($parentId !== null) {
+        $parent = chapter_find((int) $parentId);
+        if ($parent === null) {
+            $errors['parent_id'] = 'Choose a valid parent.';
+        } elseif ($selfId !== null && in_array((int) $parentId, chapter_descendant_ids($selfId), true)) {
+            $errors['parent_id'] = 'A ' . chapter_word(false, true) . ' cannot sit under itself or under one of its own local ' . chapter_word(true, true) . '.';
+        } elseif (chapter_depth($parent) >= $depth) {
+            $errors['parent_id'] = 'The parent must be a level above: a local ' . chapter_word(false, true) . ' sits under a state or national one, a state one under a national one.';
+        }
+    }
+    if ($selfId !== null) {
+        foreach (chapters_all() as $c) {
+            if ((int) $c['parent_id'] === $selfId && chapter_depth($c) <= $depth) {
+                $errors['level'] = '“' . $c['name'] . '” sits under this ' . chapter_word(false, true) . ' at the same level or above it. Move it first.';
+                break;
+            }
+        }
+    }
+    return $data;
+}
+
+/** content_save hook: chapters changed, so members may need a new chapter. */
+function chapter_after_save(int $id, array $input): void
+{
+    chapters_changed();
+}
+
+// ---- Matching members to chapters ---------------------------------------------------------------
+
+/**
+ * Published chapters with a place, deepest place first, then their order.
+ * @return list<array{id:int, cc:string, depth:int, a1c:?string, a1k:string, a2c:?string, a2k:string}>
+ */
+function chapter_match_index(bool $reset = false): array
+{
+    static $index = null;
+    if ($reset) {
+        $index = null;
+        return [];
+    }
+    if ($index === null) {
+        $index = [];
+        foreach (chapters_all() as $c) {
+            $depth = chapter_place_depth($c);
+            if ($depth === 0 || !chapter_is_published($c)) {
+                continue;
+            }
+            $index[] = [
+                'id' => (int) $c['id'], 'cc' => (string) $c['country_code'], 'depth' => $depth, 'sort' => (int) $c['sort'],
+                'a1c' => (string) $c['admin1_code'] !== '' ? (string) $c['admin1_code'] : null, 'a1k' => geo_name_key((string) $c['admin1_name']),
+                'a2c' => (string) $c['admin2_code'] !== '' ? (string) $c['admin2_code'] : null, 'a2k' => geo_name_key((string) $c['admin2_name']),
+            ];
+        }
+        usort($index, static fn (array $a, array $b): int => [$b['depth'], $a['sort'], $a['id']] <=> [$a['depth'], $b['sort'], $b['id']]);
+    }
+    return $index;
+}
+
+/**
+ * The deepest chapter matching a place (a member's residence): the local
+ * area (by code, else by name, also against the typed town), then the
+ * state/region, then the country. Null when nothing matches.
+ */
+function chapter_match(?array $loc, ?array $index = null): ?int
+{
+    $cc = (string) ($loc['country_code'] ?? '');
+    if ($cc === '') {
+        return null;
+    }
+    $a1c = (string) ($loc['admin1_code'] ?? '') !== '' ? (string) $loc['admin1_code'] : null;
+    $a1k = geo_name_key((string) ($loc['admin1_name'] ?? ''));
+    $a2c = (string) ($loc['admin2_code'] ?? '') !== '' ? (string) $loc['admin2_code'] : null;
+    $a2k = geo_name_key((string) ($loc['admin2_name'] ?? ''));
+    $townK = geo_name_key((string) ($loc['locality'] ?? ''));
+    foreach ($index ?? chapter_match_index() as $c) {
+        if ($c['cc'] !== $cc) {
+            continue;
+        }
+        if ($c['depth'] >= 2) {
+            $same = $c['a1c'] !== null && $a1c !== null ? $c['a1c'] === $a1c : ($c['a1k'] !== '' && $c['a1k'] === $a1k);
+            if (!$same) {
+                continue;
+            }
+        }
+        if ($c['depth'] === 3) {
+            $same = $c['a2c'] !== null && $a2c !== null ? $c['a2c'] === $a2c : ($c['a2k'] !== '' && ($c['a2k'] === $a2k || $c['a2k'] === $townK));
+            if (!$same) {
+                continue;
+            }
+        }
+        return $c['id'];
+    }
+    return null;
+}
+
+/** Work out one member's chapter now (after their address changed). Leaves an admin's choice alone. */
+function member_chapter_refresh(int $memberId): void
+{
+    $m = q_one('SELECT id, chapter_id, chapter_override FROM members WHERE id = ?', [$memberId]);
+    if ($m === null || ((int) $m['chapter_override'] === 1 && $m['chapter_id'] !== null)) {
+        return;
+    }
+    $loc = q_one("SELECT * FROM member_locations WHERE member_id = ? AND slot = 'residence'", [$memberId]);
+    $new = chapter_match($loc);
+    if ($new !== ($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null) || (int) $m['chapter_override'] === 1) {
+        q('UPDATE members SET chapter_id = ?, chapter_override = 0 WHERE id = ?', [$new, $memberId]);
+    }
+}
+
+/** An admin sets a member's chapter by hand (null = back to automatic). */
+function member_chapter_set(int $memberId, ?int $chapterId): void
+{
+    if ($chapterId === null) {
+        q('UPDATE members SET chapter_override = 0 WHERE id = ?', [$memberId]);
+        member_chapter_refresh($memberId);
+        return;
+    }
+    q('UPDATE members SET chapter_id = ?, chapter_override = 1 WHERE id = ?', [$chapterId, $memberId]);
+}
+
+/** A member's chapter row, or null. */
+function member_chapter(array $member): ?array
+{
+    return isset($member['chapter_id']) && $member['chapter_id'] !== null ? chapter_find((int) $member['chapter_id']) : null;
+}
+
+// ---- Background recalculation ------------------------------------------------------------------
+
+/** @return array{gen:int, done:int, cursor:int, requested_at:?string, finished_at:?string} */
+function chapters_recalc_state(): array
+{
+    $s = (array) setting('chapters.recalc', []);
+    return [
+        'gen' => (int) ($s['gen'] ?? 0), 'done' => (int) ($s['done'] ?? 0), 'cursor' => (int) ($s['cursor'] ?? 0),
+        'requested_at' => isset($s['requested_at']) ? (string) $s['requested_at'] : null,
+        'finished_at' => isset($s['finished_at']) ? (string) $s['finished_at'] : null,
+    ];
+}
+
+function chapters_recalc_pending(): bool
+{
+    $s = chapters_recalc_state();
+    return $s['gen'] > $s['done'];
+}
+
+/** Change the recalculation state under a row lock (a request and a cron batch never overwrite each other). */
+function chapters_recalc_update(callable $change): void
+{
+    q('INSERT IGNORE INTO settings (`key`, `value`) VALUES (?, ?)', ['chapters.recalc', '{}']);
+    $body = static function () use ($change): void {
+        $state = json_decode((string) q_val("SELECT `value` FROM settings WHERE `key` = 'chapters.recalc' FOR UPDATE"), true);
+        $state = $change(is_array($state) ? $state : []);
+        q("UPDATE settings SET `value` = ? WHERE `key` = 'chapters.recalc'", [json_encode((object) $state, JSON_THROW_ON_ERROR)]);
+    };
+    // A chapter save already runs in a transaction (content_save): the row lock is held until it commits.
+    db()->inTransaction() ? $body() : db_tx($body);
+    settings_all([]);
+}
+
+/** Ask for every member's chapter to be worked out again (from the first member). */
+function chapters_recalc_request(): void
+{
+    chapters_recalc_update(static function (array $s): array {
+        $s['gen'] = (int) ($s['gen'] ?? 0) + 1;
+        $s['cursor'] = 0;
+        $s['requested_at'] = utc_now();
+        return $s;
+    });
+}
+
+/**
+ * Chapters were added, moved, published or removed: when the set of
+ * published places changed, members are recalculated in the background.
+ */
+function chapters_changed(): bool
+{
+    chapters_reset();
+    $sig = [];
+    foreach (chapter_match_index() as $c) {
+        $sig[] = [$c['id'], $c['cc'], $c['a1c'], $c['a1k'], $c['a2c'], $c['a2k'], $c['sort']];
+    }
+    usort($sig, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+    $hash = hash('sha256', json_encode($sig, JSON_THROW_ON_ERROR));
+    // Members set to a chapter that is gone (or never set) also need a pass: a removed chapter changes the hash too.
+    if ($hash === (string) setting('chapters.signature', '')) {
+        return false;
+    }
+    setting_set('chapters.signature', $hash);
+    chapters_recalc_request();
+    return true;
+}
+
+/**
+ * Recalculate the next batch of members. Returns [members changed, finished].
+ * @return array{0:int,1:bool}
+ */
+function chapters_recalc_batch(int $limit = CHAPTER_RECALC_BATCH): array
+{
+    settings_all([]);
+    $state = chapters_recalc_state();
+    if ($state['gen'] <= $state['done']) {
+        return [0, true];
+    }
+    $gen = $state['gen'];
+    $rows = q_all(
+        "SELECT m.id, m.chapter_id, m.chapter_override, l.country_code, l.admin1_code, l.admin1_name, l.admin2_code, l.admin2_name, l.locality
+           FROM members m LEFT JOIN member_locations l ON l.member_id = m.id AND l.slot = 'residence'
+          WHERE m.id > ? ORDER BY m.id LIMIT " . max(1, $limit),
+        [$state['cursor']]
+    );
+    $index = chapter_match_index();
+    $changed = 0;
+    $last = $state['cursor'];
+    foreach ($rows as $r) {
+        $last = (int) $r['id'];
+        if ((int) $r['chapter_override'] === 1 && $r['chapter_id'] !== null) {
+            continue; // an admin's choice stays
+        }
+        $new = chapter_match($r['country_code'] !== null ? $r : null, $index);
+        $old = $r['chapter_id'] !== null ? (int) $r['chapter_id'] : null;
+        if ($new !== $old || (int) $r['chapter_override'] === 1) {
+            // chapter_override = 0 in the WHERE: an override set meanwhile is never undone.
+            $changed += q('UPDATE members SET chapter_id = ?, chapter_override = 0 WHERE id = ? AND (chapter_override = 0 OR chapter_id IS NULL)', [$new, $last])->rowCount();
+        }
+    }
+    $finished = count($rows) < $limit;
+    chapters_recalc_update(static function (array $s) use ($gen, $last, $finished): array {
+        if ((int) ($s['gen'] ?? 0) !== $gen) {
+            return $s; // a newer request restarted from the beginning
+        }
+        $s['cursor'] = $last;
+        if ($finished) {
+            $s['done'] = $gen;
+            $s['finished_at'] = utc_now();
+        }
+        return $s;
+    });
+    return [$changed, $finished];
+}
+
+/** Cron: recalculate members' chapters in batches for up to 20 seconds a run. */
+function cron_chapters_recalc(): string
+{
+    $start = microtime(true);
+    $changed = 0;
+    do {
+        [$n, $finished] = chapters_recalc_batch();
+        $changed += $n;
+    } while (!$finished && microtime(true) - $start < CHAPTER_RECALC_SECONDS);
+    return $changed . ' member chapter(s) updated' . ($finished ? '' : ', more next run');
+}
+
+// ---- Public content ------------------------------------------------------------------------
+
+/** Members counted in a chapter and the chapters below it (active members only). */
+function chapter_member_count(array $ids): int
+{
+    if ($ids === []) {
+        return 0;
+    }
+    return (int) q_val("SELECT COUNT(*) FROM members m JOIN users u ON u.id = m.user_id WHERE u.role = 'member' AND u.status = 'active' AND m.chapter_id IN (" . db_placeholders(count($ids)) . ')', $ids);
+}
+
+/**
+ * Newest public posts of chapters (ids; [] = any chapter), then, when
+ * $withGlobal, global posts to fill the list.
+ * @return list<array>
+ */
+function chapter_posts(array $ids, ?array $viewer, int $limit, bool $withGlobal = false, bool $anyChapter = false): array
+{
+    $base = 'SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE '
+        . published_sql('p') . ' AND ' . visibility_sql('p', $viewer);
+    $order = ' ORDER BY p.publish_at DESC, p.id DESC LIMIT ';
+    if ($anyChapter) {
+        $rows = q_all($base . ' AND p.chapter_id IS NOT NULL' . $order . $limit);
+    } else {
+        $rows = $ids !== [] ? q_all($base . ' AND p.chapter_id IN (' . db_placeholders(count($ids)) . ')' . $order . $limit, $ids) : [];
+    }
+    if ($withGlobal && count($rows) < $limit) {
+        $rows = array_merge($rows, q_all($base . ' AND p.chapter_id IS NULL' . $order . ($limit - count($rows))));
+    }
+    return $rows;
+}
+
+/** Upcoming public events of chapters, then global ones when asked. @return list<array> */
+function chapter_events(array $ids, ?array $viewer, int $limit, bool $withGlobal = false, bool $anyChapter = false): array
+{
+    [$cond, $params] = event_when_sql('upcoming', new DateTimeImmutable('now', utc()), site_tz());
+    $base = 'SELECT e.* FROM events e WHERE ' . published_sql('e') . ' AND ' . visibility_sql('e', $viewer) . ' AND ' . $cond;
+    $order = ' ORDER BY e.start_at LIMIT ';
+    if ($anyChapter) {
+        $rows = q_all($base . ' AND e.chapter_id IS NOT NULL' . $order . $limit, $params);
+    } else {
+        $rows = $ids !== [] ? q_all($base . ' AND e.chapter_id IN (' . db_placeholders(count($ids)) . ')' . $order . $limit, array_merge($params, $ids)) : [];
+    }
+    if ($withGlobal && count($rows) < $limit) {
+        $rows = array_merge($rows, q_all($base . ' AND e.chapter_id IS NULL' . $order . ($limit - count($rows)), $params));
+    }
+    return $rows;
+}
+
+/** Current, published leaders tagged to a chapter (with their group slug for the link). @return list<array> */
+function chapter_leaders(int $id): array
+{
+    return q_all(
+        'SELECT l.*, g.slug AS group_slug FROM leaders l JOIN leader_groups g ON g.id = l.group_id
+          WHERE l.chapter_id = ? AND ' . published_sql('l') . ' AND (l.term_end IS NULL OR l.term_end >= CURDATE()) ORDER BY l.sort, l.name',
+        [$id]
+    );
+}
+
+/** The coordinator: a leader (with a link) or the typed name. @return array{name:string, url:?string, leader:?array} */
+function chapter_coordinator(array $c): array
+{
+    if ($c['coordinator_leader_id'] !== null) {
+        $l = q_one('SELECT l.*, g.slug AS group_slug FROM leaders l JOIN leader_groups g ON g.id = l.group_id WHERE l.id = ?', [(int) $c['coordinator_leader_id']]);
+        if ($l !== null) {
+            $published = q_val('SELECT 1 FROM leaders WHERE id = ? AND ' . published_sql(), [(int) $l['id']]) !== null;
+            return ['name' => (string) $l['name'], 'url' => $published ? '/leaders/' . $l['group_slug'] . '/' . $l['slug'] : null, 'leader' => $l];
+        }
+    }
+    return ['name' => trim((string) $c['contact_person']), 'url' => null, 'leader' => null];
+}
+
+/**
+ * The ?chapter= filter of the news and events lists: a published chapter and
+ * the ids it covers (itself and its published local chapters), or null.
+ * @return array{0:array,1:list<int>}|null
+ */
+function chapter_filter(string $slug): ?array
+{
+    if ($slug === '' || !feature_on('branches')) {
+        return null;
+    }
+    $c = chapter_by_slug($slug);
+    return $c === null ? null : [$c, chapter_descendant_ids((int) $c['id'], true)];
+}
+
+/** Chapters offered in a list filter: published ones that have content of a kind. @return array<string,string> slug => name */
+function chapter_filter_options(string $table): array
+{
+    if (!feature_on('branches') || !in_array($table, ['posts', 'events'], true)) {
+        return [];
+    }
+    $used = array_map('intval', array_column(q_all('SELECT DISTINCT chapter_id FROM ' . db_ident($table) . ' WHERE chapter_id IS NOT NULL AND ' . published_sql()), 'chapter_id'));
+    $out = [];
+    foreach (chapter_tree() as [$c, $depth]) {
+        if (!chapter_is_published($c)) {
+            continue;
+        }
+        // A chapter is offered when it or one of its local chapters has content.
+        if (array_intersect(chapter_descendant_ids((int) $c['id'], true), $used) !== []) {
+            $out[(string) $c['slug']] = str_repeat('— ', $depth) . $c['name'];
+        }
+    }
+    return $out;
+}
+
+/**
+ * Published chapters for /chapters and the Chapters section, grouped by
+ * country (chapters without a place last), each group in tree order.
+ * @return array<string, array{label:string, rows:list<array>}>
+ */
+function chapters_by_country(string $q = '', string $country = '', string $level = ''): array
+{
+    $q = geo_name_key($q, false);
+    $groups = [];
+    foreach (chapter_tree() as [$c, $depth]) {
+        if (!chapter_is_published($c)) {
+            continue;
+        }
+        if ($country !== '' && (string) $c['country_code'] !== $country) {
+            continue;
+        }
+        if ($level !== '' && $c['level'] !== $level) {
+            continue;
+        }
+        if ($q !== '' && !str_contains(geo_name_key($c['name'] . ' ' . chapter_place_label($c) . ' ' . (string) $c['meeting_venue'], false), $q)) {
+            continue;
+        }
+        $cc = (string) $c['country_code'];
+        $key = $cc !== '' ? $cc : '~';
+        $groups[$key] ??= ['label' => $cc !== '' ? (geo_country_name($cc) ?: (string) $c['country_name']) : 'Other ' . chapter_word(true, true), 'rows' => []];
+        $groups[$key]['rows'][] = $c;
+    }
+    uksort($groups, static fn (string $a, string $b): int => $a === '~' ? 1 : ($b === '~' ? -1 : strcasecmp($groups[$a]['label'], $groups[$b]['label'])));
+    return $groups;
+}

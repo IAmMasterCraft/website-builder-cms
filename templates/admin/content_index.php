@@ -8,6 +8,7 @@ $pages = (int) ceil($total / $per);
   <div class="actions">
     <?php if ($key === 'leaders'): ?><a class="btn ghost" href="/admin/leader-groups"><?= icon('layers') ?> Groups</a><?php endif ?>
     <?php if ($key === 'posts'): ?><a class="btn ghost" href="/admin/categories"><?= icon('tag') ?> Categories</a><?php endif ?>
+    <?php if ($key === 'branches' && user_can(current_user(), 'super_admin')): ?><a class="btn ghost" href="/admin/settings/chapters"><?= icon('settings') ?> Settings</a><?php endif ?>
     <a class="btn accent" href="/admin/<?= e($key) ?>/new"><?= icon('plus') ?> New <?= e(content_label_lower($type)) ?></a>
   </div>
 </div>
@@ -18,7 +19,7 @@ $pages = (int) ceil($total / $per);
     <?php foreach ($filter_options as $fk => $opts): ?>
       <label for="f-<?= e($fk) ?>" class="sr-only">Filter by <?= e(str_replace('_id', '', $fk)) ?></label>
       <select id="f-<?= e($fk) ?>" name="<?= e($fk) ?>">
-        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years', 'show_id' => 'shows'][$fk] ?? $fk) ?></option>
+        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years', 'show_id' => 'shows', 'level' => 'levels'][$fk] ?? $fk) ?></option>
         <?php foreach ($opts as $v => $l): ?><option value="<?= e((string) $v) ?>"<?= ($filters[$fk] ?? '') === (string) $v ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?>
       </select>
     <?php endforeach ?>

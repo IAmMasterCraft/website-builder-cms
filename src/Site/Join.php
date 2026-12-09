@@ -19,7 +19,17 @@ final class Join
             redirect(home_for($u));
         }
         // A2: the newsletter box starts unticked unless the super admin chose otherwise.
-        self::render(member_settings()['newsletter_default'] ? ['newsletters' => '1'] : [], [], 200);
+        $values = member_settings()['newsletter_default'] ? ['newsletters' => '1'] : [];
+        // G2: "Join this chapter" opens the form with the chapter's country (and state) chosen.
+        $cc = strtoupper(query_param('country'));
+        if (preg_match('/^[A-Z]{2}$/', $cc) && geo_country_exists($cc)) {
+            $values['res_country'] = $cc;
+            $state = query_param('state');
+            if ($state !== '' && isset(geo_admin1_options($cc)[$state])) {
+                $values['res_state'] = $state;
+            }
+        }
+        self::render($values, [], 200);
     }
 
     private static function render(array $values, array $errors, int $status): void

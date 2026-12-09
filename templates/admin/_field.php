@@ -86,6 +86,9 @@ case 'checkbox': ?>
     <p><button type="button" class="btn small ghost" data-add-ticket hidden><?= icon('plus') ?> Add ticket option</button></p>
     <?= $hint ?><?= $errHtml ?>
   </fieldset>
+<?php break; case 'place': /* G1: a chapter's place from the location lists */ ?>
+  <?= view('partials/location_field', ['prefix' => $name, 'cfg' => chapter_place_config(), 'values' => $values, 'errors' => $errors, 'suggest' => null]) ?>
+  <?= $hint ?>
 <?php break; case 'social': ?>
   <fieldset class="field"><legend><?= e($f['label']) ?></legend>
     <div class="field-row">

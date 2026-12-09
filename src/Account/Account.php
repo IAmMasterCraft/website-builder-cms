@@ -77,6 +77,9 @@ final class Account
             $data['notices'] = array_values(array_filter(notices_for_user((int) $user['id'], 20), static fn (array $n): bool => $n['read_at'] === null));
             $data['upcoming_birthdays'] = birthday_celebrants('week');
             $data['optin_prompt'] = $member !== null && newsletter_prompt_due($member, (string) $user['email']);
+            // G4: the member's chapter (from where they live, or set by an admin).
+            $data['chapter'] = $member !== null && feature_on('branches') ? member_chapter($member) : null;
+            $data['chapters_on'] = $member !== null && feature_on('branches');
         }
         self::page('home', 'My account', 'home', $data);
     }

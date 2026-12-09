@@ -662,6 +662,28 @@ main > .blk:last-child.bg-dark + .site-footer, .site-footer.flush { margin-top: 
 .dir-item dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-4); margin: var(--s-4) 0 0; font-size: var(--step--1); }
 .dir-item dt { color: var(--c-muted); }
 .dir-item dd { margin: 0; overflow-wrap: anywhere; }
+/* Addendum G2: chapters */
+.chapter-filters { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; flex: 1; }
+.chapter-filters input[type="search"] { flex: 1 1 16rem; width: auto; }
+.blk .chapter-filters { margin-bottom: var(--s-6); max-width: 38rem; }
+.chapter-country + .chapter-country { margin-top: var(--s-8); }
+.chapter-country > h2 { font-size: var(--step-2); margin-bottom: var(--s-4); }
+.chapter-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
+.chapter-main { min-width: 0; }
+.chapter-block { margin-top: var(--s-8); }
+.chapter-block:first-child { margin-top: 0; }
+.chapter-block > h2 { font-size: var(--step-2); margin-bottom: var(--s-4); }
+.desk { display: grid; gap: var(--s-5); align-items: start; }
+@media (min-width: 40rem) { .desk.has-photo { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); } }
+.desk-photo { width: 100%; height: auto; border-radius: var(--radius-l); }
+.desk-sign { margin-top: var(--s-3); font-weight: 600; }
+.chapter-join { margin: var(--s-5) 0 0; }
+.chapter-index { display: grid; gap: var(--s-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.chapter-index ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.chapter-index-country { font-size: var(--step-0); text-transform: none; margin-bottom: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--c-line); }
+.chapter-feed { display: grid; gap: var(--s-8); }
+@media (min-width: 48rem) { .chapter-feed.is-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.chapter-feed-col > h3 { font-size: var(--step-1); margin-bottom: var(--s-4); }
 .dir-logo { width: 56px; height: 56px; border-radius: var(--radius-m); object-fit: cover; margin-bottom: var(--s-3); }
 .file-row { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); border: 1px solid var(--c-line); border-radius: var(--radius-l); background: var(--c-surface); transition: box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2); }
 .file-row:hover { box-shadow: var(--shadow-2); border-color: transparent; }

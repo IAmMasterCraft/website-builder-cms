@@ -22,10 +22,11 @@ $locked = $item !== null && $item['status'] !== 'draft';
         </fieldset>
         <?= field_html('amount', 'Amount (' . site_currency() . ')', 'text', $v('amount'), $err('amount'), ['hint' => 'For example ' . money_input(3000) . '. Leave empty for “any amount”.']) ?>
         <fieldset class="field"<?= $err('applies_to') ? ' aria-describedby="ap-err"' : '' ?>><legend>Applies to</legend>
-          <?php foreach (PAYMENT_APPLIES as $k => $l): ?><label class="check-line"><input type="radio" name="applies_to" value="<?= e($k) ?>"<?= $v('applies_to') === $k ? ' checked' : '' ?>> <span><?= e($l) ?></span></label><?php endforeach ?>
+          <?php foreach (payment_applies_options() as $k => $l): ?><label class="check-line"><input type="radio" name="applies_to" value="<?= e($k) ?>"<?= $v('applies_to') === $k ? ' checked' : '' ?>> <span><?= e($l) ?></span></label><?php endforeach ?>
           <?php if ($err('applies_to')): ?><p class="error" id="ap-err"><?= e($err('applies_to')) ?></p><?php endif ?>
         </fieldset>
         <?= field_html('membership_type', 'Membership type (when it applies to a type)', 'select', $v('membership_type'), $err('membership_type'), ['options' => ['' => '—'] + array_combine($types, $types)]) ?>
+        <?php if (feature_on('branches')): ?><?= field_html('chapter', chapter_word(false) . ' (when it applies to the members of a ' . chapter_word(false, true) . ')', 'select', $v('chapter'), $err('chapter'), ['options' => ['' => '—'] + chapter_tree_options()]) ?><?php endif ?>
         <fieldset class="fieldset-plain"><legend>Location (when it applies to members in a location)</legend>
           <div class="field"><label for="it-loc-slot">Which location</label><select id="it-loc-slot" name="loc_slot"><?php foreach (geo_filter_slots() as $k => $l): ?><option value="<?= e($k) ?>"<?= $v('loc_slot') === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?></select></div>
           <?= view('partials/location_field', ['prefix' => 'loc', 'cfg' => geo_config(['levels' => 3, 'label' => 'Place', 'country_label' => 'Country']), 'values' => ['loc_country' => $v('loc_country'), 'loc_state' => $v('loc_state'), 'loc_area' => $v('loc_area')], 'errors' => [], 'suggest' => null]) ?>

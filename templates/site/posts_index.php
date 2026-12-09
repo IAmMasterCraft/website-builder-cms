@@ -4,6 +4,9 @@
   <div class="container">
     <div class="filter-bar">
       <?= view('partials/filters', ['label' => 'When', 'param' => 'when', 'options' => ARCHIVE_FILTERS, 'current' => $when, 'path' => '/' . $base, 'query' => $query]) ?>
+      <?php if (count($chapters) > 0): ?>
+        <?= view('partials/filters', ['label' => chapter_word(false), 'param' => 'chapter', 'options' => $chapters, 'current' => $chapter, 'path' => '/' . $base, 'query' => $query]) ?>
+      <?php endif ?>
       <?php if ($categories): ?>
         <?= view('partials/filters', ['label' => 'Category', 'param' => 'category', 'options' => $categories, 'current' => $category, 'path' => '/' . $base, 'query' => $query]) ?>
       <?php endif ?>
@@ -13,7 +16,7 @@
     <?php endif ?>
     <p class="muted tabular" role="status"><?= e(pluralise($total, 'post')) ?></p>
     <?php if ($rows): ?>
-      <div class="grid cols-3" data-reveal-group><?php foreach ($rows as $i => $post): ?><?= view('partials/post_card', ['post' => $post, 'headingTag' => 'h2', 'feature' => $i === 0 && $page === 1 && $when === '' && $category === '' && $tag === '']) ?><?php endforeach ?></div>
+      <div class="grid cols-3" data-reveal-group><?php foreach ($rows as $i => $post): ?><?= view('partials/post_card', ['post' => $post, 'headingTag' => 'h2', 'feature' => $i === 0 && $page === 1 && $when === '' && $category === '' && $tag === '' && $chapter === '']) ?><?php endforeach ?></div>
     <?php else: ?>
       <?= view('partials/empty', ['message' => 'No posts match these filters.']) ?>
     <?php endif ?>

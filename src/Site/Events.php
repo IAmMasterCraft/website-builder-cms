@@ -17,6 +17,14 @@ final class Events
         $when = array_key_exists($when, self::WHEN) ? $when : 'upcoming';
         [$cond, $params] = event_when_sql($when, new DateTimeImmutable('now', utc()), site_tz());
         $where = published_sql('e') . ' AND ' . visibility_sql('e', $viewer) . ' AND ' . $cond;
+        // G3: events of one chapter (and its local chapters).
+        $chapterFilter = chapter_filter(slugify(query_param('chapter')));
+        $chapter = '';
+        if ($chapterFilter !== null) {
+            $chapter = (string) $chapterFilter[0]['slug'];
+            $where .= ' AND e.chapter_id IN (' . db_placeholders(count($chapterFilter[1])) . ')';
+            $params = array_merge($params, $chapterFilter[1]);
+        }
         $pg = paging(12);
         $total = (int) q_val("SELECT COUNT(*) FROM events e WHERE $where", $params);
         $rows = q_all(
@@ -25,7 +33,8 @@ final class Events
         );
         render('site/events_index', [
             'title' => 'Events', 'rows' => $rows, 'total' => $total, 'page' => $pg['page'], 'per' => $pg['per'],
-            'when' => $when, 'query' => $when !== 'upcoming' ? ['when' => $when] : [], 'canonical' => '/events',
+            'when' => $when, 'query' => array_filter(['when' => $when !== 'upcoming' ? $when : '', 'chapter' => $chapter]), 'canonical' => '/events',
+            'chapter' => $chapter, 'chapters' => chapter_filter_options('events'),
         ]);
     }
 

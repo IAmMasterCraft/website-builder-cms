@@ -244,7 +244,7 @@ foreach ([
     ['/events/calendar', 200, 'calendar'], ['/events/calendar?view=week', 200, 'Week of'], ['/events/calendar?view=list', 200, ''], ['/events/calendar?month=2026-02', 200, 'February 2026'],
     ['/events/' . $event['slug'], 200, 'Register'], ['/gallery', 200, 'Gallery'], ['/gallery/' . $album['slug'], 200, 'data-lightbox'],
     ['/downloads', 200, 'Downloads'], ['/leaders', 200, ''], ['/leaders/' . $group['slug'], 200, ''], ['/leaders/' . $group['slug'] . '?term=past', 200, ''],
-    ['/leaders/' . $group['slug'] . '/' . $group['leader'], 200, ''], ['/awards', 200, 'Awards'], ['/faq', 200, '<details'], ['/branches', 200, 'Branches'],
+    ['/leaders/' . $group['slug'] . '/' . $group['leader'], 200, ''], ['/awards', 200, 'Awards'], ['/faq', 200, '<details'], ['/chapters', 200, 'Branches'],
     ['/groups', 200, 'Affiliated groups'], ['/' . $page['slug'], 200, ''], ['/search?q=festival', 200, 'result'], ['/login', 200, 'Log in'],
     ['/forgot-password', 200, ''], ['/join', 200, ''], ['/no-such-page', 404, 'search'], ['/news/no-such-post', 404, ''], ['/members-noticeboard', 403, 'Members'],
 ] as [$path, $want, $has]) {
@@ -357,10 +357,10 @@ check('demo home page is a builder page', $homeId > 0 && q_val('SELECT sections 
 $r = $visitor->get('/');
 check('home renders builder sections (hero h1, stats, events)', str_contains($r['body'], 'class="hero-title fit ') && str_contains($r['body'], 'blk-stats') && str_contains($r['body'], 'blk-upcoming-events'));
 $r = $admin->get("/admin/pages/$homeId/builder");
-check('builder editor loads with its config and picker', $r['status'] === 200 && str_contains($r['body'], 'id="builder-config"') && substr_count($r['body'], 'data-add-type=') === 30); // E3: Subscribe joins the picker with campaigns on
+check('builder editor loads with its config and picker', $r['status'] === 200 && str_contains($r['body'], 'id="builder-config"') && substr_count($r['body'], 'data-add-type=') === 32); // E3: Subscribe joins the picker with campaigns on; G2: Chapters and Chapter news and events
 $token = preg_match('/name="_csrf" value="([a-f0-9]{64})"/', $r['body'], $m) ? $m[1] : '';
 $cfg = preg_match('#<script type="application/json" id="builder-config">(.*?)</script>#s', $r['body'], $m) ? json_decode($m[1], true) : null;
-check('builder config lists 36 section types with schemas (E2 and E3 added three each, E5 one; the picker hides switched-off ones)', is_array($cfg) && count($cfg['types']) === 36 && isset($cfg['types']['hero']['schema']));
+check('builder config lists 38 section types with schemas (E2 and E3 added three each, E5 one, G2 two; the picker hides switched-off ones)', is_array($cfg) && count($cfg['types']) === 38 && isset($cfg['types']['hero']['schema']));
 $sections = $cfg['sections'];
 $sections[0]['settings']['heading'] = 'Smoke draft heading';
 $json = ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $token];
@@ -662,6 +662,9 @@ require __DIR__ . '/smoke_addendum_e3.php';
 
 // Addendum F: layouts (header, footer, hero, sections, motion, density).
 require __DIR__ . '/smoke_addendum_f.php';
+
+// Addendum G stage 1: chapters.
+require __DIR__ . '/smoke_addendum_g.php';
 
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';

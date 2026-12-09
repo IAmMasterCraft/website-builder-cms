@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Site;
 
-/** Awards, FAQ, branches and groups: single public list pages. */
+/** Awards, FAQ and groups: single public list pages (chapters: Site\Chapters). */
 final class Directory
 {
     public static function awards(array $p): void
@@ -28,12 +28,6 @@ final class Directory
             $groups[$r['category'] !== '' ? $r['category'] : 'General'][] = $r;
         }
         render('site/faq', ['title' => 'Frequently asked questions', 'groups' => $groups, 'canonical' => '/faq']);
-    }
-
-    public static function branches(array $p): void
-    {
-        $rows = q_all('SELECT * FROM branches WHERE ' . published_sql() . ' ORDER BY sort, name');
-        render('site/branches', ['title' => 'Branches', 'rows' => $rows, 'canonical' => '/branches']);
     }
 
     public static function groups(array $p): void

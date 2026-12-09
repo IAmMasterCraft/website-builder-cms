@@ -517,6 +517,7 @@ final class Payments
             'amount_mode' => $item['amount_minor'] === null ? 'any' : 'fixed', 'amount' => money_input($item['amount_minor'] !== null ? (int) $item['amount_minor'] : null),
             'due_date' => (string) ($item['due_date'] ?? ''), 'allow_part' => (string) $item['allow_part'], 'applies_to' => $item['applies_to'],
             'membership_type' => $item['applies_to'] === 'membership_type' ? $item['applies_value'] : '',
+            'chapter' => $item['applies_to'] === 'chapter' ? $item['applies_value'] : '',
             'loc_slot' => $loc[0] ?? 'residence', 'loc_country' => $loc[1] ?? '', 'loc_state' => $loc[2] ?? '', 'loc_area' => $loc[3] ?? '',
             'include_new_members' => (string) $item['include_new_members'], 'counts_as_dues' => (string) $item['counts_as_dues'], 'covers_until' => (string) ($item['covers_until'] ?? ''),
             'remind_enabled' => (string) $item['remind_enabled'], 'remind_before_days' => $item['remind_before_days'] !== null ? (string) $item['remind_before_days'] : '',

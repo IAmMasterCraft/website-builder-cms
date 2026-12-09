@@ -13,7 +13,7 @@ final class Members
     private static function filters(): array
     {
         $f = [];
-        foreach (['q', 'status', 'type', 'region', 'field', 'value', 'loc'] as $k) {
+        foreach (['q', 'status', 'type', 'region', 'field', 'value', 'loc', 'chapter'] as $k) {
             $f[$k] = mb_substr(query_param($k), 0, 100);
         }
         // C4: the location filter form sends loc_slot + lf_country/lf_state/lf_area; links carry "loc".
@@ -123,6 +123,7 @@ final class Members
         $m = self::member($p);
         $old = take_old_input();
         $values = $m + member_location_form_values((int) $m['id']);
+        $values['chapter_choice'] = (int) $m['chapter_override'] === 1 && $m['chapter_id'] !== null ? (string) $m['chapter_id'] : '';
         $cv = custom_values_for_member((int) $m['id']);
         foreach (custom_fields('member') as $f) {
             $values['cf_' . $f['field_key']] = $cv[(int) $f['id']] ?? '';
@@ -134,6 +135,9 @@ final class Members
             'notes' => q_all('SELECT n.*, u.display_name AS author FROM member_notes n LEFT JOIN users u ON u.id = n.author_id WHERE n.member_id = ? ORDER BY n.created_at DESC, n.id DESC', [$m['id']]),
             'registrations' => (int) q_val('SELECT COUNT(*) FROM event_registrations WHERE user_id = ?', [$m['user_id']]),
             'verify_url' => $m['member_number'] && $m['card_code'] ? card_verify_url($m) : null,
+            // G4: the member's chapter (automatic from where they live, or set here).
+            'chapters_on' => feature_on('branches'),
+            'chapter' => member_chapter($m),
         ], 'admin');
     }
 
@@ -170,6 +174,15 @@ final class Members
         if ($valid !== '' && (($d = \DateTimeImmutable::createFromFormat('!Y-m-d', $valid)) === false || $d->format('Y-m-d') !== $valid)) {
             $errors['card_valid_until'] = 'Enter a date, or leave empty for no expiry.';
         }
+        // G4: "" = automatic (from where they live), or a chapter chosen by the admin.
+        $chapterChoice = null;
+        $chaptersOn = feature_on('branches') && array_key_exists('chapter_choice', $_POST);
+        if ($chaptersOn && input('chapter_choice') !== '') {
+            $chapterChoice = input_int('chapter_choice');
+            if (chapter_find($chapterChoice) === null) {
+                $errors['chapter_choice'] = 'Choose a ' . chapter_word(false, true) . ' from the list.';
+            }
+        }
         $photoId = null;
         $file = $_FILES['photo'] ?? null;
         if (!$errors && is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -185,12 +198,15 @@ final class Members
             flash('Please fix the highlighted fields.', 'error');
             redirect('/admin/members/' . $m['id']);
         }
-        db_tx(static function () use ($m, $profile, $custom, $email, $type, $fee, $valid, $photoId, $locations): void {
+        db_tx(static function () use ($m, $profile, $custom, $email, $type, $fee, $valid, $photoId, $locations, $chaptersOn, $chapterChoice): void {
             db_update('members', (int) $m['id'], $profile + [
                 'membership_type' => $type, 'membership_fee_status' => $fee !== '' ? $fee : null, 'card_valid_until' => $valid !== '' ? $valid : null,
             ] + ($photoId !== null ? ['photo_media_id' => $photoId] : []));
             custom_values_save('member_field_values', 'member_id', (int) $m['id'], $custom);
             member_locations_save((int) $m['id'], $locations);
+            if ($chaptersOn) {
+                member_chapter_set((int) $m['id'], $chapterChoice);
+            }
             q('UPDATE users SET email = ?, display_name = ? WHERE id = ?', [$email, mb_substr($profile['first_name'] . ' ' . $profile['last_name'], 0, 120), $m['user_id']]);
             if ($email !== (string) $m['email']) {
                 user_end_sessions((int) $m['user_id']);
@@ -203,7 +219,12 @@ final class Members
                 q('DELETE FROM media WHERE id = ?', [$old['id']]);
             }
         }
-        audit('update', 'member', (int) $m['id'], member_full_name($profile + $m) . ' by ' . $admin['display_name']);
+        $chapterNote = '';
+        $before = (int) $m['chapter_override'] === 1 && $m['chapter_id'] !== null ? (int) $m['chapter_id'] : null;
+        if ($chaptersOn && $chapterChoice !== $before) {
+            $chapterNote = '; ' . chapter_word(false, true) . ($chapterChoice !== null ? ' set to ' . (string) chapter_find($chapterChoice)['name'] : ' automatic');
+        }
+        audit('update', 'member', (int) $m['id'], mb_substr(member_full_name($profile + $m) . ' by ' . $admin['display_name'] . $chapterNote, 0, 255));
         flash('Member saved.');
         redirect('/admin/members/' . $m['id']);
     }

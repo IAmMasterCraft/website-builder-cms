@@ -126,7 +126,7 @@ function rss_feed(array $posts, string $title, string $description, string $self
 function sitemap_urls(): array
 {
     $urls = [['loc' => '/', 'lastmod' => null]];
-    foreach (['/news', '/blog', '/projects', '/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/branches', '/groups', '/services', '/book'] as $p) {
+    foreach (['/news', '/blog', '/projects', '/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/chapters', '/groups', '/services', '/book'] as $p) {
         $urls[] = ['loc' => $p, 'lastmod' => null];
     }
     $pub = published_sql();
@@ -150,6 +150,10 @@ function sitemap_urls(): array
     }
     foreach (q_all("SELECT slug, updated_at FROM services WHERE status = 'published'") as $r) {
         $urls[] = ['loc' => '/services/' . rawurlencode((string) $r['slug']), 'lastmod' => $r['updated_at']];
+    }
+    // G2: chapter pages.
+    foreach (q_all("SELECT slug, updated_at FROM branches WHERE $pub") as $r) {
+        $urls[] = ['loc' => chapter_url($r), 'lastmod' => $r['updated_at']];
     }
     // E3: portfolio, authors, series, issues and podcast pages.
     foreach (['/portfolio', '/authors', '/issues', '/podcast', '/newsletter'] as $p) {

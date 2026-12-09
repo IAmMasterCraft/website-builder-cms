@@ -15,6 +15,7 @@ $locValues = ['aud_loc_country' => $loc[1] ?? '', 'aud_loc_state' => $loc[2] ?? 
   <legend>Audience</legend>
   <?= field_html('audience_type', 'Send to', 'select', $a['type'], $error, ['options' => $types, 'prefix' => 'aud']) ?>
   <div class="audience-extra" data-audience-for="membership_type"><?= field_html('audience_membership_type', 'Membership type', 'select', $a['type'] === 'membership_type' ? $a['value'] : '', null, ['options' => array_combine($choices['membership_types'], $choices['membership_types']) ?: [], 'prefix' => 'aud']) ?></div>
+  <?php if (isset($types['chapter'])): ?><div class="audience-extra" data-audience-for="chapter"><?= field_html('audience_chapter', chapter_word(false), 'select', $a['type'] === 'chapter' ? $a['value'] : '', null, ['options' => ['' => 'Choose…'] + ($choices['chapters'] ?? []), 'prefix' => 'aud']) ?><p class="hint">Members whose <?= e(chapter_word(false, true)) ?> is this one or one of its local <?= e(chapter_word(true, true)) ?>.</p></div><?php endif ?>
   <div class="audience-extra" data-audience-for="region"><?= field_html('audience_region', 'Region', 'select', $a['type'] === 'region' ? $a['value'] : '', null, ['options' => array_combine($choices['regions'], $choices['regions']) ?: [], 'prefix' => 'aud']) ?></div>
   <div class="audience-extra" data-audience-for="location">
     <?= field_html('audience_loc_slot', 'Which location', 'select', $loc[0] ?? 'residence', null, ['options' => $choices['location_slots'], 'prefix' => 'aud']) ?>

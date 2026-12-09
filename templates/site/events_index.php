@@ -3,6 +3,7 @@
   <div class="container">
     <div class="filter-bar">
       <?= view('partials/filters', ['label' => 'Show', 'param' => 'when', 'options' => ['today' => 'Today', 'past' => 'Past'], 'current' => $when === 'upcoming' ? '' : $when, 'path' => '/events', 'query' => $query]) ?>
+      <?php if (count($chapters) > 0): ?><?= view('partials/filters', ['label' => chapter_word(false), 'param' => 'chapter', 'options' => $chapters, 'current' => $chapter, 'path' => '/events', 'query' => $query]) ?><?php endif ?>
       <?= view('site/events_tabs', ['active' => 'list']) ?>
     </div>
     <h2 class="sr-only"><?= e(\Site\Events::WHEN[$when]) ?> events</h2>

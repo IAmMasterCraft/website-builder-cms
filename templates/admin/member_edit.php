@@ -28,6 +28,16 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
         <?= view('partials/ffield', ['name' => 'membership_fee_status', 'label' => 'Fee status', 'type' => 'select', 'options' => ['free' => 'Free', 'due' => 'Due', 'paid' => 'Paid', 'waived' => 'Waived']] + $fv) ?>
       </div>
       <?= view('partials/ffield', ['name' => 'card_valid_until', 'label' => 'Card valid until', 'type' => 'date', 'hint' => 'Leave empty for a card without expiry.'] + $fv) ?>
+      <?php if ($chapters_on): $chv = (string) ($values['chapter_choice'] ?? ''); $che = $errors['chapter_choice'] ?? null; ?>
+        <div class="field"><label for="m-chapter"><?= e(chapter_word(false)) ?></label>
+          <select id="m-chapter" name="chapter_choice" aria-describedby="m-chapter-hint<?= $che ? ' m-chapter-err' : '' ?>"<?= $che ? ' aria-invalid="true"' : '' ?>>
+            <option value="">Automatic (from where they live)<?= $chv === '' ? ': ' . e($chapter !== null ? $chapter['name'] : 'none matches') : '' ?></option>
+            <?php foreach (chapter_tree_options() as $ov => $ol): ?><option value="<?= e((string) $ov) ?>"<?= (string) $ov === $chv ? ' selected' : '' ?>><?= e($ol) ?></option><?php endforeach ?>
+          </select>
+          <p class="hint" id="m-chapter-hint">Normally worked out from where the member lives. Choose one to set it by hand; it stays until you set it back to automatic.</p>
+          <?php if ($che): ?><p class="error" id="m-chapter-err"><?= e($che) ?></p><?php endif ?>
+        </div>
+      <?php endif ?>
       <?php if ($fields): ?><h3>Custom fields</h3><?= view('partials/custom_fields_inputs', $fv + ['fields' => $fields]) ?><p class="hint">Fields not visible to members can only be edited here.</p><?php endif ?>
       <div class="field media-field"><span class="label">Photo</span>
         <div class="media-preview square"><?= $photo ? img_html($photo, '12rem', 'Member photo', '', true, 400) : '<span>No photo</span>' ?></div>

@@ -41,6 +41,18 @@
         <a class="link-arrow" href="/groups#<?= e($group['slug']) ?>">See your listing</a>
       </section>
     <?php endif ?>
+    <?php if (!empty($chapters_on)): ?>
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Your <?= e(chapter_word(false, true)) ?></h2><?php if ($chapter !== null && chapter_is_published($chapter)): ?><a class="link-arrow" href="<?= e(chapter_url($chapter)) ?>">Open</a><?php endif ?></div>
+        <?php if ($chapter !== null): ?>
+          <p class="lede"><strong><?= e($chapter['name']) ?></strong></p>
+          <?php if (chapter_place_label($chapter) !== ''): ?><p class="muted"><?= icon('pin') ?> <?= e(chapter_place_label($chapter)) ?></p><?php endif ?>
+          <p class="hint"><?= (int) $member['chapter_override'] === 1 ? 'Chosen for you by our team.' : 'Based on where you live. Moved? Update it in <a href="/account/profile">your profile</a>.' ?></p>
+        <?php else: ?>
+          <p class="muted">No <?= e(chapter_word(false, true)) ?> matches where you live yet. <a href="/chapters">See all <?= e(chapter_word(true, true)) ?></a>.</p>
+        <?php endif ?>
+      </section>
+    <?php endif ?>
     <section class="dash-card">
       <div class="dash-card-head"><h2>Coming up</h2><a class="link-arrow" href="/account/events">My events</a></div>
       <?php if ($my_events): ?>

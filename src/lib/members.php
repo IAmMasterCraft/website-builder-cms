@@ -808,6 +808,12 @@ function members_filter_sql(array $f): array
         $where[] = $cond;
         array_push($params, ...$p);
     }
+    // G4: members of a chapter and the chapters below it.
+    if ((int) ($f['chapter'] ?? 0) > 0) {
+        $ids = chapter_descendant_ids((int) $f['chapter']);
+        $where[] = $ids !== [] ? 'm.chapter_id IN (' . db_placeholders(count($ids)) . ')' : '1 = 0';
+        array_push($params, ...$ids);
+    }
     $field = (int) ($f['field'] ?? 0);
     if ($field > 0 && ($f['value'] ?? '') !== '') {
         $where[] = 'EXISTS (SELECT 1 FROM member_field_values v WHERE v.member_id = m.id AND v.field_id = ? AND v.value = ?)';

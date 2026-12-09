@@ -20,7 +20,7 @@ const SERVICE_PRICE_TYPES = ['fixed' => 'A fixed price', 'from' => 'From a price
 /** Slugs a page may not use because a built-in route owns them. */
 const RESERVED_SLUGS = [
     'admin', 'account', 'api', 'news', 'blog', 'projects', 'events', 'gallery', 'downloads', 'leaders',
-    'awards', 'faq', 'branches', 'groups', 'radio', 'jobs', 'join', 'login', 'logout', 'forgot-password',
+    'awards', 'faq', 'branches', 'chapters', 'groups', 'radio', 'jobs', 'join', 'login', 'logout', 'forgot-password',
     'reset', 'verify', 'search', 'install', 'media', 'uploads', 'assets', 'theme', 'feed', 'sitemap',
     'robots', 'feed.xml', 'events.ics', 'sitemap.xml', 'robots.txt', 'favicon.ico', 'help', 'impersonation',
     'services', 'book', 'portfolio', 'authors', 'issues', 'series', 'podcast', 'newsletter', 'unsubscribe', 'comments',
@@ -48,6 +48,13 @@ function status_field(array $options = SIMPLE_STATUSES, string $default = 'publi
     return ['name' => 'status', 'type' => 'select', 'label' => 'Status', 'options' => $options, 'default' => $default, 'side' => true];
 }
 
+/** G3: the optional chapter of a post, event, album, download or leader (shown while chapters are on). */
+function chapter_field(): array
+{
+    return ['name' => 'chapter_id', 'type' => 'select', 'label' => chapter_word(false), 'options' => 'chapter_options', 'default' => '', 'int' => true, 'nullable' => true,
+        'side' => true, 'feature' => 'branches', 'help' => 'Leave “None” for content of the whole organisation.'];
+}
+
 function sort_field(): array
 {
     return ['name' => 'sort', 'type' => 'number', 'label' => 'Order', 'default' => 0, 'min' => -9999, 'max' => 9999, 'side' => true, 'help' => 'Lower numbers come first.'];
@@ -69,6 +76,7 @@ function content_types(): array
                 [
                     ['name' => 'category_id', 'type' => 'select', 'label' => 'Category', 'options' => 'category_options', 'required' => true, 'side' => true, 'int' => true],
                     ['name' => 'tags', 'type' => 'tags', 'label' => 'Tags', 'virtual' => true, 'side' => true, 'help' => 'Comma separated.'],
+                    chapter_field(),
                 ],
                 array_slice(common_fields(), 4),
                 [
@@ -105,6 +113,7 @@ function content_types(): array
                     ['name' => 'capacity', 'type' => 'number', 'label' => 'Capacity', 'min' => 1, 'max' => 1000000, 'nullable' => true, 'help' => 'Leave blank for unlimited.'],
                     ['name' => 'registration_deadline', 'type' => 'datetime', 'label' => 'Registration deadline', 'tz_field' => 'timezone'],
                     ['name' => 'tickets', 'type' => 'tickets', 'label' => 'Ticket options', 'virtual' => true, 'help' => 'Price labels are shown only; there is no online payment.'],
+                    chapter_field(),
                 ],
                 array_slice(common_fields(), 4)
             ),
@@ -119,7 +128,7 @@ function content_types(): array
             'title' => 'title', 'order' => 'COALESCE(album_date, DATE(created_at)) DESC, id DESC', 'has_author' => true,
             'fields' => array_merge(
                 array_slice(common_fields(VISIBILITIES, 'Description'), 0, 4),
-                [['name' => 'album_date', 'type' => 'date', 'label' => 'Album date', 'side' => true]],
+                [['name' => 'album_date', 'type' => 'date', 'label' => 'Album date', 'side' => true], chapter_field()],
                 array_slice(common_fields(), 4)
             ),
             'columns' => ['album_date' => 'Date', 'photos' => 'Photos', 'status' => 'Status'],
@@ -133,6 +142,7 @@ function content_types(): array
                 [
                     ['name' => 'file_media_id', 'type' => 'file', 'label' => 'File', 'required' => true, 'kinds' => ['document', 'audio', 'video', 'image']],
                     ['name' => 'category', 'type' => 'text', 'label' => 'Category', 'max' => 80, 'side' => true, 'datalist' => 'download_categories'],
+                    chapter_field(),
                 ],
                 array_slice(common_fields(), 4)
             ),
@@ -158,6 +168,7 @@ function content_types(): array
                 ['name' => 'show_bio', 'type' => 'checkbox', 'label' => 'Show biography', 'default' => 1, 'side' => true],
                 ['name' => 'show_email', 'type' => 'checkbox', 'label' => 'Show email publicly', 'default' => 0, 'side' => true],
                 ['name' => 'show_phone', 'type' => 'checkbox', 'label' => 'Show phone publicly', 'default' => 0, 'side' => true],
+                chapter_field(),
                 status_field(),
                 sort_field(),
             ],
@@ -399,22 +410,31 @@ function content_types(): array
             'filters' => ['category' => 'faq_category_options'],
         ],
         'branches' => [
-            'table' => 'branches', 'item' => 'branch', 'label' => 'Branch', 'plural' => 'Branches', 'permission' => 'content',
+            // Addendum G1: branches are chapters (table and key stay "branches"; the public word is a setting).
+            'table' => 'branches', 'item' => 'branch', 'label' => chapter_word(false), 'plural' => chapter_word(), 'permission' => 'content',
             'title' => 'name', 'order' => 'sort, name',
             'fields' => [
                 ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 160],
-                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name'],
-                ['name' => 'region', 'type' => 'text', 'label' => 'City / region', 'max' => 120],
-                ['name' => 'contact_person', 'type' => 'text', 'label' => 'Contact person', 'max' => 160],
-                ['name' => 'email', 'type' => 'email', 'label' => 'Email'],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'URL slug', 'from' => 'name', 'help' => 'Its page is /chapters/ followed by this.'],
+                ['name' => 'place', 'type' => 'place', 'label' => 'Place', 'virtual' => true, 'help' => 'Members who live here get this ' . chapter_word(false, true) . ' automatically (the deepest match: local area, then state or region, then country).'],
+                ['name' => 'region', 'type' => 'text', 'label' => 'Area (as text)', 'max' => 120, 'help' => 'Shown only while no place is chosen above.'],
+                ['name' => 'coordinator_leader_id', 'type' => 'select', 'label' => 'Coordinator', 'options' => 'chapter_leader_options', 'default' => '', 'int' => true, 'nullable' => true],
+                ['name' => 'contact_person', 'type' => 'text', 'label' => 'Coordinator’s name (when not one of the leaders)', 'max' => 160],
+                ['name' => 'email', 'type' => 'email', 'label' => 'Email', 'help' => 'The contact form on its page sends here.'],
                 ['name' => 'phone', 'type' => 'text', 'label' => 'Phone', 'max' => 40],
-                ['name' => 'meeting_venue', 'type' => 'text', 'label' => 'Meeting venue', 'max' => 300],
+                ['name' => 'meeting_venue', 'type' => 'text', 'label' => 'Meeting place', 'max' => 300],
                 ['name' => 'description', 'type' => 'richtext', 'label' => 'Description'],
+                ['name' => 'desk_body', 'type' => 'richtext', 'label' => 'Coordinator’s desk', 'help' => 'A message from the coordinator, shown on the page.'],
+                ['name' => 'level', 'type' => 'select', 'label' => 'Level', 'options' => CHAPTER_LEVELS, 'default' => 'local', 'side' => true],
+                ['name' => 'parent_id', 'type' => 'select', 'label' => 'Part of', 'options' => 'chapter_parent_options', 'default' => '', 'int' => true, 'nullable' => true, 'side' => true, 'help' => 'A local one sits under a state or national one; a state one under a national one.'],
+                ['name' => 'desk_photo_media_id', 'type' => 'media', 'label' => 'Coordinator’s photo', 'side' => true],
                 status_field(),
                 sort_field(),
             ],
-            'columns' => ['region' => 'Region', 'contact_person' => 'Contact', 'status' => 'Status'],
-            'filters' => [],
+            'columns' => ['level' => 'Level', 'country_name' => 'Country', 'contact_person' => 'Coordinator', 'status' => 'Status'],
+            'filters' => ['level' => CHAPTER_LEVELS],
+            'validate' => 'chapter_validate',
+            'after_save' => 'chapter_after_save',
         ],
         'groups' => [
             'table' => 'groups_orgs', 'item' => 'group', 'label' => 'Group', 'plural' => 'Groups', 'permission' => 'members',
@@ -517,7 +537,7 @@ function field_options(array $field): array
 {
     $o = $field['options'] ?? [];
     if (is_string($o)) {
-        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options'], true) ? $o() : [];
+        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options', 'chapter_options', 'chapter_parent_options', 'chapter_leader_options'], true) ? $o() : [];
     }
     return $o;
 }
@@ -671,7 +691,8 @@ function content_validate(array $type, array $input, ?array $existing = null): a
     $titleField = $type['title'];
     foreach ($type['fields'] as $f) {
         $name = $f['name'];
-        if (!empty($f['virtual'])) {
+        // Virtual fields are saved by hooks; fields of a switched-off feature (G3: a chapter) keep their stored value.
+        if (!empty($f['virtual']) || (isset($f['feature']) && !feature_on((string) $f['feature']))) {
             continue;
         }
         $raw = $input[$name] ?? null;
@@ -776,6 +797,10 @@ function content_validate(array $type, array $input, ?array $existing = null): a
                     $errors[$name] = $v === '' ? "Choose a $label." : "Choose a valid $label.";
                     break;
                 }
+                if ($v === '' && !empty($f['nullable'])) {
+                    $data[$name] = null; // "none" of an optional reference (G3 chapter, parent, coordinator)
+                    break;
+                }
                 $data[$name] = !empty($f['int']) ? (int) $v : $v;
                 break;
             case 'date':
@@ -858,7 +883,7 @@ function content_validate(array $type, array $input, ?array $existing = null): a
     }
 
     $hook = $type['validate'] ?? null;
-    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate', 'author_validate', 'issue_validate', 'podcast_show_validate', 'episode_validate'], true)) {
+    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate', 'author_validate', 'issue_validate', 'podcast_show_validate', 'episode_validate', 'chapter_validate'], true)) {
         $data = $hook($data, $input, $errors, $existing);
     }
     return [$data, $errors];
@@ -999,7 +1024,7 @@ function content_save_row(array $type, array $data, array $input, ?int $id, ?int
             db_update($type['table'], $id, $data);
         }
         $hook = $type['after_save'] ?? null;
-        if (is_string($hook) && in_array($hook, ['post_save_tags', 'post_after_save', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services', 'portfolio_save_disciplines'], true)) {
+        if (is_string($hook) && in_array($hook, ['post_save_tags', 'post_after_save', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services', 'portfolio_save_disciplines', 'chapter_after_save'], true)) {
             $hook($id, $input);
         }
         if ($type['table'] === 'posts' && $isNew) {
@@ -1023,6 +1048,9 @@ function content_delete(array $type, int $id): void
             setting_set('home.page_id', null);
         }
     });
+    if ($type['table'] === 'branches') {
+        chapters_changed(); // G4: its members move to the next matching chapter
+    }
 }
 
 function category_before_delete(int $id): void
@@ -1160,6 +1188,12 @@ function posts_public(string $base, array $filters, int $limit, int $offset, ?ar
     if (($filters['category'] ?? '') !== '') {
         $where[] = 'c.slug = ?';
         $params[] = $filters['category'];
+    }
+    // G3: ?chapter= (the chapter's ids: itself and its local chapters).
+    if (isset($filters['chapter_ids']) && is_array($filters['chapter_ids'])) {
+        $ids = array_map('intval', $filters['chapter_ids']);
+        $where[] = $ids !== [] ? 'p.chapter_id IN (' . db_placeholders(count($ids)) . ')' : '1 = 0';
+        array_push($params, ...$ids);
     }
     $join = '';
     if (($filters['tag'] ?? '') !== '') {
@@ -1422,7 +1456,7 @@ function content_public_url(string $item, array $row): string
         'podcast_show' => podcast_show_url($row),
         'episode' => episode_url($row),
         'newsletter_topic' => '/newsletter',
-        'branch' => '/branches#' . $row['slug'],
+        'branch' => '/chapters/' . $row['slug'],
         'group' => '/groups#' . $row['slug'],
         'category' => '/' . $row['base'] . ($row['is_base'] ? '' : '?category=' . rawurlencode((string) $row['slug'])),
         'page' => (int) setting('home.page_id', 0) === (int) $row['id'] ? '/' : '/' . $row['slug'],
@@ -1477,6 +1511,8 @@ function admin_list_cells(array $type, array $rows): array
                 'publish_at', 'start_at' => [$r[$col] ? fmt_date((string) $r[$col], 'j M Y, H:i') : '—', 'date', null],
                 'album_date', 'term_end' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
                 'category_id', 'group_id', 'show_id' => [(string) ($lookups[$col][(string) $r[$col]] ?? '—'), 'text', null],
+                'level' => [CHAPTER_LEVELS[(string) $r['level']] ?? (string) $r['level'], 'text', null],
+                'country_name' => [(string) ($r['country_name'] ?? '') !== '' ? (string) $r['country_name'] : '—', 'text', null],
                 'issue_date' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
                 'registrations' => [(string) ($counts['registrations'][$id] ?? 0), 'link', '/admin/events/' . $id . '/registrations'],
                 'photos' => [(string) ($counts['photos'][$id] ?? 0), 'link', '/admin/albums/' . $id . '/photos'],

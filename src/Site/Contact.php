@@ -44,18 +44,31 @@ final class Contact
         if ($errors) {
             $back($errors);
         }
+        // G2: a chapter page's form goes to that chapter's own address, looked up here (never taken from the form).
+        $chapter = null;
+        if (input('chapter') !== '') {
+            $chapter = feature_on('branches') ? chapter_find(input_int('chapter')) : null;
+            if ($chapter === null || !chapter_is_published($chapter) || (string) $chapter['email'] === '') {
+                $back(['form' => 'This message could not be sent. Please reload the page and try again.']);
+            }
+        }
         if (form_rate_limited('contact', 5, 3600)) {
             $back(['form' => 'You have sent several messages in a short time. Please try again later or email us directly.']);
         }
         $pageId = input_int('page_id');
+        $subject = $values['subject'] !== '' ? $values['subject'] : 'Message from the website';
+        if ($chapter !== null) {
+            $subject = mb_substr('[' . $chapter['name'] . '] ' . $subject, 0, 200);
+        }
         $messageId = db_insert('contact_messages', [
             'name' => $values['name'], 'email' => $values['email'], 'phone' => $values['phone'],
-            'subject' => $values['subject'] !== '' ? $values['subject'] : 'Message from the website',
+            'subject' => $subject,
             'body' => $values['message'], 'page_id' => $pageId > 0 ? $pageId : null, 'ip' => client_ip(),
+            'chapter_id' => $chapter !== null ? (int) $chapter['id'] : null,
         ]);
-        $to = (string) setting('contact.email', '');
+        $to = $chapter !== null ? (string) $chapter['email'] : (string) setting('contact.email', '');
         if ($to !== '') {
-            send_template_mail($to, (string) setting('site.name'), 'contact_message', ['subject' => $values['subject'] !== '' ? $values['subject'] : 'Message from the website', 'phone' => $values['phone'] !== '' ? $values['phone'] : 'not given', 'inbox_url' => base_url('/admin/inbox/' . $messageId)] + $values);
+            send_template_mail($to, $chapter !== null ? (string) $chapter['name'] : (string) setting('site.name'), 'contact_message', ['subject' => $subject, 'phone' => $values['phone'] !== '' ? $values['phone'] : 'not given', 'inbox_url' => base_url('/admin/inbox/' . $messageId)] + $values);
         }
         // The confirmation is opt-in, never repeats the message and is limited per address.
         if (input('send_copy') === '1' && unsolicited_mail_allowed('contact_copy', $values['email'])) {

@@ -40,13 +40,14 @@ function demo_tables(): array
     return $out;
 }
 
-/** @return list<array{0:string,1:string,2:string}> [child table, child column, parent table] (parents keyed by id) */
+/** @return list<array{0:string,1:string,2:string,3:string}> [child table, child column, parent table, delete rule] (parents keyed by id) */
 function demo_foreign_keys(): array
 {
     $out = [];
-    foreach (q_all("SELECT TABLE_NAME AS t, COLUMN_NAME AS c, REFERENCED_TABLE_NAME AS p FROM information_schema.KEY_COLUMN_USAGE
-        WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL AND REFERENCED_COLUMN_NAME = 'id'") as $r) {
-        $out[] = [(string) $r['t'], (string) $r['c'], (string) $r['p']];
+    foreach (q_all("SELECT k.TABLE_NAME AS t, k.COLUMN_NAME AS c, k.REFERENCED_TABLE_NAME AS p, r.DELETE_RULE AS d FROM information_schema.KEY_COLUMN_USAGE k
+        JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
+        WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL AND k.REFERENCED_COLUMN_NAME = 'id'") as $r) {
+        $out[] = [(string) $r['t'], (string) $r['c'], (string) $r['p'], (string) $r['d']];
     }
     return $out;
 }
@@ -279,7 +280,11 @@ function demo_setting_is_demo(string $key): bool
 function demo_delete_order(array $tables): array
 {
     $parents = [];
-    foreach (demo_foreign_keys() as [$child, , $parent]) {
+    foreach (demo_foreign_keys() as [$child, , $parent, $rule]) {
+        // Only blocking keys order the deletes (chapters and leaders point at each other with SET NULL).
+        if (in_array($rule, ['SET NULL', 'CASCADE'], true)) {
+            continue;
+        }
         if ($child !== $parent && in_array($child, $tables, true) && in_array($parent, $tables, true)) {
             $parents[$parent][$child] = true;
         }

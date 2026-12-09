@@ -348,6 +348,16 @@ function layout_variant_table(): array
             'grid' => $v('Cards with details', 'grid', ['layout' => 'cards']),
             'index' => $v('Index: names only', 'index', ['layout' => 'list']),
         ],
+        // Addendum G2.
+        'chapters' => [
+            'grid' => $v('Cards with details', 'grid', ['layout' => 'cards']),
+            'index' => $v('Index: names by country', 'index', ['layout' => 'grouped']),
+            'rows' => $v('Rows: place and coordinator', 'rows', ['layout' => 'rows']),
+        ],
+        'chapter_feed' => [
+            'split' => $v('News beside events', 'split', ['layout' => 'split']),
+            'rows' => $v('Rows: one list under the other', 'rows', ['layout' => 'list']),
+        ],
         'birthdays' => [
             'grid' => $v('Grid of names', 'grid'),
             'rail' => $v('Rail: swipe sideways', 'rail'),
@@ -465,7 +475,7 @@ function layout_classic_comp(string $type, array $settings): string
         'hero' => 'hero', 'rich_text' => 'prose', 'spacer' => 'spacer', 'text_image', 'split_metrics', 'latest_issue', 'donate', 'radio_player' => 'split',
         'about_band', 'embed' => 'showcase', 'points' => 'rows', 'showcase' => 'pinned', 'tiers' => 'offer', 'event_calendar', 'hours' => 'schedule',
         'downloads' => 'table', 'price_list' => 'table', 'latest_episodes' => 'index', 'subscribe', 'contact' => 'form', 'cta' => 'band',
-        'upcoming_events', 'directory' => 'index', 'faq' => 'rows', 'process' => 'rows',
+        'upcoming_events', 'directory' => 'index', 'chapter_feed' => 'split', 'faq' => 'rows', 'process' => 'rows',
         default => 'grid',
     };
 }

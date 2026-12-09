@@ -3176,6 +3176,154 @@ under MySQL 8's default sql_mode (global sql_mode restored afterwards).
   checks point titles for broken words. Containment is left on `.points`,
   which sets its own columns, as it already was on `.figs`. Before the fix:
   26 failures in two themes; after: 0.
+## Addendum G stage 1: chapters (2026-12-09)
+
+Builds G1-G4 of the spec's Addendum G (decisions DG1-DG7 recommended, DG8
+per-chapter currency for a later stage). Later stages: G5 chapter admins,
+G9 currency, G6/G7, G8 docs and demo.
+
+### What was built
+
+- **Migration 033** (`migrations/033_chapters.sql`). The `branches` table
+  stays (DG1: one concept; the feature key stays `branches`) and gains
+  `level` (national/state/local, default local), `parent_id`, the place
+  (`country_code`, `country_name`, `admin1_code`, `admin1_name`,
+  `admin2_code`, `admin2_name`, as in `member_locations`),
+  `coordinator_leader_id`, `desk_body`, `desk_photo_media_id`. New
+  `chapter_id` (FK, ON DELETE SET NULL) on posts, events, albums,
+  downloads, leaders, members and contact_messages; `members.chapter_override`;
+  `payment_items.applies_to` gains `chapter`. Existing branches keep their
+  slug, become local chapters with no place, and keep their typed area
+  (`region`), shown until a place is chosen.
+- **`src/lib/chapters.php`**: settings and wording (`chapter_settings()`,
+  `chapter_word()`), the tree (`chapter_tree()`, `chapter_descendant_ids()`,
+  `chapter_ancestors()`), option lists, the content-type hooks
+  (`chapter_validate`, `chapter_after_save`), matching
+  (`chapter_match_index()`, `chapter_match()`, `member_chapter_refresh()`,
+  `member_chapter_set()`), the background recalculation
+  (`chapters_changed()`, `chapters_recalc_request()`,
+  `chapters_recalc_batch()`, `cron_chapters_recalc()`) and public content
+  helpers (`chapter_posts()`, `chapter_events()`, `chapter_leaders()`,
+  `chapter_filter()`, `chapters_by_country()`).
+- **G1 admin** (`/admin/branches`, the generic content screens): name, slug,
+  place (the cascading location field, a new `place` field type; "Update the
+  lists" works without JavaScript and saves nothing), area as text,
+  coordinator (a leader, or a typed name in `contact_person`), email, phone,
+  meeting place, description, coordinator's desk (rich text) and photo,
+  level, parent ("Part of"), status, order. List columns level and country,
+  a level filter. Validation: the place may not go deeper than the level
+  (national = country only, state = no local area); the parent must be at
+  a higher level; no loops; a chapter cannot drop to or below the level of
+  its own children.
+- **Wording**: Super admin -> `/admin/settings/chapters` (sidebar under
+  Content, and a Settings button on the list): Branches, Chapters or Groups
+  (default Branches, so existing sites read as before); "Show how many
+  members each has" (off); "Fill their pages with the organisation's news
+  and events too" (off); members' chapters status and **Recalculate now**.
+  The word is used in page headings, the generated menu label (list target
+  `branches`, now `/chapters`), the sidebar, the admin labels of the content
+  type, the chapter field on content, sections, the account card, filters
+  and audiences.
+- **G2 public pages** (`Site\Chapters`): `/branches` answers 301 to
+  `/chapters` (fragments survive the redirect and every list item keeps
+  `id="slug"`); `/chapters` groups published chapters by country (chapters
+  without a place last, "Other branches"), tree order within a country,
+  with a search box (name, place, meeting place) and a country filter;
+  `/chapters/{slug}` shows place and level, parent (breadcrumb and "Part
+  of"), coordinator's desk (photo, rich text, signed with the coordinator),
+  the chapter's current leaders, upcoming events, latest news, its local
+  chapters, a contact form (only when the chapter has an email), "Join this
+  chapter" (`/join?country=..&state=..`, only while membership is on) and,
+  when switched on, the member count (active members of the chapter and its
+  published local chapters). Drafts answer 404. Sitemap lists chapter pages.
+- **Contact**: the chapter form posts to the existing `/contact` handler
+  with the chapter's id. The handler looks the chapter up (published, with
+  an email; otherwise "could not be sent") and sends to that stored address,
+  so no address can be supplied by the visitor. Same CSRF, honeypot, signed
+  time check, the shared 5-an-hour IP limit, stored in the inbox with
+  `chapter_id` and the subject prefixed `[Chapter name]`.
+- **Sections** (group Community, feature `branches`): **Chapters**
+  (country, level, layout cards/grouped/rows, count, search box; variants
+  grid, index, rows) and **Chapter news and events** (one chapter or every
+  chapter, include local chapters, news/events/both, layout split/list,
+  count; variants split, rows). Both are in `layout_variant_table()`.
+- **G3 content**: an optional chapter (select, "None (the whole site)") on
+  posts, events, albums, downloads and leaders, shown only while chapters
+  are on. `/news` (and blog/projects) and `/events` filter with
+  `?chapter=slug` (chips in the owner's word, only chapters with content).
+  The Directory section and the home stat use the chapter wording and
+  link to chapter pages.
+- **G4 members**: a member's chapter is recalculated at once whenever their
+  residence is saved (`member_locations_save()` calls
+  `member_chapter_refresh()`: sign-up, account, admin edit, CSV import,
+  demo). Admins override it on the member page (select: "Automatic (from
+  where they live): X" or any chapter; audited); the members list filters
+  by chapter. Members see "Your branch/chapter" on their account home.
+  Saving or deleting a chapter computes a signature of the published
+  places; when it changed, a recalculation is requested and the cron job
+  `chapters_recalc` (every minute, part of the `branches` feature) works
+  through members in batches of 500 for at most 20 s a run, resuming from
+  a cursor; a newer request restarts it from the first member (state in
+  setting `chapters.recalc`, changed under a row lock).
+- **Audiences**: campaigns and notices get "Members of a chapter (and its
+  local chapters)"; dues items get the same "Applies to" choice (charges
+  for the chapter's members and, with "join later", new members of it).
+
+### Interpretations
+
+- One table: chapters are rows of `branches`; admin URLs stay
+  `/admin/branches`, the item type in the audit log stays `branch`.
+- Default public word is **Branches** (existing sites unchanged until the
+  owner picks another); the public address is always `/chapters`.
+- Members' residence has two levels (country, state/region) plus a typed
+  town. A local chapter matches a member by local-area code when both have
+  one, otherwise by name against the member's local area or typed town
+  (accent-, case- and "State/LGA"-insensitive, `geo_name_key()`); states
+  match by code, otherwise by name. Ties at one depth go to the chapter's
+  order, then the lowest id. Only published chapters with a place match.
+- An admin override survives recalculation; if the chosen chapter is
+  deleted, the member returns to automatic.
+- "Its own content first, then global if the owner chooses" is a **site
+  setting** (off by default), not per chapter. Own content = the chapter and
+  its published local chapters (also for `?chapter=` filters and counts).
+- The chapter's leaders are leaders tagged to it (a chapter field on
+  leaders); past leaders (term ended) are left out. The coordinator is a
+  leader or a typed name.
+- A chapter without an email has no contact form (the spec's form "reaches
+  the chapter's email"); messages are not copied to the site address.
+- Albums and downloads are tagged but their public lists are not filtered
+  (the spec names news and events lists).
+
+- **Demo removal** orders its deletes by blocking foreign keys only
+  (`demo_delete_order()` skips SET NULL/CASCADE keys): chapters and leaders
+  now point at each other, which made a cycle.
+
+### Left open
+
+- G5 (chapter admins and scoping), G6, G7, G8 docs, demo and the render /
+  sloplint / axe sweeps, G9 currency are later stages. The help link of the
+  new settings screen points at the existing branches-and-groups guide page.
+- Dues charges are not re-evaluated when a member's chapter changes after
+  an item opened (as for location audiences today).
+- A site that already has a page with the slug `chapters` loses that page
+  to the new route (the slug is now reserved); none of the demos has one.
+- Leaders with a chapter are not yet grouped by chapter on `/leaders`.
+
+### Checks
+
+- `tests/addendum_g_test.php`: 13 tests (migration, old branches and the
+  redirect, validation and the tree, deepest-chapter matching, overrides,
+  batched recalculation with restart, campaign and dues audiences, content
+  tagging and `?chapter=` lists, `/chapters` grouping/search/country filter
+  and wording, the chapter page, the contact form reaching only the
+  chapter's address, both sections in every composition, admin form /
+  settings / member override / account card). `tests/smoke_addendum_g.php`
+  over HTTP (redirect, pages, 404, sitemap, admin save with a place
+  refused/accepted, CSRF on the contact form and settings, the email to the
+  chapter only, the word switch, member count, recalculate). The admin
+  permission matrix and CSRF sweep cover the new routes.
+- `bin/check`: 516 unit/DB tests, 870 smoke checks, 0 failed.
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);
