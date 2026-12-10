@@ -34,3 +34,11 @@ test('chapter details: older rows without the flags show what they always showed
     same('Hall', $c['meeting_venue']);
     same('', $c['address'], 'an address is never shown unless ticked');
 });
+
+test('post lists: the heading follows the base category name set in the admin', function (): void {
+    $old = (string) q_val("SELECT name FROM categories WHERE base = 'blog' AND is_base = 1");
+    q("UPDATE categories SET name = 'Shared articles' WHERE base = 'blog' AND is_base = 1");
+    same('Shared articles', \Site\Posts::label('blog'));
+    q('UPDATE categories SET name = ? WHERE base = ? AND is_base = 1', [$old, 'blog']);
+    same($old !== '' ? $old : 'Blog', \Site\Posts::label('blog'));
+});

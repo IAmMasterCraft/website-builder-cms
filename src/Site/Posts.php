@@ -18,6 +18,13 @@ final class Posts
     public static function show_blog(array $p): void { self::show('blog', $p['slug']); }
     public static function show_projects(array $p): void { self::show('projects', $p['slug']); }
 
+    /** The list's name: its base category as named in the admin (e.g. "Shared articles"), else the built-in one. */
+    public static function label(string $base): string
+    {
+        $name = trim((string) q_val('SELECT name FROM categories WHERE base = ? AND is_base = 1 LIMIT 1', [$base]));
+        return $name !== '' ? $name : self::BASES[$base][0];
+    }
+
     private static function index(string $base): void
     {
         $viewer = current_user();
@@ -41,10 +48,11 @@ final class Posts
         }
         $tagName = $tag !== '' ? (string) q_val('SELECT name FROM tags WHERE slug = ?', [$tag]) : '';
         render('site/posts_index', [
-            'title' => self::BASES[$base][0],
+            'title' => self::label($base),
             'base' => $base,
-            'heading' => self::BASES[$base][0],
-            'intro' => self::BASES[$base][1],
+            'heading' => self::label($base),
+            // A renamed list drops the built-in intro, which may no longer fit.
+            'intro' => self::label($base) === self::BASES[$base][0] ? self::BASES[$base][1] : '',
             'rows' => $result['rows'],
             'total' => $result['total'],
             'page' => $pg['page'],
@@ -122,7 +130,7 @@ final class Posts
             'canonical' => post_url($row),
             'og_image' => $cover ? media_url($cover, 1600) : null,
             'is_preview' => $row['status'] !== 'published' && !($row['status'] === 'scheduled' && $row['publish_at'] <= utc_now()),
-            'base_label' => self::BASES[$base][0],
+            'base_label' => self::label($base),
         ]);
     }
 }
