@@ -26,7 +26,7 @@ $lower = strtolower($word);
         <section class="chapter-country" aria-labelledby="cc-<?= e(strtolower((string) $code) === '~' ? 'other' : strtolower((string) $code)) ?>">
           <h2 id="cc-<?= e((string) $code === '~' ? 'other' : strtolower((string) $code)) ?>"><?= e($g['label']) ?></h2>
           <ul class="dir-list">
-            <?php foreach ($g['rows'] as $c): $coord = chapter_coordinator($c); $place = chapter_place_label($c); ?>
+            <?php foreach ($g['rows'] as $c): $c = chapter_public($c); $coord = chapter_coordinator($c); $place = chapter_place_label($c); ?>
               <li class="dir-item" id="<?= e($c['slug']) ?>">
                 <h3><a href="<?= e(chapter_url($c)) ?>"><?= e($c['name']) ?></a></h3>
                 <p class="chapter-tags"><span class="badge"><?= e(CHAPTER_LEVELS[$c['level']] ?? '') ?></span><?php if ($place !== ''): ?> <span class="badge"><?= icon('pin') ?> <?= e($place) ?></span><?php endif ?></p>

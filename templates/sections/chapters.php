@@ -24,11 +24,11 @@ $searchId = 'chs-' . substr(md5((string) json_encode($s)), 0, 6); ?>
     </div>
   <?php elseif ($s['layout'] === 'rows'): ?>
     <ul class="people-list">
-      <?php foreach ($rows as $c): $coord = chapter_coordinator($c); ?><li><a href="<?= e(chapter_url($c)) ?>"><strong><?= e($c['name']) ?></strong></a><?= meta_html([e(chapter_place_label($c)), e($coord['name'])], 'meta-row muted') ?></li><?php endforeach ?>
+      <?php foreach ($rows as $c): $c = chapter_public($c); $coord = chapter_coordinator($c); ?><li><a href="<?= e(chapter_url($c)) ?>"><strong><?= e($c['name']) ?></strong></a><?= meta_html([e(chapter_place_label($c)), e($coord['name'])], 'meta-row muted') ?></li><?php endforeach ?>
     </ul>
   <?php else: ?>
     <ul class="dir-list">
-      <?php foreach ($rows as $c): $coord = chapter_coordinator($c); $place = chapter_place_label($c); ?>
+      <?php foreach ($rows as $c): $c = chapter_public($c); $coord = chapter_coordinator($c); $place = chapter_place_label($c); ?>
         <li class="dir-item">
           <<?= $sub ?>><a href="<?= e(chapter_url($c)) ?>"><?= e($c['name']) ?></a></<?= $sub ?>>
           <?php if ($place !== ''): ?><span class="badge"><?= icon('pin') ?> <?= e($place) ?></span><?php endif ?>

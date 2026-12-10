@@ -10,7 +10,7 @@ $groups = $s['source'] === 'groups'; ?>
     </ul>
   <?php else: ?>
     <ul class="dir-list">
-      <?php foreach ($d['rows'] as $r): $logo = $groups ? media_find($r['logo_media_id'] ? (int) $r['logo_media_id'] : null) : null; ?>
+      <?php foreach ($d['rows'] as $r): $r = $groups ? $r : chapter_public($r); $logo = $groups ? media_find($r['logo_media_id'] ? (int) $r['logo_media_id'] : null) : null; ?>
         <li class="dir-item">
           <?php if ($logo): ?><?= img_html($logo, '56px', '', 'dir-logo', true, 400) ?><?php endif ?>
           <h3><?php if ($groups): ?><?= e($r['name']) ?><?php else: ?><a href="<?= e(chapter_url($r)) ?>"><?= e($r['name']) ?></a><?php endif ?></h3>

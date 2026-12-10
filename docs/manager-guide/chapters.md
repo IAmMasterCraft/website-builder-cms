@@ -61,6 +61,12 @@ something does not fit.
   Messages go to that address and to your [inbox](inbox.md).
 - **Join this chapter** opens the joining form with the country (and
   state) already chosen.
+- **Choose what the public sees.** On each chapter, the ticks under the
+  photo decide which details appear on its page and in lists: the
+  coordinator, the email, the phone, the meeting place and the postal
+  address. Everything except the postal address is shown until you untick
+  it. With the email hidden, the contact form still reaches it, so people
+  can write to the coordinator without seeing the address.
 
 Draft chapters have no page and are not listed.
 

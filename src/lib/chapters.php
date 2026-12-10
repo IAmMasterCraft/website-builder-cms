@@ -738,6 +738,33 @@ function chapter_leaders(int $id): array
     );
 }
 
+/** Contact details a chapter can show or hide on the public site: flag => [columns, shown by default]. */
+const CHAPTER_PUBLIC_DETAILS = [
+    'coordinator' => [['contact_person', 'coordinator_leader_id'], true],
+    'email' => [['email'], true],
+    'phone' => [['phone'], true],
+    'meeting' => [['meeting_venue'], true],
+    'address' => [['address'], false],
+];
+
+/**
+ * A chapter row as the public may see it: details the owner chose to hide are
+ * blanked. Use it for every public listing and page; the contact form still
+ * sends to the stored email, so a hidden email can be written to but not read.
+ */
+function chapter_public(array $c): array
+{
+    foreach (CHAPTER_PUBLIC_DETAILS as $flag => [$cols, $default]) {
+        $shown = (int) ($c['show_' . $flag] ?? ($default ? 1 : 0)) === 1;
+        if (!$shown) {
+            foreach ($cols as $col) {
+                $c[$col] = $col === 'coordinator_leader_id' ? null : '';
+            }
+        }
+    }
+    return $c;
+}
+
 /** The coordinator: a leader (with a link) or the typed name. @return array{name:string, url:?string, leader:?array} */
 function chapter_coordinator(array $c): array
 {

@@ -79,7 +79,7 @@ final class Chapters
             'plural' => chapter_word(),
             'place' => chapter_place_label($c),
             'parent' => $parent !== null && chapter_is_published($parent) ? $parent : null,
-            'coordinator' => chapter_coordinator($c),
+            'coordinator' => chapter_coordinator(chapter_public($c)), 'pub' => chapter_public($c),
             'desk_photo' => media_find($c['desk_photo_media_id'] ? (int) $c['desk_photo_media_id'] : null),
             'leaders' => $leaders,
             'posts' => $posts,

@@ -1,7 +1,7 @@
 <?php
 /**
  * Addendum G2: one chapter's page.
- * @var array $c @var string $word @var string $plural @var string $place @var ?array $parent @var array $coordinator
+ * @var array $c @var string $word @var string $plural @var string $place @var ?array $parent @var array $coordinator @var array $pub
  * @var ?array $desk_photo @var array $leaders @var array $posts @var array $events @var array $children
  * @var ?int $member_count @var ?string $join_url @var int $own_posts @var int $own_events @var array $contact
  */
@@ -111,9 +111,10 @@ $hasDesk = trim(strip_tags((string) $c['desk_body'])) !== '' || $desk_photo !== 
           <?php if ($place !== ''): ?><li><?= icon('pin') ?><div><strong>Where</strong><?= e($place) ?></div></li><?php endif ?>
           <?php if ($parent !== null): ?><li><?= icon('network') ?><div><strong>Part of</strong><a href="<?= e(chapter_url($parent)) ?>"><?= e($parent['name']) ?></a></div></li><?php endif ?>
           <?php if ($coordinator['name'] !== ''): ?><li><?= icon('user') ?><div><strong>Coordinator</strong><?php if ($coordinator['url'] !== null): ?><a href="<?= e($coordinator['url']) ?>"><?= e($coordinator['name']) ?></a><?php else: ?><?= e($coordinator['name']) ?><?php endif ?></div></li><?php endif ?>
-          <?php if ((string) $c['meeting_venue'] !== ''): ?><li><?= icon('calendar') ?><div><strong>Meets</strong><?= e((string) $c['meeting_venue']) ?></div></li><?php endif ?>
-          <?php if ((string) $c['email'] !== ''): ?><li><?= icon('mail') ?><div><strong>Email</strong><a href="mailto:<?= e((string) $c['email']) ?>"><?= e((string) $c['email']) ?></a></div></li><?php endif ?>
-          <?php if ((string) $c['phone'] !== ''): ?><li><?= icon('phone') ?><div><strong>Phone</strong><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string) $c['phone'])) ?>"><?= e((string) $c['phone']) ?></a></div></li><?php endif ?>
+          <?php if ((string) $pub['meeting_venue'] !== ''): ?><li><?= icon('calendar') ?><div><strong>Meets</strong><?= e((string) $pub['meeting_venue']) ?></div></li><?php endif ?>
+          <?php if ((string) $pub['address'] !== ''): ?><li><?= icon('pin') ?><div><strong>Address</strong><?= e((string) $pub['address']) ?></div></li><?php endif ?>
+          <?php if ((string) $pub['email'] !== ''): ?><li><?= icon('mail') ?><div><strong>Email</strong><a href="mailto:<?= e((string) $pub['email']) ?>"><?= e((string) $pub['email']) ?></a></div></li><?php endif ?>
+          <?php if ((string) $pub['phone'] !== ''): ?><li><?= icon('phone') ?><div><strong>Phone</strong><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string) $pub['phone'])) ?>"><?= e((string) $pub['phone']) ?></a></div></li><?php endif ?>
           <?php if ($member_count !== null): ?><li><?= icon('users') ?><div><strong>Members</strong><span class="tabular"><?= e(number_format($member_count)) ?></span></div></li><?php endif ?>
         </ul>
         <?php if ($join_url !== null): ?><p class="chapter-join"><a class="btn accent" href="<?= e($join_url) ?>"><?= icon('id-card') ?> Join this <?= e(strtolower($word)) ?></a></p><?php endif ?>
