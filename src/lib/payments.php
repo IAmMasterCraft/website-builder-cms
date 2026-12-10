@@ -1263,7 +1263,7 @@ function payment_mail_member(int $paymentId, string $template): bool
 /** Admins who review payments and want report emails. */
 function payment_admins(bool $emailOnly = false): array
 {
-    return q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'payments') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id)))"
+    return q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'payments') AND u.scoped = 0))"
         . ($emailOnly ? ' AND u.payment_emails = 1' : '') . ' ORDER BY u.id');
 }
 

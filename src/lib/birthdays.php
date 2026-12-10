@@ -85,7 +85,7 @@ function birthday_notice_settings(): array
 function birthday_staff_choices(): array
 {
     // Only people who may see members' details (super admins, admins with the members permission).
-    return q_all("SELECT u.id, u.email, u.display_name, u.role FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id))) ORDER BY u.display_name, u.id");
+    return q_all("SELECT u.id, u.email, u.display_name, u.role FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND u.scoped = 0)) ORDER BY u.display_name, u.id");
 }
 
 /**
@@ -102,9 +102,9 @@ function birthday_notice_recipients(?array $settings = null): array
             return [];
         }
         // Chosen people still need the members permission (or super admin) when the notice is sent.
-        $rows = q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id))) AND u.id IN (" . db_placeholders(count($s['chosen'])) . ') ORDER BY u.id', $s['chosen']);
+        $rows = q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND u.scoped = 0)) AND u.id IN (" . db_placeholders(count($s['chosen'])) . ') ORDER BY u.id', $s['chosen']);
     } else {
-        $rows = q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id))) ORDER BY u.id");
+        $rows = q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'members') AND u.scoped = 0)) ORDER BY u.id");
     }
     $out = [];
     foreach ($rows as $r) {

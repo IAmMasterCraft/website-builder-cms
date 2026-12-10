@@ -25,7 +25,12 @@ ALTER TABLE campaigns
   ADD KEY ix_campaigns_chapter (chapter_id),
   ADD CONSTRAINT fk_campaigns_chapter FOREIGN KEY (chapter_id) REFERENCES branches(id) ON DELETE SET NULL;
 
+-- (Security review 2026-12-10: the type check and a digits-only guard sit
+-- inside the join, so no other audience value is ever cast to a number:
+-- strict MySQL 8 refuses "Truncated incorrect INTEGER value". Same result.)
 UPDATE campaigns c
-   JOIN branches b ON b.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(c.audience, '$.value')) AS UNSIGNED)
-    SET c.chapter_id = b.id
- WHERE JSON_VALID(c.audience) AND JSON_UNQUOTE(JSON_EXTRACT(c.audience, '$.type')) = 'chapter';
+   JOIN branches b ON b.id = CAST(IF(JSON_VALID(c.audience),
+          IF(JSON_UNQUOTE(JSON_EXTRACT(c.audience, '$.type')) = 'chapter' AND JSON_UNQUOTE(JSON_EXTRACT(c.audience, '$.value')) REGEXP '^[0-9]+$',
+             JSON_UNQUOTE(JSON_EXTRACT(c.audience, '$.value')), NULL),
+          NULL) AS UNSIGNED)
+    SET c.chapter_id = b.id;

@@ -439,6 +439,7 @@ function content_types(): array
             'validate' => 'chapter_validate',
             'after_save' => 'chapter_after_save',
             'before_delete' => 'chapter_before_delete',
+            'on_delete' => 'chapter_on_delete',
         ],
         'groups' => [
             'table' => 'groups_orgs', 'item' => 'group', 'label' => 'Group', 'plural' => 'Groups', 'permission' => 'members',
@@ -1046,6 +1047,9 @@ function content_delete(array $type, int $id): void
         $hook($id);
     }
     db_tx(static function () use ($type, $id): void {
+        if (($type['on_delete'] ?? null) === 'chapter_on_delete') {
+            chapter_on_delete($id); // security review M2: content and local chapters move to the parent
+        }
         q('DELETE FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
         menu_flag_broken($type['item'] === 'page' ? 'page' : 'item', $type['item'], $id);
         if ($type['item'] === 'page' && (int) setting('home.page_id', 0) === $id) {

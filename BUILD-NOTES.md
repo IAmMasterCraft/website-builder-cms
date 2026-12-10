@@ -3817,8 +3817,110 @@ Addendum G is complete with this stage.
   outside a landmark (pre-existing).
 - `bin/check`: 542 unit/DB tests, 950 smoke checks, 0 failed.
 
+## Addendum G security review fixes (2026-12-10)
+
+Fixes the findings of an independent security review of Addendum G
+(stages 1-4). Regression tests: `tests/addendum_g_security_test.php`
+(7 tests, prefix "Gsec").
+
+### H1: chapter admins fail closed
+
+- **Migration 036** (`036_security_review_g.sql`): `users.scoped` (set for
+  every admin that had chapters) and `admin_chapters.chapter_id` now
+  `ON DELETE RESTRICT` (was CASCADE).
+- `user_is_scoped()` reads the flag: a chapter admin whose chapters are all
+  gone has an **empty scope** (`admin_scope()` = []), keeps only the chapter
+  permission keys, stays behind the route allow-list and out of staff
+  notices (the recipient queries now test `u.scoped = 0`). Only
+  `admin_chapters_set()` changes the flag, called by staff creation and
+  `staff_apply_change()` (super admin, Users and roles).
+- Users and roles: an explicit choice, "The whole site" / "Only the chapters
+  ticked below" (`scope_mode`); "only" with none ticked is refused; a form
+  that does not show the choice (chapters switched off) keeps it. An admin
+  with no chapters left is flagged on the form and in the staff list ("No
+  chapters left"). The audit summary names the change ("chapters none ->
+  whole site").
+- `chapter_delete_problem()` (called by `chapter_before_delete()`) refuses
+  to delete a chapter while any admin is limited to it or to a chapter
+  below it, naming those admins (name and email).
+
+### H2 / M3: places stay inside their parents
+
+- `chapter_place_within()`, `chapter_same_place()`,
+  `chapter_nearest_placed()`, `chapter_place_consistent()` in
+  `src/lib/chapters.php`.
+- `chapter_validate()` (every admin): a chapter's place must lie inside the
+  place of the nearest chapter above it that has one (same country; same
+  state when that one has a state; same local area when it has one; never
+  wider), and a chapter's new place must still contain the places of the
+  chapters below it (the error names the first one outside). Chapters above
+  without a place bound nothing for unscoped admins (older trees keep
+  working).
+- `scope_content_errors()` (chapter admins): the chapters they were given
+  keep their parent, **place, level and order** (so a national chapter's
+  level, and with it its currency, cannot be dropped: M3); a chapter they
+  create or edit may have a place only when the nearest placed chapter above
+  it is in their scope, and never the same place as a chapter outside their
+  scope.
+- Matching: `chapter_match_index()` skips any published chapter whose place
+  is not inside every chapter above it (older inconsistent data), so
+  recalculation never puts a member into a chapter outside its parent's
+  place.
+- Order: with the same-place refusal, a chapter admin's order values only
+  break ties among chapters with the same place, which can then only be
+  their own; order is therefore limited only on their given chapters.
+
+### M1: migrations under strict SQL
+
+- 034 and 035 were **edited in place**: the `JOIN ... CAST(...)` back-fills
+  now cast only `IF(<type check> AND value REGEXP '^[0-9]+$', value, NULL)`,
+  so text values (membership types, location filters, other audiences,
+  invalid JSON) are never cast, whatever order the server evaluates the
+  join in. On sites that already ran them nothing changes (migrations run
+  once by file name); on new runs the result is the same rows. Caveat: a
+  site where 035 failed half-way under strict MySQL 8 has its `ALTER`s
+  applied but no `schema_migrations` row; re-running it fails on the
+  existing column and needs a manual fix (drop the added columns, then
+  migrate).
+- 035's currency fallback stays `'NGN'`: that is `site_currency()`'s own
+  default (`payment_settings()` falls back to NGN). The setting is now taken
+  only when it is three capital letters, as `payment_settings()` does.
+  **Migration 037** (`037_item_currency_codes.php`, PHP) gives any item whose
+  currency is not in Gather's currency list `site_currency()`; items with a
+  known code are untouched, so it is a no-op where 035 was right.
+
+### M2: deleting a chapter keeps its records
+
+- Refused while the chapter has payment items (including "members of this
+  chapter" items) or payment records, whatever the currency (the earlier
+  check only covered a non-site currency in use).
+- In the delete transaction (`chapter_on_delete()`, a new `on_delete` hook
+  of the content type): posts, events, albums, downloads, leaders, inbox
+  messages and campaigns tagged to it move to its parent, and its local
+  chapters move under the parent. A top-level chapter with tagged content is
+  refused, naming the counts ("3 posts, 1 inbox message"). Members are
+  recalculated as before.
+
+### L1 / L5
+
+- L1: `Admin\Payments::reverse()`: a chapter admin may still see a record
+  priced for their chapter after the member moved away, but reverses only
+  records of members who are in their chapters now (else a flash: ask a
+  super admin).
+- L5: a chapter admin may set their chapter's contact email to any address;
+  noted under Known gaps.
+
+### Checks
+
+- `bin/check` (PHP 8.5, MariaDB 13): lint, secrets and theme clean; 553
+  tests, 0 failed; smoke 950 checks, 0 failed.
+
 ## Known gaps / next steps
 
+- Addendum G security review L5: a chapter admin can set their chapter's
+  email to any address, so the chapter contact form can send to it (a relay
+  limited by the shared 5-an-hour IP limit, CSRF, honeypot and time check).
+  Accepted; a later change could require confirming the address.
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);
   the code was scanned for post-8.2 syntax/functions and none are used.
   Do one install on the server's PHP version (DEPLOY.md step 8 lints with it).

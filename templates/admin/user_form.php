@@ -42,10 +42,14 @@ $lockRole = $is_me || $last_super;
         </div>
         <?php if (isset($errors['permissions'])): ?><p class="error" id="u-perms-err"><?= e($errors['permissions']) ?></p><?php endif ?>
       </fieldset>
-      <?php if ($chapter_options !== []): $chosen = array_map('strval', array_filter((array) ($values['chapters'] ?? []), 'is_scalar')); ?>
+      <?php if ($chapter_options !== []): $chosen = array_map('strval', array_filter((array) ($values['chapters'] ?? []), 'is_scalar'));
+        $mode = (string) ($values['scope_mode'] ?? ((int) ($values['scoped'] ?? 0) === 1 || $chosen !== [] ? 'chapters' : 'site')); ?>
       <fieldset class="field" data-chapters<?= isset($errors['chapters']) ? ' aria-describedby="u-chapters-err"' : '' ?>><legend>Limit to <?= e(chapter_word(true, true)) ?></legend>
         <input type="hidden" name="chapters_shown" value="1">
-        <p class="hint">Leave all unticked for an admin of the whole site. When you tick some, this admin works only on those <?= e(chapter_word(true, true)) ?> and their local <?= e(chapter_word(true, true)) ?>: their content, pages, members, messages and campaigns. They cannot change settings, design, menus, pages, users or payments. Ignored for super admins.</p>
+        <p class="hint">An admin limited to <?= e(chapter_word(true, true)) ?> works only on the ones ticked and their local <?= e(chapter_word(true, true)) ?>: their content, pages, members, messages, campaigns and payments. They cannot change settings, design, menus, pages or users. Ignored for super admins.</p>
+        <label class="check"><input type="radio" name="scope_mode" value="site"<?= $mode !== 'chapters' ? ' checked' : '' ?>> The whole site</label>
+        <label class="check"><input type="radio" name="scope_mode" value="chapters"<?= $mode === 'chapters' ? ' checked' : '' ?>> Only the <?= e(chapter_word(true, true)) ?> ticked below</label>
+        <?php if ($user !== null && (int) ($user['scoped'] ?? 0) === 1 && ($user['chapters'] ?? []) === []): ?><p class="notice-box">This admin is limited to <?= e(chapter_word(true, true)) ?>, but none are left, so they can reach nothing. Tick some, or choose the whole site.</p><?php endif ?>
         <div class="perm-grid">
         <?php foreach ($chapter_options as $ck => $cl): ?>
           <label class="check"><input type="checkbox" name="chapters[]" value="<?= e((string) $ck) ?>"<?= in_array((string) $ck, $chosen, true) ? ' checked' : '' ?>> <?= e($cl) ?></label>

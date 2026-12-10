@@ -48,7 +48,7 @@ final class Users
             'is_me' => $user !== null && $me !== null && (int) $me['id'] === (int) $user['id'],
             'perms' => admin_permissions_visible(), 'roles' => STAFF_ROLES, 'recent' => $recent,
             // G5: chapters an admin can be limited to (offered while chapters are on, or when some are already set).
-            'chapter_options' => feature_on('branches') || ($user['chapters'] ?? []) !== [] ? chapter_tree_options() : [],
+            'chapter_options' => feature_on('branches') || ($user['chapters'] ?? []) !== [] || (int) ($user['scoped'] ?? 0) === 1 ? chapter_tree_options() : [],
             'last_super' => $user !== null && $user['role'] === 'super_admin' && $user['status'] === 'active' && active_super_admin_count() <= 1,
         ], 'admin', $status);
     }
@@ -64,7 +64,7 @@ final class Users
         }
         $invite = input('password_mode') !== 'set';
         $id = staff_create($data, $invite);
-        audit('create', 'user', $id, $data['email'] . ' as ' . $data['role'] . ($data['permissions'] ? ' (' . implode(', ', $data['permissions']) . ')' : '') . ($data['chapters'] ? '; chapters ' . scope_label($data['chapters']) : ''));
+        audit('create', 'user', $id, $data['email'] . ' as ' . $data['role'] . ($data['permissions'] ? ' (' . implode(', ', $data['permissions']) . ')' : '') . ($data['scoped'] ? '; chapters ' . scope_label($data['chapters']) : ''));
         flash($invite ? 'Admin created. An invitation to choose a password was emailed to ' . $data['email'] . '.' : 'Admin created.');
         redirect('/admin/users/' . $id);
     }
@@ -78,6 +78,7 @@ final class Users
         $in = $_POST + ['permissions' => $_POST['permissions'] ?? [], 'chapters' => $_POST['chapters'] ?? []];
         if (!isset($_POST['chapters_shown'])) {
             $in['chapters'] = array_map('strval', $u['chapters'] ?? []); // G5: not on the form (chapters off), kept as they were
+            $in['scope_mode'] = 'keep';
         }
         // E1: permissions of switched-off features are not shown, so they are kept as they were.
         $in['permissions'] = array_merge((array) $in['permissions'], array_values(array_diff($u['permissions'] ?? [], array_keys(admin_permissions_visible()))));
@@ -91,7 +92,7 @@ final class Users
             remember_input($_POST, $errors);
             redirect('/admin/users/' . $u['id']);
         }
-        $changes = ['display_name' => $data['display_name'], 'email' => $data['email'], 'role' => $data['role'], 'status' => $data['status'], 'permissions' => $data['permissions'], 'chapters' => $data['chapters']];
+        $changes = ['display_name' => $data['display_name'], 'email' => $data['email'], 'role' => $data['role'], 'status' => $data['status'], 'permissions' => $data['permissions'], 'chapters' => $data['chapters'], 'scoped' => $data['scoped']];
         try {
             staff_apply_change((int) $u['id'], $changes);
         } catch (\LastSuperAdminException $e) {

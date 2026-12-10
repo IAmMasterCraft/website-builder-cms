@@ -15,6 +15,7 @@ const G_KANO = '29';
 function g_reset(): void
 {
     q('UPDATE members SET chapter_id = NULL, chapter_override = 0');
+    q('DELETE FROM admin_chapters'); // security review H1: chapters an admin is limited to cannot be deleted
     q('UPDATE branches SET parent_id = NULL');
     q('DELETE FROM branches');
     setting_set('chapters', []);

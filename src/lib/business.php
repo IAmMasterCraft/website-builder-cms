@@ -640,7 +640,7 @@ function booking_send(array $b, string $action, string $message, array $user, st
 /** Admins who answer bookings (super admins and admins with the permission), optionally only those who want the emails. */
 function booking_admins(bool $emailOnly = false): array
 {
-    return q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'bookings') AND NOT EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id)))"
+    return q_all("SELECT u.id, u.email, u.display_name FROM users u WHERE u.status = 'active' AND (u.role = 'super_admin' OR (u.role = 'admin' AND EXISTS (SELECT 1 FROM admin_permissions p WHERE p.user_id = u.id AND p.permission = 'bookings') AND u.scoped = 0))"
         . ($emailOnly ? ' AND u.booking_emails = 1' : '') . ' ORDER BY u.id');
 }
 

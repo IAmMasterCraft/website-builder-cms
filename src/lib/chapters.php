@@ -320,6 +320,71 @@ function chapter_place_config(): array
     return geo_config(['levels' => 3, 'required' => 0, 'label' => 'Place', 'country_label' => 'Country']);
 }
 
+/** Same state/region or local area: by code when both have one, else by name (accent- and case-insensitive). */
+function chapter_same_area(mixed $codeA, mixed $nameA, mixed $codeB, mixed $nameB): bool
+{
+    if ((string) $codeA !== '' && (string) $codeB !== '') {
+        return (string) $codeA === (string) $codeB;
+    }
+    $a = geo_name_key((string) $nameA);
+    return $a !== '' && $a === geo_name_key((string) $nameB);
+}
+
+/**
+ * Security review H2: does place $inner lie inside place $outer? Same
+ * country, the same state/region when $outer has one, the same local area
+ * when $outer has one, and never wider than $outer. A chapter without a
+ * place lies inside anything; an $outer without a place bounds nothing.
+ */
+function chapter_place_within(array $inner, array $outer): bool
+{
+    $od = chapter_place_depth($outer);
+    $id = chapter_place_depth($inner);
+    if ($od === 0 || $id === 0) {
+        return true;
+    }
+    if ($id < $od || (string) $inner['country_code'] !== (string) $outer['country_code']) {
+        return false;
+    }
+    if ($od >= 2 && !chapter_same_area($inner['admin1_code'] ?? null, $inner['admin1_name'] ?? null, $outer['admin1_code'] ?? null, $outer['admin1_name'] ?? null)) {
+        return false;
+    }
+    return $od < 3 || chapter_same_area($inner['admin2_code'] ?? null, $inner['admin2_name'] ?? null, $outer['admin2_code'] ?? null, $outer['admin2_name'] ?? null);
+}
+
+/** Two chapters with exactly the same place (they would compete for the same members). */
+function chapter_same_place(array $a, array $b): bool
+{
+    $d = chapter_place_depth($a);
+    return $d > 0 && $d === chapter_place_depth($b) && chapter_place_within($a, $b);
+}
+
+/** The first chapter up the tree from $parentId (inclusive) that has a place, or null. */
+function chapter_nearest_placed(?int $parentId): ?array
+{
+    $all = chapters_all();
+    $seen = [];
+    while ($parentId !== null && isset($all[$parentId]) && !isset($seen[$parentId])) {
+        $seen[$parentId] = true;
+        if (chapter_place_depth($all[$parentId]) > 0) {
+            return $all[$parentId];
+        }
+        $parentId = $all[$parentId]['parent_id'] !== null ? (int) $all[$parentId]['parent_id'] : null;
+    }
+    return null;
+}
+
+/** Is a chapter's place inside the place of every chapter above it? (Bad older data is skipped by matching.) */
+function chapter_place_consistent(array $c): bool
+{
+    foreach (chapter_ancestors($c) as $a) {
+        if (!chapter_place_within($c, $a)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /**
  * content_validate hook for chapters: the place (from the location lists),
  * a place no deeper than the level, a parent one level up or more, no loops.
@@ -359,6 +424,23 @@ function chapter_validate(array $data, array $input, array &$errors, ?array $exi
             }
         }
     }
+    // Security review H2: a chapter's place lies inside the place of the chapters above it,
+    // and the chapters below it stay inside its own (so no chapter reaches members outside its parent's place).
+    if (!isset($errors['parent_id']) && !isset($errors['place_country']) && chapter_place_depth($data) > 0) {
+        $above = chapter_nearest_placed($parentId !== null ? (int) $parentId : null);
+        if ($above !== null && !chapter_place_within($data, $above)) {
+            $errors['place_country'] = 'The place must lie inside “' . $above['name'] . '” (' . chapter_place_label($above) . '), which it is part of.';
+        }
+        if ($selfId !== null && !isset($errors['place_country'])) {
+            foreach (chapter_descendant_ids($selfId) as $d) {
+                $child = chapter_find($d);
+                if ($d !== $selfId && $child !== null && !chapter_place_within($child, $data)) {
+                    $errors['place_country'] = '“' . $child['name'] . '” (' . chapter_place_label($child) . ') is part of this ' . chapter_word(false, true) . ' and would lie outside the new place. Change or move it first.';
+                    break;
+                }
+            }
+        }
+    }
     return chapter_validate_currency($data, $input, $errors, $existing);
 }
 
@@ -385,7 +467,8 @@ function chapter_match_index(bool $reset = false): array
         $index = [];
         foreach (chapters_all() as $c) {
             $depth = chapter_place_depth($c);
-            if ($depth === 0 || !chapter_is_published($c)) {
+            // Security review H2: a chapter whose place lies outside a chapter above it (older data) takes no members.
+            if ($depth === 0 || !chapter_is_published($c) || !chapter_place_consistent($c)) {
                 continue;
             }
             $index[] = [
@@ -860,9 +943,86 @@ function chapter_validate_currency(array $data, array $input, array &$errors, ?a
 /** before_delete hook: a chapter whose (non-site) currency is in use cannot be removed. */
 function chapter_before_delete(int $id): void
 {
+    $word = chapter_word(false, true);
     if (chapter_currency($id) !== site_currency() && chapter_currency_locked($id)) {
-        throw new DomainException('This ' . chapter_word(false, true) . ' cannot be deleted: payment items or payments use its currency (' . chapter_currency($id) . ').');
+        throw new DomainException('This ' . $word . ' cannot be deleted: payment items or payments use its currency (' . chapter_currency($id) . ').');
     }
+    if (($problem = chapter_delete_problem($id)) !== null) {
+        throw new DomainException($problem);
+    }
+}
+
+/**
+ * Security review H1/M2: why a chapter cannot be deleted (null = it can).
+ * Refused while an admin is limited to it or to a chapter below it (their
+ * scope would change under them), while it has payment items or payment
+ * records (whatever their currency: they must keep their chapter), and, for
+ * a top-level chapter, while content is tagged to it (it has no parent to
+ * take the content over). Below a parent, content moves up instead
+ * (chapter_on_delete()).
+ */
+function chapter_delete_problem(int $id): ?string
+{
+    $word = chapter_word(false, true);
+    $tree = chapter_descendant_ids($id);
+    if ($tree === []) {
+        return null;
+    }
+    $in = db_placeholders(count($tree));
+    $admins = q_all("SELECT DISTINCT u.display_name, u.email FROM admin_chapters ac JOIN users u ON u.id = ac.user_id WHERE ac.chapter_id IN ($in) ORDER BY u.display_name", $tree);
+    if ($admins !== []) {
+        $names = implode(', ', array_map(static fn (array $a): string => $a['display_name'] . ' (' . $a['email'] . ')', $admins));
+        return 'This ' . $word . ' cannot be deleted: ' . $names . (count($admins) === 1 ? ' is' : ' are') . ' limited to it or to a ' . $word
+            . ' below it. A super admin must change their ' . chapter_word(true, true) . ' in Users and roles first.';
+    }
+    $items = (int) q_val("SELECT COUNT(*) FROM payment_items WHERE chapter_id = ? OR (applies_to = 'chapter' AND applies_value = ?)", [$id, (string) $id]);
+    $records = (int) q_val('SELECT COUNT(*) FROM payments WHERE chapter_id = ?', [$id]);
+    if ($items + $records > 0) {
+        return 'This ' . $word . ' cannot be deleted: it has ' . implode(' and ', array_filter([
+            $items > 0 ? pluralise($items, 'payment item') : '', $records > 0 ? pluralise($records, 'payment record') : '',
+        ])) . ', which must keep their ' . $word . '.';
+    }
+    $c = chapter_find($id);
+    if ($c !== null && $c['parent_id'] === null) {
+        $counts = chapter_tagged_counts($id);
+        if ($counts !== []) {
+            return 'This ' . $word . ' cannot be deleted: ' . implode(', ', $counts) . ' belong to it and it has no parent to take them over. Move or delete them first.';
+        }
+    }
+    return null;
+}
+
+/** Tables whose rows carry a chapter_id that moves to the parent when a chapter is deleted => label. */
+const CHAPTER_TAGGED_TABLES = ['posts' => 'post', 'events' => 'event', 'albums' => 'album', 'downloads' => 'download', 'leaders' => 'leader', 'contact_messages' => 'inbox message', 'campaigns' => 'campaign'];
+
+/** "3 posts", "1 inbox message"... tagged to exactly this chapter. @return list<string> */
+function chapter_tagged_counts(int $id): array
+{
+    $out = [];
+    foreach (CHAPTER_TAGGED_TABLES as $table => $label) {
+        $n = (int) q_val('SELECT COUNT(*) FROM ' . db_ident($table) . ' WHERE chapter_id = ?', [$id]);
+        if ($n > 0) {
+            $out[] = pluralise($n, $label);
+        }
+    }
+    return $out;
+}
+
+/**
+ * In the delete transaction (security review M2): a chapter's content and its
+ * local chapters move up to its parent, so nothing it owned becomes global.
+ * (A top-level chapter with content was refused by chapter_delete_problem().)
+ */
+function chapter_on_delete(int $id): void
+{
+    $parent = q_val('SELECT parent_id FROM branches WHERE id = ? FOR UPDATE', [$id]);
+    if ($parent === null) {
+        return;
+    }
+    foreach (array_keys(CHAPTER_TAGGED_TABLES) as $table) {
+        q('UPDATE ' . db_ident($table) . ' SET chapter_id = ? WHERE chapter_id = ?', [(int) $parent, $id]);
+    }
+    q('UPDATE branches SET parent_id = ? WHERE parent_id = ?', [(int) $parent, $id]);
 }
 
 /** The currency of a member's charges and payments: their chapter's. */

@@ -296,6 +296,15 @@ final class Payments
         csrf_check();
         $user = self::admin();
         $rec = self::find((int) $p['id']);
+        // Security review L1: a chapter admin may still view a record priced for their chapter after the
+        // member moved away, but only reverses records of members who are in their chapters now.
+        if (admin_scope() !== null) {
+            $memberChapter = $rec['member_id'] !== null ? q_val('SELECT chapter_id FROM members WHERE id = ?', [(int) $rec['member_id']]) : null;
+            if (!scope_allows_chapter($memberChapter !== null ? (int) $memberChapter : null)) {
+                flash('This member is no longer in your ' . chapter_word(true, true) . ': ask a super admin to reverse this payment.', 'error');
+                redirect('/admin/payments/' . (int) $rec['id']);
+            }
+        }
         $reason = trim(input('reason')) !== '' ? input('reason') : input('preset');
         [$rid, $error] = payment_reverse((int) $rec['id'], $user, $reason);
         if ($error !== null) {

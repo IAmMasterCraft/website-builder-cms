@@ -14,7 +14,9 @@ declare(strict_types=1);
  *  - sees and changes only rows of its chapters: content tagged to them,
  *    the chapters themselves, their members, contact messages and
  *    campaigns sent to them (scope_sql() / scope_require_chapter()).
- * An admin with no rows in admin_chapters is unscoped and works as before.
+ * An admin with users.scoped = 0 is unscoped and works as before. A scoped
+ * admin whose chapters are all gone has an empty scope (fails closed); only a
+ * super admin, on Users and roles, makes an admin unscoped again.
  */
 
 /** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9). */
@@ -41,19 +43,37 @@ function admin_chapter_ids(int $userId): array
     return array_map('intval', array_column(q_all('SELECT chapter_id FROM admin_chapters WHERE user_id = ? ORDER BY chapter_id', [$userId]), 'chapter_id'));
 }
 
-/** Replace an admin's chapters (an empty list removes the limit). @param list<int> $chapterIds */
-function admin_chapters_set(int $userId, array $chapterIds): void
+/**
+ * Replace an admin's chapters and say whether they are limited (default: limited
+ * when chapters are given). Only the super admin's Users screen and staff
+ * creation call this; nothing else ever lifts a limit.
+ * @param list<int> $chapterIds
+ */
+function admin_chapters_set(int $userId, array $chapterIds, ?bool $scoped = null): void
 {
     q('DELETE FROM admin_chapters WHERE user_id = ?', [$userId]);
     foreach (array_unique(array_map('intval', $chapterIds)) as $cid) {
         q('INSERT INTO admin_chapters (user_id, chapter_id) VALUES (?, ?)', [$userId, $cid]);
     }
+    q('UPDATE users SET scoped = ? WHERE id = ?', [($scoped ?? $chapterIds !== []) ? 1 : 0, $userId]);
+}
+
+/** Security review H1: is this account a chapter admin (even one with no chapters left)? */
+function user_is_scoped(?array $user): bool
+{
+    if ($user === null || ($user['role'] ?? '') !== 'admin') {
+        return false;
+    }
+    if (array_key_exists('scoped', $user)) {
+        return (int) $user['scoped'] === 1 || user_scope_roots($user) !== [];
+    }
+    return (int) q_val('SELECT scoped FROM users WHERE id = ?', [(int) $user['id']]) === 1 || user_scope_roots($user) !== [];
 }
 
 function admin_is_scoped(?array $user = null): bool
 {
     $user ??= current_user();
-    return user_scope_roots($user) !== [];
+    return user_is_scoped($user);
 }
 
 /**
@@ -64,11 +84,11 @@ function admin_is_scoped(?array $user = null): bool
 function admin_scope(?array $user = null): ?array
 {
     $user ??= current_user();
-    $roots = user_scope_roots($user);
-    if ($roots === []) {
+    if (!user_is_scoped($user)) {
         return null;
     }
-    $ids = [];
+    $roots = user_scope_roots($user);
+    $ids = []; // no chapters left: an empty scope, never the whole site
     foreach ($roots as $r) {
         foreach (chapter_descendant_ids($r) as $d) {
             $ids[$d] = true;
@@ -163,11 +183,14 @@ function scope_note_chapter(?int $chapterId = null, bool $read = false): ?int
 /** What audit() records for a scoped admin: the chapter worked on, else the admin's chapters. Null for unscoped staff. */
 function scope_audit_label(?array $user): ?string
 {
-    $roots = user_scope_roots($user);
-    if ($roots === []) {
+    if (!user_is_scoped($user)) {
         return null;
     }
+    $roots = user_scope_roots($user);
     $noted = scope_note_chapter(null, true);
+    if ($noted === null && $roots === []) {
+        return '(no ' . chapter_word(true, true) . ' left)';
+    }
     $ids = $noted !== null ? [$noted] : $roots;
     $names = [];
     foreach ($ids as $id) {
@@ -284,11 +307,42 @@ function scope_content_errors(array $type, array $data, ?array $row, ?array $use
     if ($type['key'] === 'branches') {
         $parent = array_key_exists('parent_id', $data) ? ($data['parent_id'] !== null ? (int) $data['parent_id'] : null) : ($row !== null && $row['parent_id'] !== null ? (int) $row['parent_id'] : null);
         if ($row !== null && in_array((int) $row['id'], user_scope_roots($user), true)) {
+            // One of the chapters they were given: its parent, place, level and order are the super admin's
+            // (they decide which members it covers, and the currency of a national chapter).
             $before = $row['parent_id'] !== null ? (int) $row['parent_id'] : null;
-            return $parent === $before ? [] : ['parent_id' => 'This ' . $word . ' is one of yours: only a super admin can move it.'];
+            if ($parent !== $before) {
+                return ['parent_id' => 'This ' . $word . ' is one of yours: only a super admin can move it.'];
+            }
+            $norm = static fn (mixed $v): string => (string) ($v ?? '');
+            foreach (['country_code', 'admin1_code', 'admin1_name', 'admin2_code', 'admin2_name'] as $k) {
+                if (array_key_exists($k, $data) && $norm($data[$k]) !== $norm($row[$k] ?? null)) {
+                    return ['place_country' => 'This ' . $word . ' is one of yours: only a super admin can change its place.'];
+                }
+            }
+            if (array_key_exists('level', $data) && (string) $data['level'] !== (string) $row['level']) {
+                return ['level' => 'This ' . $word . ' is one of yours: only a super admin can change its level.'];
+            }
+            if (array_key_exists('sort', $data) && (int) $data['sort'] !== (int) $row['sort']) {
+                return ['sort' => 'This ' . $word . ' is one of yours: only a super admin can change its order.'];
+            }
+            return [];
         }
         if ($parent === null || !in_array($parent, $scope, true)) {
             return ['parent_id' => 'Choose which of your ' . chapter_word(true, true) . ' it is part of.'];
+        }
+        // Security review H2: a place inside their own chapters' places only, never one another
+        // chapter already covers (that would draw its members into their scope).
+        if (chapter_place_depth($data) > 0) {
+            $above = chapter_nearest_placed($parent);
+            if ($above === null || !in_array((int) $above['id'], $scope, true)) {
+                return ['place_country' => 'Only a super admin can give this ' . $word . ' a place: none of your ' . chapter_word(true, true) . ' above it has one.'];
+            }
+            $self = $row !== null ? (int) $row['id'] : 0;
+            foreach (chapters_all() as $c) {
+                if ((int) $c['id'] !== $self && !in_array((int) $c['id'], $scope, true) && chapter_same_place($data, $c)) {
+                    return ['place_country' => '“' . $c['name'] . '” already covers this place. Ask a super admin.'];
+                }
+            }
         }
         return [];
     }

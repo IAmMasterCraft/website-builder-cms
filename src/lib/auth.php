@@ -68,7 +68,7 @@ function current_user(bool $refresh = false): ?array
         return null;
     }
     if ($refresh || !array_key_exists($id, $cache)) {
-        $user = q_one('SELECT id, email, role, status, session_version, display_name, last_login_at FROM users WHERE id = ?', [$id]);
+        $user = q_one('SELECT id, email, role, scoped, status, session_version, display_name, last_login_at FROM users WHERE id = ?', [$id]);
         if ($user !== null) {
             $user['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ?', [$id]), 'permission');
             // G5: the chapters a (non-super) admin is limited to; [] = not scoped.
@@ -127,7 +127,7 @@ function user_can(?array $user, string $permission): bool
         return false;
     }
     // G5: a chapter admin keeps only the keys that work inside a chapter.
-    return in_array($permission, SCOPED_PERMISSIONS, true) || user_scope_roots($user) === [];
+    return in_array($permission, SCOPED_PERMISSIONS, true) || !user_is_scoped($user);
 }
 
 /** Active account of any role except reader: may see members-only content. */

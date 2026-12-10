@@ -103,8 +103,9 @@ chapter if there is one, otherwise to the Nigeria chapter.
 ## Chapter admins
 
 An admin can be limited to one or more chapters: **Admin → Users and
-roles** → the admin → **Limit to chapters** *(super admin)*. See
-[Users and roles](users-roles.md).
+roles** → the admin → **Limit to chapters** → **Only the chapters ticked
+below** *(super admin)*. See [Users and roles](users-roles.md). Choosing
+**The whole site** there is the only way to lift the limit.
 
 A chapter admin can:
 
@@ -120,6 +121,23 @@ A chapter admin cannot change settings, design, menus or features, and
 cannot see or change content that belongs to the whole site or to other
 chapters. Pages they may not open answer "not found". The audit log names
 the chapter of everything they do.
+
+A chapter admin cannot change the place, level, order or parent of the
+chapters they were given. A local chapter they add may only have a place
+inside their own chapters' places, and never one another chapter already
+covers.
+
+## Places and deleting chapters
+
+- A chapter's place must lie inside the place of the chapter it is part of
+  (the same country, and the same state or region when that one has one).
+- A chapter cannot be deleted while an admin is limited to it (or to a
+  chapter below it), or while it has payment items or payments. Change the
+  admin's chapters, or keep the chapter as a draft.
+- When a chapter is deleted, its news, events, albums, downloads, leaders,
+  inbox messages, campaigns and local chapters move to the chapter it was
+  part of. A top-level chapter that still has any of these cannot be
+  deleted until they are moved or removed.
 
 ## Currencies
 

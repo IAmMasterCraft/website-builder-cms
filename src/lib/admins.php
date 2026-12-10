@@ -35,7 +35,7 @@ function staff_list(string $q = '', string $status = ''): array
         $params[] = $status;
     }
     $rows = q_all(
-        "SELECT u.id, u.email, u.display_name, u.role, u.status, u.last_login_at, u.created_at,
+        "SELECT u.id, u.email, u.display_name, u.role, u.scoped, u.status, u.last_login_at, u.created_at,
                 (SELECT GROUP_CONCAT(p.permission ORDER BY p.permission) FROM admin_permissions p WHERE p.user_id = u.id) AS perms
            FROM users u WHERE " . implode(' AND ', $where) . "
           ORDER BY u.role = 'super_admin' DESC, u.status = 'active' DESC, u.display_name",
@@ -52,7 +52,7 @@ function staff_list(string $q = '', string $status = ''): array
 /** @return array<string,mixed>|null a staff account by id (null for members/groups) */
 function staff_find(int $id): ?array
 {
-    $u = q_one("SELECT id, email, display_name, role, status, last_login_at, created_at FROM users WHERE id = ? AND role IN ('super_admin','admin')", [$id]);
+    $u = q_one("SELECT id, email, display_name, role, scoped, status, last_login_at, created_at FROM users WHERE id = ? AND role IN ('super_admin','admin')", [$id]);
     if ($u !== null) {
         $u['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ? ORDER BY permission', [$id]), 'permission');
         $u['chapters'] = $u['role'] === 'admin' ? admin_chapter_ids($id) : []; // G5
@@ -126,6 +126,19 @@ function staff_validate(array $in, ?array $existing): array
             $errors['chapters'] = 'Choose ' . chapter_word(true, true) . ' from the list.';
         }
     }
+    // Security review H1: "the whole site" or "only these chapters" is an explicit choice;
+    // "keep" (the form did not show the choice) keeps the stored one.
+    $scopeMode = (string) ($in['scope_mode'] ?? ($chapters !== [] ? 'chapters' : 'site'));
+    if (!in_array($scopeMode, ['site', 'chapters', 'keep'], true)) {
+        $scopeMode = 'site';
+    }
+    $scoped = $scopeMode === 'keep' ? (int) ($existing['scoped'] ?? 0) === 1 : $scopeMode === 'chapters';
+    if ($role === 'admin' && $scopeMode === 'chapters' && $chapters === [] && !isset($errors['chapters'])) {
+        $errors['chapters'] = 'Tick at least one ' . chapter_word(false, true) . ', or choose the whole site.';
+    }
+    if ($scopeMode === 'site') {
+        $chapters = [];
+    }
     if ($role === 'admin' && $perms === [] && !isset($errors['permissions'])) {
         $errors['permissions'] = 'Tick at least one area this admin may manage (or make them a super admin).';
     }
@@ -143,6 +156,7 @@ function staff_validate(array $in, ?array $existing): array
         // Super admins hold every permission implicitly; stored rows only matter for admins.
         'permissions' => $role === 'admin' ? array_values(array_unique($perms)) : [],
         'chapters' => $role === 'admin' ? $chapters : [],
+        'scoped' => $role === 'admin' && $scoped,
         'password' => $password,
     ], $errors];
 }
@@ -155,8 +169,8 @@ function staff_create(array $data, bool $sendInvite): int
 {
     $password = $sendInvite ? bin2hex(random_bytes(24)) : (string) $data['password'];
     $id = create_user($data['email'], $password, $data['role'], $data['display_name'], 'active', $data['permissions']);
-    if (($data['chapters'] ?? []) !== [] && $data['role'] === 'admin') {
-        admin_chapters_set($id, $data['chapters']); // G5
+    if (!empty($data['scoped']) && $data['role'] === 'admin') {
+        admin_chapters_set($id, $data['chapters'], true); // G5
     }
     if ($sendInvite) {
         $token = create_password_reset($id, STAFF_INVITE_HOURS);
@@ -172,7 +186,7 @@ function staff_create(array $data, bool $sendInvite): int
 /**
  * Apply role / status / permission / identity changes to a staff account,
  * enforcing the last-super-admin rule.
- * @param array{display_name?:string,email?:string,role?:string,status?:string,permissions?:list<string>,chapters?:list<int>} $changes
+ * @param array{display_name?:string,email?:string,role?:string,status?:string,permissions?:list<string>,chapters?:list<int>,scoped?:bool} $changes
  * @throws LastSuperAdminException
  */
 function staff_apply_change(int $userId, array $changes): void
@@ -205,7 +219,8 @@ function staff_apply_change(int $userId, array $changes): void
         }
         // G5: super admins are never limited to chapters.
         if (array_key_exists('chapters', $changes) || $role === 'super_admin') {
-            admin_chapters_set($userId, $role === 'admin' ? ($changes['chapters'] ?? []) : []);
+            $chapters = $role === 'admin' ? ($changes['chapters'] ?? []) : [];
+            admin_chapters_set($userId, $chapters, $role === 'admin' && ($changes['scoped'] ?? $chapters !== []));
         }
     });
 }
@@ -225,11 +240,15 @@ function staff_change_summary(array $before, array $after): string
     }
     if (isset($after['chapters'])) {
         $beforeC = $before['chapters'] ?? [];
-        $afterC = ($after['role'] ?? $before['role']) === 'admin' ? $after['chapters'] : [];
+        $isAdmin = ($after['role'] ?? $before['role']) === 'admin';
+        $afterC = $isAdmin ? $after['chapters'] : [];
+        $beforeS = (int) ($before['scoped'] ?? 0) === 1 || $beforeC !== [];
+        $afterS = $isAdmin && ($after['scoped'] ?? $afterC !== []);
         sort($beforeC);
         sort($afterC);
-        if ($beforeC !== $afterC) {
-            $parts[] = 'chapters ' . ($beforeC === [] ? 'whole site' : scope_label($beforeC)) . ' -> ' . ($afterC === [] ? 'whole site' : scope_label($afterC));
+        $label = static fn (bool $scoped, array $ids): string => !$scoped ? 'whole site' : ($ids === [] ? 'none' : scope_label($ids));
+        if ($beforeC !== $afterC || $beforeS !== $afterS) {
+            $parts[] = 'chapters ' . $label($beforeS, $beforeC) . ' -> ' . $label($afterS, $afterC);
         }
     }
     if (isset($after['permissions'])) {
