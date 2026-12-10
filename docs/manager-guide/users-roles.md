@@ -21,7 +21,7 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 
 | Permission | Lets them manage |
 |---|---|
-| **Content (posts, downloads, leaders, awards, FAQ, branches)** | Posts, categories, downloads, leaders, leader groups, awards, FAQs, branches, comments |
+| **Content (posts, downloads, leaders, awards, FAQ, branches)** | Posts, categories, downloads, leaders, leader groups, awards, FAQs, branches (chapters), comments |
 | **Pages and menus** | Pages, the page builder, templates, menus, header and footer |
 | **Members and groups** | Members, groups, member card printing, import/export |
 | **Communications** | Campaigns, notices, inbox, email templates, delivery log, suppression list |
@@ -58,6 +58,8 @@ payments and bookings.
 1. **Name** and **Email (used to log in)**.
 2. **Role**: **Admin** or **Super admin**.
 3. **Admins may manage**: tick the areas (ignored for super admins).
+   While chapters are on, **Limit to chapters** keeps an admin to the
+   chapters you tick (see [Chapter admins](chapters.md#chapter-admins)).
 4. **Password**:
    - **Email an invitation to choose a password**: they get a link that
      works for 72 hours (recommended), or

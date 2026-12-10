@@ -4,8 +4,8 @@
   <section class="dash-card" aria-labelledby="owe-title">
     <div class="dash-card-head"><h2 id="owe-title">What I owe</h2><?php if (!$impersonating): ?><a class="btn accent small" href="/account/payments/new"><?= icon('plus') ?> Report a payment</a><?php endif ?></div>
     <dl class="pay-totals">
-      <div><dt>Outstanding</dt><dd class="tabular"><?= e(money_totals($totals['outstanding'])) ?></dd></div>
-      <div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money_totals($totals['paid_year'])) ?></dd></div>
+      <div><dt>Outstanding</dt><dd class="tabular"><?= money_totals_html($totals['outstanding']) ?></dd></div>
+      <div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= money_totals_html($totals['paid_year']) ?></dd></div>
     </dl>
     <?php if (!$owe): ?>
       <p class="muted">You have nothing to pay at the moment. Thank you!</p>

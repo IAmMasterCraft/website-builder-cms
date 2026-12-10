@@ -53,6 +53,7 @@ final class MembershipSettings
         }
         $v['origin_enabled'] = input('origin_enabled') === '1' ? '1' : '';
         $v['newsletter_default'] = input('newsletter_default') === '1';
+        $v['public_check'] = input('public_check') === '1';
         $v['prefix'] = strtoupper($v['prefix']);
         $v['group_prefix'] = strtoupper($v['group_prefix']);
         $errors = [];
@@ -141,10 +142,12 @@ final class MembershipSettings
             self::form($v, $errors, 422);
             return;
         }
+        $checkWasOn = member_settings()['public_check'];
         setting_set('members', [
             'prefix' => $v['prefix'], 'group_prefix' => $v['group_prefix'], 'number_format' => $v['number_format'],
             'card_months' => (int) $v['card_months'], 'free_first_n' => (int) $v['free_first_n'], 'terms_url' => $v['terms_url'], 'signatory' => $v['signatory'],
             'newsletter_default' => input('newsletter_default') === '1', 'card_locations' => $cardLocations,
+            'public_check' => $v['public_check'],
         ] + $lists);
         setting_set('members.origin', $origin);
         foreach ($uploads as $key => $id) {
@@ -155,7 +158,7 @@ final class MembershipSettings
                 setting_set($key, null);
             }
         }
-        audit('update', 'settings', null, 'membership settings');
+        audit('update', 'settings', null, 'membership settings' . ($v['public_check'] !== $checkWasOn ? '; public member check ' . ($v['public_check'] ? 'on' : 'off') : ''));
         flash('Membership settings saved. New numbers use the format ' . member_number_build($v['number_format'], $v['prefix'], (int) date('Y'), 1) . '; numbers already issued do not change.');
         redirect('/admin/settings/membership');
     }

@@ -24,7 +24,7 @@ $searchId = 'chs-' . substr(md5((string) json_encode($s)), 0, 6); ?>
     </div>
   <?php elseif ($s['layout'] === 'rows'): ?>
     <ul class="people-list">
-      <?php foreach ($rows as $c): $coord = chapter_coordinator($c); ?><li><a href="<?= e(chapter_url($c)) ?>"><strong><?= e($c['name']) ?></strong></a><span class="muted"><?= e(implode(' · ', array_filter([chapter_place_label($c), $coord['name']]))) ?></span></li><?php endforeach ?>
+      <?php foreach ($rows as $c): $coord = chapter_coordinator($c); ?><li><a href="<?= e(chapter_url($c)) ?>"><strong><?= e($c['name']) ?></strong></a><?= meta_html([e(chapter_place_label($c)), e($coord['name'])], 'meta-row muted') ?></li><?php endforeach ?>
     </ul>
   <?php else: ?>
     <ul class="dir-list">

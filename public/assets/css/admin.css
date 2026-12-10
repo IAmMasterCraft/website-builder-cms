@@ -930,3 +930,7 @@ tr.is-today td { background: var(--accent-soft); }
 .structure-missing { margin: 0; padding-left: 1.1rem; }
 .structure-missing li + li { margin-top: 0.5rem; }
 .structure-actions { margin: 1rem 0 1.5rem; }
+
+/* G8: one total per currency, one per line (never joined with a middle dot, never added together). */
+.money-lines { display: inline-grid; gap: 0.1em; }
+.money-lines > span { display: block; }

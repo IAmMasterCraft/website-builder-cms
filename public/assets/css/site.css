@@ -205,6 +205,30 @@ strong, b { font-weight: 650; }
 .header-actions .search-link:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .header-actions .btn { white-space: nowrap; }
 .header-cta { display: none; }
+/* G6: "Choose your country" in the header: a disclosure (works without JS) whose panel hangs from the header actions. */
+.country-pick { position: static; }
+.country-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; min-width: 44px; height: 44px; padding-inline: 0.55rem; border-radius: var(--radius-pill); color: inherit; font: 650 var(--step--1)/1 var(--font-body); letter-spacing: 0.04em; cursor: pointer; list-style: none; transition: background-color var(--dur-1) ease-out; }
+.country-toggle::-webkit-details-marker { display: none; }
+.country-toggle::marker { content: ""; }
+.country-toggle:hover, .country-pick[open] > .country-toggle { background: color-mix(in srgb, currentColor 10%, transparent); }
+.country-code { display: none; }
+@media (min-width: 40rem) { .country-code { display: inline; } }
+.country-pick:not([open]) > .country-panel { display: none; }
+/* On phones the header has no room for it beside the name: the chooser moves into the menu (works without JS too). */
+.country-nav { display: grid; gap: var(--s-2); padding: var(--s-3) 0; border-top: 1px solid var(--c-line); }
+.country-nav label { font-weight: 650; }
+@media (max-width: 29.99rem) { .header-actions .country-pick { display: none; } }
+@media (min-width: 30rem) { .site-nav .country-nav { display: none; } }
+.country-panel { position: absolute; top: calc(100% + var(--s-2)); right: 0; z-index: 5; display: grid; gap: var(--s-2); width: min(19rem, calc(100vw - 2 * var(--s-4))); padding: var(--s-4); border: 1px solid var(--c-line); border-radius: var(--radius-l); background: var(--c-surface); color: var(--c-ink); box-shadow: var(--shadow-3); text-align: start; }
+.country-panel label { font-weight: 650; }
+.country-panel select { width: 100%; }
+.country-hint { margin: 0; color: var(--c-ink-soft); font-size: var(--step--1); line-height: 1.45; white-space: normal; }
+.country-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.site-header .header-actions .country-pick .country-panel .btn.ghost:not(.x-never) { --btn-ink: var(--c-ink); --btn-line: color-mix(in srgb, var(--c-ink) 22%, transparent); }
+.site-header .header-actions .country-panel :focus-visible { outline-color: var(--c-accent); }
+.country-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-5); padding: var(--s-3) var(--s-4); border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface-2); }
+.country-note p { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+.country-note .icon { flex: none; color: var(--c-accent-text, var(--c-accent)); }
 .listen-live { display: none; }
 .listen-live .icon { color: var(--c-live); }
 @media (min-width: 40rem) { .listen-live { display: inline-flex; } }
@@ -400,7 +424,8 @@ main > .blk:last-child.bg-dark + .site-footer, .site-footer.flush { margin-top: 
 .event-card.past .card-media img { filter: grayscale(0.85); }
 .event-card .card-media { aspect-ratio: 4 / 3; }
 .date-tile { display: grid; place-items: center; align-content: center; flex: none; width: 4.5rem; height: 4.75rem; border-radius: var(--radius-m); background: var(--c-ink); color: var(--c-surface); line-height: 1; text-align: center; }
-.date-tile .m { font-size: var(--step--1); font-weight: 650; color: var(--c-dark-accent-text); }
+/* The tile is ink on surface in every theme (light ink on dark themes), so the month takes the tile's own text colour (G8: the dark accent failed contrast on light tiles). */
+.date-tile .m { font-size: var(--step--1); font-weight: 650; color: inherit; letter-spacing: 0.04em; text-transform: uppercase; }
 .date-tile .d { font: var(--heading-weight) 1.75rem/1 var(--font-heading); font-variant-numeric: tabular-nums; margin-top: 4px; letter-spacing: -0.03em; }
 .event-row { position: relative; display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4); border: 1px solid var(--c-line); border-radius: var(--radius-l); background: var(--c-surface); transition: box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) ease-out, transform var(--dur-2) var(--ease-out); }
 .event-row:hover, .event-row:focus-within { box-shadow: var(--shadow-3); border-color: transparent; transform: translateY(-2px); }
@@ -456,7 +481,9 @@ main > .blk:last-child.bg-dark + .site-footer, .site-footer.flush { margin-top: 
 .pagination [aria-current="page"] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-surface); }
 
 /* ---- Articles and prose ------------------------------------------------------ */
-.layout-with-aside { display: grid; gap: var(--s-8); }
+.layout-with-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* G8: a long address in a wide (monospace) theme must not widen the one-column layout on phones. */
+.event-facts a[href^="mailto:"] { overflow-wrap: anywhere; }
 @media (min-width: 60rem) { .layout-with-aside { grid-template-columns: minmax(0, 1fr) 21rem; } .layout-with-aside > aside { position: sticky; top: calc(var(--header-h) + var(--s-5)); } }
 .aside-left > aside { order: -1; }
 @media (min-width: 60rem) { .layout-with-aside.aside-left { grid-template-columns: 21rem minmax(0, 1fr); } }
@@ -1387,6 +1414,21 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .verify-org { margin: 0; padding: var(--s-4) var(--s-6); border-top: 1px solid var(--c-line); color: var(--c-muted); font-size: var(--step--1); }
 .verify-card { width: min(100% - 2 * var(--s-4), 34rem); } .verify-holder { flex-wrap: wrap; } .verify-holder img { width: 96px; height: 96px; } @media (min-width: 30rem) { .verify-holder img { width: 120px; height: 120px; } }
 @media (max-width: 30rem) { .form-section { padding: var(--s-5) var(--s-4); } }
+/* G7: the public member check on /verify. */
+.auth-card.member-check { margin-top: var(--s-6); }
+/* The number and the Check button share a row from 30rem (the button stays in the first screen). */
+@media (min-width: 30rem) { .member-check .form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-3); } .member-check .form .field { margin: 0; } .member-check .form > .btn { min-height: 48px; } }
+.member-check-result { margin: var(--s-5) 0; padding: var(--s-5); border: 1px solid var(--c-line); border-radius: var(--radius-l); background: var(--c-surface-2); }
+.member-check-result.is-found { border-color: var(--c-success); }
+.member-check-result h2 { margin: 0 0 var(--s-3); font-size: var(--step-2); }
+.member-check-result p { margin: 0; }
+.member-check-result:focus { outline: none; }
+.member-check-result:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.member-check-facts { display: grid; gap: var(--s-2); margin: 0; }
+.member-check-facts > div { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: var(--s-3); }
+.member-check-facts dt { color: var(--c-muted); }
+.member-check-facts dd { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-weight: 600; }
+.member-check-facts .icon { width: 1.1em; height: 1.1em; }
 /* ---- Phase 5: notices, jobs, likes and comments ------------------------------------------ */
 .count-pill { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 0.4rem; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-accent-ink); font-size: 0.75rem; font-weight: 700; line-height: 1; }
 .account-nav a .count-pill { margin-left: auto; }
@@ -1757,3 +1799,7 @@ img.show-cover { width: 10rem; height: 10rem; object-fit: cover; border-radius: 
 .section-gap { margin-top: var(--s-8); }
 
 } /* @layer site */
+
+/* G8: one total per currency, one per line (never joined with a middle dot, never added together). */
+.money-lines { display: inline-grid; gap: 0.1em; }
+.money-lines > span { display: block; }

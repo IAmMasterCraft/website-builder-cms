@@ -3642,6 +3642,181 @@ stages.
   previews by scope.
 - `bin/check`: 533 unit/DB tests, 921 smoke checks, 0 failed.
 
+## Addendum G stage 4: country chooser, member check, docs (2026-12-09)
+
+Builds G6 (choose your country, DG5), G7 (public member check, DG6) and the
+G8 quality items (demo chapters, render/sloplint/axe sweeps, manager guide).
+Addendum G is complete with this stage.
+
+### What was built
+
+- **No migration.** New settings: `header.country_chooser` (bool, off) and
+  `members.public_check` (in the `members` setting, off). New member
+  preference `public_check` in `members.prefs` (default off).
+- **G6 Choose your country** (`src/lib/country_choice.php`, `Site\Country`):
+  - Switch: **Admin → Design → Choose your country** (super admin; POST
+    `/admin/design/country`, CSRF, audited "country chooser on/off"). It needs
+    the `branches` feature; the checkbox is disabled while no published chapter
+    has a country.
+  - Header: a `<details class="country-pick">` in `.header-actions` (globe
+    icon, the chosen code visible from 40rem, the full name in the summary's
+    sr-only text). Its panel is a plain form: a labelled select ("All
+    countries" + only countries with a published chapter, `chapter_countries()`),
+    a hint, **Save** and, when chosen, **Clear**. Works without JavaScript
+    (native disclosure + form POST); `header.js` only adds Escape and
+    click-outside closing. The panel hangs from the right of the header
+    actions; in the side rail (from 64rem) it opens upwards.
+  - `POST /country` (CSRF first, 404 while off): sets or clears the cookie and
+    redirects 303 to `back` (`safe_redirect_target()`, never `/country`),
+    with a flash. Unknown codes are refused with a flash.
+  - Cookie `gather_country`: the two-letter code only, first-party, path `/`,
+    HttpOnly, SameSite=Lax, Secure on HTTPS, one year. Read by
+    `visitor_country()`, which ignores it while the switch is off, when it is
+    not `[A-Z]{2}` or when that country no longer has a published chapter.
+  - Ordering (`country_first_sql($column)`): a leading
+    `CASE WHEN chapter_id IN (...) THEN 0 ELSE 1 END` term, ids =
+    published chapters in the country and every published chapter below them
+    (`visitor_country_chapter_ids()`). Used by `/news` (and blog/projects,
+    via `posts_public()`'s new `first_ids` filter), `/events`, the Latest posts
+    and Upcoming events sections, and the Chapter news and events section in
+    "every chapter" mode. Not applied while a `?chapter=` filter is chosen.
+    `/news` and `/events` then say "Posts/Events from Ireland come first.
+    Everything else follows." with a **Show in date order** button
+    (`partials/country_first.php`, a POST form that clears the choice).
+- **G7 Public member check** (`src/lib/member_check.php`, `Site\Verify`):
+  - Switch: **Membership settings → Public member check** (super admin,
+    audited when it changes). `member_check_on()` also needs the membership
+    feature.
+  - Member preference: **Email preferences → Privacy → Let anyone check my
+    membership by my number**, shown only while the check is on; saving while
+    it is off keeps the stored answer. Changes are audited as `consent`.
+  - `GET /verify` (404 while off): "Check a member" form; `POST /verify`
+    (CSRF first): empty or malformed numbers re-show the form (422); then
+    `rate_take('member-check:<ip>', 10, 3600)` (the shared limiter; 429 page
+    with Retry-After, no result); then one query by number. Opted-in, active
+    accounts store `{number, found, name, current, chapter}` in the session;
+    everything else stores `{number, found: false}`; both redirect 303 to
+    `/verify#result` and the page shows the result once. Shown: name,
+    "Current"/"Not current" (card valid until today or later, or no end date)
+    and the published chapter's name. Nothing else (no photo, card code or
+    dates).
+  - Full card checks are unchanged (`/verify/{number}/{code}` from the QR code).
+- **G8 demo** (`demo_seed_chapters()` in `src/lib/demo.php`, called by the
+  charity demo): **Harbourside UK** (national, GB, coordinator Joseph Adeyemi,
+  desk with photo) with the three existing local branches under it;
+  **Harbourside Ireland** (national, IE, own currency EUR, desk with photo);
+  **Cork Harbour** (local, Ireland > Munster > County Cork) with a tagged post
+  ("Letter from Cork Harbour") and event ("Twin-town harbour walk"). Demo
+  member Amara Okafor allows the public check. All rows are created inside
+  `demo_tracked()`, so **Remove demo content** removes them (tested).
+- **Chapters list**: a chapter with no place of its own is grouped under its
+  nearest ancestor's country (`chapter_country_code()`), also for the
+  country filter (the demo's three local branches sit under "United
+  Kingdom", not "Other branches").
+- **Phones**: below 30rem the header has no room for the chooser beside the
+  site name (header-check found three-line names at 320 px), so there the
+  same form (`partials/country_form.php`, ids `nav-country`) sits in the
+  menu's extra block instead (the plain list without JavaScript, the overlay
+  with it); from 30rem it is the header disclosure.
+- **Hallmark fixes**:
+  - Chapter page intro is a plain sentence: "A local branch in North Shore." /
+    "A national branch in the United Kingdom." (no middle-dot meta string).
+  - The Chapters section's rows layout uses `meta_html()` (separate items).
+  - `money_totals()` joins currencies with " and " (amounts contain commas);
+    stat cards use the new `money_totals_html()` (one line per currency,
+    `.money-lines`).
+  - Chapter page: **Upcoming events** and **Latest news** are left out when
+    empty (visitors gain nothing from "none yet"; the owner sees the content
+    lists in the admin).
+  - `.date-tile .m` (the month on event rows) takes the tile's own text colour:
+    the dark accent failed contrast on dark themes, where the tile is light.
+  - Demo coordinator's desk copy shortened (the 80-word screen budget).
+- **Layout fixes found by the sweeps**: `.layout-with-aside` is
+  `minmax(0, 1fr)` in one column (an email address in the aside widened chapter
+  pages by up to 26 px at 320 px in the monospace Terminal theme; aside
+  mailto links may also break anywhere); the statement CTA (`.blk-cta.v-statement`)
+  is one column as intended (it inherited `1fr auto` from 48rem, which
+  squeezed the fitted head beside wide buttons in Terminal; pre-existing).
+- **Dev tools**: `layout-check.mjs` has a `chapters` part: `/chapters`, every
+  chapter page linked from it (up to 8), and, when the site has the chooser
+  on, each header style with the country panel open. `audit.mjs` takes
+  `OPEN_DETAILS=1` (opens every `<details>` before axe). The specimen pages
+  already cover the Chapters (grid/index/rows) and Chapter news and events
+  (split/rows) compositions (every section type, composition n on page n).
+- **Docs**: `docs/manager-guide/chapters.md` (setting up, levels, places,
+  word, public pages, coordinator's desk, chapter content, members, chapter
+  admins, currencies, choose your country, member check), linked from the
+  guide index, the help manifest and the help links of `/admin/branches` and
+  `/admin/settings/chapters`. Updated: branches-groups, how-do-i,
+  page-builder (the two chapter sections), design, members (membership
+  settings), users-roles (Limit to chapters), member guide (the new
+  preference). `bin/docs-html` rebuilt `dist/docs-site` (not tracked).
+
+### Interpretations
+
+- "Home page sections that list posts/events" = the Latest posts, Upcoming
+  events and Chapter news and events (every chapter) sections, wherever they
+  are placed. The event calendar stays in date order.
+- "Puts first" reorders; with a small count the country's items take the first
+  places and the newest global items move further down (still on `/news`).
+- The country covers chapters at any level in it plus chapters below them
+  (a local chapter with no place under the Ireland chapter counts as Ireland).
+- No consent banner: the cookie is set only when the visitor asks, holds only
+  a country code, is first-party and HttpOnly, and is read only to order the
+  site's own lists: "strictly necessary for a service requested by the user"
+  (PECR reg. 6(4), ePrivacy art. 5(3)). Documented in `country_choice.php`
+  and in the guide.
+- The country choice POST uses CSRF like every POST (a stale page gives 419);
+  the cookie is never set by GET.
+- "Current" = the card's valid-until date is today or later (or not set), for
+  an active account; suspended accounts get the "no public record" answer.
+- Same response shape: unknown, not opted in, not active and not verified all
+  store the same session value and the same redirect; the rendered page is
+  byte-identical apart from the number typed and the CSRF token (tested).
+  Rate limit 10 an hour per address (contact is 5, card QR checks 60 per 10
+  minutes); every check counts, found or not.
+- The member check lives in **Membership settings** (the spec: "a membership
+  setting"); the country chooser in **Design** (the spec: "a Design setting").
+
+### Checks
+
+- `tests/addendum_g8_test.php`: 9 tests (G6 off by default; choices,
+  cookie, PRG, refused targets and codes, CSRF, clearing; ordering on /news,
+  /events and the three sections with nothing hidden, the ?chapter= filter
+  winning; the Design switch and its permission; G7 off by default, opt-in,
+  preference kept while off; name/current/chapter only, identical answers for
+  unknown, not opted in and suspended, CSRF; rate limit per address; the demo
+  chapters and their removal; the chapter page wording, empty blocks and
+  money totals).
+- `tests/smoke_addendum_g8.php` over HTTP: demo chapters and pages; G6 404
+  while off, Design switch CSRF/303, header form, cookie attributes,
+  ordering, clearing (cookie deleted), off-site `back`; G7 404 while off, the
+  membership setting, CSRF 419, an opted-in result, identical pages for
+  unknown and not opted in, 422, the 11th check 429, QR checks unchanged.
+- Updated: `site_test` demo counts (13 posts, 7 events, 6 branches),
+  `addendum_g9_test` (money totals format).
+- Render checks against the dev site (gather_dev with the demo chapters and
+  the chooser and member check switched on, specimen pages refreshed):
+  `layout-check.mjs all header,sections,chapters`: 55 themes, 14,355 layouts,
+  0 failed; `header-check.mjs` (all themes, with and without JS, 320-1920 px):
+  2,640 header layouts, 0 failed.
+- Hallmark `sloplint --url --render --genre editorial` on `/chapters`,
+  `/chapters/cork-harbour`, `/chapters/harbourside-uk` and `/verify` in Civic,
+  Darkroom, Riso and Bloom: 0 FAIL (REFLEX/WARN left: small buttons 40 px,
+  short heroes, 30 px section heads, a 3 + 1 last row in a country's list,
+  "3 sections" on utility pages; fixed on the way: the closed country panel
+  measured off-screen, the 80-word screen budget on a chapter page, the
+  date-tile month contrast, the Check button below the 1280x800 fold).
+- axe (`dev-tools/audit.mjs`, `OPEN_DETAILS=1`, desktop and mobile): `/chapters`,
+  two chapter pages, `/verify` with the check on, `/news`, `/events`,
+  `/account/preferences` (the new preference), `/admin/design`,
+  `/admin/settings/membership`, `/admin/payments/reports`: 0 serious/critical.
+  The home page (header with the chooser open) has one serious type, the
+  pre-existing pinned-motion fade of process steps (also on the previous
+  commit); the only moderate finding is the banner header's `.site-banner`
+  outside a landmark (pre-existing).
+- `bin/check`: 542 unit/DB tests, 950 smoke checks, 0 failed.
+
 ## Known gaps / next steps
 
 - Not run here: PHP 8.2 and MySQL 8 (local runs use PHP 8.5 and MariaDB);
@@ -3761,6 +3936,24 @@ stages.
   item. The spec's "spec D6 note updated: still no online
   gateway" is for the study's spec, not the build. Not checked with a real
   screen reader or on MySQL 8 itself (MySQL 8's sql_mode on MariaDB).
+
+- Addendum G gaps: the country chooser reorders news and events only (albums,
+  downloads and the event calendar stay as they are); it cannot be preset from
+  a visitor's location (no geolocation, by design). Placeless chapters are
+  grouped under their parent's country on `/chapters` but do not appear in
+  the chooser on their own. The public member check has no CAPTCHA; the
+  per-address limit (10 an hour) is the only brake on guessing, and numbers
+  follow the site's predictable format, so a patient guesser with many
+  addresses can find opted-in members' names (only those who opted in, and
+  only name, current/not and chapter). Dues charges are not moved when a
+  member's chapter changes. Leaders tagged to a chapter are not grouped on
+  `/leaders`. No help-centre screenshots of the chapter screens yet
+  (`dev-tools/doc-shots.mjs` not extended). DIRAi's site still has to switch
+  to chapters (G8 "proof on a real site": `projects/dirai/seed/dirai.php`).
+  Pre-existing, found by this stage's sweeps and not changed: on the dev
+  site's home page the "pinned" signature motion fades process steps that
+  are out of view to 35 % opacity, which axe (measuring at the top of the
+  page) reports as low contrast.
 
 ## Acceptance check (spec §14), final status
 

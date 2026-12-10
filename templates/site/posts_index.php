@@ -15,6 +15,7 @@
       <p class="muted">Showing posts tagged “<?= e($tag_name ?: $tag) ?>”. <a href="<?= e(url_with('/' . $base, $query, ['tag' => null])) ?>">Clear tag</a></p>
     <?php endif ?>
     <p class="muted tabular" role="status"><?= e(pluralise($total, 'post')) ?></p>
+    <?= view('partials/country_first', ['view' => $country_first ?? null, 'what' => 'posts']) ?>
     <?php if ($rows): ?>
       <div class="grid cols-3" data-reveal-group><?php foreach ($rows as $i => $post): ?><?= view('partials/post_card', ['post' => $post, 'headingTag' => 'h2', 'feature' => $i === 0 && $page === 1 && $when === '' && $category === '' && $tag === '' && $chapter === '']) ?><?php endforeach ?></div>
     <?php else: ?>

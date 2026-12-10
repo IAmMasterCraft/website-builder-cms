@@ -306,6 +306,10 @@ or off in their email preferences.
   location, for example *State of origin* or *Country of residence*. Two
   extra lines fit on the card: these come first, then custom fields marked
   "show on the card".
+- **Public member check**: lets anyone type a member number on `/verify`
+  and see the name, whether the membership is current and the chapter, for
+  members who allowed it. Off by default. See
+  [Chapters](chapters.md#public-member-check).
 
 Click **Save settings**.
 

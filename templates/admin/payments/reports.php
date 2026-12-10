@@ -13,9 +13,9 @@ $curHead = $multi ? '<th scope="col">Currency</th>' : '';
   <button class="btn small ghost" type="submit">Show</button>
 </form>
 <dl class="pay-stats">
-  <div><dt>Total <?= e((new DateTimeImmutable($from))->format('j M Y')) ?> – <?= e((new DateTimeImmutable($to))->format('j M Y')) ?></dt><dd class="tabular"><?= e(money_totals($r['totals'])) ?></dd></div>
-  <div><dt>Year to date</dt><dd class="tabular"><?= e(money_totals($ytd)) ?></dd></div>
-  <div><dt>Collected this month</dt><dd class="tabular"><?= e(money_totals($dash['month'])) ?></dd></div>
+  <div><dt>Total <?= e((new DateTimeImmutable($from))->format('j M Y')) ?> – <?= e((new DateTimeImmutable($to))->format('j M Y')) ?></dt><dd class="tabular"><?= money_totals_html($r['totals']) ?></dd></div>
+  <div><dt>Year to date</dt><dd class="tabular"><?= money_totals_html($ytd) ?></dd></div>
+  <div><dt>Collected this month</dt><dd class="tabular"><?= money_totals_html($dash['month']) ?></dd></div>
   <div><dt>Waiting for review</dt><dd class="tabular"><?= (int) $dash['pending'] ?></dd></div>
 </dl>
 <div class="dash-grid">

@@ -32,6 +32,12 @@ $f = static function (string $k, string $label, string $type = 'text', string $h
         <?= $f('types', 'Membership types (one per line)', 'textarea', 'The first one is given to new members.') ?>
         <p class="hint">Country of residence, region/state and city, and nationality, use the built-in location lists (<a href="/admin/locations">Location lists</a>). Extra questions are managed under <a href="/admin/custom-fields">Custom fields</a> (the “Location” type gives the same cascading lists).</p>
       </div></section>
+      <section class="panel" id="member-check"><div class="panel-head"><h2>Public member check</h2></div><div class="panel-body fields">
+        <div class="field">
+          <label class="check-line"><input type="checkbox" name="public_check" value="1" aria-describedby="ms-public-check-hint"<?= !empty($values['public_check']) ? ' checked' : '' ?>> <span><strong>Let anyone check a member number on <a href="/verify">/verify</a></strong></span></label>
+          <p class="hint" id="ms-public-check-hint">Off by default. When on, the check shows only the member’s name, whether their membership is current and their <?= e(chapter_word(false, true)) ?>, and only for members who allowed it in their Email preferences (each member chooses; it starts off). Other numbers get “no public record”, so nobody can tell which numbers exist. Checks are limited to <?= MEMBER_CHECK_LIMIT ?> an hour from one connection. Checking a full ID card still needs the QR code on the card.</p>
+        </div>
+      </div></section>
       <section class="panel" id="origin"><div class="panel-head"><h2>Origin on the sign-up form</h2></div><div class="panel-body fields">
         <div class="field">
           <label class="check-line"><input type="checkbox" name="origin_enabled" value="1" aria-describedby="ms-origin-hint"<?= $v('origin_enabled') === '1' ? ' checked' : '' ?>> <span><strong>Ask where members are from</strong> (Country → State → Local area)</span></label>

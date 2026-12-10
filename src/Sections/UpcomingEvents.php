@@ -23,9 +23,11 @@ final class UpcomingEvents extends Section
     {
         $viewer = $ctx['viewer'] ?? null;
         [$cond, $params] = event_when_sql('upcoming', new \DateTimeImmutable('now', utc()), site_tz());
+        // G6: the visitor's chosen country first.
+        [$first, $firstParams] = country_first_sql('e.chapter_id');
         $rows = q_all(
-            'SELECT e.* FROM events e WHERE ' . published_sql('e') . ' AND ' . visibility_sql('e', $viewer) . " AND $cond ORDER BY e.start_at LIMIT " . (int) $settings['count'],
-            $params
+            'SELECT e.* FROM events e WHERE ' . published_sql('e') . ' AND ' . visibility_sql('e', $viewer) . " AND $cond ORDER BY " . $first . 'e.start_at LIMIT ' . (int) $settings['count'],
+            array_merge($params, $firstParams)
         );
         media_preload(array_column($rows, 'cover_media_id'));
         return ['events' => $rows];

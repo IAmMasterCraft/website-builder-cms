@@ -19,6 +19,60 @@ final class Verify
         return card_lookup(rawurldecode((string) $p['number']), (string) $p['code']);
     }
 
+    /**
+     * G7: /verify with the "Check a member number" form (only while the
+     * membership setting is on; 404 otherwise, as before). The result of a
+     * check is shown once, after the redirect (PRG).
+     */
+    public static function index(array $p): void
+    {
+        if (!member_check_on()) {
+            abort(404);
+        }
+        $result = is_array($_SESSION['member_check'] ?? null) ? $_SESSION['member_check'] : null;
+        unset($_SESSION['member_check']);
+        header('Cache-Control: no-store');
+        render('site/verify_check', [
+            'title' => 'Check a member', 'result' => $result, 'errors' => [], 'number' => $result['number'] ?? '',
+            'word' => chapter_word(false), 'noindex' => true,
+        ]);
+    }
+
+    /**
+     * POST /verify. Unknown numbers, members who did not opt in and accounts
+     * that are not active all store the same "no public record" answer, and
+     * every request goes through the same redirect, so the response tells
+     * nothing about which numbers exist.
+     */
+    public static function check(array $p): void
+    {
+        csrf_check();
+        if (!member_check_on()) {
+            abort(404);
+        }
+        $number = member_check_number(input('number'));
+        if ($number === '') {
+            header('Cache-Control: no-store');
+            render('site/verify_check', [
+                'title' => 'Check a member', 'result' => null, 'errors' => ['number' => 'Enter a member number, as printed on the card.'],
+                'number' => mb_substr(input('number'), 0, 60), 'word' => chapter_word(false), 'noindex' => true,
+            ], 'site', 422);
+            return;
+        }
+        if (rate_take('member-check:' . client_ip(), MEMBER_CHECK_LIMIT, MEMBER_CHECK_WINDOW) === null) {
+            header('Cache-Control: no-store');
+            header('Retry-After: ' . MEMBER_CHECK_WINDOW);
+            render('site/verify_check', [
+                'title' => 'Check a member', 'result' => null, 'errors' => ['number' => 'Too many checks from your connection. Please try again in an hour.'],
+                'number' => $number, 'word' => chapter_word(false), 'noindex' => true,
+            ], 'site', 429);
+            return;
+        }
+        $found = member_check_lookup($number);
+        $_SESSION['member_check'] = ['number' => $number, 'found' => $found !== null] + ($found ?? []);
+        redirect('/verify#result');
+    }
+
     public static function show(array $p): void
     {
         $r = self::lookup($p);

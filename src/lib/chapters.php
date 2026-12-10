@@ -615,7 +615,9 @@ function chapter_posts(array $ids, ?array $viewer, int $limit, bool $withGlobal 
         . published_sql('p') . ' AND ' . visibility_sql('p', $viewer);
     $order = ' ORDER BY p.publish_at DESC, p.id DESC LIMIT ';
     if ($anyChapter) {
-        $rows = q_all($base . ' AND p.chapter_id IS NOT NULL' . $order . $limit);
+        // G6: every chapter's news: the visitor's chosen country first.
+        [$first, $firstParams] = country_first_sql('p.chapter_id');
+        $rows = q_all($base . ' AND p.chapter_id IS NOT NULL ORDER BY ' . $first . 'p.publish_at DESC, p.id DESC LIMIT ' . $limit, $firstParams);
     } else {
         $rows = $ids !== [] ? q_all($base . ' AND p.chapter_id IN (' . db_placeholders(count($ids)) . ')' . $order . $limit, $ids) : [];
     }
@@ -632,7 +634,8 @@ function chapter_events(array $ids, ?array $viewer, int $limit, bool $withGlobal
     $base = 'SELECT e.* FROM events e WHERE ' . published_sql('e') . ' AND ' . visibility_sql('e', $viewer) . ' AND ' . $cond;
     $order = ' ORDER BY e.start_at LIMIT ';
     if ($anyChapter) {
-        $rows = q_all($base . ' AND e.chapter_id IS NOT NULL' . $order . $limit, $params);
+        [$first, $firstParams] = country_first_sql('e.chapter_id');
+        $rows = q_all($base . ' AND e.chapter_id IS NOT NULL ORDER BY ' . $first . 'e.start_at LIMIT ' . $limit, array_merge($params, $firstParams));
     } else {
         $rows = $ids !== [] ? q_all($base . ' AND e.chapter_id IN (' . db_placeholders(count($ids)) . ')' . $order . $limit, array_merge($params, $ids)) : [];
     }
@@ -704,6 +707,20 @@ function chapter_filter_options(string $table): array
  * country (chapters without a place last), each group in tree order.
  * @return array<string, array{label:string, rows:list<array>}>
  */
+/** The chapter's country code, or its nearest ancestor's when it has no place of its own ('' = none). */
+function chapter_country_code(array $c): string
+{
+    if ((string) ($c['country_code'] ?? '') !== '') {
+        return (string) $c['country_code'];
+    }
+    foreach (chapter_ancestors($c) as $a) {
+        if ((string) ($a['country_code'] ?? '') !== '') {
+            return (string) $a['country_code'];
+        }
+    }
+    return '';
+}
+
 function chapters_by_country(string $q = '', string $country = '', string $level = ''): array
 {
     $q = geo_name_key($q, false);
@@ -712,7 +729,9 @@ function chapters_by_country(string $q = '', string $country = '', string $level
         if (!chapter_is_published($c)) {
             continue;
         }
-        if ($country !== '' && (string) $c['country_code'] !== $country) {
+        // G8: a chapter with no place of its own is listed under its nearest ancestor's country.
+        $cc = chapter_country_code($c);
+        if ($country !== '' && $cc !== $country) {
             continue;
         }
         if ($level !== '' && $c['level'] !== $level) {
@@ -721,7 +740,6 @@ function chapters_by_country(string $q = '', string $country = '', string $level
         if ($q !== '' && !str_contains(geo_name_key($c['name'] . ' ' . chapter_place_label($c) . ' ' . (string) $c['meeting_venue'], false), $q)) {
             continue;
         }
-        $cc = (string) $c['country_code'];
         $key = $cc !== '' ? $cc : '~';
         $groups[$key] ??= ['label' => $cc !== '' ? (geo_country_name($cc) ?: (string) $c['country_name']) : 'Other ' . chapter_word(true, true), 'rows' => []];
         $groups[$key]['rows'][] = $c;

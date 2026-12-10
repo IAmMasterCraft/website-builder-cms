@@ -37,7 +37,10 @@ for example **Radio** for Library, Playlists and Schedule).
 | …update the committee? | Admin → **Leaders**. See [Leaders](leaders.md) |
 | …add an award winner? | Admin → **Awards**. See [Awards](awards.md) |
 | …add a frequently asked question? | Admin → **FAQ**. See [FAQs](faqs.md) |
-| …list a local branch? | Admin → **Branches**. See [Branches and groups](branches-groups.md) |
+| …list a local branch? | Admin → **Branches**. See [Chapters](chapters.md) |
+| …let visitors put their country's news first? | Admin → **Design** → **Choose your country**. See [Chapters](chapters.md#choose-your-country) |
+| …let people check a member number? | Admin → **Settings → Membership** → **Public member check**. See [Chapters](chapters.md#public-member-check) |
+| …limit an admin to one chapter? | Admin → **Users and roles** → **Limit to chapters**. See [Chapters](chapters.md#chapter-admins) |
 
 ## Portfolio, publishing and podcast
 

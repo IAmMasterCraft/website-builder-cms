@@ -43,6 +43,8 @@ function app_routes(): Router
     $r->post('/join/group', [Site\Join::class, 'groupSubmit']);
     $r->get('/join/verify/{token:[a-f0-9]{64}}', [Site\Join::class, 'verifyForm']);
     $r->post('/join/verify/{token:[a-f0-9]{64}}', [Site\Join::class, 'verify']);
+    $r->get('/verify', [Site\Verify::class, 'index']);
+    $r->post('/verify', [Site\Verify::class, 'check']);
     $r->get('/verify/{number:[A-Za-z0-9._%-]{1,60}}/{code:[a-z0-9]{6,40}}', [Site\Verify::class, 'show']);
     $r->get('/verify/{number:[A-Za-z0-9._%-]{1,60}}/{code:[a-z0-9]{6,40}}/photo', [Site\Verify::class, 'photo']);
     $r->get('/account', [Account\Account::class, 'home']);
@@ -176,6 +178,7 @@ function app_routes(): Router
     $r->get('/awards', [Site\Directory::class, 'awards']);
     $r->get('/faq', [Site\Directory::class, 'faq']);
     // Addendum G2: chapters (branches became chapters; the old address redirects).
+    $r->post('/country', [Site\Country::class, 'choose']); // G6: choose your country (cookie, PRG)
     $r->get('/branches', [Site\Chapters::class, 'legacy']);
     $r->get('/chapters', [Site\Chapters::class, 'index']);
     $r->get('/chapters/' . $slug, [Site\Chapters::class, 'show']);
@@ -249,6 +252,7 @@ function app_routes(): Router
     $r->post('/admin/design/apply', [Admin\Design::class, 'apply']);
     $r->post('/admin/design/revert', [Admin\Design::class, 'revert']);
     $r->post('/admin/design/layout', [Admin\Design::class, 'layout']);
+    $r->post('/admin/design/country', [Admin\Design::class, 'country']);
     $r->get('/admin/layout', [Admin\Layout::class, 'edit']);
     $r->post('/admin/layout', [Admin\Layout::class, 'update']);
 

@@ -40,7 +40,7 @@ function help_manifest(): array
     ];
     foreach ([
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
-        'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'branches-groups',
+        'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
@@ -474,8 +474,8 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/leader-groups' => 'manager-guide/leaders',
         '/admin/awards' => 'manager-guide/awards',
         '/admin/faqs' => 'manager-guide/faqs',
-        '/admin/branches' => 'manager-guide/branches-groups',
-        '/admin/settings/chapters' => 'manager-guide/branches-groups',
+        '/admin/branches' => 'manager-guide/chapters',
+        '/admin/settings/chapters' => 'manager-guide/chapters',
         '/admin/groups' => 'manager-guide/branches-groups',
         '/admin/members' => 'manager-guide/members',
         '/admin/impersonate' => 'manager-guide/members#log-in-as-a-member',

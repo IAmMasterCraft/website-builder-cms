@@ -1,4 +1,4 @@
-<?php /** @var array $prefs @var bool $is_member @var bool $message_emails @var bool $message_findable */ ?>
+<?php /** @var array $prefs @var ?array $public_check @var bool $is_member @var bool $message_emails @var bool $message_findable */ ?>
 <section class="dash-card narrow-card">
   <form class="form" method="post" action="/account/preferences">
     <?= csrf_field() ?>
@@ -15,6 +15,9 @@
     <?php if ($is_member): ?>
     <fieldset class="field"><legend>Privacy</legend>
       <label class="check-line"><input type="checkbox" name="celebrants" value="1"<?= $prefs['celebrants'] ? ' checked' : '' ?>> <span><strong>Show me in the birthday celebrants list</strong><br><span class="muted">Your first name and last initial appear on your birthday. Your age is never shown.</span></span></label>
+      <?php if (!empty($public_check)): ?>
+      <label class="check-line"><input type="checkbox" name="public_check" value="1"<?= $prefs['public_check'] ? ' checked' : '' ?>> <span><strong>Let anyone check my membership by my number</strong><br><span class="muted">On the site’s <a href="/verify">member check</a> page, someone who types your member number<?= $public_check['number'] !== '' ? ' (' . e($public_check['number']) . ')' : '' ?> sees your name, whether your membership is current and your <?= e(chapter_word(false, true)) ?>. Nothing else. When off, the page says it has no public record for that number.</span></span></label>
+      <?php endif ?>
     </fieldset>
     <?php endif ?>
     <p class="hint muted">Important messages about your account (like password resets) are always sent.</p>

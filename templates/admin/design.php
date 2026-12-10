@@ -116,6 +116,20 @@ $systemFonts = array_filter($fonts, static fn (array $f): bool => $f['files'] ==
   </div>
 </section>
 
+<section class="panel" id="country" aria-labelledby="country-title">
+  <div class="panel-head"><h2 id="country-title">Choose your country</h2></div>
+  <div class="panel-body">
+    <form method="post" action="/admin/design/country" class="fields">
+      <?= csrf_field() ?>
+      <div class="field">
+        <label class="check-line"><input type="checkbox" name="country_chooser" value="1" aria-describedby="country-hint"<?= $country_chooser ? ' checked' : '' ?><?= $country_count === 0 ? ' disabled' : '' ?>> <span><strong>Add “Choose your country” to the header</strong></span></label>
+        <p class="hint" id="country-hint"><?php if ($country_count === 0): ?>Give at least one published <?= e(chapter_word(false, true)) ?> a country first (<a href="/admin/branches"><?= e(chapter_word()) ?></a>); the list offers only countries that have one.<?php else: ?>Visitors pick one of the <?= (int) $country_count ?> <?= $country_count === 1 ? 'country' : 'countries' ?> that have a published <?= e(chapter_word(false, true)) ?>. That country’s news and events then come first on the home page, News and Events. Nothing is ever hidden and nobody has to choose. The choice is kept in a small cookie on their device (no tracking, so no cookie banner is needed).<?php endif ?></p>
+      </div>
+      <div class="form-actions"><button class="btn accent" type="submit"<?= $country_count === 0 ? ' disabled' : '' ?>><?= icon('check') ?> Save</button></div>
+    </form>
+  </div>
+</section>
+
 <div class="design-layout" id="preview">
   <form method="post" action="/admin/design" class="design-controls" data-design>
     <?= csrf_field() ?>

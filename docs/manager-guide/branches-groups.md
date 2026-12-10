@@ -4,22 +4,18 @@ Two directories that look alike but are different things:
 
 | | Branches | Groups |
 |---|---|---|
-| What | Your own local chapters (for example the London branch) | Separate organisations affiliated with you (for example a youth association or a partner club) |
+| What | Your own national, state and local chapters (for example the London branch) | Separate organisations affiliated with you (for example a youth association or a partner club) |
 | Who adds them | Admins | The organisations sign up themselves; admins can add them too |
 | Can log in | No | Yes, with a group account |
 | Permission | **content** | **members and groups** |
-| On the site | `/branches` | `/groups` |
+| On the site | `/chapters` (the old `/branches` address still works) | `/groups` |
 
 ## Branches
 
-**Admin → Branches → New branch**:
-
-- **Name** and **URL slug**.
-- **City / region**.
-- **Contact person**, **Email**, **Phone**.
-- **Meeting venue**.
-- **Description**.
-- **Status** (**Published** or **Draft**) and **Order** (lower first).
+Branches are chapters: they can be national, state or local, have a place,
+a coordinator's desk and their own admins. You can call them Branches,
+Chapters or Groups on the public site. Everything about them is in
+[Chapters](chapters.md).
 
 ![Branches](../images/admin-branches.webp)
 
@@ -51,6 +47,7 @@ You can email all group accounts with a [campaign](campaigns.md) (audience
 
 ## On the site
 
-`/branches` and `/groups` list them as cards with their details. The
-**Branches or groups** page section shows either directory on any page (see
-[Page builder](page-builder.md#community)).
+`/chapters` and `/groups` list them with their details. The **Branches or
+groups** page section shows either directory on any page, and the
+**Chapters** and **Chapter news and events** sections show chapters and
+their content (see [Page builder](page-builder.md#community)).

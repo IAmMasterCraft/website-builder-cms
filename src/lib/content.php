@@ -1173,7 +1173,7 @@ const ARCHIVE_FILTERS = ['today' => 'Today', 'month' => 'This month', 'year' => 
 
 /**
  * Public post list for one base (news/blog/projects) with filters.
- * @param array{when?:string, category?:string, tag?:string} $filters
+ * @param array{when?:string, category?:string, tag?:string, chapter_ids?:list<int>, first_ids?:list<int>} $filters
  * @return array{rows:list<array>, total:int}
  */
 function posts_public(string $base, array $filters, int $limit, int $offset, ?array $viewer = null, ?DateTimeImmutable $now = null): array
@@ -1209,10 +1209,12 @@ function posts_public(string $base, array $filters, int $limit, int $offset, ?ar
     $sqlWhere = implode(' AND ', $where);
     $from = ' FROM posts p JOIN categories c ON c.id = p.category_id' . $join . ' WHERE ' . $sqlWhere;
     $total = (int) q_val('SELECT COUNT(*)' . $from, $params);
+    // G6: posts of these chapters first (the visitor's chosen country), then the rest; nothing is left out.
+    [$first, $firstParams] = country_first_sql('p.chapter_id', array_map('intval', (array) ($filters['first_ids'] ?? [])));
     $rows = q_all(
         'SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.base' . $from
-        . ' ORDER BY p.publish_at DESC, p.id DESC LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
-        $params
+        . ' ORDER BY ' . $first . 'p.publish_at DESC, p.id DESC LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
+        array_merge($params, $firstParams)
     );
     return ['rows' => $rows, 'total' => $total];
 }

@@ -79,6 +79,8 @@
   :is(.no-js, .js.wide) .site-header.hdr-rail .site-nav .submenu { position: static; min-width: 0; padding: 0 0 var(--s-2) var(--s-3); border: 0; box-shadow: none; background: none; opacity: 1; visibility: visible; transform: none; }
   .js.wide .site-header.hdr-rail .site-nav .has-sub:not(.open) .submenu { display: none; }
   :is(.no-js, .js.wide) .site-header.hdr-rail .header-actions { margin-top: auto; flex-wrap: wrap; }
+  /* G6: at the foot of the rail the country panel opens upwards. */
+  :is(.no-js, .js.wide) .site-header.hdr-rail .country-panel { top: auto; bottom: calc(100% + var(--s-2)); right: auto; left: 0; width: 100%; }
   :is(.no-js, .js.wide) body.hdr-rail-on .topbar > .container { padding-inline: var(--gutter); }
 }
 
@@ -335,7 +337,7 @@
 /* -- Statement: one large sentence carries the section. -- */
 .v-statement :is(h1, h2) { font-size: var(--step-5); line-height: var(--display-leading, 1.05); letter-spacing: var(--display-tracking, -0.02em); max-width: 20ch; text-wrap: balance; }
 .blk-rich-text.v-statement .prose { font-size: var(--step-2); line-height: 1.4; max-width: 34ch; color: var(--c-ink); }
-.blk-cta.v-statement .cta-band { display: grid; gap: var(--s-6); justify-items: start; background: none; color: var(--c-ink); border: 0; box-shadow: none; padding: 0; text-align: start; }
+.blk-cta.v-statement .cta-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); justify-items: start; background: none; color: var(--c-ink); border: 0; box-shadow: none; padding: 0; text-align: start; }
 .blk-cta.v-statement .cta-band::before, .blk-cta.v-statement .cta-band::after { content: none; }
 .blk-cta.v-statement .cta-band :is(h2, h3) { color: inherit; }
 .blk-cta.v-statement .cta-band > img { display: none; }

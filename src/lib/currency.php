@@ -269,12 +269,31 @@ function money_sorted(array $totals): array
     return $out;
 }
 
-/** "£30.00", or "£30.00 · ₦5,000.00" for several currencies; zero in the site currency when empty. @param array<string,int> $totals */
+/**
+ * "£30.00", or "£30.00 and ₦5,000.00" for several currencies (never added
+ * together); zero in the site currency when empty. Plain text, for sentences
+ * and buttons. Amounts can contain commas, so they are joined with "and".
+ * @param array<string,int> $totals
+ */
 function money_totals(array $totals): string
 {
     $parts = [];
     foreach (money_sorted($totals) as $code => $minor) {
         $parts[] = money($minor, $code);
     }
-    return $parts !== [] ? implode(' · ', $parts) : money(0);
+    return $parts !== [] ? implode(' and ', $parts) : money(0);
+}
+
+/**
+ * The same totals as HTML for stat cards: one line per currency
+ * (<span class="money-lines"><span>£30.00</span><span>₦5,000.00</span></span>).
+ * @param array<string,int> $totals
+ */
+function money_totals_html(array $totals): string
+{
+    $parts = [];
+    foreach (money_sorted($totals) as $code => $minor) {
+        $parts[] = '<span>' . e(money($minor, $code)) . '</span>';
+    }
+    return '<span class="money-lines">' . ($parts !== [] ? implode('', $parts) : '<span>' . e(money(0)) . '</span>') . '</span>';
 }

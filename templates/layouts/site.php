@@ -109,11 +109,18 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
       <div class="nav-extra">
         <?php if ($c['show_auth'] && $c['user'] === null): ?><?php if ($c['cta']): ?><a class="btn accent large block" href="<?= e($c['cta']['href']) ?>"><?= e($c['cta']['label']) ?></a><?php endif ?><?php if ($c['show_login']): ?><a class="btn ghost block" href="/login">Log in</a><?php endif ?>
         <?php elseif ($c['user'] !== null): ?><a class="btn ghost block" href="<?= e(home_for($c['user'])) ?>"><?= is_staff($c['user']) ? 'Admin' : 'My account' ?></a><?php endif ?>
+        <?php if ($c['country'] !== null): ?><?= view('partials/country_form', ['cc' => $c['country'], 'id' => 'nav-country', 'class' => 'country-nav']) ?><?php endif ?>
         <?php if ($c['phone'] !== '' || $c['email'] !== ''): ?><?= meta_html([$c['phone'] !== '' ? e($c['phone']) : '', $c['email'] !== '' ? e($c['email']) : ''], 'meta-row muted small-text', 'p') ?><?php endif ?>
       </div>
     </nav>
     <div class="header-actions">
       <?php if ($c['listen_live']): ?><a class="btn small ghost listen-live" href="/radio"><?= icon('radio') ?> <span class="ll-text">Listen live</span></a><?php endif ?>
+      <?php if ($c['country'] !== null): $cc = $c['country']; ?>
+      <details class="country-pick" data-country-pick>
+        <summary class="country-toggle"><?= icon('globe') ?><?php if ($cc['current'] !== null): ?><span class="country-code" aria-hidden="true"><?= e($cc['current']) ?></span><?php endif ?><span class="sr-only">Choose your country<?= $cc['current'] !== null ? ' (now ' . e((string) $cc['current_name']) . ')' : '' ?></span></summary>
+        <?= view('partials/country_form', ['cc' => $cc, 'id' => 'hdr-country', 'class' => 'country-panel']) ?>
+      </details>
+      <?php endif ?>
       <?php if ($hs === 'search'): ?>
       <form class="header-search" role="search" method="get" action="/search"><label class="sr-only" for="hdr-q">Search this site</label><input type="search" id="hdr-q" name="q" maxlength="100" placeholder="Search"><button class="search-link" type="submit"><?= icon('search') ?><span class="sr-only">Search</span></button></form>
       <?php else: ?>

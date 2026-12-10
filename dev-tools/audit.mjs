@@ -1,6 +1,8 @@
 // Dev-only accessibility audit: runs axe-core in headless Chrome against a
 // running Gather site. Usage:
 //   node dev-tools/audit.mjs http://127.0.0.1:8080 admin@email adminpass member@email memberpass [outfile.json]
+// PUBLIC_PAGES, MEMBER_PAGES, ADMIN_PAGES: comma-separated paths. OPEN_DETAILS=1 opens every
+// <details> (for example the header's "Choose your country" panel) before axe runs.
 // Needs playwright-core (resolved from PLAYWRIGHT_CORE or the eng-suite node_modules) and Google Chrome.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -45,6 +47,7 @@ async function audit(context, url, label) {
     window.scrollTo(0, 0);
     await new Promise((r) => setTimeout(r, 1200));
   });
+  if (process.env.OPEN_DETAILS === '1') await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
     // eslint-disable-next-line no-undef

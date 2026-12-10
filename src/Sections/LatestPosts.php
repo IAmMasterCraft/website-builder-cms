@@ -32,9 +32,11 @@ final class LatestPosts extends Section
             $where .= ' AND p.category_id = ?';
             $params[] = (int) $m[1];
         }
+        // G6: the visitor's chosen country first.
+        [$first, $firstParams] = country_first_sql('p.chapter_id');
         $rows = q_all(
-            "SELECT p.*, c.name AS category_name, c.base, c.slug AS category_slug FROM posts p JOIN categories c ON c.id = p.category_id WHERE $where ORDER BY p.publish_at DESC, p.id DESC LIMIT " . (int) $settings['count'],
-            $params
+            "SELECT p.*, c.name AS category_name, c.base, c.slug AS category_slug FROM posts p JOIN categories c ON c.id = p.category_id WHERE $where ORDER BY " . $first . 'p.publish_at DESC, p.id DESC LIMIT ' . (int) $settings['count'],
+            array_merge($params, $firstParams)
         );
         media_preload(array_column($rows, 'cover_media_id'));
         engagement_preload('post', array_map('intval', array_column($rows, 'id')));

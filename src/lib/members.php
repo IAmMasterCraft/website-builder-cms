@@ -60,7 +60,8 @@ function birthday_celebrants(string $range, ?DateTimeImmutable $now = null): arr
 /** Email and privacy preferences (§4.4) with their defaults. */
 function member_pref_defaults(): array
 {
-    return ['newsletters' => false, 'birthday_greeting' => true, 'celebrants' => false];
+    // G7: public_check = "anyone can check my membership by my number" (off until the member opts in).
+    return ['newsletters' => false, 'birthday_greeting' => true, 'celebrants' => false, 'public_check' => false];
 }
 
 function member_prefs(array $memberRow): array
@@ -126,6 +127,8 @@ function member_settings(): array
         'newsletter_default' => false,
         // C4: location lines on the ID card (up to two lines fit, shared with custom fields).
         'card_locations' => [],
+        // G7: the public "Check a member number" form on /verify (off by default).
+        'public_check' => false,
     ];
     $saved = setting('members', []);
     $out = $d;

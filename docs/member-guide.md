@@ -137,6 +137,7 @@ renew.
 | **Message notifications** | An email when a message has waited unread for 15 minutes (one per conversation) |
 | **Others can find me in messages** | Members can find you by name or member number when they start a new message (on by default). Switch it off and only people you already have a conversation with, and the organisation's admins, can message you |
 | **Show me in the birthday celebrants list** | Your first name and last initial appear on your birthday (your age is never shown) |
+| **Let anyone check my membership by my number** | Only when your organisation has the member check on. Someone who types your member number on its check page sees your name, whether your membership is current and your branch. Nothing else. Off until you switch it on |
 
 Important account emails (password resets, email verification, event
 confirmations) always arrive, whatever you choose here. Every email also has

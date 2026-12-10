@@ -8,7 +8,7 @@
     <?php if (user_can(current_user(), 'members')): ?><a class="btn ghost" href="/admin/members/<?= (int) $m['id'] ?>"><?= icon('user') ?> Member page</a><?php endif ?>
   </div>
 </div>
-<dl class="pay-stats"><div><dt>Outstanding (open items)</dt><dd class="tabular"><?= e(money_totals($totals['outstanding'])) ?></dd></div><div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= e(money_totals($totals['paid_year'])) ?></dd></div></dl>
+<dl class="pay-stats"><div><dt>Outstanding (open items)</dt><dd class="tabular"><?= money_totals_html($totals['outstanding']) ?></dd></div><div><dt>Paid in <?= (int) $totals['year'] ?></dt><dd class="tabular"><?= money_totals_html($totals['paid_year']) ?></dd></div></dl>
 <section class="panel" aria-labelledby="ch-title">
   <div class="panel-head"><h2 id="ch-title">Charges</h2></div>
   <div class="table-wrap"><table class="data">

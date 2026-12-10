@@ -27,14 +27,18 @@ final class Events
         }
         $pg = paging(12);
         $total = (int) q_val("SELECT COUNT(*) FROM events e WHERE $where", $params);
+        // G6: the visitor's country first (not while one chapter is chosen).
+        $firstIds = $chapterFilter === null ? visitor_country_chapter_ids() : [];
+        [$first, $firstParams] = country_first_sql('e.chapter_id', $firstIds);
         $rows = q_all(
-            "SELECT e.* FROM events e WHERE $where ORDER BY e.start_at " . ($when === 'past' ? 'DESC' : 'ASC') . ' LIMIT ' . $pg['per'] . ' OFFSET ' . $pg['offset'],
-            $params
+            "SELECT e.* FROM events e WHERE $where ORDER BY " . $first . 'e.start_at ' . ($when === 'past' ? 'DESC' : 'ASC') . ' LIMIT ' . $pg['per'] . ' OFFSET ' . $pg['offset'],
+            array_merge($params, $firstParams)
         );
         render('site/events_index', [
             'title' => 'Events', 'rows' => $rows, 'total' => $total, 'page' => $pg['page'], 'per' => $pg['per'],
             'when' => $when, 'query' => array_filter(['when' => $when !== 'upcoming' ? $when : '', 'chapter' => $chapter]), 'canonical' => '/events',
             'chapter' => $chapter, 'chapters' => chapter_filter_options('events'),
+            'country_first' => $firstIds !== [] ? country_chooser_view() : null,
         ]);
     }
 

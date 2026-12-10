@@ -220,13 +220,14 @@ test('G9 totals: a two-currency site never adds kobo to pence; report, CSV, dash
     same([['Pound dues', '42.50', 'GBP'], ['Naira dues', '5000.00', 'NGN'], ['Other', '250.75', 'NGN']], array_map(static fn (array $l): array => [$l[1], $l[3], $l[4]], $items));
     // Dashboard, member totals and the text shown on screen.
     same(['GBP' => 4250, 'NGN' => 525075], payment_dashboard()['month']);
-    same('£42.50 · ₦5,250.75', money_totals(payment_dashboard()['month']));
+    same('£42.50 and ₦5,250.75', money_totals(payment_dashboard()['month']));
+    same('<span class="money-lines"><span>£42.50</span><span>₦5,250.75</span></span>', money_totals_html(payment_dashboard()['month']));
     $t = payment_member_totals($w['ada']['member_id']);
     same(['GBP' => 3000, 'NGN' => 525075], $t['paid_year']);
     same([], $t['outstanding'], 'nothing owed');
     same('£0.00', money_totals($t['outstanding']));
     $html = e_get(\Admin\Payments::class, 'reports', '/admin/payments/reports');
-    contains('£42.50 · ₦5,250.75', $html);
+    contains('<span class="money-lines"><span>£42.50</span><span>₦5,250.75</span></span>', $html);
     contains('<th scope="col">Currency</th>', $html);
     // System health checks per currency: no drift; drift in one currency is named with its code.
     same(true, payments_totals_check()['ok']);

@@ -63,6 +63,9 @@ final class Design
                 'radii' => array_map(static fn (array $r): array => $r['values'], design_radius_scales()),
                 'scales' => array_map('design_display_scale', array_combine(array_keys(design_fonts()), array_keys(design_fonts())))],
             'body_class' => 'design-mode',
+            // G6
+            'country_chooser' => setting('header.country_chooser', false) === true,
+            'country_count' => feature_on('branches') ? count(chapter_countries()) : 0,
         ], 'admin', $status);
     }
 
@@ -136,6 +139,21 @@ final class Design
         audit('update', 'design', null, 'layout' . ($changed ? ': ' . implode(', ', array_map(static fn (string $k): string => $k . ' ' . $values[$k], $changed)) : ' unchanged'));
         flash($changed ? 'Layout saved. Revert brings back the previous one.' : 'Nothing changed in the layout.');
         redirect('/admin/design#layout');
+    }
+
+    /** G6: the "Choose your country" header switch (off by default). */
+    public static function country(array $p): void
+    {
+        csrf_check();
+        require_permission('super_admin');
+        $on = input('country_chooser') === '1';
+        $was = setting('header.country_chooser', false) === true;
+        setting_set('header.country_chooser', $on);
+        if ($on !== $was) {
+            audit('update', 'design', null, 'country chooser ' . ($on ? 'on' : 'off'));
+        }
+        flash($on ? '“Choose your country” is now in the header.' : '“Choose your country” is off.');
+        redirect('/admin/design#country');
     }
 
     public static function update(array $p): void

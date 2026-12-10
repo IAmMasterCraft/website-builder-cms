@@ -320,14 +320,7 @@ function demo_seed(int $userId): void
     ] as $i => [$cat, $q, $a]) {
         demo_save('faqs', ['question' => $q, 'answer' => demo_html($a), 'category' => $cat, 'sort' => (string) $i, 'status' => 'published', 'visibility' => 'public'], $userId);
     }
-    foreach ([
-        ['Harbourside Central', 'Harbourside', 'Nadia Petrova', 'First Tuesday of the month, Harbourside Hall'],
-        ['North Shore', 'North Shore', 'Kwame Asante', 'Second Thursday, North Shore Library'],
-        ['Riverside', 'Riverside', 'Fiona Doyle', 'Last Saturday, Riverside Café'],
-    ] as $i => [$name, $region, $contact, $venue]) {
-        demo_save('branches', ['name' => $name, 'region' => $region, 'contact_person' => $contact, 'email' => 'branches@example.org',
-            'meeting_venue' => $venue, 'description' => demo_html('A friendly local branch.'), 'sort' => (string) $i, 'status' => 'published'], $userId);
-    }
+    demo_seed_chapters($userId, $ph);
     foreach ([
         ['Quayside Residents’ Group', 'GRP-26-0001', 'Ola Bakare'], ['Harbourside Youth Club', 'GRP-26-0002', 'Chris Evans'],
         ['Old Town Heritage Society', 'GRP-26-0003', 'Maria Santos'],
@@ -375,7 +368,7 @@ function demo_seed(int $userId): void
                 'first_name' => $first, 'last_name' => $last, 'birth_day' => (int) $bday->format('j'), 'birth_month' => (int) $bday->format('n'), 'country' => 'United Kingdom',
                 'region' => $region, 'city' => 'Harbourside', 'photo_media_id' => $photo, 'card_code' => card_code_new(),
                 'card_valid_until' => $today->modify('+1 year')->format('Y-m-d'), 'verified_at' => utc_now(), 'consent_at' => utc_now(),
-                'prefs' => json_encode(['newsletters' => true, 'birthday_greeting' => true, 'celebrants' => $celebrate])]);
+                'prefs' => json_encode(['newsletters' => true, 'birthday_greeting' => true, 'celebrants' => $celebrate, 'public_check' => $first === 'Amara'])]);
             custom_values_save('member_field_values', 'member_id', $mid, [$district => $dist]);
             // C4: structured locations (codes + names) for the demo members.
             member_locations_save($mid, ['residence' => geo_from_names('United Kingdom', $region, '', 'Harbourside')]);
@@ -449,6 +442,67 @@ function demo_seed(int $userId): void
  * invented figures: the numbers band counts the site's own events, branches,
  * groups and photos; partners and quotes are labelled samples in the editor.
  */
+/**
+ * Addendum G8: the charity demo's chapters. Two national chapters (the UK,
+ * and the twin-town friends in Ireland with their own currency, EUR), the
+ * three local branches under the UK one, one local chapter in Ireland with a
+ * tagged post and event, and coordinator's desks. With $existingLocal = true
+ * (dev sites seeded before chapters existed) the three local branches are
+ * already there and are only moved under the UK chapter.
+ * @param array<string,int> $ph demo photo ids (meeting, wave, field)
+ */
+function demo_seed_chapters(int $userId, array $ph, bool $existingLocal = false): void
+{
+    $secretary = (string) q_val("SELECT id FROM leaders WHERE name = 'Joseph Adeyemi'");
+    $uk = demo_save('branches', ['name' => 'Harbourside UK', 'slug' => 'harbourside-uk', 'level' => 'national', 'place_country' => 'GB',
+        'coordinator_leader_id' => $secretary, 'email' => 'branches@example.org', 'meeting_venue' => 'Harbourside Hall, 12 Quay Street',
+        'desk_body' => demo_html('Our three branches now share one clean-up rota and one festival minibus. Four neighbours and a kettle can start a new one.'),
+        'desk_photo_media_id' => (string) $ph['meeting'], 'sort' => '0', 'status' => 'published'], $userId);
+    foreach ([
+        ['Harbourside Central', 'Harbourside', 'Nadia Petrova', 'First Tuesday of the month, Harbourside Hall'],
+        ['North Shore', 'North Shore', 'Kwame Asante', 'Second Thursday, North Shore Library'],
+        ['Riverside', 'Riverside', 'Fiona Doyle', 'Last Saturday, Riverside Café'],
+    ] as $i => [$name, $region, $contact, $venue]) {
+        if ($existingLocal) {
+            q('UPDATE branches SET parent_id = ?, sort = ? WHERE name = ? AND parent_id IS NULL', [$uk, $i + 1, $name]);
+            continue;
+        }
+        demo_save('branches', ['name' => $name, 'region' => $region, 'contact_person' => $contact, 'email' => 'branches@example.org',
+            'meeting_venue' => $venue, 'description' => demo_html('A friendly local branch.'), 'parent_id' => (string) $uk, 'sort' => (string) ($i + 1), 'status' => 'published'], $userId);
+    }
+    $ireland = demo_save('branches', ['name' => 'Harbourside Ireland', 'slug' => 'harbourside-ireland', 'level' => 'national', 'place_country' => 'IE', 'currency' => 'EUR',
+        'contact_person' => 'Siobhán Byrne', 'email' => 'ireland@example.org',
+        'description' => demo_html('Friends of Harbourside across the Irish Sea, from the twin-town link that began with a sailing club exchange. (Fictional.)'),
+        'desk_body' => demo_html(
+            'Ten years of the twinning link, and the ferry still feels short. This spring we host the Harbourside walking group.',
+            'Dues and donations for Ireland are in euro.'
+        ),
+        'desk_photo_media_id' => (string) $ph['wave'], 'sort' => '10', 'status' => 'published'], $userId);
+    $cork = demo_save('branches', ['name' => 'Cork Harbour', 'slug' => 'cork-harbour', 'level' => 'local', 'parent_id' => (string) $ireland,
+        'place_country' => 'IE', 'place_state' => 'M', 'place_area' => '04', 'contact_person' => 'Declan Walsh', 'email' => 'cork@example.org',
+        'meeting_venue' => 'First Wednesday, the boathouse café', 'description' => demo_html('A small, sociable branch that walks the harbour paths and welcomes visitors from Harbourside.'),
+        'sort' => '11', 'status' => 'published'], $userId);
+    $tagged = demo_save('posts', [
+        'title' => 'Letter from Cork Harbour', 'summary' => 'Our twin-town branch on walks, sea swims and planning the spring visit.', 'category_id' => (string) q_val("SELECT id FROM categories WHERE slug = 'news'"), 'tags' => 'twinning, walks',
+        'body' => demo_html(
+            'The Cork Harbour branch met at the boathouse café to plan the spring visit from Harbourside: two coastal walks, a ceili night and an open morning at the sailing club.',
+            'Anyone from Harbourside who would like to come along can register on the event page. Places on the minibus are limited.'
+        ),
+        'cover_media_id' => (string) $ph['wave'], 'status' => 'published', 'publish_at' => demo_local('-9 days'), 'visibility' => 'public', 'allow_likes' => '1', 'allow_comments' => '1',
+    ], $userId);
+    $taggedEvent = demo_save('events', [
+        'title' => 'Twin-town harbour walk', 'summary' => 'A coastal walk with the Cork Harbour branch, then soup at the boathouse.',
+        'body' => demo_html('An easy eight-kilometre walk along the harbour path, finishing at the boathouse café.', 'Wear sturdy shoes. Visitors from Harbourside are especially welcome.'),
+        'start_at' => demo_local('+24 days', '10:30'), 'end_at' => demo_local('+24 days', '14:00'), 'timezone' => site_tz()->getName(),
+        'venue_name' => 'Boathouse café', 'venue_address' => 'Harbour path, Cork Harbour (fictional)', 'map_url' => 'https://www.openstreetmap.org/',
+        'registration_open' => '1', 'guest_registration' => '1', 'capacity' => '40', 'ticket_name' => [], 'ticket_price' => [],
+        'cover_media_id' => (string) $ph['field'], 'status' => 'published', 'publish_at' => demo_local('-9 days'), 'visibility' => 'public',
+    ], $userId);
+    q('UPDATE posts SET chapter_id = ? WHERE id = ?', [$cork, $tagged]);
+    q('UPDATE events SET chapter_id = ? WHERE id = ?', [$cork, $taggedEvent]);
+    chapters_reset();
+}
+
 function demo_home_sections(array $ph, string $festivalUrl): array
 {
     return [

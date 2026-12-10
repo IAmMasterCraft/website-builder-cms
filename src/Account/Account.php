@@ -435,6 +435,7 @@ final class Account
         $user = self::activeUser();
         $member = member_for_user((int) $user['id']);
         self::page('preferences', 'Email preferences', 'preferences', ['user' => $user, 'prefs' => $member !== null ? member_prefs($member) : member_pref_defaults(), 'is_member' => $member !== null,
+            'public_check' => $member !== null && member_check_on() ? ['number' => (string) ($member['member_number'] ?? '')] : null,
             'message_emails' => (int) q_val('SELECT message_emails FROM users WHERE id = ?', [$user['id']]) === 1,
             'message_findable' => (int) q_val('SELECT message_findable FROM users WHERE id = ?', [$user['id']]) === 1]);
     }
@@ -455,7 +456,15 @@ final class Account
         foreach (array_keys(member_pref_defaults()) as $k) {
             $prefs[$k] = input($k) === '1';
         }
+        // G7: the member check box is only on the form while the check is switched on; otherwise keep the stored answer.
+        $before = member_prefs($member);
+        if (!member_check_on()) {
+            $prefs['public_check'] = $before['public_check'];
+        }
         q('UPDATE members SET prefs = ? WHERE id = ?', [json_encode($prefs, JSON_THROW_ON_ERROR), $member['id']]);
+        if ($prefs['public_check'] !== $before['public_check']) {
+            audit('consent', 'member', (int) $member['id'], 'public member check ' . ($prefs['public_check'] ? 'allowed' : 'withdrawn'));
+        }
         if ($prefs['newsletters']) {
             email_resubscribe((string) $user['email']);
         }

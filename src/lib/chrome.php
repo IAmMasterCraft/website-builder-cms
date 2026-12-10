@@ -44,6 +44,8 @@ function site_chrome(): array
         'main_menu' => $hasMainMenu ? $main : default_main_menu(),
         'footer_blocks' => footer_blocks($path, $social),
         'listen_live' => listen_live_visible(),
+        // G6: "Choose your country" (Design setting, off by default; null when off or no country has chapters).
+        'country' => country_chooser_view(),
         'footer_about' => (string) setting('site.footer_about', ''),
         'footer_cta' => footer_cta_settings(),
         'donate_links' => feature_on('donations') ? donate_links() : [],

@@ -10,8 +10,11 @@ if ($parent !== null) {
     $crumbs[$parent['name']] = chapter_url($parent);
 }
 $crumbs[$c['name']] = null;
-$level = CHAPTER_LEVELS[$c['level']] ?? '';
-$intro = implode(' · ', array_filter([$level !== '' ? $level . ' ' . strtolower($word) : '', $place]));
+// G8: a plain sentence ("A local branch in North Shore."), not a dot-joined meta string.
+$levelWords = ['national' => 'national', 'state' => 'state or regional', 'local' => 'local'];
+// Country names that read with "the" ("in the United Kingdom") when the place is the country alone.
+$the = in_array((string) $c['country_code'], ['GB', 'US', 'NL', 'PH', 'AE', 'CZ', 'DO', 'BS', 'GM', 'CF', 'KM', 'MV', 'MH', 'SB', 'VA', 'CD', 'CG'], true) && chapter_place_depth($c) === 1;
+$intro = 'A ' . ($levelWords[$c['level']] ?? 'local') . ' ' . strtolower($word) . ($place !== '' ? ' in ' . ($the ? 'the ' : '') . $place : '') . '.';
 $err = $contact['errors'];
 $old = $contact['old'];
 $val = static fn (string $k): string => (string) ($old[$k] ?? '');
@@ -54,21 +57,22 @@ $hasDesk = trim(strip_tags((string) $c['desk_body'])) !== '' || $desk_photo !== 
         </section>
       <?php endif ?>
 
+      <?php /* G8: blocks with nothing to show are left out (visitors gain nothing from "none yet"). */ ?>
+      <?php if ($events): ?>
       <section class="chapter-block" aria-labelledby="events-h">
         <h2 id="events-h">Upcoming events</h2>
-        <?php if ($events): ?>
-          <ul class="event-list"><?php foreach ($events as $ev): ?><?= view('partials/event_row', ['event' => $ev]) ?><?php endforeach ?></ul>
-          <?php if ($own_events > 0): ?><p><a class="link-arrow" href="/events?chapter=<?= e(rawurlencode((string) $c['slug'])) ?>">All events of this <?= e(strtolower($word)) ?></a></p><?php endif ?>
-        <?php else: ?><p class="muted">No upcoming events right now.</p><?php endif ?>
+        <ul class="event-list"><?php foreach ($events as $ev): ?><?= view('partials/event_row', ['event' => $ev]) ?><?php endforeach ?></ul>
+        <?php if ($own_events > 0): ?><p><a class="link-arrow" href="/events?chapter=<?= e(rawurlencode((string) $c['slug'])) ?>">All events of this <?= e(strtolower($word)) ?></a></p><?php endif ?>
       </section>
+      <?php endif ?>
 
+      <?php if ($posts): ?>
       <section class="chapter-block" aria-labelledby="news-h">
         <h2 id="news-h">Latest news</h2>
-        <?php if ($posts): ?>
-          <div class="grid cols-2" data-reveal-group><?php foreach ($posts as $post): ?><?= view('partials/post_card', ['post' => $post, 'headingTag' => 'h3']) ?><?php endforeach ?></div>
-          <?php if ($own_posts > 0): ?><p><a class="link-arrow" href="/news?chapter=<?= e(rawurlencode((string) $c['slug'])) ?>">All news of this <?= e(strtolower($word)) ?></a></p><?php endif ?>
-        <?php else: ?><p class="muted">No news yet.</p><?php endif ?>
+        <div class="grid cols-2" data-reveal-group><?php foreach ($posts as $post): ?><?= view('partials/post_card', ['post' => $post, 'headingTag' => 'h3']) ?><?php endforeach ?></div>
+        <?php if ($own_posts > 0): ?><p><a class="link-arrow" href="/news?chapter=<?= e(rawurlencode((string) $c['slug'])) ?>">All news of this <?= e(strtolower($word)) ?></a></p><?php endif ?>
       </section>
+      <?php endif ?>
 
       <?php if ($children): ?>
         <section class="chapter-block" aria-labelledby="children-h">

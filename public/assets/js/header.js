@@ -148,6 +148,19 @@ export function initHeader() {
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element) || !e.target.closest('.has-sub')) closeAll();
   });
+  // G6: the country chooser is a <details> (works without JS); Escape and a click elsewhere close it.
+  const pick = header.querySelector('[data-country-pick]');
+  if (pick) {
+    document.addEventListener('click', (e) => {
+      if (pick.open && e.target instanceof Node && !pick.contains(e.target)) pick.open = false;
+    });
+    pick.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !pick.open) return;
+      e.stopPropagation();
+      pick.open = false;
+      pick.querySelector('summary')?.focus();
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const openLi = subs.find((li) => li.classList.contains('open'));

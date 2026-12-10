@@ -18,7 +18,9 @@
 //     head without containment when that one fits (no shrink-wrapped column).
 // Usage:
 //   LC_EMAIL=admin@example.org LC_PASS=... node dev-tools/layout-check.mjs http://127.0.0.1:8080 [themes] [parts]
-//   parts: header,hero,footer,sections,motion (default: all). Exit code 1 when anything fails.
+//   parts: header,hero,footer,sections,motion,chapters (default: all). Exit code 1 when anything fails.
+//   chapters (Addendum G8): /chapters and every chapter page it links to, and, when the site has
+//   "Choose your country" on, each header style with the country panel open.
 import { createRequire } from 'node:module';
 import { readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,12 +33,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || path.resolve(here, '
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const [base, only, partsArg] = process.argv.slice(2);
 if (!base || !process.env.LC_EMAIL || !process.env.LC_PASS) {
-  console.error('Usage: LC_EMAIL=... LC_PASS=... node dev-tools/layout-check.mjs <base-url> [key,key,...|all] [header,hero,footer,sections,motion]');
+  console.error('Usage: LC_EMAIL=... LC_PASS=... node dev-tools/layout-check.mjs <base-url> [key,key,...|all] [header,hero,footer,sections,motion,chapters]');
   process.exit(2);
 }
 const keys = (only && only !== 'all' ? only.split(',') : readdirSync(path.join(root, 'themes')))
   .filter((k) => /^[a-z0-9-]+$/.test(k) && existsSync(path.join(root, 'themes', k, 'theme.json')));
-const parts = new Set((partsArg || 'header,hero,footer,sections,motion').split(','));
+const parts = new Set((partsArg || 'header,hero,footer,sections,motion,chapters').split(','));
 const HEADERS = ['edge', 'pill', 'masthead', 'slab', 'search', 'banner', 'rail'];
 const FOOTERS = ['columns', 'mast', 'statement', 'colophon', 'newsletter', 'letter'];
 const HEROES = ['settled', 'stage', 'banner', 'ledge', 'corridor', 'poster', 'counter', 'index'];
@@ -161,15 +163,28 @@ function measure(scope) {
   return problems;
 }
 
-async function check(page, label, url, widths, scope, js = true) {
+async function check(page, label, url, widths, scope, js = true, prep = null) {
   await page.goto(base + url, { waitUntil: 'networkidle' });
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 800 });
     await settle(page, js);
+    if (prep) { await page.evaluate(prep); await settle(page, js); }
     const problems = await page.evaluate(measure, scope);
     runs++;
     if (problems.length) { const f = `${label.padEnd(36)} ${String(w).padStart(4)} ${url}: ${[...new Set(problems)].slice(0, 4).join("; ")}`; failures.push(f); process.stderr.write(`FAIL ${f}\n`); }
   }
+}
+
+// Chapter pages to check: every one linked from /chapters (at most 8); is the country chooser on?
+let chapterPages = [];
+let hasCountryPick = false;
+if (parts.has('chapters')) {
+  const c0 = await context(keys[0]);
+  const p0 = await c0.newPage();
+  await p0.goto(base + '/chapters', { waitUntil: 'networkidle' });
+  chapterPages = [...new Set(await p0.$$eval('main a[href^="/chapters/"]', (as) => as.map((a) => a.getAttribute('href'))))].slice(0, 8);
+  hasCountryPick = (await p0.$('[data-country-pick]')) !== null;
+  await c0.close();
 }
 
 for (const key of keys) {
@@ -179,6 +194,12 @@ for (const key of keys) {
   if (parts.has('hero')) for (const s of HEROES) await check(page, `${key} hero ${s}`, `/?layout_try=hero:${s}`, ALL, 'hero');
   if (parts.has('footer')) for (const s of FOOTERS) await check(page, `${key} footer ${s}`, `/?layout_try=footer:${s}`, ALL, 'footer');
   if (parts.has('sections')) for (let n = 1; n <= 8; n++) await check(page, `${key} sections ${n}`, `/layout-specimen-${n}`, ALL, n > 4 ? 'hero' : 'main');
+  if (parts.has('chapters')) {
+    // G8: the chapters list and each chapter page (found from the list), then the header's country panel, open.
+    await check(page, `${key} chapters list`, '/chapters', ALL, 'main');
+    for (const href of chapterPages) await check(page, `${key} chapter`, href, ALL, 'main');
+    if (hasCountryPick) for (const s of HEADERS) await check(page, `${key} country panel ${s}`, `/chapters?layout_try=header:${s}`, ALL, 'header', true, () => { const d = document.querySelector('[data-country-pick]'); if (d) d.open = true; });
+  }
   await ctx.close();
   if (parts.has('motion')) {
     // No JavaScript, and reduced motion with JavaScript: everything shows, for each motion preset.

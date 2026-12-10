@@ -29,7 +29,9 @@ final class Posts
         $chapterFilter = chapter_filter(slugify(query_param('chapter')));
         $chapter = $chapterFilter !== null ? (string) $chapterFilter[0]['slug'] : '';
         $pg = paging(9);
-        $result = posts_public($base, ['when' => $when, 'category' => $category, 'tag' => $tag] + ($chapterFilter !== null ? ['chapter_ids' => $chapterFilter[1]] : []), $pg['per'], $pg['offset'], $viewer);
+        // G6: the visitor's country first (not while one chapter is chosen: its list is all that chapter's).
+        $firstIds = $chapterFilter === null ? visitor_country_chapter_ids() : [];
+        $result = posts_public($base, ['when' => $when, 'category' => $category, 'tag' => $tag, 'first_ids' => $firstIds] + ($chapterFilter !== null ? ['chapter_ids' => $chapterFilter[1]] : []), $pg['per'], $pg['offset'], $viewer);
         $result['rows'] = posts_with_bylines($result['rows']);
         media_preload(array_column($result['rows'], 'cover_media_id'));
         engagement_preload('post', array_map('intval', array_column($result['rows'], 'id')));
@@ -55,6 +57,7 @@ final class Posts
             'query' => array_filter(['when' => $when, 'category' => $category, 'tag' => $tag, 'chapter' => $chapter]),
             'chapter' => $chapter,
             'chapters' => chapter_filter_options('posts'),
+            'country_first' => $firstIds !== [] ? country_chooser_view() : null,
             'canonical' => '/' . $base,
             'feeds' => $category !== '' && isset($categories[$category]) ? [$categories[$category] . ' feed' => '/feed/category/' . $category . '.xml'] : [],
         ]);

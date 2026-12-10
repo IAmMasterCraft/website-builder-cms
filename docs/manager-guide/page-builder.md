@@ -285,6 +285,17 @@ executive committee), as **Photo cards** or a **Compact list**.
 **Branches or groups**: a directory of your **Branches** or **Affiliated
 groups**, as **Cards with details** or **Names only**.
 
+**Chapters**: your published chapters (your word for them is used), from one
+**Country** or **Level** or all, as **Cards**, a **Grouped index** (by
+country) or **Rows**, with an optional search box. See
+[Chapters](chapters.md).
+
+**Chapter news and events**: the latest news and upcoming events of one
+chapter (with its local chapters, if you like) or of every chapter, side by
+side or one list under the other. When the
+[country chooser](chapters.md#choose-your-country) is on, the visitor's
+country comes first.
+
 **Birthday celebrants**: members celebrating **Today** or **This week** (only
 those who chose to appear; first name and last initial, never their age).
 **Hide the section when nobody is celebrating**, or show a text instead.

@@ -199,6 +199,13 @@ Google Fonts equivalent. All fonts are from the Google Fonts repository
 (SIL Open Font Licence or Apache licence). See `CREDITS.md` in the Gather
 folder.
 
+## Choose your country
+
+On a site with [chapters](chapters.md) in more than one country, **Add
+"Choose your country" to the header** lets visitors put their country's
+news and events first. Nothing is hidden and nobody has to choose. Off by
+default. See [Chapters](chapters.md#choose-your-country).
+
 ## What else changes the look
 
 - The logo and organisation name: [Site settings](settings.md).

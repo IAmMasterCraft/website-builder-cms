@@ -55,6 +55,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Testimonials](testimonials.md)
 - [Awards](awards.md)
 - [FAQs](faqs.md)
+- [Chapters (branches)](chapters.md): levels, places, coordinator's desk, chapter admins, currencies, choose your country, member check
 - [Branches and groups](branches-groups.md)
 
 **Portfolio and publishing**
