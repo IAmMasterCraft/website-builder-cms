@@ -109,3 +109,28 @@ test('registration wording and share image reach the page', function (): void {
     setting_set('org.registration_label', 'Registered charity');
     setting_set('site.share_image_media_id', null);
 });
+
+test('member dashboard: the Birthdays box follows the birthdays feature switch', function (): void {
+    $r = fixture_signup('dash-' . bin2hex(random_bytes(3)) . '@example.test');
+    act_as((int) account_verify($r['token']));
+    $html = static function (): string {
+        request('GET', '/account');
+        ob_start();
+        try {
+            \Account\Account::home([]);
+        } finally {
+            $out = (string) ob_get_clean();
+        }
+        return $out;
+    };
+    $saved = setting('features', []);
+    $f = feature_switches();
+    $f['birthdays'] = true;
+    setting_set('features', $f);
+    contains('<h2>Birthdays</h2>', $html());
+    $f['birthdays'] = false;
+    setting_set('features', $f);
+    not_contains('<h2>Birthdays</h2>', $html(), 'hidden when birthdays are off');
+    setting_set('features', $saved);
+    act_as(null);
+});

@@ -71,11 +71,14 @@ final class Account
             );
             $data['events'] = q_all('SELECT e.* FROM events e WHERE ' . published_sql('e') . " AND $cond ORDER BY e.start_at LIMIT 3", $params);
             $data['posts'] = posts_latest(3, $user);
-            $data['celebrants'] = birthday_celebrants('today');
+            // Birthdays only when the feature is on (the greeting banner and the dashboard box).
+            $birthdays = feature_on('birthdays');
+            $data['birthdays'] = $birthdays;
+            $data['celebrants'] = $birthdays ? birthday_celebrants('today') : [];
             $data['card'] = $member !== null ? card_data($member) : null;
-            $data['is_birthday'] = $member !== null && in_array([(int) $member['birth_month'], (int) $member['birth_day']], birthday_days('today'), true);
+            $data['is_birthday'] = $birthdays && $member !== null && in_array([(int) $member['birth_month'], (int) $member['birth_day']], birthday_days('today'), true);
             $data['notices'] = array_values(array_filter(notices_for_user((int) $user['id'], 20), static fn (array $n): bool => $n['read_at'] === null));
-            $data['upcoming_birthdays'] = birthday_celebrants('week');
+            $data['upcoming_birthdays'] = $birthdays ? birthday_celebrants('week') : [];
             $data['optin_prompt'] = $member !== null && newsletter_prompt_due($member, (string) $user['email']);
             // G4: the member's chapter (from where they live, or set by an admin).
             $data['chapter'] = $member !== null && feature_on('branches') ? member_chapter($member) : null;

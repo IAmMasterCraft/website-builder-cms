@@ -67,6 +67,7 @@
       <?php if ($posts): ?><ul class="post-list"><?php foreach ($posts as $post): ?><li><time class="muted tabular" datetime="<?= e(iso_date($post['publish_at'])) ?>"><?= e(fmt_date($post['publish_at'])) ?></time><h3 class="h3"><a href="<?= e(post_url($post)) ?>"><?= e($post['title']) ?></a></h3></li><?php endforeach ?></ul>
       <?php else: ?><p class="muted">No news yet.</p><?php endif ?>
     </section>
+    <?php if ($birthdays ?? true): ?>
     <section class="dash-card">
       <h2>Birthdays</h2>
       <?php if ($celebrants): ?><ul class="celebrants"><?php foreach ($celebrants as $c): ?><li><span class="celebrant-initial" aria-hidden="true"><?= e($c['initial']) ?></span><strong><?= e($c['name']) ?></strong></li><?php endforeach ?></ul>
@@ -77,6 +78,7 @@
       <?php endif ?>
       <p class="hint muted">Only members who chose to appear are listed. <a href="/account/preferences">Your choice</a>.</p>
     </section>
+    <?php endif ?>
     <section class="dash-card">
       <div class="dash-card-head"><h2>Notices<?php if ($notices): ?> <span class="count-pill tabular"><?= count($notices) ?><span class="sr-only"> unread</span></span><?php endif ?></h2><a class="link-arrow" href="/account/notices">All notices</a></div>
       <?php if ($notices): ?>
