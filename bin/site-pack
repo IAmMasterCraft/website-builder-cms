@@ -1,0 +1,36 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Apply a site pack (an organisation's own content, kept in its own project)
+// to an installed Gather site that has no content yet.
+//   php bin/site-pack <pack-folder> <admin-email> [--preview]
+// --preview records everything the pack creates, so Settings → Demo content
+// → Remove takes the site back to empty (then load Gather's demo, or another pack).
+// Without --preview the content is permanent: use that for the live site.
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+
+$args = array_values(array_filter(array_slice($argv, 1), static fn (string $a): bool => $a !== '--preview'));
+$preview = in_array('--preview', $argv, true);
+if (count($args) !== 2) {
+    fwrite(STDERR, "Usage: php bin/site-pack <pack-folder> <admin-email> [--preview]\n");
+    exit(2);
+}
+[$dir, $email] = $args;
+$admin = q_one("SELECT id FROM users WHERE email = ? AND role = 'super_admin' AND status = 'active'", [strtolower($email)]);
+if ($admin === null) {
+    fwrite(STDERR, "No active super admin with that email (see bin/make-admin).\n");
+    exit(1);
+}
+try {
+    echo site_pack_apply($dir, (int) $admin['id'], $preview), "\n";
+} catch (InvalidArgumentException | DomainException $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}
+echo $preview
+    ? "Applied as a preview: remove it any time under Settings → Demo content.\n"
+    : "Applied. This content is now the site's own.\n";

@@ -77,12 +77,30 @@ The tests drop and recreate every table in the test database.
 | `php bin/migrate [--status]` | Apply pending SQL migrations in `migrations/` |
 | `php bin/make-admin <email> [--role=super_admin\|admin] [--perm=content,events,...]` | Create or update an admin |
 | `php bin/demo <admin-email> [--kind=...]` | Load a kind's demo content into an empty site (removable under System → Demo content) |
+| `php bin/site-pack <folder> <admin-email> [--preview]` | Apply a site pack (an organisation's own content, kept in its own project) to an empty site; `--preview` makes it removable like demo content. See "Site packs" below |
 | `php bin/cron [--force\|--list]` | Run due scheduled jobs: publishing, cleanup, purge of unverified sign-ups (14 days), unconfirmed newsletter sign-ups (8 days) and unopened reader sign-ins (2 days), scheduled campaigns, the email queue (per-minute limit), birthdays (daily at the configured time), job expiry, bounce mailbox, daily backups. The exact crontab line for your server is shown on Admin → System health |
 | `php bin/backup [--uploads]` | Write a database backup (and optionally an uploads zip) into `storage/backups` |
 | `php bin/restore <file.sql.gz> [--yes]` | Replace every table with a Gather backup (asks for the database name) |
 | `bin/check` | Lint, secrets check, tests and smoke test |
 | `bin/package [--zip [--flat]] [ref]` | Build `dist/gather-<date>-<commit>.tar.gz` (and `.zip`, or a `-flat.zip` without the top folder) for upload: no config, storage, tests or dev tools (`docs/` is included for the help centre) |
 | `php bin/docs-html [folder]` | Build the documentation website from `docs/` into `dist/docs-site/` (relative links, images, `.nojekyll`); see [docs/docs-website.md](docs/docs-website.md) |
+
+## Site packs
+
+Gather ships only its own demo content. A real organisation's site (pages, menus, settings, theme, people) lives in that organisation's own project as a **site pack**: a folder whose `pack.php` returns
+
+```php
+return static function (int $adminId, string $packDir): string { /* build the site; return a one-line summary */ };
+```
+
+It builds the site with Gather's own functions (`demo_save`, `builder_make`, `setting_set`, `theme_switch`, `demo_menus` ...) and reads its images and JSON from `$packDir`. Apply it to a freshly installed, empty site:
+
+```bash
+php bin/site-pack /path/to/pack you@example.org            # live site: the content is permanent
+php bin/site-pack /path/to/pack you@example.org --preview  # trying it out: removable under Settings → Demo content
+```
+
+After removing a preview the site is empty again, ready for `bin/demo` or another pack. Example: `projects/dirai` (DIRAi).
 
 ## Layout
 
