@@ -121,6 +121,12 @@ function design_button_styles(): array
 }
 
 /** Header logo heights: a wide or detailed logo reads better larger. @return array<string, array{label:string, px:int}> */
+/** How photos on the public site are treated: the theme's own look (some print themes turn them black and white) or full colour. */
+function design_photo_styles(): array
+{
+    return ['theme' => ['label' => 'As the theme shows them'], 'colour' => ['label' => 'Always in full colour']];
+}
+
 function design_logo_sizes(): array
 {
     return ['standard' => ['label' => 'Standard', 'px' => 44], 'large' => ['label' => 'Large', 'px' => 60], 'xlarge' => ['label' => 'Extra large', 'px' => 76]];
@@ -254,6 +260,7 @@ function theme_design_defaults(string $theme): array
         'radius' => array_key_exists((string) ($d['radius'] ?? ''), design_radius_scales()) ? (string) $d['radius'] : 'rounded',
         'button' => array_key_exists((string) ($d['button'] ?? ''), design_button_styles()) ? (string) $d['button'] : 'pill',
         'logo' => 'standard',
+        'photos' => 'theme',
         // E4: the theme's figure face (Hallmark "outlier"); not an owner setting.
         'outlier_font' => array_key_exists((string) ($d['outlier_font'] ?? ''), design_fonts()) ? (string) $d['outlier_font'] : '',
     ];
@@ -265,12 +272,15 @@ function design_effective(?string $theme = null, ?array $custom = null): array
     $theme ??= active_theme();
     $custom ??= (array) setting('design', []);
     $out = theme_design_defaults($theme);
+    $themeColours = ['brand' => $out['brand'], 'accent' => $out['accent']];
     foreach (['brand', 'accent'] as $k) {
         if (isset($custom[$k]) && is_string($custom[$k]) && hex_valid($custom[$k])) {
             $out[$k] = strtolower($custom[$k]);
         }
+        // The owner's own colour also replaces the theme's matching highlight and dark tones.
+        $out[$k . '_own'] = $out[$k] !== $themeColours[$k];
     }
-    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes()] as $k => $allowed) {
+    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes(), 'photos' => design_photo_styles()] as $k => $allowed) {
         if (isset($custom[$k]) && is_string($custom[$k]) && array_key_exists($custom[$k], $allowed)) {
             $out[$k] = $custom[$k];
         }
@@ -330,7 +340,36 @@ function design_tokens(array $d): array
         '--radius-xl' => $xl . 'px',
         '--logo-h' => (design_logo_sizes()[(string) ($d['logo'] ?? '')]['px'] ?? 44) . 'px',
         '--button-radius' => match ($d['button']) { 'square' => $s . 'px', 'rounded' => $m . 'px', default => '999px' },
-    ] + ($outlier !== '' && isset($fonts[$outlier]) ? ['--font-outlier-face' => $fonts[$outlier]['stack']] : []);
+    ] + ($outlier !== '' && isset($fonts[$outlier]) ? ['--font-outlier-face' => $fonts[$outlier]['stack']] : [])
+      + design_own_tokens($d);
+}
+
+/**
+ * Tokens a theme sets in its own colours (highlight buttons, glows, dark bands,
+ * the photo treatment) that must follow the owner's choices instead.
+ * @return array<string,string>
+ */
+function design_own_tokens(array $d): array
+{
+    $out = [];
+    if (!empty($d['accent_own'])) {
+        $a = $d['accent'];
+        $out += [
+            '--c-highlight' => $a,
+            '--c-highlight-strong' => color_mix($a, '#000000', 0.18),
+            '--c-highlight-ink' => best_ink($a, '#111111', '#fcfcf8'),
+            '--c-glow' => $a,
+            '--c-dark-accent-text' => color_mix($a, '#ffffff', 0.45),
+        ];
+    }
+    if (!empty($d['brand_own']) && is_dark_ground($d['brand'])) {
+        $b = $d['brand'];
+        $out += ['--c-dark' => $b, '--c-dark-2' => color_mix($b, '#ffffff', 0.08), '--glass-dark-solid' => color_mix($b, '#ffffff', 0.06)];
+    }
+    if (($d['photos'] ?? 'theme') === 'colour') {
+        $out['--photo-filter'] = 'none';
+    }
+    return $out;
 }
 
 /**
@@ -371,8 +410,8 @@ function design_validate(array $input): array
         }
         $out[$k] = $v;
     }
-    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes()] as $k => $allowed) {
-        $v = (string) ($input[$k] ?? ($k === 'logo' ? 'standard' : '')); // older forms post no logo size
+    foreach (['heading_font' => design_fonts(), 'body_font' => design_fonts(), 'radius' => design_radius_scales(), 'button' => design_button_styles(), 'logo' => design_logo_sizes(), 'photos' => design_photo_styles()] as $k => $allowed) {
+        $v = (string) ($input[$k] ?? ['logo' => 'standard', 'photos' => 'theme'][$k] ?? ''); // older forms post no logo size or photo choice
         if (!array_key_exists($v, $allowed)) {
             $errors[$k] = 'Choose one of the options.';
         }
