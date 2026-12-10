@@ -1,6 +1,6 @@
 <?php /** @var array $c */ ?>
     <div class="footer-bottom">
-      <?= meta_html(['&copy; ' . e($c['year']) . ' ' . e($c['site_name']), $c['charity_number'] !== '' ? 'Registered charity ' . e($c['charity_number']) : ''], 'meta-row', 'p') ?>
+      <?= meta_html(['&copy; ' . e($c['year']) . ' ' . e($c['site_name']), $c['charity_number'] !== '' ? e($c['registration_label']) . ' ' . e($c['charity_number']) : ''], 'meta-row', 'p') ?>
       <ul>
         <li><a href="/feed.xml">RSS</a></li>
         <li><a href="/sitemap.xml">Sitemap</a></li>

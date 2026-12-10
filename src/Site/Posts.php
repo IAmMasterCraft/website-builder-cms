@@ -128,7 +128,7 @@ final class Posts
             'subscribe_box' => newsletter_on() && $row['status'] === 'published',
             'share_url' => base_url(post_url($row)),
             'canonical' => post_url($row),
-            'og_image' => $cover ? media_url($cover, 1600) : null,
+            'og_image' => media_share_url($cover),
             'is_preview' => $row['status'] !== 'published' && !($row['status'] === 'scheduled' && $row['publish_at'] <= utc_now()),
             'base_label' => self::label($base),
         ]);

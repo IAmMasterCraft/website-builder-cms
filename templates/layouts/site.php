@@ -16,7 +16,11 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php if (!empty($canonical)): ?><link rel="canonical" href="<?= e(base_url($canonical)) ?>"><?php endif ?>
 <meta property="og:title" content="<?= e(($title ?? '') !== '' ? $title : $c['site_name']) ?>">
 <meta property="og:site_name" content="<?= e($c['site_name']) ?>">
-<?php if (!empty($og_image)): ?><meta property="og:image" content="<?= e(base_url($og_image)) ?>"><?php endif ?>
+<meta property="og:description" content="<?= e(excerpt((string) $description, 300)) ?>">
+<meta property="og:type" content="website">
+<?php if (!empty($canonical)): ?><meta property="og:url" content="<?= e(base_url($canonical)) ?>"><?php endif ?>
+<?php $shareImage = !empty($og_image) ? (string) $og_image : share_image_default_url(); ?>
+<?php if ($shareImage !== null): ?><meta property="og:image" content="<?= e(base_url($shareImage)) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif ?>
 <?php if (!empty($noindex)): ?><meta name="robots" content="noindex"><?php endif ?>
 <meta name="theme-color" content="<?= e(design_effective()['brand']) ?>">
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
@@ -47,7 +51,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
     <ul class="topbar-info">
       <?php if ($c['phone'] !== ''): ?><li><?= icon('phone') ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $c['phone'])) ?>"><?= e($c['phone']) ?></a></li><?php endif ?>
       <?php if ($c['email'] !== ''): ?><li class="hide-sm"><?= icon('mail') ?><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a></li><?php endif ?>
-      <?php if ($c['charity_number'] !== ''): ?><li class="hide-sm"><?= icon('shield-check') ?>Registered charity <?= e($c['charity_number']) ?></li><?php endif ?>
+      <?php if ($c['charity_number'] !== ''): ?><li class="hide-sm"><?= icon('shield-check') ?><?= e($c['registration_label']) ?> <?= e($c['charity_number']) ?></li><?php endif ?>
     </ul>
     <ul class="topbar-links">
       <?php foreach ($c['topbar_menu'] as $item): ?>

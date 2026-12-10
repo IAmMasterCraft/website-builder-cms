@@ -1685,6 +1685,7 @@ function receipt_view_data(array $p): array
         'address' => (string) setting('contact.address', ''),
         'contact_email' => (string) setting('contact.email', ''),
         'charity_number' => (string) setting('org.charity_number', ''),
+        'registration_label' => (string) setting('org.registration_label', 'Registered charity'),
         'p' => $p,
         'member_name' => payment_member_label($p),
         'member_number' => (string) ($p['member_number'] ?? ''),

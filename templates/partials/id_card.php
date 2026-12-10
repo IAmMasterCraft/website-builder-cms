@@ -28,7 +28,7 @@ $side ??= 'both'; ?>
     <div class="back-text">
       <p class="card-org"><?= e($card['org']) ?></p>
       <ul><?php foreach ($card['contact'] as $line): ?><li><?= e($line) ?></li><?php endforeach ?></ul>
-      <?php if ($card['charity'] !== ''): ?><p class="back-small">Registered charity <?= e($card['charity']) ?></p><?php endif ?>
+      <?php if ($card['charity'] !== ''): ?><p class="back-small"><?= e((string) setting('org.registration_label', 'Registered charity')) ?> <?= e($card['charity']) ?></p><?php endif ?>
       <p class="back-small">This card belongs to <?= e($card['org']) ?>. If found, please return it to us.</p>
     </div>
     <div class="back-qr">

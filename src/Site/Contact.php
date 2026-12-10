@@ -14,6 +14,8 @@ final class Contact
     {
         csrf_check();
         $return = safe_redirect_target(input('return'), '/');
+        // A form set to "concerns" (safeguarding, whistleblowing) may be anonymous and goes to the safeguarding address.
+        $concern = input('purpose') === 'concern';
         $values = ['name' => input('name'), 'email' => strtolower(input('email')), 'phone' => input('phone'), 'subject' => input('subject'), 'message' => input('message'), 'send_copy' => input('send_copy') === '1' ? '1' : ''];
         $back = static function (array $errors) use ($values, $return): never {
             $_SESSION['contact_errors'] = $errors;
@@ -26,11 +28,11 @@ final class Contact
             $back(['form' => $problem === 'too-fast' ? 'That was quick! Please check your message and send it again.' : 'Your message could not be sent. Please reload the page and try again.']);
         }
         $errors = [];
-        if ($values['name'] === '' || mb_strlen($values['name']) > 120) {
+        if (($values['name'] === '' && !$concern) || mb_strlen($values['name']) > 120) {
             $errors['name'] = 'Enter your name.';
         }
-        if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($values['email']) > 190) {
-            $errors['email'] = 'Enter a valid email address so we can reply.';
+        if (($values['email'] !== '' || !$concern) && (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($values['email']) > 190)) {
+            $errors['email'] = $concern ? 'Check the email address, or leave it empty.' : 'Enter a valid email address so we can reply.';
         }
         if (mb_strlen($values['phone']) > 40) {
             $errors['phone'] = 'Keep the phone number under 40 characters.';
@@ -46,7 +48,7 @@ final class Contact
         }
         // G2: a chapter page's form goes to that chapter's own address, looked up here (never taken from the form).
         $chapter = null;
-        if (input('chapter') !== '') {
+        if (input('chapter') !== '' && !$concern) {
             $chapter = feature_on('branches') ? chapter_find(input_int('chapter')) : null;
             if ($chapter === null || !chapter_is_published($chapter) || (string) $chapter['email'] === '') {
                 $back(['form' => 'This message could not be sent. Please reload the page and try again.']);
@@ -57,15 +59,27 @@ final class Contact
         }
         $pageId = input_int('page_id');
         $subject = $values['subject'] !== '' ? $values['subject'] : 'Message from the website';
-        if ($chapter !== null) {
+        if ($concern) {
+            $subject = mb_substr('Confidential concern' . ($values['subject'] !== '' ? ': ' . $values['subject'] : ''), 0, 200);
+        } elseif ($chapter !== null) {
             $subject = mb_substr('[' . $chapter['name'] . '] ' . $subject, 0, 200);
         }
         $messageId = db_insert('contact_messages', [
+            'kind' => $concern ? 'concern' : 'message',
             'name' => $values['name'], 'email' => $values['email'], 'phone' => $values['phone'],
             'subject' => $subject,
             'body' => $values['message'], 'page_id' => $pageId > 0 ? $pageId : null, 'ip' => client_ip(),
             'chapter_id' => $chapter !== null ? (int) $chapter['id'] : null,
         ]);
+        if ($concern) {
+            // The email only says a concern arrived: what it says stays in the admin, where only super admins can read it.
+            $to = (string) setting('safeguarding.email', '') ?: (string) setting('contact.email', '');
+            if ($to !== '') {
+                send_template_mail($to, (string) setting('site.name'), 'concern_received', ['inbox_url' => base_url('/admin/inbox/' . $messageId)]);
+            }
+            $_SESSION['contact_sent'] = time();
+            redirect($return . '#cf-name');
+        }
         $to = $chapter !== null ? (string) $chapter['email'] : (string) setting('contact.email', '');
         if ($to !== '') {
             send_template_mail($to, $chapter !== null ? (string) $chapter['name'] : (string) setting('site.name'), 'contact_message', ['subject' => $subject, 'phone' => $values['phone'] !== '' ? $values['phone'] : 'not given', 'inbox_url' => base_url('/admin/inbox/' . $messageId)] + $values);

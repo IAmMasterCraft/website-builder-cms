@@ -813,3 +813,55 @@ function send_file(string $path, string $mime, string $downloadName, bool $inlin
     fclose($fh);
     exit;
 }
+
+/** The site's share image (Site settings) for pages without a picture of their own; null when none is set. */
+function share_image_default_url(): ?string
+{
+    return media_share_url(media_find((int) setting('site.share_image_media_id', 0) ?: null));
+}
+
+/**
+ * The picture for link previews: a 1200 × 630 JPEG (WhatsApp does not reliably show WebP), cropped
+ * around the focal point and written once beside the public variants. Private or unusual images
+ * fall back to the largest variant; null when there is no image.
+ */
+function media_share_url(?array $m): ?string
+{
+    if ($m === null || $m['kind'] !== 'image') {
+        return null;
+    }
+    if ($m['visibility'] !== 'public' || $m['variants'] === []) {
+        return media_url($m, 1600);
+    }
+    $largest = (string) $m['variants'][array_key_last($m['variants'])];
+    $rel = (string) preg_replace('~-\d+\.webp$~', '-share.jpg', $largest);
+    if ($rel === $largest || !str_starts_with($rel, 'uploads/')) {
+        return media_url($m, 1600);
+    }
+    $file = BASE . '/public/' . $rel;
+    if (!is_file($file)) {
+        $src = is_file(BASE . '/public/' . $largest) ? imagecreatefromwebp(BASE . '/public/' . $largest) : false;
+        if ($src === false) {
+            return media_url($m, 1600);
+        }
+        $sw = imagesx($src);
+        $sh = imagesy($src);
+        $ratio = 1200 / 630;
+        [$cw, $ch] = $sw / $sh > $ratio ? [(int) round($sh * $ratio), $sh] : [$sw, (int) round($sw / $ratio)];
+        $fx = max(0, min(100, (int) ($m['focal_x'] ?? 50))) / 100;
+        $fy = max(0, min(100, (int) ($m['focal_y'] ?? 50))) / 100;
+        $x = (int) max(0, min($sw - $cw, round($sw * $fx - $cw / 2)));
+        $y = (int) max(0, min($sh - $ch, round($sh * $fy - $ch / 2)));
+        $ow = min(1200, $cw);
+        $oh = (int) round($ow / $ratio);
+        $dst = imagecreatetruecolor($ow, $oh);
+        imagefill($dst, 0, 0, (int) imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $src, 0, 0, $x, $y, $ow, $oh, $cw, $ch);
+        try {
+            image_save($dst, $file, 'image/jpeg', 82);
+        } catch (RuntimeException) {
+            return media_url($m, 1600);
+        }
+    }
+    return '/' . $rel;
+}

@@ -21,12 +21,13 @@ $f = static function (string $k, string $label, string $type = 'text', string $h
         <?= $f('site_name', 'Organisation name') ?>
         <?= $f('tagline', 'Tagline', 'text', 'Shown under the name on the home page and in search results.') ?>
         <?= $f('footer_about', 'Footer “about” text', 'textarea') ?>
-        <?= $f('charity_number', 'Charity / registration number', 'text', 'Shown in the top bar and footer when filled in.') ?>
+        <div class="field-row"><?= $f('registration_label', 'Registration wording', 'text', 'Shown before the number, for example “Registered charity” or “CAC registration no.”.') ?><?= $f('charity_number', 'Charity / registration number', 'text', 'Shown in the top bar and footer when filled in.') ?></div>
         <div class="field"><label for="s-timezone">Time zone</label><select id="s-timezone" name="timezone"><?php foreach (DateTimeZone::listIdentifiers() as $tz): ?><option value="<?= e($tz) ?>"<?= $v('timezone') === $tz ? ' selected' : '' ?>><?= e($tz) ?></option><?php endforeach ?></select></div>
       </div></section>
       <section class="panel"><div class="panel-head"><h2>Contact</h2></div><div class="panel-body fields">
         <div class="field-row"><?= $f('contact_email', 'Email', 'email') ?><?= $f('contact_phone', 'Phone', 'tel') ?></div>
         <?= $f('contact_address', 'Address') ?>
+        <?= $f('safeguarding_email', 'Safeguarding email', 'email', 'Where a concerns form says a confidential concern has arrived. Leave empty to use the email above.') ?>
       </div></section>
       <section class="panel"><div class="panel-head"><h2>Donations</h2></div><div class="panel-body fields">
         <p class="muted">Used by the Donate section and footer widget. There is no online payment: buttons link to your own donation pages.</p>
@@ -58,6 +59,14 @@ $f = static function (string $k, string $label, string $type = 'text', string $h
           <label for="s-logo" class="hint">Upload a logo (PNG or WebP with transparency works best)</label><input type="file" id="s-logo" name="logo_upload" accept="<?= e(media_accept('image')) ?>">
           <?php if (isset($errors['logo'])): ?><p class="error"><?= e($errors['logo']) ?></p><?php endif ?>
           <?php if ($logo): ?><label class="check"><input type="checkbox" name="logo_remove" value="1"> Remove logo</label><?php endif ?>
+        </div>
+      </div></section>
+      <section class="panel" id="share-image"><div class="panel-head"><h2>Share image</h2></div><div class="panel-body fields">
+        <div class="field media-field"><span class="label">Picture shown when a page is shared</span>
+          <div class="media-preview file"><?= $share_image ? img_html($share_image, '12rem', 'Current share image', '', true, 400) : '<span>None: pages without their own image share without a picture</span>' ?></div>
+          <label for="s-share" class="hint">Used on WhatsApp, Facebook, X and LinkedIn when a page has no photo of its own. A landscape photo, about 1200 × 630 pixels, works best</label><input type="file" id="s-share" name="share_upload" accept="<?= e(media_accept('image')) ?>">
+          <?php if (isset($errors['share_image'])): ?><p class="error"><?= e($errors['share_image']) ?></p><?php endif ?>
+          <?php if ($share_image): ?><label class="check"><input type="checkbox" name="share_remove" value="1"> Remove share image</label><?php endif ?>
         </div>
       </div></section>
       <section class="panel" id="site-icon"><div class="panel-head"><h2>Site icon (favicon)</h2></div><div class="panel-body fields">

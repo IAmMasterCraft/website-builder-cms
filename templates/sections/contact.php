@@ -3,6 +3,7 @@ $err = $d['errors'];
 $old = $d['old'];
 $val = static fn (string $k): string => (string) ($old[$k] ?? '');
 $page = $ctx['page'] ?? null;
+$concern = ($s['purpose'] ?? 'message') === 'concern';
 $field = static function (string $k, string $label, string $type = 'text', bool $req = true, string $auto = '') use ($err, $val): string {
     $id = 'cf-' . $k;
     $e = $err[$k] ?? null;
@@ -31,7 +32,7 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
     <?php if ($s['show_form']): ?>
       <div class="form-card">
         <?php if ($d['sent']): ?>
-          <div class="flash success" role="status"><?= icon('check') ?><span>Thank you, your message has been sent. We will reply by email.</span></div>
+          <div class="flash success" role="status"><?= icon('check') ?><span><?= $concern ? 'Thank you. Your concern has reached the people who handle safeguarding.' : 'Thank you, your message has been sent. We will reply by email.' ?></span></div>
         <?php endif ?>
         <?php if (isset($err['form'])): ?><div class="flash error" role="alert"><?= icon('alert') ?><span><?= e($err['form']) ?></span></div><?php endif ?>
         <form class="form" method="post" action="/contact" novalidate>
@@ -39,12 +40,22 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
           <?= form_guard_fields('contact') ?>
           <input type="hidden" name="return" value="<?= e(request_path()) ?>">
           <?php if ($page): ?><input type="hidden" name="page_id" value="<?= (int) $page['id'] ?>"><?php endif ?>
-          <div class="form-row"><?= $field('name', 'Your name', 'text', true, 'name') ?><?= $field('email', 'Email', 'email', true, 'email') ?></div>
-          <div class="form-row"><?= $field('phone', 'Phone', 'tel', false, 'tel') ?><?= $field('subject', 'Subject', 'text', false) ?></div>
-          <?= $field('message', 'Message', 'textarea') ?>
-          <div class="field"><label class="check-line"><input type="checkbox" id="cf-send_copy" name="send_copy" value="1"<?= $val('send_copy') === '1' ? ' checked' : '' ?>> <span>Email me a confirmation that you received my message</span></label></div>
-          <p><button class="btn accent" type="submit"><?= icon('mail') ?> Send message</button></p>
-          <p class="hint muted">We use your details only to reply to you.</p>
+          <?php if ($concern): ?>
+            <input type="hidden" name="purpose" value="concern">
+            <?= $field('message', 'What happened', 'textarea') ?>
+            <?= $field('subject', 'Where and when, if you know', 'text', false) ?>
+            <div class="form-row"><?= $field('name', 'Your name', 'text', false, 'name') ?><?= $field('email', 'Email, if you want a reply', 'email', false, 'email') ?></div>
+            <?= $field('phone', 'Phone', 'tel', false, 'tel') ?>
+            <p><button class="btn accent" type="submit"><?= icon('shield-check') ?> Send in confidence</button></p>
+            <p class="hint muted">Only the people who handle safeguarding read this. You can leave your name and email out, but then we cannot reply to you.</p>
+          <?php else: ?>
+            <div class="form-row"><?= $field('name', 'Your name', 'text', true, 'name') ?><?= $field('email', 'Email', 'email', true, 'email') ?></div>
+            <div class="form-row"><?= $field('phone', 'Phone', 'tel', false, 'tel') ?><?= $field('subject', 'Subject', 'text', false) ?></div>
+            <?= $field('message', 'Message', 'textarea') ?>
+            <div class="field"><label class="check-line"><input type="checkbox" id="cf-send_copy" name="send_copy" value="1"<?= $val('send_copy') === '1' ? ' checked' : '' ?>> <span>Email me a confirmation that you received my message</span></label></div>
+            <p><button class="btn accent" type="submit"><?= icon('mail') ?> Send message</button></p>
+            <p class="hint muted">We use your details only to reply to you.</p>
+          <?php endif ?>
         </form>
       </div>
     <?php endif ?>

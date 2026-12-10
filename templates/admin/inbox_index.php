@@ -14,8 +14,8 @@ $pages = (int) ceil($total / $per);
     <?php foreach ($rows as $m): ?>
       <li class="<?= $m['read_at'] === null ? 'unread' : '' ?>">
         <a href="/admin/inbox/<?= (int) $m['id'] ?>">
-          <span class="inbox-from"><?php if ($m['read_at'] === null): ?><span class="unread-dot" aria-hidden="true"></span><span class="sr-only">Unread: </span><?php endif ?><?= e($m['name']) ?></span>
-          <span class="inbox-subject"><?= e($m['subject']) ?> <span class="muted">— <?= e(excerpt($m['body'], 90)) ?></span></span>
+          <span class="inbox-from"><?php if ($m['read_at'] === null): ?><span class="unread-dot" aria-hidden="true"></span><span class="sr-only">Unread: </span><?php endif ?><?= $m['name'] !== '' ? e($m['name']) : 'Name not given' ?></span>
+          <span class="inbox-subject"><?= $m['kind'] === 'concern' ? '<span class="badge warn">Confidential</span> ' : '' ?><?= e($m['subject']) ?> <span class="muted">— <?= e(excerpt($m['body'], 90)) ?></span></span>
           <span class="inbox-meta"><?= $m['replied_at'] ? '<span class="badge ok">replied</span> ' : '' ?><time class="tabular" datetime="<?= e(iso_date($m['created_at'])) ?>"><?= e(fmt_date($m['created_at'], 'j M, H:i')) ?></time></span>
         </a>
       </li>

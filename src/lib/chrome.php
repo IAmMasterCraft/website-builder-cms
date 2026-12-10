@@ -39,6 +39,7 @@ function site_chrome(): array
         'email' => (string) setting('contact.email', ''),
         'address' => (string) setting('contact.address', ''),
         'charity_number' => (string) setting('org.charity_number', ''),
+        'registration_label' => (string) setting('org.registration_label', 'Registered charity'),
         'social' => $social,
         'topbar_menu' => menu_tree('topbar', $path),
         'main_menu' => $hasMainMenu ? $main : default_main_menu(),
@@ -260,13 +261,19 @@ function admin_nav_active(array $nav, string $path): array
     return [$href, $group];
 }
 
+/** Confidential concerns (contact section set to "concerns") are for super admins only: SQL for the inbox's visible rows. */
+function inbox_kind_sql(?array $user): string
+{
+    return user_can($user, 'super_admin') ? '1=1' : "kind = 'message'";
+}
+
 function admin_chrome(): array
 {
     $user = current_user();
     $scoped = admin_is_scoped($user);
     // G5: a chapter admin's bell counts only their chapters' contact messages.
     [$scopeCond, $scopeParams] = scope_sql('chapter_id', $user);
-    $unread = (int) q_val("SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND $scopeCond", $scopeParams);
+    $unread = (int) q_val('SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND ' . inbox_kind_sql($user) . " AND $scopeCond", $scopeParams);
     // E1: switched-off features add nothing to the bell.
     $pendingComments = feature_on('comments') && !$scoped ? comments_reported_count() : 0;
     $pendingJobs = feature_on('jobs') && !$scoped ? (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") : 0;

@@ -143,6 +143,14 @@ function email_template_defs(): array
             'button' => ['label' => 'Open in the inbox', 'url' => 'inbox_url'],
             'reply_to' => 'email',
         ],
+        'concern_received' => [
+            'label' => 'Confidential concern received (to safeguarding)', 'group' => 'Admin',
+            'description' => 'Sent to the safeguarding address (Site settings) when someone uses a concerns form. It never includes what the concern says.',
+            'placeholders' => ['inbox_url' => 'The concern in the admin inbox'],
+            'subject' => 'A confidential concern was sent through the website',
+            'body' => "Someone has sent a confidential concern through the website.\n\nFor the sender's safety this email does not include it. A super admin can read it in the admin inbox.",
+            'button' => ['label' => 'Open in the inbox', 'url' => 'inbox_url'],
+        ],
         'email_change' => [
             'label' => 'Confirm a new email address', 'group' => 'Membership',
             'description' => 'Sent to the new address when a member changes their email in their account.',

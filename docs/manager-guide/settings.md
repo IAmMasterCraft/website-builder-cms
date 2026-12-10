@@ -13,7 +13,8 @@ anything, then click **Save settings** (bottom right).
 | **Organisation name** | The header (when there is no logo), page titles, emails (also as the sender name unless Email settings has one), the member card, the admin menu and admin page titles, and the generated site icon |
 | **Tagline** | Under the name on the home page and in search results |
 | **Footer "about" text** | The "About" widget in the footer |
-| **Charity / registration number** | The top bar and footer, when filled in |
+| **Registration wording** | Printed before the number: "Registered charity" unless you change it (for example "CAC registration no.") |
+| **Charity / registration number** | The top bar, footer, receipts and the member card, when filled in |
 | **Time zone** | All dates and times on the site, scheduled publishing, birthday emails and backups use it. Set it once, correctly |
 
 ## Contact
@@ -22,6 +23,17 @@ anything, then click **Save settings** (bottom right).
 contact widget, the Contact section of pages, and on the member card's back.
 Contact-form messages are emailed to this email address (and kept in the
 [Inbox](inbox.md)).
+
+**Safeguarding email** is where a concerns form (a Contact section set to
+*Confidential concerns*) says that a concern has arrived. The email never
+includes the concern itself. Leave it empty to use the contact email.
+
+## Share image
+
+The picture shown when someone shares a page on WhatsApp, Facebook, X or
+LinkedIn and the page has no photo of its own. Posts and events share their
+cover photo, and builder pages share the first photo of the hero at the top.
+Use a landscape photo of about 1200 × 630 pixels.
 
 ## Donations
 

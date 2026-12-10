@@ -7,7 +7,7 @@
         <?php if ($logo !== null): ?><?= img_html($logo, '120px', $site_name . ' logo', 'receipt-logo', false, 400) ?><?php endif ?>
         <div><p class="receipt-org-name"><?= e($site_name) ?></p>
           <?php if ($address !== ''): ?><p class="receipt-small"><?= nl2br(e($address)) ?></p><?php endif ?>
-          <?php if ($charity_number !== ''): ?><p class="receipt-small">Registered charity <?= e($charity_number) ?></p><?php endif ?>
+          <?php if ($charity_number !== ''): ?><p class="receipt-small"><?= e($registration_label ?? 'Registered charity') ?> <?= e($charity_number) ?></p><?php endif ?>
           <?php if ($contact_email !== ''): ?><p class="receipt-small"><?= e($contact_email) ?></p><?php endif ?></div>
       </div>
       <div class="receipt-no"><h1 id="rcp-title">Receipt</h1><p class="tabular"><?= e((string) $p['receipt_number']) ?></p></div>

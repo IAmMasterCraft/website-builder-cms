@@ -511,6 +511,27 @@ function builder_render(array $sections, array $ctx): string
 }
 
 /** Does the first visible section supply the page's h1 (a hero)? */
+/** The first image of the page's first visible hero, used when the page is shared; null when there is none. */
+function builder_share_image(array $sections): ?string
+{
+    foreach ($sections as $s) {
+        if (!empty($s['hidden'])) {
+            continue;
+        }
+        if (($s['type'] ?? '') !== 'hero') {
+            return null;
+        }
+        foreach ((array) ($s['settings']['slides'] ?? []) as $slide) {
+            $m = media_find((int) ($slide['media_id'] ?? 0) ?: null);
+            if ($m !== null && $m['kind'] === 'image') {
+                return media_share_url($m);
+            }
+        }
+        return null;
+    }
+    return null;
+}
+
 function builder_has_title_hero(array $sections): bool
 {
     foreach ($sections as $s) {

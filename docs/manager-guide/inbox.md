@@ -9,6 +9,17 @@ with your replies.
 
 ![Inbox](../images/admin-inbox.webp)
 
+## Confidential concerns
+
+A Contact section can be set to **Confidential concerns (safeguarding,
+whistleblowing)** under *What the form is for*. Its form lets people leave
+their name and email out. Concerns are marked **Confidential** in the inbox
+and **only super admins can see them**: other admins with the communications
+permission never see them listed, counted or opened. The email that goes out
+(to the safeguarding email in [Site settings](settings.md#contact)) only says
+that a concern arrived. A concern sent without an email address cannot be
+answered from the inbox.
+
 ## Reading messages
 
 The list can show **all**, **unread** or **replied** messages, and has a

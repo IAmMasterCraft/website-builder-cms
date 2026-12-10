@@ -75,6 +75,7 @@ final class Pages
             'page' => $page,
             'is_home' => $isHome,
             'has_hero' => builder_has_title_hero($sections),
+            'og_image' => builder_share_image($sections),
             'sections_html' => builder_render($sections, $ctx),
             'is_preview' => $isPreview && !$frame,
             'canonical' => $isHome ? '/' : '/' . $page['slug'],

@@ -12,6 +12,10 @@ final class Inbox
         if ($m === null) {
             abort(404);
         }
+        // Confidential concerns are for super admins only.
+        if ($m['kind'] === 'concern' && !user_can(current_user(), 'super_admin')) {
+            abort(404);
+        }
         // G5: a chapter admin reads only messages sent to their chapters.
         scope_require_chapter($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
         return $m;
@@ -24,6 +28,7 @@ final class Inbox
         $filter = in_array($filter, ['unread', 'replied'], true) ? $filter : '';
         // G5: a chapter admin sees only messages sent to their chapters.
         [$scopeCond, $scopeParams] = scope_sql('chapter_id');
+        $scopeCond .= ' AND ' . inbox_kind_sql(current_user());
         $where = 'WHERE ' . $scopeCond . match ($filter) { 'unread' => ' AND read_at IS NULL', 'replied' => ' AND replied_at IS NOT NULL', default => '' };
         $q = mb_substr(query_param('q'), 0, 100);
         $params = $scopeParams;
@@ -68,6 +73,10 @@ final class Inbox
         csrf_check();
         $user = require_permission('communications');
         $m = self::find((int) $p['id']);
+        if ((string) $m['email'] === '') {
+            flash('This was sent without an email address, so there is no one to reply to.', 'error');
+            redirect('/admin/inbox/' . $m['id']);
+        }
         $subject = input('subject');
         $body = trim(str_replace("\r\n", "\n", is_string($_POST['body'] ?? null) ? $_POST['body'] : ''));
         $errors = [];

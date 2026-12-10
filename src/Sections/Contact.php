@@ -16,6 +16,8 @@ final class Contact extends Section
             ['key' => 'heading', 'type' => 'text', 'label' => 'Heading', 'max' => 120, 'default' => 'Get in touch'],
             ['key' => 'intro', 'type' => 'textarea', 'label' => 'Intro text', 'max' => 400, 'default' => 'Send us a message and a volunteer will reply, usually within two working days.'],
             ['key' => 'show_form', 'type' => 'checkbox', 'label' => 'Show the contact form', 'default' => true],
+            ['key' => 'purpose', 'type' => 'select', 'label' => 'What the form is for', 'options' => ['message' => 'Messages to the organisation', 'concern' => 'Confidential concerns (safeguarding, whistleblowing)'], 'default' => 'message', 'show_if' => ['show_form', [true]],
+                'help' => 'Concerns can be sent without a name or email. They go to the safeguarding email in Site settings (the email says only that one arrived) and only super admins can read them in the inbox.'],
             ['key' => 'show_details', 'type' => 'checkbox', 'label' => 'Show address, phone and email (from Site settings)', 'default' => true],
             ['key' => 'show_map', 'type' => 'checkbox', 'label' => 'Show a map', 'default' => true],
             ['key' => 'map_query', 'type' => 'text', 'label' => 'Map location', 'max' => 200, 'help' => 'An address or place name. Leave empty to use the address from Site settings.', 'show_if' => ['show_map', [true]]],

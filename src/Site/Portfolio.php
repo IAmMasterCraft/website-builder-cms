@@ -42,7 +42,7 @@ final class Portfolio
             'title' => trim((string) ($project['seo_title'] ?? '')) !== '' ? (string) $project['seo_title'] : (string) $project['title'],
             'meta_description' => excerpt(trim((string) ($project['seo_description'] ?? '')) !== '' ? (string) $project['seo_description'] : (string) ($project['summary'] ?? ''), 160),
             'project' => $project, 'cover' => $cover, 'items' => portfolio_items((int) $project['id']), 'prev' => $prev, 'next' => $next,
-            'is_preview' => $preview, 'canonical' => portfolio_url($project), 'og_image' => $cover ? media_url($cover, 1600) : null,
+            'is_preview' => $preview, 'canonical' => portfolio_url($project), 'og_image' => media_share_url($cover),
         ]);
     }
 }

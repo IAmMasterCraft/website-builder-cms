@@ -26,7 +26,8 @@ final class Settings
             'site_name' => setting('site.name'), 'tagline' => setting('site.tagline'), 'timezone' => setting('site.timezone'),
             'footer_about' => setting('site.footer_about'), 'bank_text' => setting('donate.bank_text', ''),
             'contact_email' => setting('contact.email'), 'contact_phone' => setting('contact.phone'), 'contact_address' => setting('contact.address'),
-            'charity_number' => setting('org.charity_number'),
+            'charity_number' => setting('org.charity_number'), 'registration_label' => setting('org.registration_label', 'Registered charity'),
+            'safeguarding_email' => setting('safeguarding.email', ''),
         ];
         foreach (array_values((array) setting('donate.links', [])) as $i => $l) {
             $current['donate_label_' . ($i + 1)] = $l['label'] ?? '';
@@ -42,6 +43,7 @@ final class Settings
             'title' => 'Site settings', 'values' => $values + $current, 'errors' => $errors,
             'logo' => media_find((int) setting('site.logo_media_id', 0) ?: null),
             'favicon' => media_find((int) setting('site.favicon_media_id', 0) ?: null),
+            'share_image' => media_find((int) setting('site.share_image_media_id', 0) ?: null),
             'icon_tile' => favicon_tile_url(),
         ], 'admin', $status);
     }
@@ -51,7 +53,7 @@ final class Settings
         csrf_check();
         $user = require_permission('super_admin');
         $v = [];
-        foreach (['site_name', 'tagline', 'timezone', 'footer_about', 'contact_email', 'contact_phone', 'contact_address', 'charity_number', 'bank_text'] as $k) {
+        foreach (['site_name', 'tagline', 'timezone', 'footer_about', 'contact_email', 'contact_phone', 'contact_address', 'charity_number', 'registration_label', 'safeguarding_email', 'bank_text'] as $k) {
             $v[$k] = input($k);
         }
         $errors = [];
@@ -64,10 +66,12 @@ final class Settings
         if (!in_array($v['timezone'], \DateTimeZone::listIdentifiers(), true)) {
             $errors['timezone'] = 'Choose a time zone.';
         }
-        if ($v['contact_email'] !== '' && !filter_var($v['contact_email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['contact_email'] = 'Enter a valid email address.';
+        foreach (['contact_email', 'safeguarding_email'] as $k) {
+            if ($v[$k] !== '' && !filter_var($v[$k], FILTER_VALIDATE_EMAIL)) {
+                $errors[$k] = 'Enter a valid email address.';
+            }
         }
-        foreach (['bank_text' => 600, 'footer_about' => 600, 'contact_phone' => 40, 'contact_address' => 300, 'charity_number' => 60] as $k => $max) {
+        foreach (['bank_text' => 600, 'footer_about' => 600, 'contact_phone' => 40, 'contact_address' => 300, 'charity_number' => 60, 'registration_label' => 60] as $k => $max) {
             if (mb_strlen($v[$k]) > $max) {
                 $errors[$k] = "Keep this under $max characters.";
             }
@@ -113,6 +117,17 @@ final class Settings
         }
         if (mb_strlen($banner) > 500) {
             $errors['cookie_banner'] = 'Keep the banner text under 500 characters.';
+        }
+        // The picture shown when a page without its own image is shared (WhatsApp, Facebook, X, LinkedIn).
+        $shareId = null;
+        $file = $_FILES['share_upload'] ?? null;
+        if (is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $u = media_upload_from_files($file);
+                $shareId = media_store($u['tmp'], $u['name'], $u['size'], (int) $user['id'], true, ['kind' => 'image', 'folder' => 'site', 'alt' => $v['site_name'], 'title' => 'Share image']);
+            } catch (UploadException $e) {
+                $errors['share_image'] = $e->getMessage();
+            }
         }
         $logoId = null;
         $file = $_FILES['logo_upload'] ?? null;
@@ -162,6 +177,13 @@ final class Settings
         setting_set('contact.phone', $v['contact_phone']);
         setting_set('contact.address', $v['contact_address']);
         setting_set('org.charity_number', $v['charity_number']);
+        setting_set('org.registration_label', $v['registration_label'] !== '' ? $v['registration_label'] : 'Registered charity');
+        setting_set('safeguarding.email', $v['safeguarding_email']);
+        if ($shareId !== null) {
+            setting_set('site.share_image_media_id', $shareId);
+        } elseif (input('share_remove') === '1') {
+            setting_set('site.share_image_media_id', null);
+        }
         setting_set('social', $social);
         setting_set('analytics', ['provider' => $provider, 'site_id' => $provider === '' ? '' : $siteId, 'banner' => $banner]);
         // B2/B3 (only when the form had the panel, so older forms leave these alone)

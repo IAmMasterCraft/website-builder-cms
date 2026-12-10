@@ -187,7 +187,7 @@ final class Events
             'is_past' => event_end_at($event) < utc_now(),
             'share_url' => base_url(event_url($event)),
             'canonical' => event_url($event),
-            'og_image' => $cover ? media_url($cover, 1600) : null,
+            'og_image' => media_share_url($cover),
         ]);
     }
 
