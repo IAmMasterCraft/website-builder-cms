@@ -39,7 +39,7 @@ Mail transport** should say SMTP; see [Email settings](email-settings.md)).
   | **People registered for an event** | Including guests who registered |
   | **Group accounts** | Affiliated organisations |
   | **Admins** | Your admin team (handy for internal updates) |
-  | **Chapter coordinators and chapter admins** | The coordinator named on each chapter (the leader's email, or the chapter's email when a coordinator's name is typed instead) and the admins limited to those chapters. Shown while Chapters is on |
+  | **Chapter coordinators and chapter admins** | The coordinator named on each published chapter (the leader's email; when a coordinator's name is typed instead, the chapter's email only if it belongs to an account on the site) and the admins limited to those chapters. Shown while Chapters is on |
   | **Approved volunteers** | Members with an approved volunteer application, in every area or one area. Shown while Volunteering is on (see [Volunteering](volunteering.md)) |
   | **Officers** | Members marked **Officer** |
 

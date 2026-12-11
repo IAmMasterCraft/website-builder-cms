@@ -240,9 +240,11 @@ function audience_sql(array $a, ?DateTimeImmutable $now = null): array
 }
 
 /**
- * H8: the coordinators named on chapters (the coordinator leader's email,
- * else the chapter's email when a coordinator's name is typed) and the
- * active chapter admins of those chapters. A coordinator whose email is a
+ * H8: the coordinators named on published chapters (the email of the
+ * published coordinator leader; else, when a coordinator's name is typed,
+ * the chapter's email only if it is an active account's address, since a
+ * chapter admin can set the chapter email to anything) and the active
+ * chapter admins of those chapters. A coordinator whose email is a
  * member's account counts as that member (their email preferences apply).
  * @param list<int>|null $chapterIds null = every chapter
  * @return array{0:string,1:list<mixed>}
@@ -258,11 +260,11 @@ function audience_coordinators_sql(?array $chapterIds): array
     $sql = '(' . $asMember('l.email', 'l.name') . "
                FROM branches b JOIN leaders l ON l.id = b.coordinator_leader_id
                LEFT JOIN users u2 ON u2.email = l.email LEFT JOIN members m2 ON m2.user_id = u2.id AND u2.role = 'member'
-              WHERE l.email IS NOT NULL AND l.email <> '' AND (u2.id IS NULL OR u2.status = 'active')" . ($in !== '' ? ' AND b.id' . $in : '') . ')
+              WHERE " . published_sql('b') . ' AND ' . published_sql('l') . " AND l.email IS NOT NULL AND l.email <> '' AND (u2.id IS NULL OR u2.status = 'active')" . ($in !== '' ? ' AND b.id' . $in : '') . ')
          UNION ALL (' . $asMember('b.email', 'b.contact_person') . "
                FROM branches b
-               LEFT JOIN users u2 ON u2.email = b.email LEFT JOIN members m2 ON m2.user_id = u2.id AND u2.role = 'member'
-              WHERE b.coordinator_leader_id IS NULL AND b.contact_person <> '' AND b.email IS NOT NULL AND b.email <> '' AND (u2.id IS NULL OR u2.status = 'active')" . ($in !== '' ? ' AND b.id' . $in : '') . ")
+               JOIN users u2 ON u2.email = b.email AND u2.status = 'active' LEFT JOIN members m2 ON m2.user_id = u2.id AND u2.role = 'member'
+              WHERE " . published_sql('b') . " AND b.coordinator_leader_id IS NULL AND b.contact_person <> '' AND b.email IS NOT NULL AND b.email <> ''" . ($in !== '' ? ' AND b.id' . $in : '') . ")
          UNION ALL (SELECT u.id AS user_id, u.email, u.display_name AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member
                FROM users u WHERE u.role = 'admin' AND u.status = 'active' AND u.scoped = 1
                 AND EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id" . ($in !== '' ? ' AND ac.chapter_id' . $in : '') . '))';

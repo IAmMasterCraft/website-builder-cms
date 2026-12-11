@@ -33,6 +33,7 @@ $link = partner_link((string) $o['link']);
   <div class="booking-actions">
     <form class="panel" id="decide" method="post" action="/admin/partners/<?= (int) $o['id'] ?>/decide" novalidate>
       <?= csrf_field() ?>
+      <input type="hidden" name="seen" value="<?= e((string) ($seen ?? '')) ?>">
       <div class="panel-head"><h2><?= $o['status'] === 'pending' ? 'Decision' : 'Change the decision' ?></h2></div>
       <div class="panel-body fields">
         <?php if (isset($errors['decision'])): ?><p class="error" id="pd-err"><?= e($errors['decision']) ?></p><?php endif ?>

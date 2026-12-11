@@ -64,7 +64,7 @@ final class Partners
         $o = partner_offer_admin_find((int) $p['id']);
         $old = take_old_input();
         render('admin/partner_offer_show', [
-            'title' => 'Partner offer: ' . $o['name'], 'o' => $o, 'image' => media_find($o['image_media_id'] !== null ? (int) $o['image_media_id'] : null),
+            'title' => 'Partner offer: ' . $o['name'], 'o' => $o, 'seen' => partner_offer_fingerprint($o), 'image' => media_find($o['image_media_id'] !== null ? (int) $o['image_media_id'] : null),
             'history' => workflow_history('partner_offer', (int) $o['id']), 'values' => $old['values'], 'errors' => $old['errors'],
         ], 'admin');
     }
@@ -75,7 +75,11 @@ final class Partners
         $admin = self::guard();
         $o = partner_offer_admin_find((int) $p['id']);
         $status = input('decision');
-        $error = partner_offer_decide((int) $o['id'], $status, is_string($_POST['note'] ?? null) ? $_POST['note'] : '', $admin);
+        $error = partner_offer_decide((int) $o['id'], $status, is_string($_POST['note'] ?? null) ? $_POST['note'] : '', $admin, input('seen'));
+        if ($error === PARTNER_OFFER_CHANGED_ERROR) {
+            flash($error, 'error');
+            redirect('/admin/partners/' . $o['id']);
+        }
         if ($error !== null) {
             remember_input($_POST, [in_array($status, ['approved', 'declined'], true) ? 'note' : 'decision' => $error]);
             flash($error, 'error');

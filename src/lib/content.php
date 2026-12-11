@@ -1052,7 +1052,11 @@ function content_delete(array $type, int $id): void
     if (is_string($hook) && in_array($hook, ['category_before_delete', 'chapter_before_delete'], true)) {
         $hook($id);
     }
-    db_tx(static function () use ($type, $id): void {
+    $images = [];
+    db_tx(static function () use ($type, $id, &$images): void {
+        if ($type['table'] === 'groups_orgs') {
+            $images = partner_group_delete_prepare($id); // H7: the group's item images, purged after the commit
+        }
         if (($type['on_delete'] ?? null) === 'chapter_on_delete') {
             chapter_on_delete($id); // security review M2: content and local chapters move to the parent
         }
@@ -1065,6 +1069,7 @@ function content_delete(array $type, int $id): void
     if ($type['table'] === 'branches') {
         chapters_changed(); // G4: its members move to the next matching chapter
     }
+    partner_images_purge($images);
 }
 
 function category_before_delete(int $id): void

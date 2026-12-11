@@ -50,9 +50,16 @@ check('H7: … not shown on the group page or to members before approval',
     !str_contains((new Browser($base))->get('/groups/h7-riverside-co-op')['body'], 'H7 Solar lamps') && !str_contains($h7Member->get('/account/offers')['body'], 'H7 Solar lamps'));
 status_is($admin, '/admin/partners', 200, 'H7 Solar lamps');
 status_is($admin, '/admin', 200, 'Partner offers to approve');
-$r = $admin->submit('/admin/partners/' . $h7Offer, '/admin/partners/' . $h7Offer . '/decide', ['decision' => 'declined', 'note' => '']);
+$h7Seen = static fn (): string => preg_match('/name="seen" value="([a-f0-9]{64})"/', $admin->get('/admin/partners/' . $h7Offer)['body'], $m) ? $m[1] : '';
+$r = $admin->submit('/admin/partners/' . $h7Offer, '/admin/partners/' . $h7Offer . '/decide', ['decision' => 'declined', 'note' => '', 'seen' => $h7Seen()]);
 check('H7: declining needs a note', q_val('SELECT status FROM partner_offers WHERE id = ?', [$h7Offer]) === 'pending');
-$r = $admin->submit('/admin/partners/' . $h7Offer, '/admin/partners/' . $h7Offer . '/decide', ['decision' => 'approved', 'note' => '']);
+// Review of stage 5 (M1): an approval made on an older version of the item is refused.
+$h7Stale = $h7Seen();
+$h7Group->submit('/account/partner/offers/' . $h7Offer, '/account/partner/offers/' . $h7Offer, ['name' => 'H7 Solar lamps', 'description' => 'Lamps for homes without power, now cheaper.', 'link' => 'https://example.org/lamps']);
+$r = $admin->submit('/admin/partners/' . $h7Offer, '/admin/partners/' . $h7Offer . '/decide', ['decision' => 'approved', 'note' => '', 'seen' => $h7Stale]);
+check('H7: approving a version the admin did not see is refused', $r['status'] === 303 && q_val('SELECT status FROM partner_offers WHERE id = ?', [$h7Offer]) === 'pending'
+    && str_contains($admin->get('/admin/partners/' . $h7Offer)['body'], 'changed while you were looking'));
+$r = $admin->submit('/admin/partners/' . $h7Offer, '/admin/partners/' . $h7Offer . '/decide', ['decision' => 'approved', 'note' => '', 'seen' => $h7Seen()]);
 check('H7: the admin approves it (303)', $r['status'] === 303 && q_val('SELECT status FROM partner_offers WHERE id = ?', [$h7Offer]) === 'approved');
 $r = (new Browser($base))->get('/groups/h7-riverside-co-op');
 check('H7: approved: on the group page with its link (nofollow) and image', str_contains($r['body'], 'H7 Solar lamps') && str_contains($r['body'], 'href="https://example.org/lamps"') && str_contains($r['body'], 'nofollow'));

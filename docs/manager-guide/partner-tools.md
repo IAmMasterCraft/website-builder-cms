@@ -48,7 +48,10 @@ under **Decision**:
    change). The group sees it in its account and in the email.
 3. Click **Save decision**.
 
-The group gets an email ("Partner item approved or declined"). **Remove
+If the group changed the item while you were reading it, the decision is
+refused ("The item changed while you were looking at it"): check the new
+version and decide again. The group gets an email ("Partner item approved or
+declined"). **Remove
 item** deletes an item for good (for example spam); to hide it, decline it.
 **Export CSV** downloads the items shown.
 
@@ -114,7 +117,8 @@ its own number in its account.
 
 Gather **never sends email to addresses people type**: there is no "invite
 by email" form. The share code is random; links with an unknown code, or
-from a suspended group, register the new group without a referral.
+from a group that is not listed (hidden or suspended), register the new group
+without a referral. Suspended groups are not counted as referrals.
 
 ## Group accounts also reach
 

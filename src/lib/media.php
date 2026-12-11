@@ -574,6 +574,10 @@ function media_references(int $id): array
             $add($label, (string) $r['t'], sprintf($url, $r['id']), $hasVis ? $vis($r) : 'public', $table, (int) $r['id']);
         }
     }
+    // H7 (review of stage 5, M3): a partner item's image; public once the item is approved (shown on the group's page).
+    foreach (q_all('SELECT id, name, status FROM partner_offers WHERE image_media_id = ?', [$id]) as $r) {
+        $add('Partner offer', (string) $r['name'], '/admin/partners/' . $r['id'], $r['status'] === 'approved' ? 'public' : 'pin', 'partner_offers', (int) $r['id']);
+    }
     foreach (q_all('SELECT a.id, a.title, a.visibility AS vis FROM album_photos p JOIN albums a ON a.id = p.album_id WHERE p.media_id = ? GROUP BY a.id, a.title, a.visibility', [$id]) as $r) {
         $add('Album photo', (string) $r['title'], '/admin/albums/' . $r['id'] . '/photos', $vis($r), 'albums', (int) $r['id']);
     }

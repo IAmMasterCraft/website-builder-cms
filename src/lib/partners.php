@@ -321,8 +321,21 @@ function partner_offer_admin_find(int $id): array
     return $o;
 }
 
-/** An admin approves or declines an offer (a note is required to decline). Returns an error, or null when saved. */
-function partner_offer_decide(int $id, string $status, string $note, array $admin): ?string
+const PARTNER_OFFER_CHANGED_ERROR = 'The item changed while you were looking at it: check it again.';
+
+/** What the admin saw (review of stage 5, M1): the item's name, description, link, image and status. */
+function partner_offer_fingerprint(array $o): string
+{
+    return hash('sha256', json_encode([(string) $o['name'], (string) $o['description'], (string) $o['link'], $o['image_media_id'] !== null ? (int) $o['image_media_id'] : null, (string) $o['status']], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+}
+
+/**
+ * An admin approves or declines an offer (a note is required to decline).
+ * $seen is the fingerprint of the version shown to the admin (null skips the
+ * check, for scripts): a group's edit made meanwhile is refused, so no
+ * version an admin never saw is published. Returns an error, or null when saved.
+ */
+function partner_offer_decide(int $id, string $status, string $note, array $admin, ?string $seen = null): ?string
 {
     if (!in_array($status, ['approved', 'declined'], true)) {
         return 'Choose approve or decline.';
@@ -334,10 +347,13 @@ function partner_offer_decide(int $id, string $status, string $note, array $admi
     if ($status === 'declined' && $note === '') {
         return 'Add a note for the group saying why the item is declined.';
     }
-    $result = db_tx(static function () use ($id, $status, $note, $admin): array {
+    $result = db_tx(static function () use ($id, $status, $note, $admin, $seen): array {
         $o = q_one('SELECT o.*, g.user_id AS group_user_id FROM partner_offers o JOIN groups_orgs g ON g.id = o.group_id WHERE o.id = ? FOR UPDATE', [$id]);
         if ($o === null) {
             return ['error' => 'This item no longer exists.'];
+        }
+        if ($seen !== null && !hash_equals(partner_offer_fingerprint($o), $seen)) {
+            return ['error' => PARTNER_OFFER_CHANGED_ERROR];
         }
         $owner = $o['group_user_id'] !== null ? (int) $o['group_user_id'] : null;
         $from = (string) $o['status'];
@@ -763,24 +779,24 @@ function partner_ref_clean(mixed $ref): string
     return preg_match('/^[a-z0-9]{12}$/', $ref) ? $ref : '';
 }
 
-/** The referring group for a code: verified and not suspended (null otherwise, or while the feature is off). */
+/** The referring group for a code: verified and listed (active), so a hidden or suspended group cannot refer (null otherwise, or while the feature is off). */
 function partner_ref_group(string $ref): ?array
 {
     $ref = partner_ref_clean($ref);
     if ($ref === '' || !feature_on('partner_tools')) {
         return null;
     }
-    return q_one("SELECT id, name FROM groups_orgs WHERE ref_code = ? AND status <> 'suspended' AND verified_at IS NOT NULL", [$ref]);
+    return q_one("SELECT id, name FROM groups_orgs WHERE ref_code = ? AND status = 'active' AND verified_at IS NOT NULL", [$ref]);
 }
 
-/** Verified groups each group referred. @param list<int> $groupIds @return array<int,int> */
+/** Verified, not suspended groups each group referred. @param list<int> $groupIds @return array<int,int> */
 function partner_referral_counts(array $groupIds): array
 {
     if ($groupIds === []) {
         return [];
     }
     $out = [];
-    foreach (q_all('SELECT referred_by_group_id AS gid, COUNT(*) AS n FROM groups_orgs WHERE verified_at IS NOT NULL AND referred_by_group_id IN (' . db_placeholders(count($groupIds)) . ') GROUP BY referred_by_group_id', array_values($groupIds)) as $r) {
+    foreach (q_all("SELECT referred_by_group_id AS gid, COUNT(*) AS n FROM groups_orgs WHERE verified_at IS NOT NULL AND status <> 'suspended' AND referred_by_group_id IN (" . db_placeholders(count($groupIds)) . ') GROUP BY referred_by_group_id', array_values($groupIds)) as $r) {
         $out[(int) $r['gid']] = (int) $r['n'];
     }
     return $out;
@@ -802,6 +818,22 @@ function partner_export(int $userId): array
         $out['partner_openings'] = q_all('SELECT title, description, closes_on, status, created_at FROM partner_openings WHERE group_id = ? ORDER BY id', [(int) $g['id']]);
     }
     return $out;
+}
+
+/**
+ * Inside the transaction that deletes a group row (Admin -> Groups, review of
+ * stage 5, L5): its items' history goes, and their images are returned to
+ * purge after the commit (the rows go with the group, FK CASCADE).
+ * @return list<int> media ids
+ */
+function partner_group_delete_prepare(int $groupId): array
+{
+    $offers = q_all('SELECT id, image_media_id FROM partner_offers WHERE group_id = ?', [$groupId]);
+    $ids = array_map('intval', array_column($offers, 'id'));
+    if ($ids !== []) {
+        q("DELETE FROM record_history WHERE record_type = 'partner_offer' AND record_id IN (" . db_placeholders(count($ids)) . ')', $ids);
+    }
+    return array_map('intval', array_filter(array_column($offers, 'image_media_id')));
 }
 
 /**

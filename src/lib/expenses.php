@@ -681,20 +681,13 @@ function expense_admin_find(int $id): array
     return $c;
 }
 
-/**
- * A handler's decision: query (a question, required), approve, mark paid
- * (date and payment reference required), or decline (a note, required).
- * Nobody decides their own claim. Declining blanks the bank details at
- * once. Emails the claimant. Returns an error or null.
- * @param array{paid_on?:string, reference?:string} $payment
- */
+const EXPENSE_CHANGED_ERROR = 'The claim changed while you were looking at it: check it again.';
+
 /**
  * What the admin saw of a claim (review of stage 4): its last change, total,
  * lines and receipts. The decision form sends it back; expense_decide()
  * refuses when the claim changed in between (the claimant edited it).
  */
-const EXPENSE_CHANGED_ERROR = 'The claim changed while you were looking at it: check it again.';
-
 function expense_fingerprint(int $claimId): string
 {
     $c = q_one('SELECT updated_at, total_minor, currency, status FROM expense_claims WHERE id = ?', [$claimId]);
@@ -706,7 +699,15 @@ function expense_fingerprint(int $claimId): string
     return hash('sha256', implode("\n", [(string) $c['updated_at'], (string) $c['total_minor'], (string) $c['currency'], (string) $c['status'], implode(',', $files), ...$items]));
 }
 
-/** $seen: the fingerprint the decision form showed (null only for callers outside the admin form, such as tests of the rules). */
+/**
+ * A handler's decision: query (a question, required), approve, mark paid
+ * (date and payment reference required), or decline (a note, required).
+ * Nobody decides their own claim. Declining blanks the bank details at
+ * once. Emails the claimant. Returns an error or null.
+ * $seen: the fingerprint the decision form showed (null only for callers
+ * outside the admin form, such as tests of the rules).
+ * @param array{paid_on?:string, reference?:string} $payment
+ */
 function expense_decide(int $id, string $status, string $note, array $admin, array $payment = [], ?string $seen = null): ?string
 {
     if (!isset(EXPENSE_STATUSES[$status]) || in_array($status, ['submitted', 'withdrawn'], true)) {

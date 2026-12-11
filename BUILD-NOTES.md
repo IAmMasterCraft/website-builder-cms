@@ -4730,9 +4730,11 @@ its own repository. This is the last stage of Addendum H.
   chapter and the chapters below it); volunteers take an optional area
   (`audience_area`, stored as `field_id`).
 - SQL:
-  - coordinators: the email of the leader named as a chapter's
-    coordinator, else the chapter's email when a coordinator's name is
-    typed, plus active chapter admins (`admin_chapters`) of those chapters.
+  - coordinators: the email of the published leader named as a published
+    chapter's coordinator; else, when a coordinator's name is typed, the
+    chapter's email only if it is an active account's address (see the
+    review fixes); plus active chapter admins (`admin_chapters`) of those
+    chapters.
     A coordinator whose email is a member account counts as that member
     (their newsletter preference applies);
   - volunteers: active members with an approved application (optionally in
@@ -4755,7 +4757,8 @@ its own repository. This is the last stage of Addendum H.
 - **Referral reference**: the spec allows the group number or a ref token;
   a random 12-character token is used (group numbers are predictable). A
   referral is stored only while the feature is on and the referrer is
-  verified and not suspended, and counted once the new group verifies.
+  verified and listed (active), and counted once the new group verifies
+  (suspended referred groups are not counted).
 - **Approval**: editing an approved or a declined item sends it back to
   pending (and clears the note). Declining needs a note. Saving unchanged
   values changes nothing.
@@ -4771,7 +4774,12 @@ its own repository. This is the last stage of Addendum H.
   allowed) were already in the group menu; a test checks them.
 - **Coordinator audience**: a chapter with neither a coordinator leader nor
   a typed coordinator name contributes nobody (its general email is not a
-  coordinator).
+  coordinator). With a typed name, the chapter email is used only when it
+  is an active account's address: a chapter admin can set their chapter's
+  email to any address (known gap L5 of the security review), which would
+  otherwise receive site-wide campaigns. A coordinator leader's email is
+  still used as typed (published leaders only); chapter admins can edit
+  their chapters' leaders, so the same concern applies there in principle.
 
 ### Tests
 
@@ -4790,13 +4798,44 @@ its own repository. This is the last stage of Addendum H.
 - `smoke_admin.php` (partners and programmes need `members`) and
   `smoke_addendum_g5.php` (403 for chapter admins) cover the new routes.
 - Counts: 27 features (E1 test), 17 permission keys.
-- Full check: 651 tests, 0 failed; 1148 smoke checks, 0 failed.
+- Full check: 651 tests, 0 failed; 1148 smoke checks, 0 failed. After the review fixes below: 655 tests and 1149 smoke checks, 0 failed.
 - Sweeps: sloplint `--render --genre editorial` on `/groups`,
   `/groups/{slug}`, `/programmes`, `/programmes/{slug}`: 0 FAIL. axe
   (dev-tools/audit.mjs) on the public, member, group-account and admin
   partner pages, desktop, dark and mobile: 0 serious. layout-check
   `partners`: 55 themes, 2970 layouts, 0 failed. Account and admin screens
   checked at 1280 and 390 px.
+
+### Fixes from the review of stage 5
+
+Found by a fresh review of 69bd27f and f60c110 (nothing Critical or High),
+fixed in their own commit:
+
+- **M1 stale approvals.** The decision form carries a hidden `seen`
+  fingerprint (`partner_offer_fingerprint()`: sha256 of name, description,
+  link, image and status). `partner_offer_decide` compares it after `FOR
+  UPDATE` and refuses with "The item changed while you were looking at it:
+  check it again.", so an edit the group made while an admin was reading is
+  never published unseen. The handler always passes it (a missing one is
+  refused).
+- **M2 coordinators audience.** Only published chapters and published
+  coordinator leaders count. The chapter-email fallback for a typed
+  coordinator name is used only when that address is an active account's
+  email (a chapter admin can type any chapter email).
+- **M3 media in use.** `media_references()` lists partner item images
+  ("Partner offer"; needs public once approved, otherwise visibility is left
+  alone), so the media library shows them as used and warns before deleting.
+- **L1 referrals.** `partner_ref_group` needs a listed (active) referrer, so
+  a hidden group cannot refer and its name is not shown on the join page;
+  `partner_referral_counts` leaves out suspended referred groups.
+- **L5 deleting a group.** Admin → Groups → Delete removes the group's
+  item history and purges its item images after the commit
+  (`partner_group_delete_prepare`, called from `content_delete`), as account
+  deletion does.
+- **L6** The `expense_decide` docblock is back above its function.
+- Tests: 4 new tests ("H7 review …") in `tests/addendum_h7_test.php`; the
+  H7 and H8 tests and the smoke post the fingerprint, and the smoke adds a
+  stale-approval check.
 
 ## Known gaps / next steps
 

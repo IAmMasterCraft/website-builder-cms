@@ -290,7 +290,7 @@ test('H7 admin: offers and openings need the members permission and an admin lim
     $html = g_page(\Admin\Partners::class, 'index', '/admin/partners');
     contains('Solar lamps', $html);
     same(200, g5_status(static fn () => \Admin\Partners::show(['id' => (string) $offer])));
-    [$s] = g5_post(\Admin\Partners::class, 'decide', ['id' => (string) $offer], ['decision' => 'approved'], '/admin/partners/' . $offer . '/decide');
+    [$s] = g5_post(\Admin\Partners::class, 'decide', ['id' => (string) $offer], ['decision' => 'approved', 'seen' => partner_offer_fingerprint(q_one('SELECT * FROM partner_offers WHERE id = ?', [$offer]))], '/admin/partners/' . $offer . '/decide');
     same(303, $s);
     same('approved', q_val('SELECT status FROM partner_offers WHERE id = ?', [$offer]));
     ok(q_val("SELECT id FROM audit_log WHERE item_type = 'partner_offer' AND item_id = ? AND action = 'approve'", [$offer]) !== null, 'audited');
@@ -475,12 +475,15 @@ test('H8 audiences: Officers, approved volunteers (optionally one area) and chap
     same(1, count(audience_resolve($a, true, null, true)['recipients']), 'an essential notice ignores the preference');
     q('INSERT INTO email_suppressions (email, reason) VALUES (?, ?)', [$vol2Email, 'hard_bounce']);
     same([], audience_resolve($a, true, null, true)['recipients'], 'suppressed addresses never');
-    // Coordinators: a leader with an email, a typed name with the chapter's email, and chapter admins.
+    // Coordinators: a leader with an email, a typed name with the chapter's email (an account's address), and chapter admins.
+    $kanoMail = 'kano-' . bin2hex(random_bytes(3)) . '@example.test';
+    create_user($kanoMail, 'correct horse battery', 'member', 'Hauwa Kano', 'active');
     $gid = db_insert('leader_groups', ['name' => 'Coordinators H8', 'slug' => 'coord-h8-' . bin2hex(random_bytes(3))]);
     $leader = db_insert('leaders', ['group_id' => $gid, 'name' => 'Tunde Coord', 'slug' => 'tunde-' . bin2hex(random_bytes(3)), 'email' => 'tunde@example.test']);
     q('UPDATE branches SET coordinator_leader_id = ? WHERE id = ?', [$leader, $lagos]);
-    q("UPDATE branches SET contact_person = 'Hauwa Kano', email = 'kano@example.test' WHERE id = ?", [$kano]);
-    q("UPDATE branches SET contact_person = '', email = 'national@example.test' WHERE id = ?", [$ng]);
+    q("UPDATE branches SET contact_person = 'Hauwa Kano', email = ? WHERE id = ?", [$kanoMail, $kano]);
+    // Review of stage 5 (M2): a typed coordinator with a chapter email that is no account's address is left out.
+    q("UPDATE branches SET contact_person = 'Typed Name', email = 'national@example.test' WHERE id = ?", [$ng]);
     $kanoAdmin = fixture_admin('admin', ['communications']);
     admin_chapters_set($kanoAdmin, [$kano]);
     $kanoAdminEmail = (string) q_val('SELECT email FROM users WHERE id = ?', [$kanoAdmin]);
@@ -488,15 +491,15 @@ test('H8 audiences: Officers, approved volunteers (optionally one area) and chap
     [$a, $err] = audience_validate(['audience_type' => 'coordinators']);
     same([], $err);
     $all = $emails($a);
-    foreach (['tunde@example.test', 'kano@example.test', $kanoAdminEmail] as $e) {
+    foreach (['tunde@example.test', $kanoMail, $kanoAdminEmail] as $e) {
         ok(in_array($e, $all, true), $e);
     }
-    ok(!in_array('national@example.test', $all, true), 'no coordinator named: the chapter email is not a coordinator');
+    ok(!in_array('national@example.test', $all, true), 'a chapter email that is no account is never used (chapter admins can type any address)');
     ok(!in_array($unscoped, $all, true), 'admins of the whole site are not chapter admins');
     [$a] = audience_validate(['audience_type' => 'coordinators', 'audience_scope_chapter' => (string) $kano]);
     $kanoOnly = $emails($a);
     sort($kanoOnly);
-    $want = ['kano@example.test', $kanoAdminEmail];
+    $want = [$kanoMail, $kanoAdminEmail];
     sort($want);
     same($want, $kanoOnly);
     // Campaign chapter for scope.
@@ -559,4 +562,97 @@ test('H7 impersonation: the members interested in an opening are closed while an
     same('pass', imp_guard('GET', '/account/partner/offers'));
     $_SESSION = [];
     act_as(null);
+});
+
+// ---- Fixes from the review of stage 5 ----------------------------------------------------------------
+
+test('H7 review M1: an approval is refused when the group changed the item after the admin opened it', function (): void {
+    h7_clean();
+    h7_on();
+    [$uid, $gid] = h7_group();
+    $id = h7_offer($uid, $gid);
+    $admin = fixture_admin('admin', ['members']);
+    act_as($admin);
+    $seen = partner_offer_fingerprint(q_one('SELECT * FROM partner_offers WHERE id = ?', [$id]));
+    // The group swaps the link while the admin is reading.
+    [$data] = partner_offer_validate(['name' => 'Solar lamps', 'description' => 'Affordable lamps for homes.', 'link' => 'https://example.net/elsewhere']);
+    partner_offer_update($id, $gid, $data, null, false, $uid);
+    same(PARTNER_OFFER_CHANGED_ERROR, partner_offer_decide($id, 'approved', '', current_user(), $seen));
+    same('pending', q_val('SELECT status FROM partner_offers WHERE id = ?', [$id]), 'nothing published');
+    // Through the handler: a stale or missing fingerprint is refused, the current one approves.
+    [$s, $to] = g5_post(\Admin\Partners::class, 'decide', ['id' => (string) $id], ['decision' => 'approved', 'seen' => $seen], '/admin/partners/' . $id . '/decide');
+    same(303, $s);
+    same('/admin/partners/' . $id, $to);
+    [$s] = g5_post(\Admin\Partners::class, 'decide', ['id' => (string) $id], ['decision' => 'approved'], '/admin/partners/' . $id . '/decide');
+    same('pending', q_val('SELECT status FROM partner_offers WHERE id = ?', [$id]), 'no fingerprint, no approval');
+    $now = partner_offer_fingerprint(q_one('SELECT * FROM partner_offers WHERE id = ?', [$id]));
+    ok($now !== $seen);
+    [$s] = g5_post(\Admin\Partners::class, 'decide', ['id' => (string) $id], ['decision' => 'approved', 'seen' => $now], '/admin/partners/' . $id . '/decide');
+    same('approved', q_val('SELECT status FROM partner_offers WHERE id = ?', [$id]));
+    // A new image changes the fingerprint too; the show page carries it.
+    contains('name="seen" value="' . partner_offer_fingerprint(q_one('SELECT * FROM partner_offers WHERE id = ?', [$id])) . '"', g_page(\Admin\Partners::class, 'show', '/admin/partners/' . $id, ['id' => (string) $id]));
+    $_SESSION = [];
+    act_as(null);
+});
+
+test('H7 review M2: the coordinators audience skips unpublished chapters and leaders, and never a typed chapter email', function (): void {
+    g_reset();
+    $lagos = g_chapter('Lagos', 'state', ['country' => 'NG', 'state' => G_LAGOS]);
+    $kano = g_chapter('Kano', 'state', ['country' => 'NG', 'state' => G_KANO]);
+    $lg = db_insert('leader_groups', ['name' => 'Coord M2', 'slug' => 'coord-m2-' . bin2hex(random_bytes(3))]);
+    $leader = db_insert('leaders', ['group_id' => $lg, 'name' => 'Draft Coord', 'slug' => 'draft-' . bin2hex(random_bytes(3)), 'email' => 'draft-leader@example.test']);
+    q('UPDATE branches SET coordinator_leader_id = ? WHERE id = ?', [$leader, $lagos]);
+    $acct = 'm2-coord-' . bin2hex(random_bytes(3)) . '@example.test';
+    create_user($acct, 'correct horse battery', 'member', 'M2 Coord', 'active');
+    q("UPDATE branches SET contact_person = 'Typed', email = ? WHERE id = ?", [$acct, $kano]);
+    $emails = static fn (): array => array_column(audience_resolve(audience_validate(['audience_type' => 'coordinators'])[0])['recipients'], 'email');
+    same(['draft-leader@example.test', $acct], array_values(array_intersect(['draft-leader@example.test', $acct], $emails())));
+    q("UPDATE leaders SET status = 'draft' WHERE id = ?", [$leader]);
+    ok(!in_array('draft-leader@example.test', $emails(), true), 'an unpublished leader is left out');
+    q("UPDATE branches SET status = 'draft' WHERE id = ?", [$kano]);
+    ok(!in_array($acct, $emails(), true), 'an unpublished chapter is left out');
+    q("UPDATE branches SET status = 'published', email = 'anyone@elsewhere.test' WHERE id = ?", [$kano]);
+    ok(!in_array('anyone@elsewhere.test', $emails(), true), 'a chapter email that is no account is never used');
+    q("UPDATE users SET status = 'suspended' WHERE email = ?", [$acct]);
+    q('UPDATE branches SET email = ? WHERE id = ?', [$acct, $kano]);
+    ok(!in_array($acct, $emails(), true), 'nor a suspended account');
+    g_reset();
+});
+
+test('H7 review M3 and L5: an offer image is in use (public once approved), and deleting a group purges its images', function (): void {
+    h7_clean();
+    h7_on();
+    [$uid, $gid] = h7_group('Images Org');
+    $img = partner_offer_image_store(h2_file('png'), $uid, 'Lamp', false);
+    [$data] = partner_offer_validate(['name' => 'Lamp', 'description' => 'A lamp.', 'link' => '']);
+    $id = (int) partner_offer_create(h7_group_row($gid), $data, $img, $uid);
+    $refs = media_references($img);
+    same(1, count($refs));
+    same('pin', $refs[0]['needs'], 'waiting: visibility left alone');
+    same('partner_offers', $refs[0]['table']);
+    ok(media_usage($img) !== [], 'shown as in use in the media library');
+    q("UPDATE partner_offers SET status = 'approved' WHERE id = ?", [$id]);
+    same('public', media_references($img)[0]['needs']);
+    // Admin -> Groups -> Delete removes the items with the group and purges their images and history.
+    act_as(fixture_admin('admin', ['members']));
+    content_delete(content_types()['groups'], $gid);
+    same(null, q_val('SELECT id FROM partner_offers WHERE id = ?', [$id]));
+    same(null, media_find($img), 'the image is purged');
+    same(0, (int) q_val("SELECT COUNT(*) FROM record_history WHERE record_type = 'partner_offer' AND record_id = ?", [$id]));
+    act_as(null);
+});
+
+test('H7 review L1: only listed groups refer; suspended referred groups are not counted', function (): void {
+    h7_clean();
+    h7_on();
+    [, $gid] = h7_group('Hidden Referrer', 'hidden');
+    $code = partner_ref_code($gid);
+    same(null, partner_ref_group($code), 'a hidden group cannot refer');
+    not_contains('Hidden Referrer', g_page(\Site\Join::class, 'groupForm', '/join/group', [], ['ref' => $code]), 'its name is not shown');
+    q("UPDATE groups_orgs SET status = 'active' WHERE id = ?", [$gid]);
+    ok(partner_ref_group($code) !== null);
+    [, $ref1] = h7_group('Referred one');
+    [, $ref2] = h7_group('Referred two', 'suspended');
+    q('UPDATE groups_orgs SET referred_by_group_id = ? WHERE id IN (?, ?)', [$gid, $ref1, $ref2]);
+    same([$gid => 1], partner_referral_counts([$gid]));
 });
