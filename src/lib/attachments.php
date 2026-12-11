@@ -227,17 +227,20 @@ function attachments_purge_media(array $mediaIds): void
 
 /**
  * Remove files the owner ticked on an edit form (ids of this record only).
+ * Safe inside a transaction: only the attachment rows are deleted here; the
+ * caller deletes the files with attachments_purge_media() after the commit
+ * (review of stage 2: a rollback must not lose the files).
  * @param list<string>|mixed $ids
- * @return int how many were removed
+ * @return list<int> media ids to purge after the commit
  */
-function attachments_remove_chosen(string $type, int $recordId, mixed $ids): int
+function attachments_remove_chosen(string $type, int $recordId, mixed $ids): array
 {
-    $n = 0;
+    $media = [];
     foreach (attachments_chosen($type, $recordId, $ids) as $a) {
-        attachment_delete($a);
-        $n++;
+        q('DELETE FROM record_attachments WHERE id = ?', [(int) $a['id']]);
+        $media[] = (int) $a['media_id'];
     }
-    return $n;
+    return $media;
 }
 
 /**

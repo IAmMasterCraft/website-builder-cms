@@ -487,7 +487,8 @@ test('C3: logged in as a member, every message POST is refused (read-only even w
 
 test('C3: message attachments never appear in the media library', function (): void {
     $src = (string) file_get_contents(BASE . '/src/Admin/Media.php');
-    contains("'messages'", $src);
+    contains('media_folder_reserved(', $src); // H stage 3: the reserved folders (messages first) live in media.php
+    ok(in_array('messages', MEDIA_RESERVED_FOLDERS, true));
     contains("visibility <> 'private'", $src);
 });
 

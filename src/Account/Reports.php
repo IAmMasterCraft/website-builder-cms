@@ -161,7 +161,12 @@ final class Reports
             remember_input($_POST, $errors);
             redirect($back . '#report-form');
         }
-        $error = report_update((int) $r['id'], $user, $data, $mediaIds, $_POST['remove'] ?? []);
+        try {
+            $error = report_update((int) $r['id'], $user, $data, $mediaIds, $_POST['remove'] ?? []);
+        } catch (\Throwable $e) {
+            attachments_discard_media($mediaIds); // review of stage 2: as store() does
+            throw $e;
+        }
         if ($error !== null) {
             attachments_discard_media($mediaIds);
             flash($error, 'error');

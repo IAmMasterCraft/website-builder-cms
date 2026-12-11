@@ -34,7 +34,9 @@ $moveLabels = ['acknowledged' => 'Acknowledge', 'returned' => 'Return for change
     </div></section>
   </div>
   <div class="booking-actions">
-    <?php if ($moves): ?>
+    <?php if ($moves && $own): ?>
+      <p class="panel panel-body muted" id="decide">You wrote this report, so another admin acknowledges or returns it.</p>
+    <?php elseif ($moves): ?>
       <form class="panel" id="decide" method="post" action="/admin/reports/<?= (int) $r['id'] ?>/decide" novalidate>
         <?= csrf_field() ?>
         <div class="panel-head"><h2>Decision</h2></div>

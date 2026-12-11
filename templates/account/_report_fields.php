@@ -40,4 +40,4 @@ $p = $prefix;
     <select id="<?= e($p) ?>-link" name="link"<?= $desc('link', $p . '-link') ?>><?php foreach ($links as $k => $l): ?><option value="<?= e((string) $k) ?>"<?= $v('link') === (string) $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?></select>
     <?= $errLine('link', $p . '-link') ?></div>
 <?php endif ?>
-<?= view('partials/attachments_input', ['files' => $files ?? [], 'error' => $errors['files'] ?? null, 'prefix' => $p . '-att']) ?>
+<?= view('partials/attachments_input', ['files' => $files ?? [], 'error' => $errors['files'] ?? null, 'prefix' => $p . '-att', 'context' => 'report']) ?>

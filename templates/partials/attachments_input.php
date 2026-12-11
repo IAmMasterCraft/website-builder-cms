@@ -2,8 +2,10 @@
  * H2/H3: choose up to three private files (PDF or image, 5 MB each); on an
  * edit form the files already attached can be ticked for removal.
  * @var list<array> $files already attached @var ?string $error @var string $prefix id prefix
+ * @var string $context 'proposal' (default) or 'report': who else may open the files
  */
 $files ??= [];
+$context ??= 'proposal';
 $prefix ??= 'att';
 $left = max(0, ATTACHMENT_MAX_FILES - count($files));
 $desc = $prefix . '-files-hint' . (!empty($error) ? ' ' . $prefix . '-files-err' : '');
@@ -20,6 +22,8 @@ $desc = $prefix . '-files-hint' . (!empty($error) ? ' ' . $prefix . '-files-err'
   <?php endif ?>
   <label for="<?= e($prefix) ?>-files"><?= $files ? 'Add files' : 'Attach files' ?></label>
   <input type="file" id="<?= e($prefix) ?>-files" name="files[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,application/pdf,image/jpeg,image/png,image/webp,image/gif" aria-describedby="<?= e($desc) ?>"<?= !empty($error) ? ' aria-invalid="true"' : '' ?>>
-  <p class="hint" id="<?= e($prefix) ?>-files-hint">Up to <?= ATTACHMENT_MAX_FILES ?> files in all<?= $files ? ' (' . (int) $left . ' more now, or tick Remove first)' : '' ?>: PDF or photos (JPG, PNG, WebP, GIF), 5 MB each. Files are private: only you and the administrators who handle this can open them.</p>
+  <p class="hint" id="<?= e($prefix) ?>-files-hint">Up to <?= ATTACHMENT_MAX_FILES ?> files in all<?= $files ? ' (' . (int) $left . ' more now, or tick Remove first)' : '' ?>: PDF or photos (JPG, PNG, WebP, GIF), 5 MB each. <?= $context === 'report'
+      ? 'Files are private: you and the administrators who handle reports can open them. Once the report is acknowledged, members of its ' . e(chapter_word(false, true)) . ' (and of the ' . e(chapter_word(true, true)) . ' below it) may also open them, if your organisation allows members to read reports.'
+      : 'Files are private: only you and the administrators who handle this can open them.' ?></p>
   <?php if (!empty($error)): ?><p class="error" id="<?= e($prefix) ?>-files-err"><?= e($error) ?> Please choose the files again.</p><?php endif ?>
 </fieldset>

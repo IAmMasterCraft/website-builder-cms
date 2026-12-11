@@ -94,7 +94,7 @@ function proposal_validate(array $in, array $submitter, ?array $existing = null)
 {
     $errors = [];
     $text = static fn (string $k): string => trim(str_replace(["\r\n", "\r"], "\n", is_string($in[$k] ?? null) ? $in[$k] : ''));
-    $title = $text('title');
+    $title = trim((string) preg_replace('/\s+/u', ' ', $text('title'))); // one line: whitespace and newlines collapsed
     $problem = $text('problem');
     $people = $text('people_affected');
     $outcomes = $text('outcomes');
@@ -176,7 +176,8 @@ function proposal_create(array $user, array $data, array $mediaIds): int
  */
 function proposal_update(int $id, array $user, array $data, array $mediaIds, mixed $remove): ?string
 {
-    $result = db_tx(static function () use ($id, $user, $data, $mediaIds, $remove): array {
+    $purge = [];
+    $result = db_tx(static function () use ($id, $user, $data, $mediaIds, $remove, &$purge): array {
         $p = q_one('SELECT * FROM proposals WHERE id = ? AND user_id = ? FOR UPDATE', [$id, (int) $user['id']]);
         if ($p === null) {
             return ['error' => 'This proposal no longer exists.'];
@@ -187,7 +188,7 @@ function proposal_update(int $id, array $user, array $data, array $mediaIds, mix
         if (attachments_count('proposal', $id) - count(attachments_chosen('proposal', $id, $remove)) + count($mediaIds) > ATTACHMENT_MAX_FILES) {
             return ['error' => 'You can attach up to ' . ATTACHMENT_MAX_FILES . ' files.'];
         }
-        attachments_remove_chosen('proposal', $id, $remove);
+        $purge = attachments_remove_chosen('proposal', $id, $remove);
         db_update('proposals', $id, $data + ($p['status'] === 'more_info' ? ['status' => 'submitted'] : []));
         attachments_link('proposal', $id, $mediaIds, (int) $user['id']);
         $to = $p['status'] === 'more_info' ? 'submitted' : (string) $p['status'];
@@ -197,6 +198,7 @@ function proposal_update(int $id, array $user, array $data, array $mediaIds, mix
     if (isset($result['error'])) {
         return $result['error'];
     }
+    attachments_purge_media($purge); // after the commit: a rollback keeps the files
     if ($result['resent']) {
         proposal_notify_reviewers($id, true);
     }

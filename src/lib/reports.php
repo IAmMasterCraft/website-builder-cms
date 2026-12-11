@@ -154,7 +154,7 @@ function report_validate(array $in, array $user, ?array $existing = null): array
     if ($type === null || (!(int) $type['is_active'] && (int) ($existing['type_id'] ?? 0) !== $typeId)) {
         $errors['type_id'] = 'Choose the type of report.';
     }
-    $title = $str('title');
+    $title = trim((string) preg_replace('/\s+/u', ' ', $str('title'))); // one line: whitespace and newlines collapsed
     if ($title === '' || mb_strlen($title) > 200) {
         $errors['title'] = 'Give the report a title (up to 200 characters).';
     }
@@ -245,7 +245,8 @@ function report_create(array $user, array $data, array $mediaIds): int
  */
 function report_update(int $id, array $user, array $data, array $mediaIds, mixed $remove): ?string
 {
-    return db_tx(static function () use ($id, $user, $data, $mediaIds, $remove): ?string {
+    $purge = [];
+    $error = db_tx(static function () use ($id, $user, $data, $mediaIds, $remove, &$purge): ?string {
         $r = q_one('SELECT * FROM reports WHERE id = ? AND user_id = ? FOR UPDATE', [$id, (int) $user['id']]);
         if ($r === null) {
             return 'This report no longer exists.';
@@ -256,12 +257,16 @@ function report_update(int $id, array $user, array $data, array $mediaIds, mixed
         if (attachments_count('report', $id) - count(attachments_chosen('report', $id, $remove)) + count($mediaIds) > ATTACHMENT_MAX_FILES) {
             return 'You can attach up to ' . ATTACHMENT_MAX_FILES . ' files.';
         }
-        attachments_remove_chosen('report', $id, $remove);
+        $purge = attachments_remove_chosen('report', $id, $remove);
         db_update('reports', $id, $data + ['status' => 'submitted']);
         attachments_link('report', $id, $mediaIds, (int) $user['id']);
         workflow_log('report', $id, report_history_owner($user), (string) $r['status'], 'submitted', 'The report was updated.', (int) $user['id']);
         return null;
     });
+    if ($error === null) {
+        attachments_purge_media($purge); // after the commit: a rollback keeps the files
+    }
+    return $error;
 }
 
 // ---- Access ----------------------------------------------------------------------------------------
@@ -444,6 +449,10 @@ function report_decide(int $id, string $status, string $note, array $admin): ?st
         $r = q_one('SELECT r.*, u.role AS author_role FROM reports r LEFT JOIN users u ON u.id = r.user_id WHERE r.id = ? FOR UPDATE', [$id]);
         if ($r === null) {
             return 'This report no longer exists.';
+        }
+        // Review of stage 2: nobody acknowledges or returns their own report.
+        if ($r['user_id'] !== null && (int) $r['user_id'] === (int) $admin['id']) {
+            return 'You wrote this report, so another admin has to acknowledge or return it.';
         }
         if (!workflow_allows(REPORT_ADMIN_MOVES, (string) $r['status'], $status)) {
             return 'The report is already ' . strtolower(REPORT_STATUSES[$r['status']]) . '.';

@@ -163,7 +163,12 @@ final class Proposals
             remember_input($_POST, $errors);
             redirect($back . '#proposal-form');
         }
-        $error = proposal_update((int) $prop['id'], $user, $data, $mediaIds, $_POST['remove'] ?? []);
+        try {
+            $error = proposal_update((int) $prop['id'], $user, $data, $mediaIds, $_POST['remove'] ?? []);
+        } catch (\Throwable $e) {
+            attachments_discard_media($mediaIds); // review of stage 2: as store() does
+            throw $e;
+        }
         if ($error !== null) {
             attachments_discard_media($mediaIds);
             flash($error, 'error');

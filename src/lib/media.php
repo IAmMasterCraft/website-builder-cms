@@ -445,6 +445,18 @@ function img_html(?array $m, string $sizes = '100vw', ?string $alt = null, strin
 }
 
 /**
+ * Folders whose files follow their own access rules (message, receipt and
+ * workflow attachments, certificate signatures). The media library never
+ * moves a file into or out of them (review of stage 2).
+ */
+const MEDIA_RESERVED_FOLDERS = ['messages', 'receipts', 'attachments', 'certificates'];
+
+function media_folder_reserved(string $folder): bool
+{
+    return in_array(slugify($folder, 80), MEDIA_RESERVED_FOLDERS, true);
+}
+
+/**
  * Who may open a file. Member photos (private, folder member-photos) are for
  * their owner and staff with the members permission; other private files for
  * their uploader and staff.

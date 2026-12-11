@@ -300,7 +300,10 @@ account: minutes of meetings, activity, project and financial reports.
 2. Choose the **type**, give a **title** and the **date of the meeting or
    activity**, and write the report. You can link it to a project or an
    approved proposal of your chapter, and attach up to three files (PDF or
-   images, 5 MB each).
+   images, 5 MB each). The files are private to you and the administrators
+   until the report is acknowledged; then, if your organisation lets members
+   read reports, members of the chapter (and of the chapters below it) can
+   open them too.
 3. Click **Send the report**.
 
 An administrator **acknowledges** it, or **returns** it with a note saying

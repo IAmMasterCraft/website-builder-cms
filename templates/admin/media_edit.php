@@ -26,7 +26,7 @@
         </div>
       </fieldset>
       <?php endif ?>
-      <div class="field"><label for="m-folder">Folder</label><input type="text" id="m-folder" name="folder" value="<?= e($m['folder']) ?>" maxlength="80"></div>
+      <div class="field"><label for="m-folder">Folder</label><input type="text" id="m-folder" name="folder" value="<?= e($m['folder']) ?>" maxlength="80"<?= isset($errors['folder']) ? ' aria-invalid="true" aria-describedby="m-folder-err"' : '' ?>><?php if (isset($errors['folder'])): ?><p class="error" id="m-folder-err"><?= e($errors['folder']) ?></p><?php endif ?></div>
       <div class="form-actions"><button class="btn accent" type="submit">Save details</button></div>
     </form>
   </div>

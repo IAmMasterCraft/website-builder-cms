@@ -78,6 +78,10 @@ final class Media
         $files = media_files_list($_FILES['files'] ?? []);
         $folder = input('folder');
         $visibility = in_array(input('visibility'), ['public', 'members'], true) ? input('visibility') : 'public';
+        if (media_folder_reserved($folder)) {
+            flash('“' . $folder . '” is a folder Gather keeps for private files. Choose another folder name.', 'error');
+            redirect('/admin/media');
+        }
         if ($files === []) {
             flash('Choose one or more files to upload.', 'error');
             redirect('/admin/media');
@@ -105,8 +109,9 @@ final class Media
     private static function find(array $p): array
     {
         $m = media_find((int) $p['id']);
-        // C3: message attachments are private to the conversation, never library items.
-        if ($m === null || in_array((string) $m['folder'], ['messages', 'receipts', ATTACHMENT_FOLDER], true)) {
+        // C3: message attachments are private to the conversation, never library items (nor receipts,
+        // workflow attachments or the H4 signature images; a public certificate seal can be edited, not moved).
+        if ($m === null || (media_folder_reserved((string) $m['folder']) && !((string) $m['folder'] === 'certificates' && $m['visibility'] === 'public'))) {
             abort(404);
         }
         // G5: a chapter admin edits, replaces and deletes only their own uploads.
@@ -149,11 +154,17 @@ final class Media
         if ($m['kind'] !== 'image') {
             $focal = [];
         }
+        $folder = slugify(input('folder'), 80);
+        if ($folder !== (string) $m['folder'] && (media_folder_reserved($folder) || media_folder_reserved((string) $m['folder']))) {
+            $errors['folder'] = media_folder_reserved((string) $m['folder'])
+                ? 'This file is in a folder Gather keeps for private files, so it cannot be moved.'
+                : '“' . $folder . '” is a folder Gather keeps for private files. Choose another folder name.';
+        }
         if ($errors) {
             render('admin/media_edit', ['title' => 'Edit media', 'm' => array_merge($m, ['title' => $title, 'alt' => $alt], $focal), 'usage' => media_usage((int) $m['id']), 'errors' => $errors], 'admin', 422);
             return;
         }
-        db_update('media', (int) $m['id'], ['title' => $title, 'alt' => $alt, 'folder' => slugify(input('folder'), 80)] + $focal);
+        db_update('media', (int) $m['id'], ['title' => $title, 'alt' => $alt, 'folder' => $folder] + $focal);
         audit('update', 'media', (int) $m['id'], $title);
         flash('Media details saved.');
         redirect('/admin/media/' . $m['id']);
