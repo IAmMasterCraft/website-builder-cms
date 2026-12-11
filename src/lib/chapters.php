@@ -572,7 +572,9 @@ function chapters_recalc_pending(): bool
 /** Change the recalculation state under a row lock (a request and a cron batch never overwrite each other). */
 function chapters_recalc_update(callable $change): void
 {
-    q('INSERT IGNORE INTO settings (`key`, `value`) VALUES (?, ?)', ['chapters.recalc', '{}']);
+    // Review of H stage 3: inside a chapter save's transaction, INSERT IGNORE would take a shared lock that
+    // the FOR UPDATE below then upgrades (a deadlock with a second save); ON DUPLICATE KEY UPDATE locks exclusively.
+    q('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = `value`', ['chapters.recalc', '{}']);
     $body = static function () use ($change): void {
         $state = json_decode((string) q_val("SELECT `value` FROM settings WHERE `key` = 'chapters.recalc' FOR UPDATE"), true);
         $state = $change(is_array($state) ? $state : []);

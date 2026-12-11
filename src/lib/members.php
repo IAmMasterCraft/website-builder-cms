@@ -222,8 +222,7 @@ function member_issue_number(string $scope, ?DateTimeImmutable $now = null): str
     $prefix = $scope === 'group' ? $s['group_prefix'] : $s['prefix'];
     $year = (int) ($now ?? new DateTimeImmutable('now', site_tz()))->setTimezone(site_tz())->format('Y');
     $period = preg_match('/\{YY(YY)?\}/', $format) ? (string) $year : 'all';
-    q('INSERT IGNORE INTO number_sequences (scope, period, `last_value`) VALUES (?, ?, 0)', [$scope, $period]);
-    $seq = (int) q_val('SELECT `last_value` FROM number_sequences WHERE scope = ? AND period = ? FOR UPDATE', [$scope, $period]);
+    $seq = db_counter_lock('number_sequences', ['scope' => $scope, 'period' => $period], '`last_value`');
     for ($i = 0; $i < 1000; $i++) {
         $seq++;
         $number = member_number_build($format, $prefix, $year, $seq);
@@ -285,6 +284,8 @@ function card_regenerate(int $memberId): string
 {
     $code = card_code_new();
     q('UPDATE members SET card_code = ? WHERE id = ?', [$code, $memberId]);
+    // H4 (review of stage 3): the membership certificate's QR code is revoked with the card's (a separate new code).
+    q("UPDATE certificates SET code = ? WHERE kind = 'membership' AND member_id = ?", [card_code_new(), $memberId]);
     return $code;
 }
 

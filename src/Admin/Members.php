@@ -292,7 +292,7 @@ final class Members
         $m = self::member($p);
         card_regenerate((int) $m['id']);
         audit('regenerate_card', 'member', (int) $m['id'], (string) $m['member_number']);
-        flash('New card code created. The old QR code now shows “not valid”; the member should download or print the new card.');
+        flash('New card code created. The old QR codes of the card and of the membership certificate now show “not valid”; the member should download or print the new card' . (feature_on('certificates') ? ' and certificate' : '') . '.');
         redirect('/admin/members/' . $m['id']);
     }
 

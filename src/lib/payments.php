@@ -952,8 +952,7 @@ function payment_withdraw(array $user, int $id, int $memberId): bool
 function payment_next_receipt_number(DateTimeImmutable $at): string
 {
     $year = (int) $at->setTimezone(site_tz())->format('Y');
-    q('INSERT IGNORE INTO receipt_sequences (seq_year, seq_value) VALUES (?, 0)', [$year]);
-    $n = (int) q_val('SELECT seq_value FROM receipt_sequences WHERE seq_year = ? FOR UPDATE', [$year]) + 1;
+    $n = db_counter_lock('receipt_sequences', ['seq_year' => $year], 'seq_value') + 1;
     q('UPDATE receipt_sequences SET seq_value = ? WHERE seq_year = ?', [$n, $year]);
     return sprintf('RCP-%d-%05d', $year, $n);
 }

@@ -112,6 +112,61 @@ function db_tx(callable $fn): mixed
     }
 }
 
+/**
+ * db_tx() that runs $fn again (up to $tries times) when the database ends
+ * it with a deadlock (1213) or a lock wait timeout (1205). Only for
+ * closures whose work is all in the database (the rollback undoes it).
+ */
+function db_tx_retry(callable $fn, int $tries = 3): mixed
+{
+    for ($i = 1; ; $i++) {
+        try {
+            return db_tx($fn);
+        } catch (PDOException $e) {
+            if ($i >= $tries || !in_array((int) ($e->errorInfo[1] ?? 0), [1213, 1205], true)) {
+                throw $e;
+            }
+            usleep(random_int(5_000, 40_000) * $i);
+        }
+    }
+}
+
+/**
+ * Lock a counter row (created at 0 when missing) and return its value.
+ * Call inside a transaction, then UPDATE the row. One INSERT ... ON
+ * DUPLICATE KEY UPDATE takes an exclusive lock straight away: the older
+ * INSERT IGNORE followed by SELECT ... FOR UPDATE took a shared lock first,
+ * so two transactions at once deadlocked (1213) upgrading it (review of
+ * Addendum H stage 3). Table and column names are the callers' constants.
+ * @param array<string, int|string> $key key column => value
+ */
+function db_counter_lock(string $table, array $key, string $column): int
+{
+    if (!db()->inTransaction()) {
+        throw new LogicException('db_counter_lock() must run inside a transaction');
+    }
+    [$insert, $select] = db_counter_sql($table, array_keys($key), $column);
+    q($insert, [...array_values($key), 0]);
+    return (int) q_val($select, array_values($key));
+}
+
+/**
+ * The two statements of db_counter_lock() (key values, then 0, as
+ * parameters of the first; key values of the second).
+ * @param list<string> $keyCols
+ * @return array{0:string,1:string}
+ */
+function db_counter_sql(string $table, array $keyCols, string $column): array
+{
+    $cols = array_map('db_ident', $keyCols);
+    // A reserved word may be passed quoted ("`last_value`", MySQL 8): the code never names it bare.
+    $col = db_ident(preg_match('/^`(\w+)`$/', $column, $m) ? $m[1] : $column);
+    return [
+        'INSERT INTO ' . db_ident($table) . ' (' . implode(', ', $cols) . ", $col) VALUES (" . db_placeholders(count($cols) + 1) . ") ON DUPLICATE KEY UPDATE $col = $col",
+        "SELECT $col FROM " . db_ident($table) . ' WHERE ' . implode(' AND ', array_map(static fn (string $c): string => "$c = ?", $cols)) . ' FOR UPDATE',
+    ];
+}
+
 /** "?, ?, ?" for IN lists. */
 function db_placeholders(int $n): string
 {

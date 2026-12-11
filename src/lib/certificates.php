@@ -122,8 +122,7 @@ function certificate_number_new(string $kind): string
     }
     $scope = $kind === 'membership' ? 'cert_m' : 'cert_i';
     $year = (new DateTimeImmutable('now', site_tz()))->format('Y');
-    q('INSERT IGNORE INTO number_sequences (scope, period, `last_value`) VALUES (?, ?, 0)', [$scope, $year]);
-    $seq = (int) q_val('SELECT `last_value` FROM number_sequences WHERE scope = ? AND period = ? FOR UPDATE', [$scope, $year]);
+    $seq = db_counter_lock('number_sequences', ['scope' => $scope, 'period' => $year], '`last_value`');
     $prefix = member_settings()['prefix'];
     for ($i = 0; $i < 1000; $i++) {
         $seq++;
@@ -163,7 +162,8 @@ function certificate_for_member(array $member): ?array
     if ($existing !== null) {
         return $existing;
     }
-    $id = db_tx(static function () use ($member): int {
+    // Review of stage 3: created on first page view, so a burst of members may arrive at once; retried on a deadlock.
+    $id = db_tx_retry(static function () use ($member): int {
         q('SELECT id FROM members WHERE id = ? FOR UPDATE', [(int) $member['id']]);
         $again = q_val("SELECT id FROM certificates WHERE kind = 'membership' AND member_id = ?", [(int) $member['id']]);
         if ($again !== null) {

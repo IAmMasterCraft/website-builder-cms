@@ -199,6 +199,20 @@ function attachments_delete_for(string $type, int $recordId): int
 }
 
 /**
+ * Detach every file of a record inside the caller's transaction: only the
+ * attachment rows are deleted here; the caller deletes the returned media
+ * with attachments_purge_media() after the commit, so a rollback keeps the
+ * files (review of stage 3).
+ * @return list<int> media ids to purge after the commit
+ */
+function attachments_detach_all(string $type, int $recordId): array
+{
+    $media = attachments_media_of($type, [$recordId]);
+    q('DELETE FROM record_attachments WHERE record_type = ? AND record_id = ?', [$type, $recordId]);
+    return $media;
+}
+
+/**
  * Media ids of the files of several records (collected inside a transaction,
  * deleted after it with attachments_purge_media()). @param list<int> $recordIds
  * @return list<int>

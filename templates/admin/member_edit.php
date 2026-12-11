@@ -71,7 +71,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
     <?php if ($m['member_number']): ?>
     <section class="panel"><div class="panel-head"><h2>ID card</h2></div><div class="panel-body fields">
       <p class="hint">Card code <code><?= e((string) $m['card_code']) ?></code><?php if ($verify_url): ?>. Open its <a href="<?= e(parse_url($verify_url, PHP_URL_PATH) ?: '/') ?>" target="_blank" rel="noopener">check page</a><?php endif ?></p>
-      <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/card-code" data-confirm="Create a new card code? The QR code on the member’s current card will stop working."><?= csrf_field() ?><button class="btn small ghost" type="submit">Regenerate card code</button></form>
+      <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/card-code" data-confirm="Create a new card code? The QR codes on the member’s current card<?= feature_on('certificates') ? ' and membership certificate' : '' ?> will stop working."><?= csrf_field() ?><button class="btn small ghost" type="submit">Regenerate card code</button></form>
       <p class="hint">Set the expiry date in the profile form.</p>
     </div></section>
     <?php endif ?>

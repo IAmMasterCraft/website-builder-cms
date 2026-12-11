@@ -184,10 +184,11 @@ test('H4 /verify for membership certificates: valid, expired, not valid; shows o
     same('invalid', $r['state'], 'a suspended account answers as an unknown certificate');
     same(null, $r['cert']);
     q("UPDATE users SET status = 'active' WHERE id = ?", [$uid]);
-    // The card code is separate: regenerating it leaves the certificate valid.
+    // Review of stage 3: regenerating the card code revokes the certificate's code too (a new, separate one).
     card_regenerate($mid);
     q("UPDATE members SET card_valid_until = NULL WHERE id = ?", [$mid]);
-    same('valid', certificate_lookup((string) $c['number'], (string) $c['code'])['state']);
+    same('invalid', certificate_lookup((string) $c['number'], (string) $c['code'])['state']);
+    same('valid', certificate_lookup((string) $c['number'], (string) q_val('SELECT code FROM certificates WHERE id = ?', [(int) $c['id']]))['state']);
     h4_clean();
 });
 
@@ -355,10 +356,12 @@ test('H4 privacy: the data export has the certificate number; deleting the accou
     h4_clean();
 });
 
-test('H4 media: signature images in the certificates folder are for admins only (chapter admins too)', function (): void {
+test('H4 media: signature images in the certificates folder are for admins with the members permission (chapter admins too)', function (): void {
     $w = g5_world();
     $m = ['id' => 0, 'folder' => 'certificates', 'visibility' => 'private', 'uploaded_by' => $w['super']];
-    ok(media_can_view($m, q_one('SELECT * FROM users WHERE id = ?', [$w['admin']]) + ['permissions' => [], 'chapters' => [$w['lagos']]]));
+    act_as($w['admin']);
+    ok(media_can_view($m, current_user()));
+    act_as(null);
     [$uid] = h4_member();
     ok(!media_can_view($m, q_one('SELECT * FROM users WHERE id = ?', [$uid])));
     ok(!media_can_view($m, null));

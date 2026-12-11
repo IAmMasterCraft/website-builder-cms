@@ -38,6 +38,16 @@ It shows the member's name, member number and "valid until" date: no more
 than the card check shows. Deleting a member's account deletes their
 certificate.
 
+**Revoking a certificate's QR code.** On the member's page, **Regenerate
+card code** gives the card and the membership certificate new codes at
+once: the QR codes on the copies printed before then show **Not a valid
+certificate**. The certificate keeps its number; print it again (and ask
+the member to) so the new QR code is on it.
+
+While the Certificates feature is off, every certificate QR code opens a
+plain "page not found": switch the feature back on and the codes work
+again.
+
 ## Inauguration certificates
 
 **Admin → Members → Certificates** lists the inauguration certificates of
@@ -96,7 +106,8 @@ chapter's certificate.
 - **Levels**: the level wording offered on the issue form, one per line.
 - **Signatory 1 and 2**: the names and titles suggested on the issue form,
   and a **signature image** for each (a PNG with a transparent background
-  works best; only admins can open these images).
+  works best; only admins with the members permission can open these
+  images).
 - **Border**: Classic (double rule), Ribbon (bold frame with corner marks),
   Engraved (fine patterned band) or Simple (one thin line), drawn in your
   theme's colours.
@@ -104,6 +115,8 @@ chapter's certificate.
   site logo is used.
 
 Changes show on every certificate the next time it is opened or printed.
+The seal and signature images show in the media library as used by
+Certificate settings, so they cannot be deleted from there while in use.
 The membership certificate's signatory and signature are the ID card's, in
 [Membership settings](members.md#membership-settings).
 

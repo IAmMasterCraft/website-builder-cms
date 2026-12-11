@@ -470,7 +470,9 @@ function media_can_view(array $m, ?array $user): bool
         return payment_receipt_can_view((int) $m['id'], $user); // D2: the member and payments admins only
     }
     if ((string) $m['folder'] === 'certificates' && $m['visibility'] === 'private') {
-        return is_staff($user); // H4: signature images for inauguration certificates (admins print them, chapter admins too)
+        // H4: signature images for certificates: the admins who print them (the members permission; chapter admins too).
+        // Review of stage 3: any staff account was enough before.
+        return is_staff($user) && user_can($user, 'members');
     }
     if ((string) $m['folder'] === ATTACHMENT_FOLDER) {
         return false; // H2/H3: workflow attachments are served only by /attachments/{token} after the record's check
@@ -584,6 +586,13 @@ function media_references(int $id): array
     foreach (['card.background_media_id' => 'Member card background', 'card.signature_media_id' => 'Member card signature'] as $key => $label) {
         if ((int) setting($key, 0) === $id) {
             $add($label, 'Membership settings', '/admin/settings/membership', 'members', 'settings:' . $key);
+        }
+    }
+    // H4 (review of stage 3): the certificate seal and signature images are in use while Certificate settings name them.
+    $cert = setting('certificates');
+    foreach (['seal_media_id' => 'Certificate seal', 'sig1_media_id' => 'Certificate signature', 'sig2_media_id' => 'Certificate signature'] as $key => $label) {
+        if (is_array($cert) && (int) ($cert[$key] ?? 0) === $id) {
+            $add($label, 'Certificate settings', '/admin/settings/certificates', $key === 'seal_media_id' ? 'public' : 'pin', 'settings:certificates');
         }
     }
     // Builder sections (live pages, revisions, saved templates) and campaign blocks: these need public images.

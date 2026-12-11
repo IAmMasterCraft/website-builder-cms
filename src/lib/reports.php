@@ -512,9 +512,14 @@ function report_export(int $userId): array
 /** Delete a report with its files and history. */
 function report_delete(int $id): void
 {
-    attachments_delete_for('report', $id);
-    q("DELETE FROM record_history WHERE record_type = 'report' AND record_id = ?", [$id]);
-    q('DELETE FROM reports WHERE id = ?', [$id]);
+    // Review of stage 3: rows go in one transaction; the stored files are deleted after the commit.
+    $media = db_tx(static function () use ($id): array {
+        $media = attachments_detach_all('report', $id);
+        q("DELETE FROM record_history WHERE record_type = 'report' AND record_id = ?", [$id]);
+        q('DELETE FROM reports WHERE id = ?', [$id]);
+        return $media;
+    });
+    attachments_purge_media($media);
 }
 
 /** A calendar date as words ("4 Mar 2027"), without any time zone change. */
