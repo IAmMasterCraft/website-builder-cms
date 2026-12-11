@@ -77,6 +77,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Job board](jobs.md)
 - [Comments and reports](comments.md)
 - [Payments: dues, payment reports and receipts](payments.md)
+- [Expense claims](expenses.md)
 
 **Communications**
 - [Messages, Team inbox and reported messages](messages.md)

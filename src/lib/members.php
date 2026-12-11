@@ -699,6 +699,9 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
             q('DELETE FROM reports WHERE user_id = ?', [$userId]);
         }
         q('DELETE FROM proposals WHERE user_id = ?', [$userId]);
+        // H6: paid expense claims stay as accounting records (their history no longer cascades with the
+        // account: owner_user_id NULL, the claimant's words removed); every other claim goes, receipts too.
+        $attachmentMedia = array_merge($attachmentMedia, expenses_account_purge($userId));
         q('DELETE FROM users WHERE id = ?', [$userId]);
         return true;
     });
@@ -764,6 +767,8 @@ function member_export(int $userId): array
         'reports' => report_export($userId),
         // H4: their membership certificate's number (deleted with the member row).
         'membership_certificate' => $m !== null ? certificate_export((int) $m['id']) : null,
+        // H6: their expense claims (their bank details while kept, their own words in the history).
+        'expense_claims' => expense_export($userId),
     ];
 }
 

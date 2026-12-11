@@ -935,3 +935,18 @@ tr.is-today td { background: var(--accent-soft); }
 /* G8: one total per currency, one per line (never joined with a middle dot, never added together). */
 .money-lines { display: inline-grid; gap: 0.1em; }
 .money-lines > span { display: block; }
+/* H6: expense claim lines in the admin forms (the account partial), totals and the lines table. */
+.expense-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.expense-line { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--panel-2); }
+.expense-line .field { min-width: 0; }
+@media (min-width: 40rem) { .expense-line { grid-template-columns: minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.9fr); align-items: end; } }
+.expense-lines-table .num { text-align: right; white-space: nowrap; }
+.expense-lines-table tfoot th { text-align: left; }
+.expense-totals .value { font-size: 1.15rem; }
+.bank-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: 0; }
+.bank-facts dt { color: var(--muted); }
+.bank-facts dd { margin: 0; overflow-wrap: anywhere; }
+.expense-flow > * + * { margin-block-start: 1rem; }
+.expense-flow > h3 { margin-block-start: 1.5rem; }
+/* H6: the lines table scrolls inside its panel on phones instead of widening the page. */
+.booking-layout > .thread:has(.expense-flow), .thread > .panel:has(.expense-flow) { min-width: 0; }

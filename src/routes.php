@@ -109,6 +109,13 @@ function app_routes(): Router
     $r->post('/account/reports', [Account\Reports::class, 'store']);
     $r->get('/account/reports/{id:\d+}', [Account\Reports::class, 'show']);
     $r->post('/account/reports/{id:\d+}', [Account\Reports::class, 'update']);
+    // Addendum H6: expense claims (Officers, and group accounts when the owner allows it)
+    $r->get('/account/expenses', [Account\Expenses::class, 'index']);
+    $r->get('/account/expenses/new', [Account\Expenses::class, 'create']);
+    $r->post('/account/expenses', [Account\Expenses::class, 'store']);
+    $r->get('/account/expenses/{id:\d+}', [Account\Expenses::class, 'show']);
+    $r->post('/account/expenses/{id:\d+}', [Account\Expenses::class, 'update']);
+    $r->post('/account/expenses/{id:\d+}/withdraw', [Account\Expenses::class, 'withdraw']);
     // H2/H3: private attachments, only after the record's access check (random token per file)
     $r->get('/attachments/{token:[a-f0-9]{32}}', [Site\Attachments::class, 'download']);
 
@@ -551,6 +558,22 @@ function app_routes(): Router
     $r->post('/admin/certificates/{id:\d+}/reissue', [$cert, 'reissue']);
     $r->get('/admin/settings/certificates', [$cert, 'settings']);
     $r->post('/admin/settings/certificates', [$cert, 'saveSettings']);
+
+    // Addendum H6: expense claims (handling needs the expenses permission; any admin claims their own)
+    $exp = Admin\Expenses::class;
+    $r->get('/admin/expenses', [$exp, 'index']);
+    $r->get('/admin/expenses.csv', [$exp, 'csv']);
+    $r->get('/admin/expenses/new', [$exp, 'create']);
+    $r->post('/admin/expenses/new', [$exp, 'store']);
+    $r->get('/admin/expenses/mine', [$exp, 'mine']);
+    $r->get('/admin/expenses/mine/{id:\d+}', [$exp, 'mineShow']);
+    $r->post('/admin/expenses/mine/{id:\d+}', [$exp, 'mineUpdate']);
+    $r->post('/admin/expenses/mine/{id:\d+}/withdraw', [$exp, 'mineWithdraw']);
+    $r->get('/admin/expenses/{id:\d+}', [$exp, 'show']);
+    $r->post('/admin/expenses/{id:\d+}/decide', [$exp, 'decide']);
+    $r->post('/admin/expenses/{id:\d+}/delete', [$exp, 'delete']);
+    $r->get('/admin/settings/expenses', [$exp, 'settings']);
+    $r->post('/admin/settings/expenses', [$exp, 'saveSettings']);
 
     // Addendum B3: help centre (docs/ rendered in the admin)
     $docImage = '{name:[a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g|gif)}';

@@ -5,7 +5,7 @@ use Core\UploadException;
 
 /*
  * Addendum H stage 2: private attachments for workflow records (proposals
- * H2, reports H3; expense claim receipts H6 later).
+ * H2, reports H3, expense claim receipts H6).
  *
  * Up to three files per record, each a PDF or an image of at most 5 MB. The
  * type is read from the content (media_validate() sniffs it; the extension
@@ -35,6 +35,7 @@ function attachment_record_types(): array
     return [
         'proposal' => ['proposals', 'proposal_can_view_id'],
         'report' => ['reports', 'report_can_view_id'],
+        'expense_claim' => ['expenses', 'expense_can_view_id'], // H6 receipts
     ];
 }
 

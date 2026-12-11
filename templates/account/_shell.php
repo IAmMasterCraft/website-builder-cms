@@ -16,6 +16,8 @@ $links = [
     // H2: members and groups send proposals; H3: Officers write reports, members read their chapter's (when allowed).
     ['proposals', '/account/proposals', 'Proposals', 'sprout', $verified],
     ['reports', '/account/reports', 'Reports', 'file', !empty($reports_link)],
+    // H6: Officers (and partner groups when allowed) claim expenses.
+    ['expenses', '/account/expenses', 'Expense claims', 'ticket', !empty($expenses_link)],
     ['notices', '/account/notices', 'Notices', 'bell', $verified],
     ['preferences', '/account/preferences', 'Email preferences', 'mail', $verified],
     ['password', '/account/password', 'Email and password', 'lock', true],

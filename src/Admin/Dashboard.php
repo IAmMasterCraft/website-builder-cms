@@ -32,6 +32,7 @@ final class Dashboard
             'tier_pending' => tier_pending_count($user ?? current_user()),
             'proposals_new' => proposal_new_count($user ?? current_user()),
             'reports_new' => report_new_count($user ?? current_user()),
+            'expenses_waiting' => expense_waiting_count($user ?? current_user()),
         ];
     }
 
@@ -56,6 +57,7 @@ final class Dashboard
             'tier_pending' => tier_pending_count($user),
             'proposals_new' => proposal_new_count($user),
             'reports_new' => report_new_count($user),
+            'expenses_waiting' => expense_waiting_count($user),
             'scoped' => true,
         ];
     }

@@ -238,7 +238,13 @@ date and the member's initials. It shows nothing else about the member.
 - **Members see reviewers as**: admins' names are never shown to members.
   The timeline says "Treasurer" (or what you type here).
 - **Default reminder days** before and after the due date.
-- **Keep receipts of deleted members for (years)**: default 7.
+- **Keep receipts of deleted members for (years)**: default 7. This is
+  also the accounting-records period for paid
+  [expense claims](expenses.md#records-and-deleted-accounts): they cannot be
+  deleted before it ends, and receipts of former claimants go after it.
+
+Money paid **out** to Officers, admins and partners is handled under
+[Expense claims](expenses.md), with its own totals per currency.
 
 ## Privacy and deleted members
 

@@ -55,6 +55,9 @@ final class Account
         // H3: Officers write reports; other members read their chapter's when the owner allows it, or their own past ones.
         $data['reports_link'] = $user['role'] === 'member' && $user['status'] === 'active' && feature_on('reports')
             && (report_writer_kind($user) === 'officer' || reports_members_see() || q_val('SELECT 1 FROM reports WHERE user_id = ? LIMIT 1', [(int) $user['id']]) !== null);
+        // H6: claimants (Officers, partner groups when allowed) and anyone with earlier claims.
+        $data['expenses_link'] = $user['status'] === 'active' && feature_on('expenses')
+            && (expense_claimant_kind($user) !== null || q_val('SELECT 1 FROM expense_claims WHERE user_id = ? LIMIT 1', [(int) $user['id']]) !== null);
         // A5: emails to this address bounce: ask the member to update it.
         $sup = email_suppression((string) $user['email']);
         $data['bounce_suppression'] = $sup !== null && in_array($sup['reason'], EMAIL_UNDELIVERABLE_REASONS, true) ? $sup : null;

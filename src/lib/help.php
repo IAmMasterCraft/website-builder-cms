@@ -42,7 +42,7 @@ function help_manifest(): array
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
-        'members', 'certificates', 'volunteering', 'proposals', 'reports', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
+        'members', 'certificates', 'volunteering', 'proposals', 'reports', 'expenses', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
@@ -496,6 +496,10 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/reports/mine' => 'manager-guide/reports#writing-a-report',
         '/admin/reports/types' => 'manager-guide/reports#report-types',
         '/admin/settings/reports' => 'manager-guide/reports#members-reading-reports',
+        '/admin/expenses' => 'manager-guide/expenses',
+        '/admin/expenses/new' => 'manager-guide/expenses#who-can-claim',
+        '/admin/expenses/mine' => 'manager-guide/expenses#who-can-claim',
+        '/admin/settings/expenses' => 'manager-guide/expenses#expense-settings',
         '/admin/jobs' => 'manager-guide/jobs',
         '/admin/comments' => 'manager-guide/comments',
         '/admin/messages' => 'manager-guide/messages',

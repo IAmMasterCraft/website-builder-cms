@@ -678,6 +678,9 @@ require __DIR__ . '/smoke_addendum_h2.php';
 // Addendum H stage 3: certificates (uses the G5 chapter admin).
 require __DIR__ . '/smoke_addendum_h4.php';
 
+// Addendum H stage 4: expense claims (uses the G5 chapter admin).
+require __DIR__ . '/smoke_addendum_h6.php';
+
 // Fixes from the review of Addendum H stage 2 (PDF downloads, logged in as a member, failing updates, reserved folders).
 require __DIR__ . '/smoke_addendum_h2_review.php';
 

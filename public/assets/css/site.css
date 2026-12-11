@@ -1831,3 +1831,14 @@ img.show-cover { width: 10rem; height: 10rem; object-fit: cover; border-radius: 
 .rt-editor { min-height: 14rem; max-height: 60dvh; overflow-y: auto; padding: var(--s-3) var(--s-4); line-height: 1.65; }
 .rt.rt-ready textarea[data-richtext] { display: none; }
 .rt textarea[data-richtext] { border: 0; border-radius: 0; width: 100%; min-height: 14rem; }
+/* H6: expense claim lines (one card per line on phones, a row of three fields from 40rem). */
+.expense-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.expense-line { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface-2); }
+.expense-line .field { min-width: 0; }
+@media (min-width: 40rem) { .expense-line { grid-template-columns: minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.9fr); align-items: end; } }
+.expense-lines-table .num { text-align: right; white-space: nowrap; }
+.expense-lines-table tfoot th, .expense-lines-table tfoot td { border-top: 2px solid var(--c-line); padding-top: var(--s-2); }
+@media (max-width: 47.99rem) { .simple-table.stack.expense-lines-table tfoot tr { display: block; padding: var(--s-3) var(--s-4); } .simple-table.stack.expense-lines-table tfoot th, .simple-table.stack.expense-lines-table tfoot td { display: block; text-align: left; border-top: 0; } .expense-lines-table .num { text-align: left; } }
+.bank-facts dd { overflow-wrap: anywhere; }
+.expense-flow > * + * { margin-block-start: var(--s-3); }
+.expense-flow > h3 { margin-block-start: var(--s-5); }

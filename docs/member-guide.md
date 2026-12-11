@@ -332,6 +332,38 @@ reports of your chapter (and the chapters above it) for every member to
 read. They are for members only: please do not share them outside the
 organisation.
 
+## Expense claims
+
+If your organisation has switched expense claims on, **Officers** (and
+partner groups, if the organisation allows it) claim back what they spent
+on work for the organisation from **Expense claims** in their account.
+
+1. Click **Make a claim**.
+2. Say in a line **what the work was**, add any details, and list **what you
+   paid for**: one line each, with the cost of one and how many. Gather adds
+   up the totals when you send the claim; amounts are in your chapter's
+   currency.
+3. Attach the **receipts** (up to three PDF files or photos, 5 MB each).
+   Only you and the administrators who handle expense claims can open them.
+4. Give the **bank details** to pay into: the name on the account, and the
+   bank and account number, or other details such as a sort code and IBAN.
+5. Click **Send the claim**.
+
+Your claim shows its status in words: **Submitted**, **Question asked**,
+**Approved**, **Paid** (with the date and the payment reference),
+**Declined** or **Withdrawn**, with any note from us and its history. You
+get an email each time the status changes.
+
+- While it is **Submitted** you can change it or **withdraw** it.
+- If we **ask a question**, answer it in the claim (you can change the claim
+  at the same time) and send it back. Please keep bank details in their own
+  fields, not in your answer.
+- Once it is **approved** it can no longer be changed or withdrawn.
+
+**Your bank details** stay on the claim only. They are removed when a claim
+is declined or withdrawn, and a few weeks after it is paid (90 days unless
+your organisation chose otherwise). They never appear in emails.
+
 ## Comments and likes
 
 On news posts that allow it, members can **like** a post and leave
@@ -424,7 +456,8 @@ you have already paid, report the payment so the treasurer can confirm it.
 
 - **Download my data**: a file with everything the organisation holds about
   you (profile, preferences, event registrations, comments, the messages
-  you sent, your dues and payment records, and your certificate number).
+  you sent, your dues and payment records, your certificate number, and
+  your expense claims with their history).
 - **Delete my account**: enter your password and click **Request deletion**.
   An administrator confirms it. Your profile and photo are removed, your
   member number is retired, event registrations are kept without your name,
@@ -436,7 +469,10 @@ you have already paid, report the payment so the treasurer can confirm it.
   your member number, and the notes, references and descriptions you typed
   removed; your uploaded receipts are
   deleted after the retention period (7 years unless your organisation
-  chose otherwise).
+  chose otherwise). Paid expense claims are kept the same way, as the
+  organisation's accounts (with your name, but without your bank details or
+  the answers you wrote); every other expense claim of yours is deleted with
+  its receipts.
 
 ![Your data](images/member-privacy.webp)
 

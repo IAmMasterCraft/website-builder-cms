@@ -200,6 +200,10 @@ function admin_nav(?array $user): array
             ['/admin/payments/record', 'Record a payment', 'plus', 'payments'],
             ['/admin/payments/reports', 'Reports', 'activity', 'payments'],
             ['/admin/settings/payments', 'Payment settings', 'settings', 'super_admin'],
+            // H6: expense claims (any admin claims; handling needs `expenses`).
+            ['/admin/expenses', 'Expense claims', 'ticket', 'expenses'],
+            ['/admin/expenses/mine', 'My expense claims', 'pen', 'report_writer'],
+            ['/admin/settings/expenses', 'Expense settings', 'settings', 'super_admin'],
         ]],
         ['communications', 'Communications', 'mail', [
             ['/admin/campaigns', 'Campaigns', 'send', 'communications'],
@@ -235,13 +239,14 @@ function admin_nav(?array $user): array
         foreach ($links as [$href, $text, $icon, $perm]) {
             // E1: links of switched-off features disappear (their pages answer 404).
             // G5: a chapter admin sees only the screens that work inside a chapter.
-            // H3: every admin writes reports ('report_writer' = any staff account).
+            // H3/H6: every admin writes reports and claims expenses ('report_writer' = any staff account).
             if (($perm === null || ($perm === 'report_writer' ? is_staff($user) : user_can($user, $perm))) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
                 // D2: the pending payments count shows as a badge on its link.
                 $badge = match ($href) {
                     '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(),
                     '/admin/volunteers' => volunteer_pending_count($user), '/admin/members/tier-requests' => tier_pending_count($user), // H1, H5
                     '/admin/proposals' => proposal_new_count($user), '/admin/reports' => report_new_count($user), // H2, H3
+                    '/admin/expenses' => expense_waiting_count($user), // H6
                     default => 0,
                 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
@@ -306,7 +311,9 @@ function admin_chrome(): array
     // H2 / H3: new proposals and reports waiting for a reviewer (a chapter admin's chapters only).
     $proposals = proposal_new_count($user);
     $reports = report_new_count($user);
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports];
+    // H6: expense claims to check or to pay (a chapter admin's chapters only; their own claims left out).
+    $expenses = expense_waiting_count($user);
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports, 'expenses' => $expenses];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -340,6 +347,7 @@ function admin_notification_label(array $d): string
         ($d['tier_requests'] ?? 0) > 0 ? pluralise((int) $d['tier_requests'], 'membership type request') . ' to decide' : '',
         ($d['proposals'] ?? 0) > 0 ? pluralise((int) $d['proposals'], 'new project proposal') . ' to review' : '',
         ($d['reports'] ?? 0) > 0 ? pluralise((int) $d['reports'], 'report') . ' to acknowledge' : '',
+        ($d['expenses'] ?? 0) > 0 ? pluralise((int) $d['expenses'], 'expense claim') . ' to handle' : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

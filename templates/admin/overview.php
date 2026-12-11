@@ -20,16 +20,18 @@ $attention = [
     // H2 / H3: new proposals and reports (chapter admins: their chapters).
     ['New project proposals', $counts['proposals_new'] ?? 0, 'sprout', user_can($user, 'proposals') ? '/admin/proposals?status=submitted' : null, 'proposals'],
     ['Reports to acknowledge', $counts['reports_new'] ?? 0, 'file', user_can($user, 'reports') ? '/admin/reports' : null, 'reports'],
+    // H6: expense claims to check or to pay.
+    ['Expense claims to handle', $counts['expenses_waiting'] ?? 0, 'ticket', user_can($user, 'expenses') ? '/admin/expenses' : null, 'expenses'],
 ];
 // E1: cards of switched-off features are left out.
 $featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
 $cards = array_filter($cards, $featureOn);
 $attention = array_filter($attention, $featureOn);
-$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge'], true) || $c[3] !== null);
+$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle'], true) || $c[3] !== null);
 // G5: a chapter admin's overview counts their chapters only; the site-wide queues are left out.
 $scoped = !empty($counts['scoped']);
 if ($scoped) {
-    $attention = array_filter($attention, static fn (array $c): bool => in_array($c[0], ['Unread messages', 'Scheduled items', 'Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge'], true));
+    $attention = array_filter($attention, static fn (array $c): bool => in_array($c[0], ['Unread messages', 'Scheduled items', 'Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle'], true));
 }
 $hour = (int) (new DateTimeImmutable('now', site_tz()))->format('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');

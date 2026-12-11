@@ -39,6 +39,8 @@ function admin_permissions(): array
         'proposals' => 'Project proposals (review proposals from members and groups, open their files, make draft projects)',
         // Addendum H3: read, acknowledge or return reports, keep the list of report types (any admin may write reports).
         'reports' => 'Reports (read, acknowledge or return reports and open their files, keep the report types)',
+        // Addendum H6: handle expense claims (any admin may claim without it).
+        'expenses' => 'Expense claims (check, question, approve, pay or decline claims; see their receipts and bank details; export)',
     ];
 }
 

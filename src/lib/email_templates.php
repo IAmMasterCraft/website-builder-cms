@@ -419,6 +419,23 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\nYour report “{title}” is now: {status}.\n\n{note}\n\n{next}",
             'button' => ['label' => 'Open the report', 'url' => 'report_url'],
         ],
+        // Addendum H6: expense claims (never the bank details).
+        'expense_new' => [
+            'label' => 'New expense claim (to the admins who handle it)', 'group' => 'Expense claims',
+            'description' => 'Sent to the admins who handle expense claims of that chapter when a claim is made, or sent back with an answer to their question. The claimant is never sent this.',
+            'placeholders' => ['first_name' => 'Admin’s name', 'title' => 'What the work was', 'claimant' => 'Who claims', 'total' => 'The claim total', 'chapter' => 'Its chapter', 'what' => '“was sent” or “was answered and sent back”', 'admin_url' => 'The claim in the admin area'],
+            'subject' => 'Expense claim: {title}',
+            'body' => "Hello {first_name},\n\nAn expense claim {what}: “{title}” from {claimant} ({chapter}), {total}.\n\nPlease check it and the receipts.",
+            'button' => ['label' => 'Open the claim', 'url' => 'admin_url'],
+        ],
+        'expense_status' => [
+            'label' => 'Expense claim status changed', 'group' => 'Expense claims',
+            'description' => 'Sent to the claimant each time an admin asks a question about their claim, approves it, marks it paid or declines it.',
+            'placeholders' => ['first_name' => 'First name (or the group’s name)', 'title' => 'What the work was', 'total' => 'The claim total', 'status' => 'The new status in words', 'note' => 'The admin’s question or note (empty when there is none)', 'next' => 'What happens next (with the payment date and reference once paid)', 'claim_url' => 'The claim'],
+            'subject' => 'Your expense claim “{title}”: {status}',
+            'body' => "Hello {first_name},\n\nYour expense claim “{title}” ({total}) is now: {status}.\n\n{note}\n\n{next}",
+            'button' => ['label' => 'Open my claim', 'url' => 'claim_url'],
+        ],
     ];
 }
 

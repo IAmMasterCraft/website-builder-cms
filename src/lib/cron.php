@@ -40,6 +40,8 @@ function cron_jobs_all(): array
         'readers_cleanup' => ['every' => 60, 'run' => 'cron_readers_cleanup'],
         // G4: members' chapters recalculated in batches after chapters change.
         'chapters_recalc' => ['every' => 1, 'run' => 'cron_chapters_recalc'],
+        // H6: bank details of paid claims blanked after the set days, old receipts of former claimants (runs even with the feature off).
+        'expense_privacy' => ['daily_at' => '04:05', 'run' => 'cron_expense_privacy'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
     ];

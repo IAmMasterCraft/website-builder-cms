@@ -4428,6 +4428,180 @@ pack are later stages.
 - The print page uses the browser's print dialog: margins and "Background
   graphics" are the user's choice (the help page says what to pick).
 
+## Addendum H stage 4: expense claims (2026-12-11)
+
+Builds H6 (expense claims), using the recommended options of DH1-DH7, plus the
+fixes from the fresh review of stage 3 (commit 7a1337c). The fixes are in
+their own commit, before the expense claims. H7, H8 and the DIRAi pack are
+later stages.
+
+### Review fixes for stage 3 (separate commit)
+
+1. **Sequence deadlock.** `INSERT IGNORE` followed by `SELECT ... FOR
+   UPDATE` deadlocked (1213) when two transactions created the first
+   number of a period at the same time: both took shared locks on the
+   duplicate key and then both waited for the exclusive lock.
+   `db_counter_lock($table, $key, $column)` now runs `INSERT ... ON
+   DUPLICATE KEY UPDATE col = col` (an exclusive lock straight away) and
+   then the `FOR UPDATE` read. It is used for certificate numbers, member
+   numbers (`member_issue_number`) and receipt numbers
+   (`payment_next_receipt_number`). The chapters recalculation flag uses the
+   same upsert. `db_tx_retry()` retries a whole transaction on 1213/1205
+   (used by `certificate_for_member`). A reserved column such as
+   `` `last_value` `` is passed quoted, so the MySQL 8 reserved-word test
+   still finds every use backticked. A test drives two real mysqli
+   connections: the old pattern gives 1213, the new one makes the second
+   transaction wait.
+2. **Certificates media folder.** `media_can_view` for the `certificates`
+   folder (signature images) needs `user_can($user, 'members')` as well as
+   being staff.
+3. **Revoking a certificate.** Regenerate card code also gives the
+   membership certificate a new code, so the old QR stops checking as
+   valid. The confirm text and the flash say so; certificates.md documents
+   it, and that QR codes give "page not found" while the feature is off.
+4. **Media usage.** The seal and the two signature images appear as used
+   (`settings:certificates`) in the media library.
+5. **Deleting proposals and reports.** `proposal_delete` and
+   `report_delete` delete the attachment links, history and row in one
+   transaction (`attachments_detach_all`) and purge the files only after
+   the commit. A trigger test shows nothing is lost when the row delete
+   fails. Expense claims use this pattern from the start.
+
+### What was built (H6)
+
+- **Migration 043** (`043_expense_claims.sql`):
+  - `expense_claims`:
+    - `user_id` (FK users SET NULL), `claimant_name`, `claimant_kind`
+      (officer / staff / group);
+    - `chapter_id` (FK branches SET NULL), `title`, `details`, `currency`
+      CHAR(3), `total_minor` BIGINT;
+    - `bank_sealed` (libsodium `secret_seal` of a JSON object) and
+      `bank_blanked_at`;
+    - `status` (submitted / queried / approved / paid / declined /
+      withdrawn) and `admin_note`;
+    - `approved_by/at`, `paid_on`, `payment_reference`, `paid_by/at`,
+      `decided_by/at`, `submitted_at`, `created_at`, `updated_at`.
+  - `expense_claim_items`: `description`, `unit_minor`, `quantity`
+    DECIMAL(10,2), `total_minor`, `sort` (FK claim CASCADE).
+- **Feature** `expenses`: off for every kind, needs membership; paths
+  `/account/expenses`, `/admin/expenses`, `/admin/settings/expenses`; emails
+  `expense_`. 26 features.
+- **Permission** `expenses` (the 17th key), scoped (in
+  `SCOPED_PERMISSIONS`). Chapter admins handle claims of their chapters and
+  the chapters below them; claims for no chapter are for admins of the whole
+  site.
+- **Library** `src/lib/expenses.php`:
+  - settings: `partners`, `blank_days` 0-365, default 90;
+  - claimants: Officers, staff, and groups when partners are allowed;
+  - chapter choice:
+    - an Officer's claim is fixed to their chapter;
+    - a chapter admin picks one of their chapters;
+    - whole-site admins and groups pick any chapter or none;
+  - server totals: line = round(unit x qty) in minor units, half up, with a
+    quantity of up to two decimals (empty means 1); the claim total is the
+    sum of the lines. Typed totals are ignored;
+  - currency: `chapter_currency()`, or the site currency for no chapter.
+    An edit keeps the currency while the chapter is unchanged;
+  - bank details: validation, sealing, the leak check on notes, claim and
+    edit, the status moves, emails, list filters, totals per currency, the
+    bell count, CSV, export, deletion and the cron.
+- **Routes**:
+  - account (Officers and groups): `GET/POST /account/expenses`,
+    `GET /account/expenses/new`, `GET/POST /account/expenses/{id}`,
+    `POST /account/expenses/{id}/withdraw`;
+  - admin handling (`expenses`): `GET /admin/expenses`,
+    `GET /admin/expenses.csv`, `GET /admin/expenses/{id}`,
+    `POST /admin/expenses/{id}/decide`, `POST /admin/expenses/{id}/delete`;
+  - admin's own claims (any staff): `GET/POST /admin/expenses/new`,
+    `GET /admin/expenses/mine`, `GET/POST /admin/expenses/mine/{id}`,
+    `POST /admin/expenses/mine/{id}/withdraw`;
+  - settings (super admin): `GET/POST /admin/settings/expenses`.
+- **Admin screens**:
+  - Payments → Expense claims, with a bell badge;
+  - My expense claims;
+  - Expense settings;
+  - an attention card on the overview.
+- **Emails** `expense_new` (to the handlers on a new claim, and on an
+  answer) and `expense_status` (to the claimant on every status change).
+  Neither has a bank-details placeholder.
+- **Receipts** are private attachments (`expense_claim` record type).
+  Downloads check `expense_can_view_id`: the claimant, or an in-scope admin
+  with `expenses`.
+- **Cron** `expense_privacy` runs daily at 04:05 and always, whether the
+  feature is on or off. It blanks the bank details of paid claims
+  `blank_days` after `paid_on`, and those of declined or withdrawn claims
+  missed earlier. It also purges the receipts of former claimants' paid
+  claims once `retention_years` have passed since payment.
+- **Account deletion** (`expenses_account_purge`, run inside the
+  `account_delete` transaction):
+  - paid claims stay: `user_id` NULL, bank details blanked, the claimant's
+    name kept, the history rows detached from the owner (owner_user_id
+    NULL), the claimant's own answers removed, and their name in admins'
+    notes replaced by "the claimant";
+  - every other claim is deleted, with its history; its receipts are
+    purged after the commit.
+- **Export**: `member_export()['expense_claims']` holds the claims, their
+  lines, the bank details while they are kept, and the history with only the
+  member's own notes.
+- **Docs**:
+  - `docs/manager-guide/expenses.md` (help centre);
+  - the member guide;
+  - site-kind-features, users-roles, payments (the records period and a
+    cross-reference) and the README index.
+
+### Interpretations
+
+- **Status words.** "Queried" is shown as "Question asked".
+- **Allowed moves.** The claimant may withdraw while the claim is submitted
+  or queried; edits are allowed in the same states. The admin moves are:
+  - submitted to queried, approved or declined;
+  - queried to approved or declined;
+  - approved to paid or declined.
+  Paid and declined are final.
+- **Own claims.** "Cannot approve or pay their own claim" is applied to
+  every decision: an admin cannot ask about or decline their own claim
+  either.
+- **Answers.** A queried claim needs an answer. The answer is
+  owner-visible history and sends the claim back to submitted. Notes,
+  references and answers are refused when they contain the account number
+  or an IBAN-like token of the free-text details, so bank details cannot
+  enter history, emails or CSV.
+- **Bell.** It counts submitted and approved claims (to check, to pay) in
+  scope, excluding the admin's own.
+- **Date filter.** It applies to the day the claim was made (site time
+  zone).
+- **Deleting claims.** Admins may delete declined or withdrawn claims at
+  any time, and paid claims only after `retention_years` from `paid_on`.
+  Submitted, queried and approved claims cannot be deleted.
+- **Retention.** "Kept for the records period" protects paid claims. Their
+  receipts go only for former claimants, after the period.
+- **Currency lock.** Claims do not lock a chapter's currency (only payment
+  items do); each claim stores its own currency.
+- **Remembered input.** Bank fields are never kept in the remembered form
+  input after a validation error: they are typed again.
+- **Rate limit.** 20 claims a day per claimant.
+
+### Tests
+
+- `tests/addendum_h6_test.php` (13 tests) covers:
+  - the migration and the feature;
+  - claimants, server totals, the status moves and self-decision refusal;
+  - totals per currency and the CSV;
+  - chapter scope, including receipt downloads;
+  - bank-detail non-leakage and cron blanking;
+  - account deletion, export, settings, the bell and emails.
+- `tests/addendum_h4_review_test.php` (6 tests) covers the review fixes.
+- `tests/smoke_addendum_h6.php` runs over HTTP:
+  - real receipt uploads and downloads;
+  - chapter-admin scope and CSV;
+  - question and answer, and paying with a reference;
+  - self-approval refusal and settings;
+  - no bank details in emails, CSV or audit;
+  - account deletion.
+- `smoke_admin.php` and `smoke_addendum_g5.php` cover the expenses routes
+  in the permission matrices.
+- Counts: 17 permission keys and 26 features in the older tests.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

@@ -85,6 +85,10 @@ need **Membership** (see [Project proposals](proposals.md) and
 **Certificates** is off for every kind too, and needs **Membership** (see
 [Certificates](certificates.md)).
 
+**Expense claims** is off for every kind too, and needs **Membership** (see
+[Expense claims](expenses.md)). Bank details of paid claims are still
+removed on time while it is off.
+
 When **Comments** is on and **Membership** is off, readers comment with a
 **reader account**: they give a name and an email and sign in with a link
 (see [Comments](comments.md#reader-accounts)).

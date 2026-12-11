@@ -218,6 +218,15 @@ function feature_registry(): array
             'help' => 'A membership certificate for every active member, beside the card, and inauguration certificates you issue to chapters; A4 print pages saved as PDF from the browser, checked with a QR code.',
             'paths' => ['/account/certificate', '/verify/certificate', '/admin/certificates', '/admin/settings/certificates'],
         ],
+        // Addendum H6: off by default for every kind (Officers and admins claim; groups when the owner allows it; chapter admins handle theirs).
+        // The bank-details cron (expense_privacy) is not listed: it runs even while the feature is off.
+        'expenses' => [
+            'label' => 'Expense claims', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Officers and admins (and partner groups, if you allow it) claim back what they spent, with receipts and bank details; admins ask questions, approve and mark claims paid, with totals per currency.',
+            'paths' => ['/account/expenses', '/admin/expenses', '/admin/settings/expenses'],
+            'permissions' => ['expenses'],
+            'emails' => ['expense_'],
+        ],
     ];
 }
 

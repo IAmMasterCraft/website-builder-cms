@@ -36,11 +36,12 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 | **Volunteers** | Volunteer applications (approve or decline with a note, export) and the list of volunteering areas. Shown while Volunteering is switched on. See [Volunteering](volunteering.md) |
 | **Proposals** | Project proposals from members and groups: change their status with a note, internal notes, make a draft project (with Content as well), export, delete. They also receive the "new project proposal" emails. Shown while Project proposals is switched on. See [Project proposals](proposals.md) |
 | **Reports** | Acknowledge or return reports, export and delete them, and the list of report types. Every admin can write reports without it. Shown while Reports is switched on. See [Reports](reports.md) |
+| **Expense claims** | Check, question, approve, mark paid or decline expense claims, open their receipts and bank details, export. They also receive the "new expense claim" emails. Every admin can make their own claims without it, and nobody handles their own. Shown while Expense claims is switched on. See [Expense claims](expenses.md) |
 | **Log in as a member** | View the site as a member or group account to help them (**Log in as this member** on a member's page). Nothing else on its own: give it together with **Members and groups** so the admin can find the member. See [Log in as a member](members.md#log-in-as-a-member) |
 
 Only super admins can reach Design, Site settings, Membership settings,
 Custom fields, Email settings, Users and roles, the Audit log, Backups and
-System health, Message settings, Birthday notices, Payment settings, Booking settings and Report settings. Every admin can open the [help
+System health, Message settings, Birthday notices, Payment settings, Booking settings, Report settings and Expense settings. Every admin can open the [help
 centre](help-centre.md), their own **My profile** and their own **Messages**.
 
 The menu on the left only shows what an admin may open: a group (such as
@@ -48,9 +49,9 @@ The menu on the left only shows what an admin may open: a group (such as
 
 Existing admins do not get the extra permissions (**Essential
 membership notices**, **Log in as a member**, **Messages**, **Payments**, **Bookings**,
-**Volunteers**, **Proposals**, **Reports**) automatically when the site is updated: tick them for the people who need
+**Volunteers**, **Proposals**, **Reports**, **Expense claims**) automatically when the site is updated: tick them for the people who need
 them. Until then only super admins see the Team inbox, reported messages,
-payments, bookings, volunteer applications, project proposals and reports.
+payments, bookings, volunteer applications, project proposals, reports and expense claims.
 
 ## Adding an admin
 

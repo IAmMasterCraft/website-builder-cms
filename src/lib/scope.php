@@ -19,8 +19,8 @@ declare(strict_types=1);
  * super admin, on Users and roles, makes an admin unscoped again.
  */
 
-/** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9, volunteers since H1, proposals and reports since H2/H3). */
-const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments', 'volunteers', 'proposals', 'reports'];
+/** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9, volunteers since H1, proposals and reports since H2/H3, expenses since H6). */
+const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments', 'volunteers', 'proposals', 'reports', 'expenses'];
 
 /** Content types that carry a chapter (branches are the chapters themselves). */
 const SCOPED_CONTENT_TYPES = ['posts', 'events', 'albums', 'downloads', 'leaders', 'branches'];
@@ -257,6 +257,8 @@ function scope_route_patterns(): array
         '#^/admin/reports(\.csv|/new|/mine(/\d+)?|/\d+(/decide|/delete)?)?$#',
         // H4: view and print their chapters' inauguration certificates (issuing and reissuing are closed).
         '#^/admin/certificates(\.csv|/\d+(/print)?)?$#',
+        // H6: expense claims of their chapters (each handler checks the claim's chapter), and their own claims (not the settings).
+        '#^/admin/expenses(\.csv|/new|/mine(/\d+(/withdraw)?)?|/\d+(/decide|/delete)?)?$#',
         '#^/admin/impersonate/\d+$#',
         '#^/admin/campaigns(/\d+(/preview|/test|/send|/cancel|/duplicate|/delete|/log|/retry|/resume)?)?$#',
         '#^/admin/inbox(/\d+(/read|/reply|/delete)?)?$#',
