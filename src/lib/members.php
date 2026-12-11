@@ -1087,6 +1087,42 @@ function member_import_changes(array $profile, array $header): array
 }
 
 /**
+ * H10: the import's optional `joined` value as a UTC datetime, or null when empty
+ * (the import date is used) or false when it is not a past date from 1900 on.
+ * A date alone (YYYY-MM-DD) means noon in the site's time zone, so the shown
+ * date never shifts a day; a date with a time is the export's own UTC value
+ * (YYYY-MM-DD HH:MM[:SS]) and is kept as it is, so an export imports back.
+ */
+function member_import_joined(string $value): string|null|false
+{
+    $value = trim($value);
+    if ($value === '') {
+        return null;
+    }
+    $d = false;
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+        $d = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $value . ' 12:00', site_tz());
+        $d = $d !== false && $d->format('Y-m-d') === $value ? $d : false;
+    } else {
+        foreach (['Y-m-d H:i:s', 'Y-m-d H:i'] as $format) {
+            $try = DateTimeImmutable::createFromFormat('!' . $format, $value, utc());
+            if ($try !== false && $try->format($format) === $value) {
+                $d = $try;
+                break;
+            }
+        }
+    }
+    if ($d === false || $d->format('Y') < '1900') {
+        return false;
+    }
+    $now = new DateTimeImmutable('now', site_tz());
+    if ($d->setTimezone(site_tz())->format('Y-m-d') > $now->format('Y-m-d')) {
+        return false;
+    }
+    return $d->setTimezone(utc())->format('Y-m-d H:i:s');
+}
+
+/**
  * Import members from CSV (header row with column names as in the export;
  * email, first_name and last_name required). New rows become active members
  * with a number (unless member_number is given) and a random password: they
@@ -1094,6 +1130,7 @@ function member_import_changes(array $profile, array $header): array
  * Existing emails are updated when $update is true, otherwise skipped.
  * @return array{created:int, updated:int, skipped:int, errors:list<string>, new_user_ids:list<int>}
  */
+
 function members_import_csv(string $path, bool $update = false): array
 {
     $report = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => [], 'new_user_ids' => []];
@@ -1184,6 +1221,13 @@ function members_import_csv(string $path, bool $update = false): array
         if ($type !== '' && !in_array($type, $s['types'], true)) {
             $errors['membership_type'] = 'unknown membership type';
         }
+        // H10: an optional join date for new members (YYYY-MM-DD, not in the future),
+        // so members brought over from an old system keep their "member since".
+        $joined = member_import_joined($in['joined'] ?? '');
+        if ($joined === false) {
+            $errors['joined'] = 'use a past date as YYYY-MM-DD';
+            $joined = null;
+        }
         $number = $in['member_number'] ?? '';
         if ($number !== '' && !preg_match('/^[A-Za-z0-9\/._-]{1,40}$/', $number)) {
             $errors['member_number'] = 'invalid member number';
@@ -1213,7 +1257,7 @@ function members_import_csv(string $path, bool $update = false): array
                 continue;
             }
             $userId = create_user($email, bin2hex(random_bytes(16)), 'member', trim($profile['first_name'] . ' ' . $profile['last_name']), 'active');
-            db_tx(static function () use ($userId, $profile, $type, $custom, $number, $in, $s, $locations): void {
+            db_tx(static function () use ($userId, $profile, $type, $custom, $number, $in, $s, $locations, $joined): void {
                 if ($number !== '') {
                     if (!member_reserve_number($number, 'member')) {
                         throw new DomainException("member number $number was already issued");
@@ -1229,6 +1273,10 @@ function members_import_csv(string $path, bool $update = false): array
                 ]);
                 custom_values_save('member_field_values', 'member_id', $memberId, $custom);
                 member_locations_save($memberId, $locations);
+                if ($joined !== null) {
+                    q('UPDATE members SET created_at = ?, verified_at = ? WHERE id = ?', [$joined, $joined, $memberId]);
+                    q('UPDATE users SET created_at = ? WHERE id = ?', [$joined, $userId]);
+                }
             });
             $report['created']++;
             $report['new_user_ids'][] = $userId;

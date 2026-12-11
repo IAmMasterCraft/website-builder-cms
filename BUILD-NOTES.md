@@ -4837,6 +4837,25 @@ fixed in their own commit:
   H7 and H8 tests and the smoke post the fingerprint, and the smoke adds a
   stale-approval check.
 
+## Addendum H10: join dates on import (2026-12-11)
+
+- `members_import_csv` reads an optional `joined` column for **new** rows;
+  `member_import_joined()` turns it into UTC at noon in the site's time
+  zone (so the local date never shifts) and refuses impossible, pre-1900
+  and future dates (the row is reported and skipped). A value with a time
+  (`YYYY-MM-DD HH:MM[:SS]`) is the export's own UTC `users.created_at` and
+  is kept as it is, so an export imports back unchanged (test R1).
+- It sets `members.created_at`, `members.verified_at` (read by the
+  certificate) and `users.created_at` (read by the admin member page, the
+  export and "new members this week"), so every place agrees.
+- Update mode ignores it: an existing member's date is never rewritten.
+- Side effect, accepted: a back-dated account counts as older than
+  `COMMENT_REPORTER_MIN_DAYS`, so its comment reports count towards
+  auto-hiding at once. Imports are made by an admin from a real membership
+  list, so these are not throwaway accounts.
+- Tests: 2 in `tests/addendum_h10_test.php`. Docs: manager guide, Members →
+  Importing.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

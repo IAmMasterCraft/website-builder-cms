@@ -492,8 +492,14 @@ made safe.)
    - Optional: `member_number`, `phone`, `birth_day`, `birth_month`,
      `birth_year`, `gender`, `address`, the location columns listed under
      [Exporting members](#exporting-members), `membership_type`,
-     `card_valid_until`, and `cf_…` for custom fields. Dates as
+     `card_valid_until`, `joined`, and `cf_…` for custom fields. Dates as
      `YYYY-MM-DD`.
+   - `joined` keeps the date someone became a member when you bring members
+     over from an older system: it is shown as "Member since" and on the
+     membership certificate. It must be a past date (`YYYY-MM-DD`, or the date
+     and time an export writes). It is used only for new
+     members; in update mode an existing member's join date is not changed.
+     Leave it empty and the import date is used.
    - Locations: a code column (`country_code`, `region_code`…) wins;
      otherwise names are matched like the update did ("UK", "Lagos State",
      "Nigerian"). A name that is not in the list for that country is
