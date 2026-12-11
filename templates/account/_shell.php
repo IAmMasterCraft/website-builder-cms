@@ -11,6 +11,9 @@ $links = [
     ['payments', '/account/payments', 'Payments', 'landmark', !$is_group && $verified],
     ['membership', '/account/membership', 'Membership type', 'badge-check', !$is_group && $verified],
     ['volunteering', '/account/volunteering', 'Volunteering', 'hand-heart', !$is_group && $verified],
+    // H2: members and groups send proposals; H3: Officers write reports, members read their chapter's (when allowed).
+    ['proposals', '/account/proposals', 'Proposals', 'sprout', $verified],
+    ['reports', '/account/reports', 'Reports', 'file', !empty($reports_link)],
     ['notices', '/account/notices', 'Notices', 'bell', $verified],
     ['preferences', '/account/preferences', 'Email preferences', 'mail', $verified],
     ['password', '/account/password', 'Email and password', 'lock', true],

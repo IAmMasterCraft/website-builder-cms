@@ -178,6 +178,11 @@ function admin_nav(?array $user): array
             ['/admin/jobs', 'Jobs', 'briefcase', 'jobs'],
             ['/admin/volunteers', 'Volunteers', 'hand-heart', 'volunteers'],
             ['/admin/volunteers/areas', 'Volunteering areas', 'tag', 'volunteers'],
+            ['/admin/proposals', 'Proposals', 'sprout', 'proposals'],
+            ['/admin/reports', 'Reports', 'file', 'reports'],
+            ['/admin/reports/mine', 'My reports', 'pen', 'report_writer'],
+            ['/admin/reports/types', 'Report types', 'tag', 'reports'],
+            ['/admin/settings/reports', 'Report settings', 'settings', 'super_admin'],
             ['/admin/comments', 'Comments', 'message', 'content'],
         ]],
         ['messages', 'Messages', 'message', [
@@ -228,11 +233,13 @@ function admin_nav(?array $user): array
         foreach ($links as [$href, $text, $icon, $perm]) {
             // E1: links of switched-off features disappear (their pages answer 404).
             // G5: a chapter admin sees only the screens that work inside a chapter.
-            if (($perm === null || user_can($user, $perm)) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
+            // H3: every admin writes reports ('report_writer' = any staff account).
+            if (($perm === null || ($perm === 'report_writer' ? is_staff($user) : user_can($user, $perm))) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
                 // D2: the pending payments count shows as a badge on its link.
                 $badge = match ($href) {
                     '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(),
                     '/admin/volunteers' => volunteer_pending_count($user), '/admin/members/tier-requests' => tier_pending_count($user), // H1, H5
+                    '/admin/proposals' => proposal_new_count($user), '/admin/reports' => report_new_count($user), // H2, H3
                     default => 0,
                 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
@@ -294,7 +301,10 @@ function admin_chrome(): array
     // H1 / H5: volunteer applications and membership type requests waiting (a chapter admin's chapters only).
     $volunteers = volunteer_pending_count($user);
     $tiers = tier_pending_count($user);
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers];
+    // H2 / H3: new proposals and reports waiting for a reviewer (a chapter admin's chapters only).
+    $proposals = proposal_new_count($user);
+    $reports = report_new_count($user);
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -326,6 +336,8 @@ function admin_notification_label(array $d): string
         ($d['bookings'] ?? 0) > 0 ? pluralise((int) $d['bookings'], 'booking request') . ' to answer' : '',
         ($d['volunteers'] ?? 0) > 0 ? pluralise((int) $d['volunteers'], 'volunteer application') . ' to review' : '',
         ($d['tier_requests'] ?? 0) > 0 ? pluralise((int) $d['tier_requests'], 'membership type request') . ' to decide' : '',
+        ($d['proposals'] ?? 0) > 0 ? pluralise((int) $d['proposals'], 'new project proposal') . ' to review' : '',
+        ($d['reports'] ?? 0) > 0 ? pluralise((int) $d['reports'], 'report') . ' to acknowledge' : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

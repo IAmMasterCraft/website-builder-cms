@@ -42,7 +42,7 @@ function help_manifest(): array
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
-        'members', 'volunteering', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
+        'members', 'volunteering', 'proposals', 'reports', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
@@ -487,6 +487,12 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/members/tier-requests' => 'manager-guide/members#membership-type-requests',
         '/admin/volunteers' => 'manager-guide/volunteering',
         '/admin/volunteers/areas' => 'manager-guide/volunteering#volunteering-areas',
+        '/admin/proposals' => 'manager-guide/proposals',
+        '/admin/reports' => 'manager-guide/reports',
+        '/admin/reports/new' => 'manager-guide/reports#writing-a-report',
+        '/admin/reports/mine' => 'manager-guide/reports#writing-a-report',
+        '/admin/reports/types' => 'manager-guide/reports#report-types',
+        '/admin/settings/reports' => 'manager-guide/reports#members-reading-reports',
         '/admin/jobs' => 'manager-guide/jobs',
         '/admin/comments' => 'manager-guide/comments',
         '/admin/messages' => 'manager-guide/messages',

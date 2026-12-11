@@ -127,6 +127,11 @@ A chapter admin can:
 - review volunteer applications of their chapters' members (with the
   volunteers permission; the list of areas stays with the whole-site
   admins).
+- review their chapters' [project proposals](proposals.md) (with the
+  proposals permission) and [reports](reports.md) (with the reports
+  permission), and open their files; write reports for their chapters
+  (the report types and the members' switch stay with the whole-site
+  admins).
 
 A chapter admin cannot change settings, design, menus or features, and
 cannot see or change content that belongs to the whole site or to other

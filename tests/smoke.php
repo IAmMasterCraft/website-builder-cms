@@ -672,6 +672,9 @@ require __DIR__ . '/smoke_addendum_g5.php';
 // Addendum H stage 1: volunteering, membership type requests, officers (uses the G5 chapter admin).
 require __DIR__ . '/smoke_addendum_h1.php';
 
+// Addendum H stage 2: project proposals, reports and private attachments (uses the G5 chapter admin).
+require __DIR__ . '/smoke_addendum_h2.php';
+
 // Addendum G stage 4: choose your country, the public member check, demo chapters.
 require __DIR__ . '/smoke_addendum_g8.php';
 

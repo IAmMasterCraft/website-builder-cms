@@ -660,7 +660,8 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
     $photos = [];
     $logos = [];
     $messageMedia = [];
-    $deleted = db_tx(static function () use ($userId, $onlyIfUnverified, &$photos, &$logos, &$messageMedia): bool {
+    $attachmentMedia = [];
+    $deleted = db_tx(static function () use ($userId, $onlyIfUnverified, &$photos, &$logos, &$messageMedia, &$attachmentMedia): bool {
         $user = q_one('SELECT email, status FROM users WHERE id = ? FOR UPDATE', [$userId]);
         if ($user === null || ($onlyIfUnverified && $user['status'] !== 'unverified')) {
             return false;
@@ -684,6 +685,19 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
         $messageMedia = msg_account_purge($userId);
         // D2: payment records are kept, anonymised ("Former member #<number>").
         payments_account_purge($userId);
+        // H2/H3: their proposals and (Officer) reports go with the account, files included (deleted after the transaction).
+        $proposalIds = array_map('intval', array_column(q_all('SELECT id FROM proposals WHERE user_id = ?', [$userId]), 'id'));
+        $reportIds = array_map('intval', array_column(q_all('SELECT id FROM reports WHERE user_id = ?', [$userId]), 'id'));
+        $attachmentMedia = array_merge(attachments_media_of('proposal', $proposalIds), attachments_media_of('report', $reportIds));
+        if ($proposalIds !== []) {
+            q("DELETE FROM record_history WHERE record_type = 'proposal' AND record_id IN (" . db_placeholders(count($proposalIds)) . ')', $proposalIds);
+            q('UPDATE reports SET proposal_id = NULL WHERE proposal_id IN (' . db_placeholders(count($proposalIds)) . ')', $proposalIds);
+        }
+        if ($reportIds !== []) {
+            q("DELETE FROM record_history WHERE record_type = 'report' AND record_id IN (" . db_placeholders(count($reportIds)) . ')', $reportIds);
+            q('DELETE FROM reports WHERE user_id = ?', [$userId]);
+        }
+        q('DELETE FROM proposals WHERE user_id = ?', [$userId]);
         q('DELETE FROM users WHERE id = ?', [$userId]);
         return true;
     });
@@ -700,6 +714,7 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
     foreach ($messageMedia as $mediaId) {
         msg_delete_media($mediaId);
     }
+    attachments_purge_media($attachmentMedia);
     foreach ($logos as $mediaId) {
         media_forget($mediaId);
         if (media_find($mediaId) !== null && media_usage($mediaId) === []) {
@@ -743,6 +758,9 @@ function member_export(int $userId): array
         // H1/H5: volunteering applications and membership type requests.
         'volunteering' => $m !== null ? volunteer_export((int) $m['id']) : [],
         'membership_type_requests' => $m !== null ? tier_export((int) $m['id']) : [],
+        // H2/H3: their project proposals and reports (file names; the files are in their account).
+        'project_proposals' => proposal_export($userId),
+        'reports' => report_export($userId),
     ];
 }
 

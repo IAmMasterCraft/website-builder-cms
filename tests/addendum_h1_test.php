@@ -276,12 +276,13 @@ test('H1 admin list: filters by status and area, CSV with the same filters, bell
     $csv = volunteer_csv_rows(['status' => '', 'area' => $a]);
     same(3, count($csv), 'header and two rows');
     same('application_id', $csv[0][0]);
-    ok(in_array("'=cmd|calc", array_merge(...$csv), true), 'formula cells are made safe');
+    ok(in_array('=cmd|calc', array_merge(...$csv), true), 'rows hold the text as typed');
     ob_start();
     request('GET', '/admin/volunteers.csv', [], ['status' => 'all']);
     Admin\Volunteers::csv([]);
     $out = (string) ob_get_clean();
     contains('Nursing', $out);
+    contains("'=cmd|calc", $out, 'workflow_csv_out() makes formula cells safe');
     same('3 rows', q_val("SELECT summary FROM audit_log WHERE action = 'export' AND item_type = 'volunteer_applications' ORDER BY id DESC LIMIT 1"));
     $chrome = admin_chrome();
     same(2, $chrome['notification_detail']['volunteers']);

@@ -106,7 +106,7 @@ final class Media
     {
         $m = media_find((int) $p['id']);
         // C3: message attachments are private to the conversation, never library items.
-        if ($m === null || in_array((string) $m['folder'], ['messages', 'receipts'], true)) {
+        if ($m === null || in_array((string) $m['folder'], ['messages', 'receipts', ATTACHMENT_FOLDER], true)) {
             abort(404);
         }
         // G5: a chapter admin edits, replaces and deletes only their own uploads.

@@ -1811,3 +1811,23 @@ img.show-cover { width: 10rem; height: 10rem; object-fit: cover; border-radius: 
 /* G8: one total per currency, one per line (never joined with a middle dot, never added together). */
 .money-lines { display: inline-grid; gap: 0.1em; }
 .money-lines > span { display: block; }
+
+/* H2/H3: proposals and reports in the member account (facts, history, private files, the report editor). */
+.facts { display: grid; gap: var(--s-2) var(--s-5); margin: 0 0 var(--s-4); }
+@media (min-width: 40rem) { .facts { grid-template-columns: max-content minmax(0, 1fr); } }
+.facts dt { color: var(--c-muted); font-weight: 600; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.history-list { margin: var(--s-2) 0 0; padding-left: var(--s-5); display: grid; gap: var(--s-3); }
+.attachment-list { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-2); }
+.attachment-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); overflow-wrap: anywhere; }
+.attachment-list .check-line { margin: 0; }
+.attachment-field input[type="file"] { max-width: 100%; }
+.report-body { overflow-wrap: anywhere; }
+.rt { border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); overflow: hidden; }
+.rt-toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: var(--s-1); border-bottom: 1px solid var(--c-line); background: var(--c-surface-2); }
+.rt-toolbar button { min-width: 2.5rem; min-height: 2.5rem; padding: 0 var(--s-2); border: 0; border-radius: var(--radius-s, 4px); background: transparent; color: var(--c-ink-soft); font-weight: 600; cursor: pointer; }
+.rt-toolbar button:hover, .rt-toolbar button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-ink); }
+.rt-toolbar button:focus-visible, .rt-editor:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.rt-editor { min-height: 14rem; max-height: 60dvh; overflow-y: auto; padding: var(--s-3) var(--s-4); line-height: 1.65; }
+.rt.rt-ready textarea[data-richtext] { display: none; }
+.rt textarea[data-richtext] { border: 0; border-radius: 0; width: 100%; min-height: 14rem; }

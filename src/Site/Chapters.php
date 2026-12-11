@@ -71,7 +71,13 @@ final class Chapters
         $old = is_array($_SESSION['contact_old'] ?? null) ? $_SESSION['contact_old'] : [];
         unset($_SESSION['contact_sent'], $_SESSION['contact_errors'], $_SESSION['contact_old']);
         $parent = $c['parent_id'] !== null ? chapter_find((int) $c['parent_id']) : null;
+        // H3: acknowledged reports for the chapter's own members, when the owner allows it (never public).
+        $memberReports = reports_for_chapter_page($c, $viewer);
+        if ($memberReports !== []) {
+            response_header('Cache-Control: private, no-store');
+        }
         render('site/chapter_show', [
+            'member_reports' => $memberReports,
             'title' => $c['name'],
             'meta_description' => excerpt((string) ($c['description'] ?: $c['desk_body'] ?: $c['name'] . ' ' . chapter_place_label($c)), 300),
             'c' => $c,

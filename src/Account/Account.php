@@ -50,6 +50,9 @@ final class Account
         $data += ['title' => $title, 'active' => $active, 'noindex' => true, 'is_group' => $user['role'] === 'group', 'extra_css' => ['assets/css/card.css']];
         $data['unread_notices'] = $user['status'] === 'active' ? notices_unread_count((int) $user['id']) : 0;
         $data['unread_messages'] = $user['status'] === 'active' ? msg_unread_count((int) $user['id']) : 0;
+        // H3: Officers write reports; other members read their chapter's when the owner allows it, or their own past ones.
+        $data['reports_link'] = $user['role'] === 'member' && $user['status'] === 'active' && feature_on('reports')
+            && (report_writer_kind($user) === 'officer' || reports_members_see() || q_val('SELECT 1 FROM reports WHERE user_id = ? LIMIT 1', [(int) $user['id']]) !== null);
         // A5: emails to this address bounce: ask the member to update it.
         $sup = email_suppression((string) $user['email']);
         $data['bounce_suppression'] = $sup !== null && in_array($sup['reason'], EMAIL_UNDELIVERABLE_REASONS, true) ? $sup : null;

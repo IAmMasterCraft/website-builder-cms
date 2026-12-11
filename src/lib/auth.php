@@ -35,6 +35,10 @@ function admin_permissions(): array
         'bookings' => 'Bookings and enquiries (answer requests, confirm or decline them, export)',
         // Addendum H1: volunteer applications and the volunteering areas.
         'volunteers' => 'Volunteers (review volunteer applications, keep the list of volunteering areas)',
+        // Addendum H2: review project proposals and turn approved ones into draft projects.
+        'proposals' => 'Project proposals (review proposals from members and groups, open their files, make draft projects)',
+        // Addendum H3: read, acknowledge or return reports, keep the list of report types (any admin may write reports).
+        'reports' => 'Reports (read, acknowledge or return reports and open their files, keep the report types)',
     ];
 }
 

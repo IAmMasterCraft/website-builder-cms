@@ -93,6 +93,20 @@ function app_routes(): Router
     $r->post('/account/membership', [Account\Membership::class, 'request']);
     $r->post('/account/membership/{id:\d+}/withdraw', [Account\Membership::class, 'withdraw']);
 
+    // Addendum H2: project proposals (members and group accounts); H3: reports (Officers, and reports members may read)
+    $r->get('/account/proposals', [Account\Proposals::class, 'index']);
+    $r->get('/account/proposals/new', [Account\Proposals::class, 'create']);
+    $r->post('/account/proposals', [Account\Proposals::class, 'store']);
+    $r->get('/account/proposals/{id:\d+}', [Account\Proposals::class, 'show']);
+    $r->post('/account/proposals/{id:\d+}', [Account\Proposals::class, 'update']);
+    $r->get('/account/reports', [Account\Reports::class, 'index']);
+    $r->get('/account/reports/new', [Account\Reports::class, 'create']);
+    $r->post('/account/reports', [Account\Reports::class, 'store']);
+    $r->get('/account/reports/{id:\d+}', [Account\Reports::class, 'show']);
+    $r->post('/account/reports/{id:\d+}', [Account\Reports::class, 'update']);
+    // H2/H3: private attachments, only after the record's access check (random token per file)
+    $r->get('/attachments/{token:[a-f0-9]{32}}', [Site\Attachments::class, 'download']);
+
     // C3: direct messages, member side (the same handlers serve /admin/messages)
     message_routes($r, '/account/messages');
 
@@ -488,6 +502,36 @@ function app_routes(): Router
     $r->post('/admin/volunteers/areas/{id:\d+}/delete', [$vol, 'deleteArea']);
     $r->get('/admin/volunteers/{id:\d+}', [$vol, 'show']);
     $r->post('/admin/volunteers/{id:\d+}/decide', [$vol, 'decide']);
+
+    // Addendum H2: project proposals (permission proposals)
+    $prop = Admin\Proposals::class;
+    $r->get('/admin/proposals', [$prop, 'index']);
+    $r->get('/admin/proposals.csv', [$prop, 'csv']);
+    $r->get('/admin/proposals/{id:\d+}', [$prop, 'show']);
+    $r->post('/admin/proposals/{id:\d+}/decide', [$prop, 'decide']);
+    $r->post('/admin/proposals/{id:\d+}/note', [$prop, 'note']);
+    $r->post('/admin/proposals/{id:\d+}/project', [$prop, 'project']);
+    $r->post('/admin/proposals/{id:\d+}/delete', [$prop, 'delete']);
+
+    // Addendum H3: reports (reviewing needs the reports permission; any admin writes their own)
+    $rep = Admin\Reports::class;
+    $r->get('/admin/reports', [$rep, 'index']);
+    $r->get('/admin/reports.csv', [$rep, 'csv']);
+    $r->get('/admin/reports/new', [$rep, 'create']);
+    $r->post('/admin/reports/new', [$rep, 'store']);
+    $r->get('/admin/reports/mine', [$rep, 'mine']);
+    $r->get('/admin/reports/mine/{id:\d+}', [$rep, 'mineShow']);
+    $r->post('/admin/reports/mine/{id:\d+}', [$rep, 'mineUpdate']);
+    $r->get('/admin/reports/types', [$rep, 'types']);
+    $r->post('/admin/reports/types', [$rep, 'storeType']);
+    $r->get('/admin/reports/types/{id:\d+}', [$rep, 'editType']);
+    $r->post('/admin/reports/types/{id:\d+}', [$rep, 'updateType']);
+    $r->post('/admin/reports/types/{id:\d+}/delete', [$rep, 'deleteType']);
+    $r->get('/admin/reports/{id:\d+}', [$rep, 'show']);
+    $r->post('/admin/reports/{id:\d+}/decide', [$rep, 'decide']);
+    $r->post('/admin/reports/{id:\d+}/delete', [$rep, 'delete']);
+    $r->get('/admin/settings/reports', [$rep, 'settings']);
+    $r->post('/admin/settings/reports', [$rep, 'saveSettings']);
 
     // Addendum B3: help centre (docs/ rendered in the admin)
     $docImage = '{name:[a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g|gif)}';

@@ -457,6 +457,9 @@ function media_can_view(array $m, ?array $user): bool
     if ((string) $m['folder'] === 'receipts' && $m['visibility'] === 'private') {
         return payment_receipt_can_view((int) $m['id'], $user); // D2: the member and payments admins only
     }
+    if ((string) $m['folder'] === ATTACHMENT_FOLDER) {
+        return false; // H2/H3: workflow attachments are served only by /attachments/{token} after the record's check
+    }
     return match ($m['visibility']) {
         'public' => true,
         'members' => viewer_is_member($user),
@@ -761,7 +764,7 @@ function media_file_path(array $m, ?int $variantWidth = null): ?string
 }
 
 /** Send a file with optional single byte-range support (for seeking audio/video). */
-function send_file(string $path, string $mime, string $downloadName, bool $inline, bool $public): never
+function send_file(string $path, string $mime, string $downloadName, bool $inline, bool $public, ?string $cacheControl = null): never
 {
     $size = (int) filesize($path);
     $start = 0;
@@ -789,7 +792,7 @@ function send_file(string $path, string $mime, string $downloadName, bool $inlin
     header('Accept-Ranges: bytes');
     header('X-Content-Type-Options: nosniff');
     header("Content-Security-Policy: default-src 'none'; sandbox");
-    header('Cache-Control: ' . ($public ? 'public, max-age=86400' : 'private, max-age=600'));
+    header('Cache-Control: ' . ($cacheControl ?? ($public ? 'public, max-age=86400' : 'private, max-age=600')));
     $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $downloadName) ?: 'file';
     header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $safeName . '"');
     if (request_method() === 'HEAD') {

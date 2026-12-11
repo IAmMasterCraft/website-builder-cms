@@ -71,6 +71,8 @@ of the menu, or the **Help** button next to a screen's title.
 **Members**
 - [Members, ID cards, custom fields and import/export](members.md) (also Officers and membership type requests)
 - [Volunteering](volunteering.md)
+- [Project proposals](proposals.md)
+- [Reports](reports.md)
 - [Job board](jobs.md)
 - [Comments and reports](comments.md)
 - [Payments: dues, payment reports and receipts](payments.md)

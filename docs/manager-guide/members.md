@@ -112,8 +112,8 @@ mark**. Each change is in the [Audit log](audit-log.md).
 
 The members list can show **Officers only**, an **Officer** badge appears
 next to the membership type, and the export has an `officer` column
-(`yes` or `no`). Tools added later (reports and expense claims) let
-Officers submit them. Chapter admins can mark members of their own
+(`yes` or `no`). Officers can send [reports](reports.md) from their
+account. Chapter admins can mark members of their own
 chapters.
 
 ## Membership type requests

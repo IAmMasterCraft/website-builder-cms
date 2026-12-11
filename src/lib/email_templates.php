@@ -393,6 +393,32 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\nThank you for asking to move to {new_type}. We are not able to make this change at the moment.\n\n{note}\n\nYour membership type stays as it was.",
             'button' => ['label' => 'See my membership', 'url' => 'account_url'],
         ],
+        // Addendum H2: project proposals.
+        'proposal_new' => [
+            'label' => 'New project proposal (to reviewers)', 'group' => 'Proposals and reports',
+            'description' => 'Sent to the admins who review proposals of that chapter when a member or group sends a proposal, or updates one after being asked for more information.',
+            'placeholders' => ['first_name' => 'Reviewer’s name', 'title' => 'Proposal title', 'proposer' => 'Who sent it', 'chapter' => 'Its chapter', 'what' => '“was sent” or “was updated with more information”', 'admin_url' => 'The proposal in the admin area'],
+            'subject' => 'Project proposal: {title}',
+            'body' => "Hello {first_name},\n\nA project proposal {what}: “{title}” from {proposer} ({chapter}).\n\nPlease review it and let them know what happens next.",
+            'button' => ['label' => 'Review the proposal', 'url' => 'admin_url'],
+        ],
+        'proposal_status' => [
+            'label' => 'Project proposal status changed', 'group' => 'Proposals and reports',
+            'description' => 'Sent to the proposer each time an admin changes the status of their proposal.',
+            'placeholders' => ['first_name' => 'First name (or the group’s name)', 'title' => 'Proposal title', 'status' => 'The new status in words', 'note' => 'The admin’s note, starting “A note from us:” (empty when there is none)', 'next' => 'What happens next', 'account_url' => 'The proposal in their account'],
+            'subject' => 'Your proposal “{title}”: {status}',
+            'body' => "Hello {first_name},\n\nThe status of your project proposal “{title}” is now: {status}.\n\n{note}\n\n{next}",
+            'button' => ['label' => 'Open my proposal', 'url' => 'account_url'],
+        ],
+        // Addendum H3: reports.
+        'report_status' => [
+            'label' => 'Report acknowledged or returned', 'group' => 'Proposals and reports',
+            'description' => 'Sent to the writer of a report when an admin acknowledges it or returns it for changes.',
+            'placeholders' => ['first_name' => 'Writer’s name', 'title' => 'Report title', 'status' => 'The new status in words', 'note' => 'The admin’s note, starting “A note from us:” (empty when there is none)', 'next' => 'What happens next', 'report_url' => 'The report'],
+            'subject' => 'Your report “{title}”: {status}',
+            'body' => "Hello {first_name},\n\nYour report “{title}” is now: {status}.\n\n{note}\n\n{next}",
+            'button' => ['label' => 'Open the report', 'url' => 'report_url'],
+        ],
     ];
 }
 

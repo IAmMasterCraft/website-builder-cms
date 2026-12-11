@@ -180,7 +180,7 @@ function volunteer_withdraw(int $applicationId, array $member): bool
 function volunteer_filter_sql(array $f, ?array $user = null): array
 {
     [$scope, $params] = scope_sql('m.chapter_id', $user);
-    $where = [$scope];
+    $where = [$scope, "u.role = 'member'"];
     $status = (string) ($f['status'] ?? '');
     if (isset(VOLUNTEER_STATUSES[$status])) {
         $where[] = 'x.status = ?';
@@ -316,11 +316,11 @@ function volunteer_csv_rows(array $f): array
     [$where, $params] = volunteer_filter_sql($f);
     $rows = [['application_id', 'member_number', 'first_name', 'last_name', 'email', 'chapter', 'area', 'status', 'skills', 'availability', 'note_to_member', 'applied_at', 'decided_at', 'decided_by']];
     foreach (q_all(VOLUNTEER_SELECT . " WHERE $where ORDER BY x.created_at DESC, x.id DESC", $params) as $x) {
-        $rows[] = array_map('csv_safe', [
+        $rows[] = [ // workflow_csv_out() makes every cell safe
             (string) $x['id'], (string) ($x['member_number'] ?? ''), (string) $x['first_name'], (string) $x['last_name'], (string) $x['email'], (string) ($x['chapter_name'] ?? ''),
             (string) $x['area_name'], VOLUNTEER_STATUSES[$x['status']] ?? (string) $x['status'], (string) $x['skills'], (string) $x['availability'], (string) $x['admin_note'],
             (string) $x['created_at'], (string) ($x['decided_at'] ?? ''), (string) ($x['decided_by_name'] ?? ''),
-        ]);
+        ];
     }
     return $rows;
 }

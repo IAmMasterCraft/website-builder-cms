@@ -15,6 +15,7 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
     <p class="crumbs"><a href="/admin/<?= e($key) ?>"><?= e($type['plural']) ?></a> /</p>
     <h1><?= $row ? e((string) $row[$type['title']]) : 'New ' . e(content_label_lower($type)) ?></h1>
     <?php if ($row && demo_row((string) $type['table'], (int) $row['id'])): ?><p><span class="badge sample">Sample</span> Demo content. Edit it to make it yours, or remove all demo content under System → Demo content.</p><?php endif ?>
+    <?php if ($row && $key === 'posts' && feature_on('proposals') && ($fromProposal = proposal_for_post((int) $row['id'])) !== null): ?><p class="muted"><?= icon('sprout') ?> Made from the project proposal <?php if (user_can(current_user(), 'proposals') && scope_allows_chapter($fromProposal['chapter_id'] !== null ? (int) $fromProposal['chapter_id'] : null)): ?><a href="/admin/proposals/<?= (int) $fromProposal['id'] ?>">“<?= e($fromProposal['title']) ?>”</a><?php else: ?>“<?= e($fromProposal['title']) ?>”<?php endif ?>.</p><?php endif ?>
   </div>
   <div class="actions">
     <?php if ($row && $key === 'events'): ?><a class="btn ghost" href="/admin/events/<?= (int) $row['id'] ?>/registrations"><?= icon('ticket') ?> Registrations</a><?php endif ?>

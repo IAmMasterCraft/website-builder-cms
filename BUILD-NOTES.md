@@ -4081,6 +4081,149 @@ those tools are later stages.
   screens.
 - `bin/check` (PHP 8.5, MariaDB): lint, secrets and theme clean; 578 tests, 0 failed; smoke 982 checks, 0 failed.
 
+## Addendum H stage 2: proposals, reports, private attachments (2026-12-11)
+
+Builds H2 (project proposals), H3 (reports) and the private-attachment
+helper H6 will reuse, plus the fixes from the review of stage 1. The
+recommended options of DH1-DH7 apply. H4, H6, H7, H8 and the DIRAi pack are
+later stages.
+
+### What was built
+
+- **Migration 041** (`041_proposals_reports.sql`):
+  `record_history.owner_visible` (default 1, so every stage 1 row stays
+  visible to its member); `record_attachments` (record_type, record_id,
+  media FK CASCADE, random 32-hex `token` UNIQUE, original name, MIME,
+  size, uploader FK SET NULL); `proposals` (proposer FK users CASCADE,
+  chapter FK SET NULL, title, problem, the place columns of G, people
+  affected, outcomes, `cost_minor` + `currency` stored on the row, status
+  ENUM, admin note, decider, `project_post_id` FK posts SET NULL);
+  `report_types` (seeded: Minutes of a meeting, Activity report, Project
+  report, Financial report); `reports` (writer FK SET NULL + `author_name`,
+  type FK RESTRICT, chapter FK SET NULL, `activity_date`, sanitised HTML
+  body, optional `proposal_id` / `project_post_id` FK SET NULL, status ENUM
+  submitted / acknowledged / returned, admin note, decider).
+- **Features** (off for every kind, both need membership): `proposals`
+  (paths `/account/proposals`, `/admin/proposals`; permission `proposals`;
+  emails `proposal_*`) and `reports` (paths `/account/reports`,
+  `/admin/reports`, `/admin/settings/reports`; permission `reports`; emails
+  `report_*`). Permissions 15 and 16, both in `SCOPED_PERMISSIONS`.
+- **Private attachments** (`src/lib/attachments.php`, `Site\Attachments`,
+  partials `attachments_input` / `attachments_list`): up to 3 files a
+  record, PDF / JPEG / PNG / WebP / GIF, 5 MB each, type from the content
+  (`media_validate()`'s finfo sniff, extension must agree; images are
+  re-encoded). Stored with `media_store()` as `private` in folder
+  `attachments`; `media_can_view()` refuses that folder for everyone (so
+  `/media/{id}` answers 404 even to super admins) and the media library
+  hides it. Downloads only via `GET /attachments/{token}`, which checks
+  the feature and the record's own access function
+  (`attachment_record_types()`), then streams with `private, no-store`.
+  Removing a file, deleting a record (`attachments_delete_for()`) or an
+  account (`attachments_purge_media()` after the transaction) deletes the
+  stored files. Notes never mention files (kept separate on purpose).
+- **H2 member side** (`Account\Proposals`): list, `/account/proposals/new`,
+  `POST /account/proposals` (10 a day), `/account/proposals/{id}` (status
+  in words, note, owner history, files, edit form when editable), `POST
+  /account/proposals/{id}`. Members and group accounts (active, verified).
+- **H2 admin side** (`Admin\Proposals`): `/admin/proposals` (tabs Open /
+  New / Under review / More information needed / Approved / Declined /
+  All, filters members or groups, chapter, search), `.csv`, `/{id}`, `POST
+  /{id}/decide`, `/{id}/note` (internal), `/{id}/project`, `/{id}/delete`.
+  Moves: submitted -> under_review / more_info / approved / declined;
+  under_review -> more_info / approved / declined; more_info ->
+  under_review / approved / declined; approved and declined -> under_review
+  (not once a project exists). Note required for more_info and declined.
+- **H3** (`Account\Reports`, `Admin\Reports`): Officers write from
+  `/account/reports` (their chapter, fixed); any admin writes from
+  `/admin/reports/new` and `/admin/reports/mine[/{id}]` (no permission
+  needed; chapter admins choose one of their chapters). Reviewing:
+  `/admin/reports` (tabs, filters type, chapter, from/to date, search),
+  `.csv`, `/{id}`, `POST /{id}/decide`, `/{id}/delete`. Types:
+  `/admin/reports/types[/{id}[/delete]]` (whole-site admins with
+  `reports`; delete refused while in use; retire instead). Settings:
+  `/admin/settings/reports` (super admin): `reports.members_see`.
+  Moves: submitted -> acknowledged / returned; acknowledged -> returned;
+  returned -> acknowledged. Note required to return. Writers edit while
+  submitted or returned (saving a returned report resubmits it). The body
+  uses the admin rich-text editor (`public/assets/js/account-rt.js` in the
+  account) and `Sanitizer::clean()`.
+- **Emails** (editable, group "Proposals and reports"): `proposal_new`
+  (reviewers: `workflow_reviewers('proposals', chapter)` = super admins,
+  unscoped admins with the key, and chapter admins whose chapters include
+  the proposal's), `proposal_status` (proposer, every status change),
+  `report_status` (writer, on acknowledge and return).
+- **Bell, sidebar, overview**: Community -> Proposals, Reports (badges),
+  My reports (every admin), Report types, Report settings; bell detail
+  `proposals` / `reports`; overview cards "New project proposals" and
+  "Reports to acknowledge" (chapter admins counted in scope).
+- **Privacy**: `member_export()` adds `project_proposals` and `reports`
+  (owner history only, file names); `account_delete()` deletes the user's
+  proposals and reports with history and files.
+- **Docs**: `docs/manager-guide/proposals.md`, `reports.md` (help centre
+  manifest and screen links), member guide, site-kind-features,
+  users-roles, members (Officers), chapters.
+
+### Interpretations
+
+- **"Project"** is a draft post in the Projects list (first category with
+  base `projects`), tagged with the proposal's chapter, author the admin,
+  body built from the proposal's text (sanitised; files not copied).
+  Linked both ways: `proposals.project_post_id` and a notice on the post's
+  editor. Needs the `content` permission too. Deleting the post frees the
+  proposal (FK SET NULL): it can be reopened or made into a project again.
+- **Group accounts** have no chapter: a group's proposal takes the
+  chapter matching the place it chose (`chapter_match()`, recomputed on
+  edit); with no match it has none and only whole-site admins see it. A
+  member's proposal keeps the member's chapter at sending time.
+- **Currency**: the chapter's currency (G9), the site's when it has none;
+  stored on the row so a later currency change does not alter it.
+- **Proposer edits** after more_info resubmit it (status submitted) and
+  email the reviewers again. No withdraw for proposals (admins delete).
+- **Internal notes**: `record_history` rows with `owner_visible = 0`; the
+  owner view, the emails and the data export never include them.
+- **Reports by staff** survive the account's deletion (organisation
+  record, `user_id` NULL, `author_name` kept); Officers' reports are
+  deleted with the account. Reports have no new-report email (bell only);
+  the spec asks for notifications on proposals.
+- **Members' switch**: a member reads acknowledged reports of their
+  chapter and of every chapter above it (and their files); whole-site
+  reports and returned or waiting reports are never shown; never public.
+  The chapter page lists them only to such members (`private, no-store`).
+- **Report links** offer projects and approved proposals within the
+  writer's chapters (all for whole-site admins); an existing link is kept
+  on edit even if it would no longer be offered.
+
+### Fixes from the review of stage 1
+
+1. `record_history.owner_visible` and `workflow_history_for_owner()` (owner
+   rows only, no actor role or name: "You" or the site name). Callers check
+   ownership/scope first. Members do not see history in H1/H5 screens yet;
+   proposals and reports use the owner variant.
+2. `workflow_csv_out()` applies `csv_safe()` to every cell; the per-caller
+   mapping in volunteering and tiers is gone.
+3. `workflow_note_error()` ("Keep the note under 1,000 characters.");
+   proposals and reports validate and show it instead of truncating.
+4. Approving a type request re-checks that `to_type` is still a type:
+   "This type no longer exists; decline the request."
+5. Approval is **refused** when the member's current type differs from the
+   request's `from_type` (an admin changed it directly after the request);
+   the admin declines it instead. Requests are not auto-closed.
+6. `AND u.role = 'member'` in the volunteering and tier-request filters.
+
+### Tests
+
+`tests/addendum_h2_test.php` (16 tests: migration, features, the review
+fixes, attachments, proposal statuses/edits/ownership, groups, admin list,
+CSV, bell, projects, scope, report writers, decisions, list/types/scope,
+members' switch, export and deletion with files). `tests/smoke_addendum_h2.php`
+(real uploads through php -S: PHP-as-PDF and 5 MB refused, owner download
+with no-store, `/media/{id}` 404, visitors and other members 404, chapter
+admin's lists/CSV/show/decide/download limited to their chapters, project
+creation, Officer reports, members' switch). `smoke_admin.php` and
+`smoke_addendum_g5.php` cover the new routes in the permission and
+chapter-admin matrices. Counts in older tests: 16 permission keys, 24
+features.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

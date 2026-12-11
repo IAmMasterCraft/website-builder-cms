@@ -78,6 +78,10 @@ until you tick them; both need **Membership** (see
 [Volunteering](volunteering.md) and
 [Membership type requests](members.md#membership-type-requests)).
 
+**Project proposals** and **Reports** are off for every kind too, and also
+need **Membership** (see [Project proposals](proposals.md) and
+[Reports](reports.md)).
+
 When **Comments** is on and **Membership** is off, readers comment with a
 **reader account**: they give a name and an email and sign in with a link
 (see [Comments](comments.md#reader-accounts)).

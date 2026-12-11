@@ -196,6 +196,22 @@ function feature_registry(): array
             'paths' => ['/account/membership', '/admin/members/tier-requests'],
             'emails' => ['tier_change_'],
         ],
+        // Addendum H2: off by default for every kind (members and group accounts propose; chapter admins review theirs).
+        'proposals' => [
+            'label' => 'Project proposals', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Members and group accounts send project proposals with up to three private files; admins review them with a note, and an approved proposal becomes a draft project in one click.',
+            'paths' => ['/account/proposals', '/admin/proposals'],
+            'permissions' => ['proposals'],
+            'emails' => ['proposal_'],
+        ],
+        // Addendum H3: off by default for every kind (admins and Officers write; chapter admins acknowledge theirs).
+        'reports' => [
+            'label' => 'Reports', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Admins and members marked Officer send minutes, activity, project and financial reports with private files; admins acknowledge them or return them for changes.',
+            'paths' => ['/account/reports', '/admin/reports', '/admin/settings/reports'],
+            'permissions' => ['reports'],
+            'emails' => ['report_'],
+        ],
     ];
 }
 

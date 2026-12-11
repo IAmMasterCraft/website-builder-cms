@@ -30,6 +30,8 @@ final class Dashboard
             // H1 / H5 (0 without the permission or with the feature off).
             'volunteers_pending' => volunteer_pending_count($user ?? current_user()),
             'tier_pending' => tier_pending_count($user ?? current_user()),
+            'proposals_new' => proposal_new_count($user ?? current_user()),
+            'reports_new' => report_new_count($user ?? current_user()),
         ];
     }
 
@@ -52,6 +54,8 @@ final class Dashboard
             'scheduled' => (int) q_val("SELECT (SELECT COUNT(*) FROM posts WHERE status = 'scheduled' AND $c) + (SELECT COUNT(*) FROM events WHERE status = 'scheduled' AND $c)", [...$cp, ...$cp]),
             'volunteers_pending' => volunteer_pending_count($user),
             'tier_pending' => tier_pending_count($user),
+            'proposals_new' => proposal_new_count($user),
+            'reports_new' => report_new_count($user),
             'scoped' => true,
         ];
     }

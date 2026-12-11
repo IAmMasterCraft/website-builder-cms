@@ -272,6 +272,47 @@ approved, your type changes at once. Dues for the new type apply from the
 next dues your organisation sends out; anything you already owe stays as
 it is.
 
+## Project proposals
+
+If your organisation has switched proposals on, **Proposals** in your
+account (for members and group accounts) lets you suggest a project.
+
+1. Click **Send a proposal**.
+2. Give it a **title**, describe **the problem or need**, choose **where**
+   (the country, and the state and city if you can), say **who it helps**
+   and **what you expect to achieve**. A **rough cost** is optional.
+3. Attach up to three files if they help: PDF or images, 5 MB each. Only
+   you and the administrators reviewing it can open them.
+4. Click **Send my proposal**.
+
+Your proposal shows its status in words: **Submitted**, **Under review**,
+**More information needed**, **Approved** or **Declined**, with any **note
+from us** and its history. You get an email each time the status changes.
+You can change your proposal while it is **Submitted**, and again when we
+ask for **more information**: saving sends it back to us.
+
+## Reports
+
+**Officers** send reports for their chapter from **Reports** in their
+account: minutes of meetings, activity, project and financial reports.
+
+1. Click **Write a report**.
+2. Choose the **type**, give a **title** and the **date of the meeting or
+   activity**, and write the report. You can link it to a project or an
+   approved proposal of your chapter, and attach up to three files (PDF or
+   images, 5 MB each).
+3. Click **Send the report**.
+
+An administrator **acknowledges** it, or **returns** it with a note saying
+what to change; you get an email either way. You can change a report while
+it waits or after it was returned (saving sends it again), but not once it
+is acknowledged.
+
+If your organisation allows it, **Reports** also lists the acknowledged
+reports of your chapter (and the chapters above it) for every member to
+read. They are for members only: please do not share them outside the
+organisation.
+
 ## Comments and likes
 
 On news posts that allow it, members can **like** a post and leave

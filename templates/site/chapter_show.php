@@ -74,6 +74,17 @@ $hasDesk = trim(strip_tags((string) $c['desk_body'])) !== '' || $desk_photo !== 
       </section>
       <?php endif ?>
 
+      <?php if (!empty($member_reports)): ?>
+        <section class="chapter-block" aria-labelledby="reports-h">
+          <h2 id="reports-h">Reports</h2>
+          <p class="muted">Acknowledged reports of this <?= e(strtolower($word)) ?>, shown only to its members.</p>
+          <ul class="people-list">
+            <?php foreach ($member_reports as $rp): ?><li><a href="/account/reports/<?= (int) $rp['id'] ?>"><strong><?= e($rp['title']) ?></strong></a><span class="muted"><?= e($rp['type_name']) ?>, <time datetime="<?= e((string) $rp['activity_date']) ?>"><?= e(report_date((string) $rp['activity_date'])) ?></time></span></li><?php endforeach ?>
+          </ul>
+          <p><a class="link-arrow" href="/account/reports">All reports you can read</a></p>
+        </section>
+      <?php endif ?>
+
       <?php if ($children): ?>
         <section class="chapter-block" aria-labelledby="children-h">
           <h2 id="children-h">Local <?= e(strtolower($plural)) ?></h2>

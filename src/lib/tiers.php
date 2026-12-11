@@ -87,7 +87,7 @@ function tier_request_withdraw(int $id, array $member): bool
 function tier_filter_sql(array $f, ?array $user = null): array
 {
     [$scope, $params] = scope_sql('m.chapter_id', $user);
-    $where = [$scope];
+    $where = [$scope, "u.role = 'member'"];
     $status = (string) ($f['status'] ?? '');
     if (isset(TIER_STATUSES[$status])) {
         $where[] = 't.status = ?';
@@ -169,6 +169,15 @@ function tier_request_decide(int $id, string $status, string $note, array $admin
         if (!workflow_allows(TIER_ADMIN_MOVES, (string) $r['status'], $status)) {
             return 'This request was already ' . strtolower(TIER_STATUSES[$r['status']] ?? (string) $r['status']) . '.';
         }
+        if ($status === 'approved') {
+            // Review of stage 1: the type must still exist, and an admin may have changed the type directly since.
+            if (!in_array((string) $r['to_type'], member_settings()['types'], true)) {
+                return 'This type no longer exists; decline the request.';
+            }
+            if ((string) $r['current_type'] !== (string) $r['from_type']) {
+                return 'The member’s type was changed to ' . ((string) $r['current_type'] !== '' ? (string) $r['current_type'] : 'none') . ' after they asked, so this request cannot be approved. Decline it with a note, or change the type on the member’s page.';
+            }
+        }
         q('UPDATE tier_requests SET status = ?, admin_note = ?, decided_by = ?, decided_at = UTC_TIMESTAMP() WHERE id = ?', [$status, $note, (int) $admin['id'], $id]);
         if ($status === 'approved') {
             q('UPDATE members SET membership_type = ? WHERE id = ?', [(string) $r['to_type'], (int) $r['member_id']]);
@@ -196,11 +205,11 @@ function tier_csv_rows(array $f): array
     [$where, $params] = tier_filter_sql($f);
     $rows = [['request_id', 'member_number', 'first_name', 'last_name', 'email', 'chapter', 'from_type', 'to_type', 'current_type', 'reason', 'status', 'note_to_member', 'asked_at', 'decided_at', 'decided_by']];
     foreach (q_all(TIER_SELECT . " WHERE $where ORDER BY t.created_at DESC, t.id DESC", $params) as $r) {
-        $rows[] = array_map('csv_safe', [
+        $rows[] = [ // workflow_csv_out() makes every cell safe
             (string) $r['id'], (string) ($r['member_number'] ?? ''), (string) $r['first_name'], (string) $r['last_name'], (string) $r['email'], (string) ($r['chapter_name'] ?? ''),
             (string) $r['from_type'], (string) $r['to_type'], (string) $r['current_type'], (string) $r['reason'], TIER_STATUSES[$r['status']] ?? (string) $r['status'], (string) $r['admin_note'],
             (string) $r['created_at'], (string) ($r['decided_at'] ?? ''), (string) ($r['decided_by_name'] ?? ''),
-        ]);
+        ];
     }
     return $rows;
 }

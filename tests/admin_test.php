@@ -105,7 +105,7 @@ test('a suspended admin is logged out on the next request', function (): void {
 
 test('permission matrix: each key opens only its own area; super admin opens all', function (): void {
     $keys = array_keys(admin_permissions());
-    same(14, count($keys), 'eight permission keys (§2) plus essential_notices (review 2), impersonate (B2), messages (C3), payments (D2), bookings (E2) and volunteers (H1)');
+    same(16, count($keys), 'eight permission keys (§2) plus essential_notices (review 2), impersonate (B2), messages (C3), payments (D2), bookings (E2), volunteers (H1), proposals (H2) and reports (H3)');
     foreach ($keys as $key) {
         $id = fixture_admin('admin', [$key]);
         act_as($id);
