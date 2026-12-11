@@ -38,7 +38,7 @@ $today = (new DateTimeImmutable('now', site_tz()))->format('Y-m-d');
       <p class="panel panel-body muted" id="decide">You made this claim, so another admin checks, approves and pays it.</p>
     <?php elseif ($moves): ?>
       <form class="panel" id="decide" method="post" action="/admin/expenses/<?= (int) $c['id'] ?>/decide" novalidate>
-        <?= csrf_field() ?>
+        <?= csrf_field() ?><input type="hidden" name="seen" value="<?= e((string) ($seen ?? '')) ?>">
         <div class="panel-head"><h2>Decision</h2></div>
         <div class="panel-body fields">
           <?php if ($c['status'] === 'queried'): ?><p class="muted">Waiting for the claimant’s answer. You can still approve or decline the claim.</p><?php endif ?>

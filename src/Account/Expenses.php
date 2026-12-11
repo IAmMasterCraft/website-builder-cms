@@ -90,8 +90,9 @@ final class Expenses
         if (!$can) {
             throw new HttpException(404);
         }
-        $bucket = 'expense-send:' . $user['id'];
-        if (rate_limited($bucket, 20, 86400)) {
+        // Review of stage 4: the atomic limit (two requests at once cannot both pass); the hit is released when nothing is sent.
+        $hits = rate_take('expense-send:' . $user['id'], 20, 86400);
+        if ($hits === null) {
             flash('You have sent several claims today. Please try again tomorrow.', 'error');
             redirect('/account/expenses');
         }
@@ -104,13 +105,14 @@ final class Expenses
             }
         }
         if ($errors) {
+            rate_release($hits);
             remember_input(expense_input_to_remember($_POST), $errors);
             redirect('/account/expenses/new#claim-form');
         }
-        rate_hit($bucket);
         try {
             $id = expense_create($user, $data, $mediaIds);
         } catch (\Throwable $e) {
+            rate_release($hits);
             attachments_discard_media($mediaIds);
             throw $e;
         }
@@ -167,7 +169,7 @@ final class Expenses
         }
         if ($error !== null) {
             attachments_discard_media($mediaIds);
-            remember_input(expense_input_to_remember($_POST), ['answer' => $error]);
+            remember_input(expense_input_to_remember($_POST, $error), ['answer' => $error]);
             flash($error, 'error');
             redirect($back . '#claim-form');
         }

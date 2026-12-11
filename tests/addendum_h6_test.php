@@ -269,7 +269,7 @@ test('H6 an admin cannot approve, pay or otherwise decide their own claim', func
     [$status, $html] = [200, g_page(\Admin\Expenses::class, 'show', '/admin/expenses/' . $id2, ['id' => (string) $id2])];
     contains('You made this claim, so another admin', $html);
     not_contains('action="/admin/expenses/' . $id2 . '/decide"', $html);
-    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $id2], ['status' => 'approved'], '/admin/expenses/' . $id2 . '/decide');
+    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $id2], ['seen' => expense_fingerprint($id2), 'status' => 'approved'], '/admin/expenses/' . $id2 . '/decide');
     same([303, 'submitted'], [$s, h6_row($id2)['status']]);
     h6_clean();
     e_reset();
@@ -340,9 +340,9 @@ test('H6 chapter scope: a chapter admin sees, counts, decides and downloads only
     ok(attachment_can_view(attachments_for('expense_claim', $in)[0], $admin));
     ok(!attachment_can_view(attachments_for('expense_claim', $out)[0], $admin), 'another chapter’s receipt');
     same(404, g5_status(static fn () => \Admin\Expenses::show(['id' => (string) $out])));
-    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $out], ['status' => 'approved'], '/admin/expenses/' . $out . '/decide');
+    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $out], ['seen' => expense_fingerprint($out), 'status' => 'approved'], '/admin/expenses/' . $out . '/decide');
     same([404, 'submitted'], [$s, h6_row($out)['status']]);
-    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $in], ['status' => 'approved'], '/admin/expenses/' . $in . '/decide');
+    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $in], ['seen' => expense_fingerprint($in), 'status' => 'approved'], '/admin/expenses/' . $in . '/decide');
     same([303, 'approved'], [$s, h6_row($in)['status']]);
     // CSV in scope only.
     $csv = implode("\n", array_map(static fn (array $r): string => implode(',', $r), expense_csv_rows(['status' => ''])));
@@ -560,7 +560,7 @@ test('H6 data export, admin deletion rules, settings, bell, emails and the audit
     contains('1 expense claim to handle', admin_chrome()['notification_label']);
     contains('/admin/expenses', (string) json_encode(admin_nav(current_user()), JSON_UNESCAPED_SLASHES));
     // Audit: decisions are logged without bank details.
-    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $id2], ['status' => 'declined', 'note' => 'Not agreed'], '/admin/expenses/' . $id2 . '/decide');
+    [$s] = g5_post(\Admin\Expenses::class, 'decide', ['id' => (string) $id2], ['seen' => expense_fingerprint($id2), 'status' => 'declined', 'note' => 'Not agreed'], '/admin/expenses/' . $id2 . '/decide');
     same(303, $s);
     ok(q_val("SELECT id FROM audit_log WHERE action = 'decline' AND item_type = 'expense_claim' AND item_id = ?", [$id2]) !== null);
     h6_clean();

@@ -30,7 +30,9 @@ earlier claims and can answer a question, but cannot make new ones.
 - **What was the work?** (one line) and optional **Details**;
 - the **chapter** the work was for: its admins handle the claim;
 - **lines**: a description, the cost of one and how many (up to two
-  decimals, for example 2.5 hours). Up to 30 lines;
+  decimals with a full stop, for example 2.5 hours; a comma is read only
+  as a thousands separator, as in 1,500, so "2,5" is refused). Up to 30
+  lines;
 - up to three **receipts** (PDF or photos, 5 MB each), private files like
   [proposal files](proposals.md#what-a-proposal-holds): only the claimant
   and the admins who handle the claim can open them;
@@ -89,6 +91,11 @@ Open a claim to see its lines, receipts, bank details and history. Under
 - **Mark as paid** (enter the **date paid** and the **payment reference**);
 - **Decline** (write the reason in the note).
 
+If the claimant changes the claim while you have it open (new lines, a new
+total or receipts), saving the decision is refused with "The claim changed
+while you were looking at it: check it again". Reload the claim, check
+what changed and decide again.
+
 **Export CSV** downloads the claims shown (with the same filters): one row
 per claim, with its currency, total, lines, status, dates and payment
 reference. It never contains bank details.
@@ -105,6 +112,16 @@ emails, the history, the CSV export or the audit log, and a note or answer
 that repeats the account number is refused: keep them in the bank details
 fields.
 
+That check is **best effort**: it looks for the account number and
+IBAN-like codes, so short numbers (a sort code, a short account number)
+can slip through. Never type bank details into a note, the claim's title,
+its details or its lines. A note refused for holding bank details is not
+kept on the form either: type it again without them.
+
+While an admin [views the site as a member](members.md), the member's
+expense claims and receipts are closed: open them in **Admin → Expense
+claims** (with the expenses permission) instead.
+
 They are **removed automatically**:
 
 - at once when a claim is **declined** or **withdrawn**;
@@ -112,6 +129,10 @@ They are **removed automatically**:
   default; see [Expense settings](#expense-settings)), by the nightly
   scheduled job (cron, see [System health](system-health.md)). This runs
   even while the feature is off.
+
+Removing them clears them from the live database only. The sealed
+(encrypted) bank details stay in the database **backups** made before they
+were removed, until those backups expire (see [Backups](backups.md)).
 
 ## Records and deleted accounts
 
@@ -127,7 +148,8 @@ When a claimant's account is deleted:
   lines, totals, payment date and reference, and the decision history. The
   bank details are removed, the claimant's own answers are removed from
   the history, and their name in admins' notes becomes "the claimant".
-  The receipts are deleted once the accounting-records period has passed;
+  The same happens to the last note shown on the claim. The receipts are
+  deleted once the accounting-records period has passed;
 - every other claim of theirs (waiting, asked about, approved but not yet
   paid, declined or withdrawn) is deleted with its receipts and history.
 

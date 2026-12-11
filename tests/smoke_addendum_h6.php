@@ -70,21 +70,24 @@ $r = $g5->get('/admin/expenses/' . $h6In1);
 check('H6: … sees the bank details of their chapter’s claim', $r['status'] === 200 && str_contains($r['body'], $h6Account));
 $r = $g5->get('/admin/expenses.csv?status=all');
 check('H6: the chapter admin’s CSV holds only their claims and never bank details', $r['status'] === 200 && str_contains($r['body'], 'H6 Local hall') && !str_contains($r['body'], 'H6 Other hall') && !str_contains($r['body'], $h6Account));
-check('H6: deciding another chapter’s claim answers 404', $g5->post('/admin/expenses/' . $h6Out1 . '/decide', ['_csrf' => $g5Token, 'status' => 'approved'])['status'] === 404
+check('H6: deciding another chapter’s claim answers 404', $g5->post('/admin/expenses/' . $h6Out1 . '/decide', ['seen' => expense_fingerprint($h6Out1), '_csrf' => $g5Token, 'status' => 'approved'])['status'] === 404
     && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6Out1]) === 'submitted');
-$g5->post('/admin/expenses/' . $h6In1 . '/decide', ['_csrf' => $g5Token, 'status' => 'queried', 'note' => 'Is account ' . $h6Account . ' yours?']);
+$g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => expense_fingerprint($h6In1), '_csrf' => $g5Token, 'status' => 'queried', 'note' => 'Is account ' . $h6Account . ' yours?']);
 check('H6: a question repeating the account number is refused', q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'submitted');
-$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['_csrf' => $g5Token, 'status' => 'queried', 'note' => 'Which hall was it?']);
+$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => expense_fingerprint($h6In1), '_csrf' => $g5Token, 'status' => 'queried', 'note' => 'Which hall was it?']);
 check('H6: the chapter admin asks a question (303)', $r['status'] === 303 && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'queried');
 check('H6: GET never decides', $g5->get('/admin/expenses/' . $h6In1 . '/decide')['status'] !== 200 && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'queried');
 $r = $h6In->get('/account/expenses/' . $h6In1);
 check('H6: the claimant sees the question and the answer field', str_contains($r['body'], 'Which hall was it?') && str_contains($r['body'], 'name="answer"'));
 $r = $h6In->post('/account/expenses/' . $h6In1, $h6Form('H6 Local hall', $h6In->csrf('/account/expenses/' . $h6In1)) + ['answer' => 'The community hall.']);
 check('H6: the claimant answers: the claim is submitted again', $r['status'] === 303 && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'submitted');
-$g5->post('/admin/expenses/' . $h6In1 . '/decide', ['_csrf' => $g5Token, 'status' => 'approved']);
-$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['_csrf' => $g5Token, 'status' => 'paid', 'paid_on' => '2026-01-15', 'reference' => '']);
+$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => str_repeat('0', 64), '_csrf' => $g5Token, 'status' => 'approved']);
+check('H6 review: a decision on a claim that changed since the page was opened is refused', $r['status'] === 303 && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'submitted'
+    && str_contains($g5->get('/admin/expenses/' . $h6In1)['body'], 'changed while you were looking'));
+$g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => expense_fingerprint($h6In1), '_csrf' => $g5Token, 'status' => 'approved']);
+$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => expense_fingerprint($h6In1), '_csrf' => $g5Token, 'status' => 'paid', 'paid_on' => '2026-01-15', 'reference' => '']);
 check('H6: paying without a reference is refused', q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'approved');
-$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['_csrf' => $g5Token, 'status' => 'paid', 'paid_on' => '2026-01-15', 'reference' => 'TRF-H6']);
+$r = $g5->post('/admin/expenses/' . $h6In1 . '/decide', ['seen' => expense_fingerprint($h6In1), '_csrf' => $g5Token, 'status' => 'paid', 'paid_on' => '2026-01-15', 'reference' => 'TRF-H6']);
 check('H6: the chapter admin marks it paid with the date and reference', $r['status'] === 303 && q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6In1]) === 'paid'
     && q_val('SELECT payment_reference FROM expense_claims WHERE id = ?', [$h6In1]) === 'TRF-H6');
 
@@ -92,9 +95,9 @@ check('H6: the chapter admin marks it paid with the date and reference', $r['sta
 $r = $g5->post('/admin/expenses/new', $h6Form('H6 Admin travel', $g5Token) + ['chapter_id' => (string) $g5Local]);
 $h6Mine = (int) q_val("SELECT id FROM expense_claims WHERE title = 'H6 Admin travel'");
 check('H6: the chapter admin makes their own claim (303 to My expense claims)', $r['status'] === 303 && $h6Mine > 0 && str_starts_with($r['location'], '/admin/expenses/mine/'));
-$g5->post('/admin/expenses/' . $h6Mine . '/decide', ['_csrf' => $g5Token, 'status' => 'approved']);
+$g5->post('/admin/expenses/' . $h6Mine . '/decide', ['seen' => expense_fingerprint($h6Mine), '_csrf' => $g5Token, 'status' => 'approved']);
 check('H6: … and cannot approve it themselves', q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6Mine]) === 'submitted');
-$admin->post('/admin/expenses/' . $h6Mine . '/decide', ['_csrf' => meta_csrf($admin), 'status' => 'approved']);
+$admin->post('/admin/expenses/' . $h6Mine . '/decide', ['seen' => expense_fingerprint($h6Mine), '_csrf' => meta_csrf($admin), 'status' => 'approved']);
 check('H6: … another admin approves it', q_val('SELECT status FROM expense_claims WHERE id = ?', [$h6Mine]) === 'approved');
 status_is($g5, '/admin/expenses/mine/' . $h6Mine, 200, 'Approved');
 

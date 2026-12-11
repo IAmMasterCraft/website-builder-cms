@@ -260,6 +260,8 @@ function impersonation_blocked_pages(): array
         '#^/account/jobs/(new|\d+/edit)$#' => 'Posting or editing jobs as the member is not available.',
         '#^/account/email/confirm/#' => 'Confirming email changes is not available while you view the site as a member.',
         '#^/(join|reset|forgot-password)(/|$)#' => 'This page is not available while you view the site as a member.',
+        // Review of stage 4: expense claims hold bank details and receipts (admins with the expenses permission open them in the admin).
+        '#^/account/expenses(/|$)#' => 'Expense claims hold bank details, so they are closed while you view the site as the member. Admins with the expenses permission open them in Admin → Expense claims.',
     ];
 }
 

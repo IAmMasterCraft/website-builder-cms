@@ -78,7 +78,7 @@ final class Expenses
             'title' => 'Expense claim: ' . $c['title'], 'c' => $c, 'items' => expense_items((int) $c['id']), 'files' => attachments_for('expense_claim', (int) $c['id']),
             'bank' => expense_bank($c), 'history' => workflow_history('expense_claim', (int) $c['id']),
             'moves' => EXPENSE_ADMIN_MOVES[$c['status']] ?? [], 'values' => $old['values'], 'errors' => $old['errors'], 'own' => $own,
-            'delete_problem' => expense_delete_problem($c),
+            'delete_problem' => expense_delete_problem($c), 'seen' => expense_fingerprint((int) $c['id']),
         ], 'admin');
     }
 
@@ -89,9 +89,9 @@ final class Expenses
         $c = expense_admin_find((int) $p['id']);
         $status = input('status');
         $note = is_string($_POST['note'] ?? null) ? $_POST['note'] : '';
-        $error = expense_decide((int) $c['id'], $status, $note, $admin, ['paid_on' => input('paid_on'), 'reference' => input('reference')]);
+        $error = expense_decide((int) $c['id'], $status, $note, $admin, ['paid_on' => input('paid_on'), 'reference' => input('reference')], input('seen'));
         if ($error !== null) {
-            remember_input(expense_input_to_remember($_POST), ['note' => $error]);
+            remember_input(expense_input_to_remember($_POST, $error), ['note' => $error]);
             flash($error, 'error');
             redirect('/admin/expenses/' . $c['id'] . '#decide');
         }
@@ -239,7 +239,7 @@ final class Expenses
         }
         if ($error !== null) {
             attachments_discard_media($mediaIds);
-            remember_input(expense_input_to_remember($_POST), ['answer' => $error]);
+            remember_input(expense_input_to_remember($_POST, $error), ['answer' => $error]);
             flash($error, 'error');
             redirect($back);
         }

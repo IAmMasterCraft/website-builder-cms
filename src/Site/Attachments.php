@@ -23,6 +23,9 @@ final class Attachments
             abort(404);
         }
         $imp = impersonation();
+        if ($imp !== null && (string) $a['record_type'] === 'expense_claim') {
+            abort(404); // review of stage 4: receipts are never opened while viewing the site as the claimant
+        }
         if ($imp !== null) {
             $real = self::realAdmin((int) $imp['admin_id']);
             if ($real === null || !attachment_can_view($a, $real)) {

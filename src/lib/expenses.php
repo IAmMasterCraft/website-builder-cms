@@ -129,15 +129,32 @@ function expense_chapter_choices(array $user): array
 
 // ---- Amounts ---------------------------------------------------------------------------------------
 
-/** A quantity ("3", "2.5", "0.25") in hundredths, or null. */
+/**
+ * A quantity ("3", "2.5", "0.25", "1,500") in hundredths, or null. A comma is
+ * read only as a thousands separator ("1,500"); "2,5" is refused (review of
+ * stage 4: it used to become 25), see expense_quantity_comma_decimal().
+ */
 function expense_quantity_parse(string $in): ?int
 {
-    $s = str_replace([' ', ','], '', trim($in));
+    $s = str_replace(' ', '', trim($in));
+    if (str_contains($s, ',')) {
+        if (!preg_match('/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/', $s)) {
+            return null;
+        }
+        $s = str_replace(',', '', $s);
+    }
     if (!preg_match('/^(\d{1,6})(?:\.(\d{1,2}))?$/', $s, $m)) {
         return null;
     }
     $h = (int) $m[1] * 100 + (int) str_pad($m[2] ?? '', 2, '0');
     return $h > 0 && $h <= EXPENSE_QTY_MAX ? $h : null;
+}
+
+/** Was a quantity typed with a decimal comma ("2,5")? Then the form says to use a full stop. */
+function expense_quantity_comma_decimal(string $in): bool
+{
+    $s = str_replace(' ', '', trim($in));
+    return str_contains($s, ',') && !preg_match('/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/', $s);
 }
 
 /** Hundredths as a quantity for forms and lists ("3", "2.5"). */
@@ -169,6 +186,7 @@ function expense_lines_validate(mixed $rows, string $currency): array
     $bad = [];
     $values = [];
     $n = 0;
+    $comma = false;
     foreach (is_array($rows) ? $rows : [] as $row) {
         if (!is_array($row)) {
             continue;
@@ -183,6 +201,7 @@ function expense_lines_validate(mixed $rows, string $currency): array
         $values[] = ['description' => $desc, 'unit' => $unitRaw, 'qty' => $qtyRaw];
         $unit = money_parse($unitRaw, $currency);
         $qty = expense_quantity_parse($qtyRaw === '' ? '1' : $qtyRaw);
+        $comma = $comma || ($qty === null && expense_quantity_comma_decimal($qtyRaw));
         if ($desc === '' || mb_strlen($desc) > 300 || $unit === null || $unit <= 0 || $unit > EXPENSE_UNIT_MAX || $qty === null) {
             $bad[] = $n;
             continue;
@@ -197,7 +216,8 @@ function expense_lines_validate(mixed $rows, string $currency): array
     }
     if ($bad !== []) {
         return [[], 'Check line' . (count($bad) > 1 ? 's ' : ' ') . implode(', ', $bad) . ': each line needs a description (up to 300 characters), a cost in ' . $currency
-            . ' above zero (up to ' . currency_decimals($currency) . ' decimal places) and a quantity above zero (up to two decimal places).', $values];
+            . ' above zero (up to ' . currency_decimals($currency) . ' decimal places) and a quantity above zero (up to two decimal places).'
+            . ($comma ? ' Use a full stop for decimals in the quantity (2.5, not 2,5).' : ''), $values];
     }
     return [$lines, null, $values];
 }
@@ -343,10 +363,14 @@ function expense_validate(array $in, array $user, ?array $existing = null): arra
 }
 
 /** Form input as kept for the next page after an error: never the bank details (they are typed again or come from the claim). */
-function expense_input_to_remember(array $post): array
+function expense_input_to_remember(array $post, ?string $error = null): array
 {
     foreach (EXPENSE_BANK_FIELDS as $k) {
         unset($post[$k]);
+    }
+    // Review of stage 4: a note, reference or answer refused for holding bank details is not kept in the session either.
+    if ($error !== null && str_starts_with($error, EXPENSE_NOTE_BANK_ERROR)) {
+        unset($post['note'], $post['reference'], $post['answer']);
     }
     return $post;
 }
@@ -664,7 +688,26 @@ function expense_admin_find(int $id): array
  * once. Emails the claimant. Returns an error or null.
  * @param array{paid_on?:string, reference?:string} $payment
  */
-function expense_decide(int $id, string $status, string $note, array $admin, array $payment = []): ?string
+/**
+ * What the admin saw of a claim (review of stage 4): its last change, total,
+ * lines and receipts. The decision form sends it back; expense_decide()
+ * refuses when the claim changed in between (the claimant edited it).
+ */
+const EXPENSE_CHANGED_ERROR = 'The claim changed while you were looking at it: check it again.';
+
+function expense_fingerprint(int $claimId): string
+{
+    $c = q_one('SELECT updated_at, total_minor, currency, status FROM expense_claims WHERE id = ?', [$claimId]);
+    if ($c === null) {
+        return '';
+    }
+    $items = array_map(static fn (array $i): string => $i['description'] . '|' . $i['unit_minor'] . '|' . $i['quantity'], expense_items($claimId));
+    $files = array_column(q_all("SELECT id FROM record_attachments WHERE record_type = 'expense_claim' AND record_id = ? ORDER BY id", [$claimId]), 'id');
+    return hash('sha256', implode("\n", [(string) $c['updated_at'], (string) $c['total_minor'], (string) $c['currency'], (string) $c['status'], implode(',', $files), ...$items]));
+}
+
+/** $seen: the fingerprint the decision form showed (null only for callers outside the admin form, such as tests of the rules). */
+function expense_decide(int $id, string $status, string $note, array $admin, array $payment = [], ?string $seen = null): ?string
 {
     if (!isset(EXPENSE_STATUSES[$status]) || in_array($status, ['submitted', 'withdrawn'], true)) {
         return 'Choose what to do with the claim.';
@@ -694,10 +737,17 @@ function expense_decide(int $id, string $status, string $note, array $admin, arr
             return 'Enter the payment reference (up to 120 characters), for example the bank transfer reference.';
         }
     }
-    $err = db_tx(static function () use ($id, $status, $note, $admin, $paidOn, $reference): ?string {
+    $err = db_tx(static function () use ($id, $status, $note, $admin, $paidOn, $reference, $seen): ?string {
         $c = q_one('SELECT * FROM expense_claims WHERE id = ? FOR UPDATE', [$id]);
         if ($c === null) {
             return 'This claim no longer exists.';
+        }
+        // Review of stage 4: the scope is checked again on the locked row, and the decision applies to what the admin saw.
+        if (!scope_allows_chapter($c['chapter_id'] !== null ? (int) $c['chapter_id'] : null, $admin)) {
+            return 'This claim is not in your ' . chapter_word(true, true) . '.';
+        }
+        if ($seen !== null && !hash_equals(expense_fingerprint($id), $seen)) {
+            return EXPENSE_CHANGED_ERROR;
         }
         if ($c['user_id'] !== null && (int) $c['user_id'] === (int) $admin['id']) {
             return 'You made this claim, so another admin has to ' . ($status === 'paid' ? 'pay' : ($status === 'approved' ? 'approve' : 'handle')) . ' it.';
@@ -891,13 +941,21 @@ function expenses_account_purge(int $userId): array
         $names = array_merge($names, array_column($claims, 'claimant_name'));
         $names = array_values(array_unique(array_filter(array_map('trim', $names), static fn (string $n): bool => mb_strlen($n) >= 2)));
         usort($names, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a)); // full names first
-        foreach (q_all("SELECT id, note FROM record_history WHERE record_type = 'expense_claim' AND record_id IN ($in) AND note <> ''", $keep) as $h) {
-            $note = (string) $h['note'];
+        $anonymise = static function (string $note) use ($names): string {
             foreach ($names as $n) {
                 $note = (string) preg_replace('/\b' . preg_quote($n, '/') . '\b/iu', 'the claimant', $note);
             }
-            if ($note !== $h['note']) {
-                q('UPDATE record_history SET note = ? WHERE id = ?', [mb_substr($note, 0, WORKFLOW_NOTE_MAX), (int) $h['id']]);
+            return mb_substr($note, 0, WORKFLOW_NOTE_MAX);
+        };
+        foreach (q_all("SELECT id, note FROM record_history WHERE record_type = 'expense_claim' AND record_id IN ($in) AND note <> ''", $keep) as $h) {
+            if (($note = $anonymise((string) $h['note'])) !== $h['note']) {
+                q('UPDATE record_history SET note = ? WHERE id = ?', [$note, (int) $h['id']]);
+            }
+        }
+        // Review of stage 4: the last note kept on the claim itself too.
+        foreach (q_all("SELECT id, admin_note FROM expense_claims WHERE id IN ($in) AND admin_note <> ''", $keep) as $c) {
+            if (($note = $anonymise((string) $c['admin_note'])) !== $c['admin_note']) {
+                q('UPDATE expense_claims SET admin_note = ? WHERE id = ?', [$note, (int) $c['id']]);
             }
         }
     }

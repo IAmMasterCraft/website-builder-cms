@@ -340,7 +340,8 @@ on work for the organisation from **Expense claims** in their account.
 
 1. Click **Make a claim**.
 2. Say in a line **what the work was**, add any details, and list **what you
-   paid for**: one line each, with the cost of one and how many. Gather adds
+   paid for**: one line each, with the cost of one and how many (use a full
+   stop for decimals: 2.5, not 2,5). Gather adds
    up the totals when you send the claim; amounts are in your chapter's
    currency.
 3. Attach the **receipts** (up to three PDF files or photos, 5 MB each).
