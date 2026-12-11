@@ -24,6 +24,8 @@ function g5_expected_reachable(string $path): bool
         '#^/admin/payments/items(/new|/\d+|/\d+\.csv|/\d+/(edit|status|duplicate|delete|remind|members))?$#',
         '#^/admin/payments/member/\d+(/charges)?$#', '#^/admin/payments/charges/\d+$#',
         '#^/admin/payments/\d+(/approve|/reject|/info|/reverse|/receipt)?$#',
+        // H1 / H5: volunteer applications and membership type requests of their chapters' members (not the areas list)
+        '#^/admin/volunteers(\.csv|/\d+(/decide)?)?$#', '#^/admin/members/tier-requests(\.csv|/\d+/decide)?$#',
     ];
     foreach ($chapterScreens as $re) {
         if (preg_match($re, $path)) {
@@ -34,7 +36,7 @@ function g5_expected_reachable(string $path): bool
 }
 
 $g5Features = setting_fresh('features');
-setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true] + (is_array($g5Features) ? $g5Features : []));
+setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true] + (is_array($g5Features) ? $g5Features : []));
 
 // Two national chapters, one with a local chapter; the admin is limited to the first.
 $g5Nation = (int) db_insert('branches', ['name' => 'G5 Nation', 'slug' => 'g5-nation', 'level' => 'national', 'status' => 'published']);

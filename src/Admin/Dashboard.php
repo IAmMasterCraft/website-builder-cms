@@ -27,6 +27,9 @@ final class Dashboard
             'message_reports' => msg_reports_open_count(),
             'posts_published' => (int) q_val('SELECT COUNT(*) FROM posts WHERE ' . published_sql()),
             'scheduled' => (int) q_val("SELECT (SELECT COUNT(*) FROM posts WHERE status = 'scheduled') + (SELECT COUNT(*) FROM events WHERE status = 'scheduled') + (SELECT COUNT(*) FROM pages WHERE status = 'scheduled')"),
+            // H1 / H5 (0 without the permission or with the feature off).
+            'volunteers_pending' => volunteer_pending_count($user ?? current_user()),
+            'tier_pending' => tier_pending_count($user ?? current_user()),
         ];
     }
 
@@ -47,6 +50,8 @@ final class Dashboard
             'comments_pending' => 0, 'jobs_pending' => 0, 'team_unread' => 0, 'message_reports' => 0,
             'posts_published' => (int) q_val('SELECT COUNT(*) FROM posts WHERE ' . published_sql() . " AND $c", $cp),
             'scheduled' => (int) q_val("SELECT (SELECT COUNT(*) FROM posts WHERE status = 'scheduled' AND $c) + (SELECT COUNT(*) FROM events WHERE status = 'scheduled' AND $c)", [...$cp, ...$cp]),
+            'volunteers_pending' => volunteer_pending_count($user),
+            'tier_pending' => tier_pending_count($user),
             'scoped' => true,
         ];
     }

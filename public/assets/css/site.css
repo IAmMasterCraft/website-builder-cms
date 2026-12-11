@@ -1393,6 +1393,14 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .simple-table th { text-align: left; padding: var(--s-3) var(--s-4); background: var(--c-surface-2); color: var(--c-muted); font-weight: 600; }
 .simple-table td { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--c-line); vertical-align: middle; }
 .simple-table form { margin: 0; }
+/* H1/H5: account tables that become one card per row on narrow screens (each cell carries its column name). */
+@media (max-width: 47.99rem) {
+  .simple-table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .simple-table.stack tr { display: block; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--c-line); }
+  .simple-table.stack tbody tr:first-child { border-top: 0; }
+  .simple-table.stack td { display: block; padding: var(--s-1) 0; border-top: 0; }
+  .simple-table.stack td[data-label]::before { content: attr(data-label); display: block; color: var(--c-muted); font-weight: 600; }
+}
 
 .verify-card { max-width: 34rem; margin: var(--s-6) auto; border: 1px solid var(--c-line); border-radius: var(--radius-xl); overflow: hidden; background: var(--c-surface); box-shadow: var(--shadow-2); }
 .verify-status { display: flex; gap: var(--s-4); align-items: center; padding: var(--s-6); }

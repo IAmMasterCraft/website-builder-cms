@@ -18,6 +18,8 @@ $pages = (int) ceil($total / $per);
     <select id="ms" name="status"><option value="">All statuses</option><?php foreach (['active' => 'Active', 'unverified' => 'Awaiting verification', 'suspended' => 'Suspended', 'expired' => 'Card expired', 'deletion' => 'Deletion requested'] as $k => $l): ?><option value="<?= $k ?>"<?= $filters['status'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?></select>
     <label for="mt" class="sr-only">Membership type</label>
     <select id="mt" name="type"><option value="">All types</option><?php foreach ($settings['types'] as $t): ?><option<?= $filters['type'] === $t ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach ?></select>
+    <label for="mo" class="sr-only">Officers</label>
+    <select id="mo" name="officer"><option value="">Officers and others</option><option value="1"<?= $filters['officer'] === '1' ? ' selected' : '' ?>>Officers only</option></select>
     <?php if (feature_on('branches') && chapters_all() !== []): ?>
       <label for="mc" class="sr-only"><?= e(chapter_word(false)) ?></label>
       <select id="mc" name="chapter"><option value="">All <?= e(chapter_word(true, true)) ?></option><?php foreach (scope_chapter_options() as $cv => $cl): ?><option value="<?= e((string) $cv) ?>"<?= $filters['chapter'] === (string) $cv ? ' selected' : '' ?>><?= e($cl) ?></option><?php endforeach ?></select>
@@ -52,7 +54,7 @@ $pages = (int) ceil($total / $per);
             <td class="title-cell"><div class="member-cell"><?= $photo ? '<img class="thumb round" src="' . e(media_url($photo, 400)) . '" alt="" loading="lazy">' : '<span class="thumb round initial" aria-hidden="true">' . e(mb_substr($m['first_name'], 0, 1)) . '</span>' ?><span><a href="/admin/members/<?= (int) $m['id'] ?>"><?= e(member_full_name($m)) ?></a><br><span class="muted"><?= e($m['email']) ?></span></span></div></td>
             <td class="tabular"><?= e($m['member_number'] ?? '—') ?></td>
             <td><span class="badge <?= e($m['status']) ?>"><?= e($m['status'] === 'unverified' ? 'unverified' : $m['status']) ?></span><?= $m['deletion_requested_at'] ? ' <span class="badge bad">deletion requested</span>' : '' ?><?= $m['card_valid_until'] && $m['card_valid_until'] < date('Y-m-d') ? ' <span class="badge warn">expired</span>' : '' ?></td>
-            <td><?= e($m['membership_type']) ?></td>
+            <td><?= e($m['membership_type']) ?><?= (int) $m['officer'] === 1 ? ' <span class="badge ok">Officer</span>' : '' ?></td>
             <td><?= e(implode(', ', array_filter([(string) ($m['region'] ?? ''), (string) ($m['country'] ?? '')], static fn (string $x): bool => $x !== '')) ?: '—') ?></td>
             <td class="tabular"><?= e(fmt_date((string) $m['joined'])) ?></td>
             <?php if ($can_impersonate): ?><td class="actions-cell"><a class="btn small ghost" href="/admin/impersonate/<?= (int) $m['user_id'] ?>"><?= icon('eye') ?><span>Log in as</span><span class="sr-only"> <?= e(member_full_name($m)) ?></span></a></td><?php endif ?>

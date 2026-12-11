@@ -181,6 +181,21 @@ function feature_registry(): array
             'paths' => ['/podcast', '/admin/podcast-shows', '/admin/episodes'],
             'sections' => ['latest_episodes'],
         ],
+        // Addendum H1: off by default for every kind.
+        'volunteering' => [
+            'label' => 'Volunteering', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Members apply to volunteer in the areas you list; admins approve or decline with a note, and members see their applications in their account.',
+            'paths' => ['/account/volunteering', '/admin/volunteers'],
+            'permissions' => ['volunteers'],
+            'emails' => ['volunteer_'],
+        ],
+        // Addendum H5: off by default for every kind (admins can always change a type directly).
+        'tier_changes' => [
+            'label' => 'Membership type changes', 'built' => true, 'requires' => ['membership'],
+            'help' => 'Members ask to move to another membership type from their account; an admin with the members permission approves or declines.',
+            'paths' => ['/account/membership', '/admin/members/tier-requests'],
+            'emails' => ['tier_change_'],
+        ],
     ];
 }
 

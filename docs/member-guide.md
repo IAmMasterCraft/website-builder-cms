@@ -241,6 +241,37 @@ If a job looks wrong or suspicious, use **Report this job** on its page.
 
 ![Posting a job](images/member-jobs-new.webp)
 
+## Volunteering
+
+If your organisation has switched volunteering on, **Volunteering** in your
+account lists the areas where help is needed.
+
+1. Under **Apply to volunteer**, tick one or more areas.
+2. Describe **your skills and experience** and **when you are available**.
+3. Click **Send my application**.
+
+Each area you tick becomes its own application. **My applications** shows
+each one with its status in words: **Waiting for a decision**,
+**Approved**, **Declined** or **Withdrawn**, and any **note from us** the
+administrators added. You get an email when they decide.
+
+You can **Withdraw** an application while it is waiting or approved (for
+example if you no longer have the time). After a decline or a withdrawal
+you can apply for that area again.
+
+## Changing your membership type
+
+If your organisation allows it, **Membership type** in your account shows
+your current type (for example Silver) and lets you **ask to change** it.
+Choose the type you would like, add anything the administrators should
+know, and click **Send my request**. You can have one request waiting at a
+time, and you can withdraw it until it is decided.
+
+You get an email when an administrator approves or declines it. If it is
+approved, your type changes at once. Dues for the new type apply from the
+next dues your organisation sends out; anything you already owe stays as
+it is.
+
 ## Comments and likes
 
 On news posts that allow it, members can **like** a post and leave

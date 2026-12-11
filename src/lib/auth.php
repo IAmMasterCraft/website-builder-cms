@@ -33,6 +33,8 @@ function admin_permissions(): array
         'payments' => 'Payments (review payment reports, record payments, dues items and reports)',
         // Addendum E2: answer booking and enquiry requests, confirm, decline, export.
         'bookings' => 'Bookings and enquiries (answer requests, confirm or decline them, export)',
+        // Addendum H1: volunteer applications and the volunteering areas.
+        'volunteers' => 'Volunteers (review volunteer applications, keep the list of volunteering areas)',
     ];
 }
 

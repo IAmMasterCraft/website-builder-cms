@@ -3915,6 +3915,172 @@ Fixes the findings of an independent security review of Addendum G
 - `bin/check` (PHP 8.5, MariaDB 13): lint, secrets and theme clean; 553
   tests, 0 failed; smoke 950 checks, 0 failed.
 
+## Addendum H stage 1: volunteering, tier changes, officers (2026-12-10)
+
+Builds H1 (volunteering), H5 (change of membership type) and the Officer
+flag of DH1 from the spec's Addendum H. The user chose the recommended
+option for DH1-DH7. H2-H4, H6-H8, the DIRAi pack and the H9 sweeps for
+those tools are later stages.
+
+### What was built
+
+- **Migration 040** (`040_volunteering_tiers.sql`): `record_history`
+  (shared status/note history, `owner_user_id` FK users CASCADE so a
+  deleted account takes its history), `volunteer_areas`,
+  `volunteer_applications` (member FK CASCADE, area FK RESTRICT),
+  `tier_requests` (member FK CASCADE) and `members.officer`.
+- **Features** (registry, off for every kind, both need membership):
+  `volunteering` (paths `/account/volunteering`, `/admin/volunteers`;
+  permission `volunteers`; emails `volunteer_*`) and `tier_changes` (paths
+  `/account/membership`, `/admin/members/tier-requests`; emails
+  `tier_change_*`; decided with the existing `members` permission).
+- **Permission** `volunteers` (14th key). It is in `SCOPED_PERMISSIONS`, so a
+  chapter admin keeps it.
+- **H1 member side** (`Account\Volunteering`, `templates/account/volunteering.php`):
+  "My applications" (status in words, the note, Withdraw) and "Apply to
+  volunteer" (tick open areas, skills, availability; each ticked area is
+  its own application; 10 submissions a day). Only areas without an open
+  application are offered.
+- **H1 admin side** (`Admin\Volunteers`): `/admin/volunteers` (tabs Waiting,
+  Approved, Declined, Withdrawn, All with counts; area, chapter and search
+  filters; pager), `/admin/volunteers.csv` (same filters, audited),
+  `/admin/volunteers/{id}` (details, other applications of the member,
+  history, decision form), `POST /admin/volunteers/{id}/decide`,
+  `/admin/volunteers/areas` (+ POST), `/admin/volunteers/areas/{id}` (+ POST,
+  `/delete`). Sidebar: Community → Volunteers (badge = waiting) and
+  Volunteering areas.
+- **H5** (`Account\Membership`, `Admin\TierRequests`): `/account/membership`
+  (current type, ask for another type with a reason, withdraw, past
+  requests with notes), `POST /account/membership`,
+  `POST /account/membership/{id}/withdraw`; `/admin/members/tier-requests`
+  (tabs, search, inline Approve / Decline with a note),
+  `/admin/members/tier-requests.csv`, `POST
+  /admin/members/tier-requests/{id}/decide`. Sidebar: Members → Type changes
+  (badge). The member's admin page shows a notice while a request waits.
+- **DH1 Officer flag**: `POST /admin/members/{id}/officer` (an "Officer" box
+  on the member's page), audit `officer_on` / `officer_off`; "Officers only"
+  filter and an "Officer" badge in the members list; an `officer` column
+  (`yes`/`no`) in the members CSV after the standard columns (export only:
+  the import ignores unknown columns); `member_is_officer()` (active member
+  accounts only) and `user_is_officer()` in `src/lib/tiers.php`.
+- **Emails** (editable templates): `volunteer_approved`,
+  `volunteer_declined` (group Volunteering), `tier_change_approved`,
+  `tier_change_declined` (group Membership). Placeholder `{note}` is
+  "A note from us: ..." or empty.
+- **Bell and overview**: `admin_chrome()` adds `volunteers` and
+  `tier_requests` to the detail and the label; the overview's Needs
+  attention gets "Volunteer applications" and "Membership type requests"
+  (also for chapter admins, counted in their chapters).
+- **Chapter scope**: both records belong to the member's chapter
+  (`members.chapter_id`, joined, not copied). Lists, counts, bell, CSV use
+  `scope_sql('m.chapter_id')`; show/decide/officer answer 404 outside the
+  scope and note the chapter for the audit. Route allow-list adds
+  `/admin/volunteers(.csv|/{id}(/decide))`,
+  `/admin/members/tier-requests(.csv|/{id}/decide)` and
+  `/admin/members/{id}/officer`; the areas stay closed (403).
+- **Privacy**: the member data export has `volunteering` and
+  `membership_type_requests`; deleting the account deletes both and their
+  history (FK cascades).
+- **Docs**: `docs/manager-guide/volunteering.md` (new, in the help
+  manifest), members.md (Officers, Membership type requests, the filter),
+  chapters.md, users-roles.md, site-kind-features.md, the guide README and
+  the member guide (Volunteering, Changing your membership type). Help
+  links: `/admin/volunteers*` and `/admin/members/tier-requests`.
+- **Fix on the way**: `payment_charge_create()` returned 0 instead of the
+  new charge id (it read `lastInsertId()` after the item UPDATE). Callers
+  only compared with null, so nothing visible changed.
+
+### Reusable helpers (for H2, H3, H6)
+
+- `src/lib/workflow.php`: `workflow_allows($map, $from, $to)` (a per-tool
+  move map), `workflow_note()` (trim, normalise, 1,000 chars),
+  `workflow_log($type, $id, $ownerUserId, $from, $to, $note, $actorId)`
+  and `workflow_history()` over `record_history` (`$from === $to` = a note
+  change), `workflow_badge()` / `workflow_badge_classes($admin)` (status in
+  words with admin or account badge classes), `workflow_csv_out()` (BOM,
+  no-store). Proposals, reports and expense claims can log into the same
+  table with their own `record_type`.
+- The admin list pattern (filter SQL starting with
+  `scope_sql('m.chapter_id')`, a `*_SELECT` constant, `*_admin_find()` that
+  404s and notes the chapter) is in `volunteering.php` and `tiers.php`.
+- No private-attachment helper yet: H1/H5 upload nothing. H2 needs one
+  (private media with owner + reviewers, PDF/image, 5 MB, three files).
+- `volunteer_areas_seed()` for the DIRAi pack's twelve areas.
+
+### Interpretations
+
+- **Open application** = pending or approved; one per member and area,
+  checked with the member row locked (`FOR UPDATE`). After a decline or a
+  withdrawal the member may apply again.
+- Admin moves: pending → approved/declined, approved → declined, declined
+  → approved (unless a newer open application for the area exists).
+  Withdrawn is final. Saving the same decision with a new note updates the
+  note only (history entry, no email). Notes are optional for volunteering.
+- Members may withdraw pending **or approved** applications (stopping
+  volunteering); no email to admins on applications or withdrawals (the
+  bell counts waiting ones).
+- Skills and availability are both required (up to 2,000 characters each).
+- Volunteering areas are global (one list) and managed by unscoped admins
+  with `volunteers`; chapter admins decide only. Areas with applications
+  cannot be deleted (close them).
+- Volunteering and type requests are for member accounts; groups and staff
+  get 404 / a redirect.
+- H5 is a feature switch (`tier_changes`, off by default), as the addendum
+  says every tool is. A member has one waiting request at a time;
+  **declining needs a note**, approving does not. Approving sets
+  `members.membership_type` at once and touches no charges ("from the next
+  item": the next dues item opened for the new type; an open item with
+  "include new members" does not add a charge on a type change, since
+  `payment_charges_for_new_member()` runs only at verification). Admins can
+  still change types directly; a request whose from-type no longer matches
+  shows "type now ...".
+- Officers: any admin with the members permission (chapter admins for their
+  members) can set the flag; there is no officer-only screen yet. The flag
+  stays when a member is suspended, but `member_is_officer()` answers false
+  until the account is active again.
+- Both screens are under existing groups (Community, Members) instead of a
+  new sidebar group.
+
+### Left open
+
+- No admin email for new applications or requests (bell only).
+- `volunteer_areas_seed()` is not called by any pack yet (DIRAi pack stage).
+- Approved volunteers / Officers audiences: H8.
+- Layout check (`layout-check.mjs`) was not extended to account and admin
+  screens (it covers public sections and headers).
+
+### Checks
+
+- `tests/addendum_h1_test.php` (13 tests: migration; features off by
+  default and gating; workflow helper; areas; applying, one open per area,
+  withdraw, ownership; decisions, emails, history, audit; list filters,
+  CSV, bell, overview; chapter scope for applications; H5 requests,
+  decisions with untouched charges, chapter scope; officers; privacy
+  export and deletion). Updated counts in admin, impersonation, messages,
+  payments and E1 tests (14 keys, 22 features).
+- `tests/smoke_addendum_h1.php` over HTTP (after the G5 smoke, with its
+  chapter admin): pages 404 while off; areas; a member applies, duplicate
+  refused, another member's withdraw 404; the chapter admin's list, show,
+  CSV and decide in scope / 404 outside; type requests in and out of scope,
+  approval changes the type, decline without a note refused; officers in
+  and out of scope; members CSV filter. The permission matrices
+  (`smoke_admin.php`, `smoke_addendum_g5.php`) switch both features on and
+  cover the new routes.
+- axe (`dev-tools/audit.mjs`, desktop, dark and mobile):
+  `/account/volunteering`, `/account/membership`, `/admin/volunteers`,
+  `/admin/volunteers/{id}`, `/admin/volunteers/areas`,
+  `/admin/volunteers/areas/{id}`, `/admin/members/tier-requests`,
+  `/admin/members/{id}`, `/admin/members`: 0 serious. The account tables
+  stack into one card per row below 48rem (`.simple-table.stack`, cells
+  labelled by `data-label`); before that the mobile table scrolled
+  sideways.
+- Hallmark sloplint: only the static tier ran usefully (pages behind log-in
+  saved as files; the render tier could not load the site's stylesheets).
+  Its FAILs are the shared admin chrome (sticky sidebar and top bar,
+  focus/overflow rules it could not read from the linked CSS), not the new
+  screens.
+- `bin/check` (PHP 8.5, MariaDB): lint, secrets and theme clean; 578 tests, 0 failed; smoke 982 checks, 0 failed.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

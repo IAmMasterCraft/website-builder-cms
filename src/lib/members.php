@@ -740,6 +740,9 @@ function member_export(int $userId): array
         'findable_in_messages' => (int) q_val('SELECT message_findable FROM users WHERE id = ?', [$userId]) === 1,
         // D2: dues and payment records.
         'payments' => payments_export($userId),
+        // H1/H5: volunteering applications and membership type requests.
+        'volunteering' => $m !== null ? volunteer_export((int) $m['id']) : [],
+        'membership_type_requests' => $m !== null ? tier_export((int) $m['id']) : [],
     ];
 }
 
@@ -813,6 +816,10 @@ function members_filter_sql(array $f): array
         $where[] = $cond;
         array_push($params, ...$p);
     }
+    // DH1: officers only.
+    if (($f['officer'] ?? '') === '1') {
+        $where[] = 'm.officer = 1';
+    }
     // G4: members of a chapter and the chapters below it.
     if ((int) ($f['chapter'] ?? 0) > 0) {
         $ids = chapter_descendant_ids((int) $f['chapter']);
@@ -856,7 +863,8 @@ function members_csv_rows(array $filters): array
 {
     [$where, $params] = members_filter_sql($filters);
     $fields = custom_fields('member');
-    $header = MEMBER_CSV_COLUMNS;
+    // DH1: the Officer flag follows the standard columns (export only; the import ignores it).
+    $header = [...MEMBER_CSV_COLUMNS, 'officer'];
     foreach ($fields as $f) {
         $header[] = 'cf_' . $f['field_key'];
         if ($f['type'] === 'location') {
@@ -887,6 +895,7 @@ function members_csv_rows(array $filters): array
         foreach (MEMBER_CSV_COLUMNS as $c) {
             $line[] = (string) ($cells[$c] ?? $m[$c] ?? '');
         }
+        $line[] = (int) $m['officer'] === 1 ? 'yes' : 'no';
         foreach ($fields as $f) {
             $line[] = $vals[(int) $f['id']] ?? '';
             if ($f['type'] === 'location') {

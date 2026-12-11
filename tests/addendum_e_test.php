@@ -58,21 +58,21 @@ test('E1 migration 025: an existing install is a charity with every pre-E featur
     $preE = ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments'];
     foreach (feature_registry() as $key => $f) {
         $want = in_array($key, $preE, true);
-        same($want, $stored[$key] ?? null, "$key stored as " . ($want ? 'on' : 'off'));
+        same($want, $stored[$key] ?? false, "$key stored as " . ($want ? 'on' : 'off')); // keys added after 025 (H) are missing: the kind's default, off
         same($want, feature_on($key), "$key effective");
     }
     $sql = (string) file_get_contents(BASE . '/migrations/025_site_kind.sql');
     contains('INSERT IGNORE', $sql, 'never overwrites a kind already chosen');
 });
 
-test('E1 registry: twenty features, all built (services and bookings in E2; portfolio, publishing and podcast in E3), dependencies on membership', function (): void {
+test('E1 registry: twenty-two features, all built (services and bookings in E2; portfolio, publishing and podcast in E3; volunteering and tier changes in H), dependencies on membership', function (): void {
     $reg = feature_registry();
-    same(20, count($reg));
+    same(22, count($reg));
     same([], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
     setting_set('features', ['portfolio' => true, 'podcast' => true] + kind_default_features('charity'));
     ok(feature_on('portfolio') && feature_on('podcast') && !feature_on('publishing'), 'the E3 features follow their switches on a charity site');
-    setting_set('features', ['membership' => false] + kind_default_features('charity'));
-    foreach (['payments', 'birthdays', 'messages', 'jobs'] as $dep) {
+    setting_set('features', ['membership' => false, 'volunteering' => true, 'tier_changes' => true] + kind_default_features('charity'));
+    foreach (['payments', 'birthdays', 'messages', 'jobs', 'volunteering', 'tier_changes'] as $dep) {
         ok(!feature_on($dep), "$dep needs membership");
         ok(feature_switches()[$dep], "$dep keeps its own switch");
     }
@@ -81,7 +81,7 @@ test('E1 registry: twenty features, all built (services and bookings in E2; port
 
 test('E1 kind defaults: charity = today, business and creator = the spec lists; kind change keeps content', function (): void {
     $on = static fn (string $kind): array => array_keys(array_filter(kind_default_features($kind)));
-    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2 and E3 features stay off)');
+    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast', 'volunteering', 'tier_changes'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2, E3 and H features stay off)');
     same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings'], $on('business'));
     same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast'], $on('creator'));
     $eventId = fixture_content('events', ['title' => 'Kept while hidden', 'start_at' => local_in('+3 days'), 'status' => 'published']);

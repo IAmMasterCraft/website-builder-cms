@@ -122,6 +122,11 @@ A chapter admin can:
 - see and manage their chapters' members (with the members permission);
 - send campaigns to their chapters' members;
 - review payments of their chapters (with the payments permission).
+- decide membership type requests of their chapters' members (with the
+  members permission) and mark them as Officers;
+- review volunteer applications of their chapters' members (with the
+  volunteers permission; the list of areas stays with the whole-site
+  admins).
 
 A chapter admin cannot change settings, design, menus or features, and
 cannot see or change content that belongs to the whole site or to other

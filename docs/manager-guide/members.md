@@ -28,7 +28,8 @@ a limit per network address), so you should rarely see fake sign-ups.
 - **Search** by name, email, member number or phone.
 - **Filters**: **Status** (**Active**, **Awaiting verification**,
   **Suspended**, **Card expired**, **Deletion requested**), **Membership
-  type**, and any **Custom field** with a value.
+  type**, **Officers only** (see [Officers](#officers)), and any **Custom
+  field** with a value.
 - **Filter by location**: choose **which location** (country of residence,
   origin, nationality, or a Location custom field), then a **country** and,
   if you like, a **state/region** and a **local area**. For example *Origin →
@@ -101,6 +102,49 @@ Super admins get an email. The member's page shows a notice with the date,
 and the list's status filter **Deletion requested** finds them. Check
 there is no reason to keep the data, then use **Remove member**. UK GDPR
 expects you to act within one month.
+
+## Officers
+
+Officers are members who hold a role in the organisation (a secretary, a
+coordinator, a treasurer). On a member's page, the **Officer** box shows
+whether they are one; click **Mark as Officer** or **Remove the Officer
+mark**. Each change is in the [Audit log](audit-log.md).
+
+The members list can show **Officers only**, an **Officer** badge appears
+next to the membership type, and the export has an `officer` column
+(`yes` or `no`). Tools added later (reports and expense claims) let
+Officers submit them. Chapter admins can mark members of their own
+chapters.
+
+## Membership type requests
+
+Feature: **Membership type changes** (off until a super admin switches it
+on in [Site kind and features](site-kind-features.md)). Permission:
+**members**.
+
+Members can ask to move to another membership type (for example from
+Silver to Gold) under **Membership type** in their account. They choose a
+type from your list in [Membership settings](#membership-settings) and may
+add a reason. A member can have one request waiting at a time, and can
+withdraw it.
+
+**Admin → Members → Type changes** lists the requests: **Waiting**,
+**Approved**, **Declined**, **Withdrawn** and **All**. The bell and the
+menu link show how many are waiting, and a member's page shows a notice
+while they have one.
+
+- **Approve**: the member's type changes at once. They get an email.
+- **Decline**: write a **Note for the member** first (it is required, so
+  they know why), then click **Decline**. They get an email and their type
+  stays as it was.
+
+Dues: the new type's dues apply from the **next** dues item you open for
+that type. Charges the member already has are never changed; adjust one by
+hand on the member's payments page if you need to.
+
+You can still change anyone's type directly on their page, without a
+request. Chapter admins see and decide only requests from their chapters'
+members. **Export CSV** downloads the requests shown.
 
 ## Log in as a member
 

@@ -14,6 +14,7 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
     <?php if ($can_impersonate): ?><a class="btn ghost" href="/admin/impersonate/<?= (int) $m['user_id'] ?>"><?= icon('eye') ?> Log in as this member</a><?php endif ?>
   </div>
 </div>
+<?php if (!empty($tier_pending)): ?><div class="notice-box">This member asked on <?= e(fmt_date((string) $tier_pending['created_at'])) ?> to move to <strong><?= e((string) $tier_pending['to_type']) ?></strong>. <a href="/admin/members/tier-requests#request-<?= (int) $tier_pending['id'] ?>">Approve or decline the request</a>.</div><?php endif ?>
 <?php if ($m['deletion_requested_at']): ?><div class="notice-box">This member asked for their account to be deleted on <?= e(fmt_date((string) $m['deletion_requested_at'])) ?>. Use “Remove member” below to confirm.</div><?php endif ?>
 <div class="form-layout">
   <form class="panel" method="post" action="/admin/members/<?= (int) $m['id'] ?>" enctype="multipart/form-data" novalidate>
@@ -59,6 +60,12 @@ $fv = ['values' => array_map(static fn ($v) => is_scalar($v) ? (string) $v : '',
       <?php endif ?>
       <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/reset"><?= csrf_field() ?><button class="btn small ghost" type="submit"><?= icon('mail') ?> Email a password link</button></form>
       <p class="hint"><?= e(pluralise($registrations, 'event registration')) ?></p>
+    </div></section>
+    <section class="panel" id="officer" aria-labelledby="officer-title"><div class="panel-head"><h2 id="officer-title">Officer</h2></div><div class="panel-body fields">
+      <p><?= (int) $m['officer'] === 1 ? '<span class="badge ok">Officer</span> This member is an Officer.' : 'Not an Officer.' ?></p>
+      <p class="hint">Officers are members who hold a role in the organisation. Tools that need it (reports and expense claims) let Officers submit them.</p>
+      <form method="post" action="/admin/members/<?= (int) $m['id'] ?>/officer"><?= csrf_field() ?><input type="hidden" name="officer" value="<?= (int) $m['officer'] === 1 ? '0' : '1' ?>">
+        <button class="btn small<?= (int) $m['officer'] === 1 ? ' ghost' : '' ?>" type="submit"><?= (int) $m['officer'] === 1 ? 'Remove the Officer mark' : 'Mark as Officer' ?></button></form>
     </div></section>
     <?php if ($m['member_number']): ?>
     <section class="panel"><div class="panel-head"><h2>ID card</h2></div><div class="panel-body fields">

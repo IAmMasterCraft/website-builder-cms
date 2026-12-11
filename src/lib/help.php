@@ -42,7 +42,7 @@ function help_manifest(): array
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
-        'members', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
+        'members', 'volunteering', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
@@ -484,6 +484,9 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/settings/membership' => 'manager-guide/members#membership-settings',
         '/admin/members/birthdays' => 'manager-guide/members#birthdays',
         '/admin/settings/birthdays' => 'manager-guide/members#birthday-notices',
+        '/admin/members/tier-requests' => 'manager-guide/members#membership-type-requests',
+        '/admin/volunteers' => 'manager-guide/volunteering',
+        '/admin/volunteers/areas' => 'manager-guide/volunteering#volunteering-areas',
         '/admin/jobs' => 'manager-guide/jobs',
         '/admin/comments' => 'manager-guide/comments',
         '/admin/messages' => 'manager-guide/messages',

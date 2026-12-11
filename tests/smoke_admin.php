@@ -59,6 +59,8 @@ function expected_permission(string $path): ?string
         '#^/admin/payments(/|\.|$)#' => 'payments',
         // E2: the bookings inbox (Booking settings are super admin, matched below by /admin/settings).
         '#^/admin/bookings(/|\.|$)#' => 'bookings',
+        // H1: volunteer applications and the volunteering areas (H5 type requests are under members).
+        '#^/admin/volunteers(/|\.|$)#' => 'volunteers',
         '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health)(\b|/|\.)#' => 'super_admin',
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
         '#^/admin/(menus|pages|templates|layout)(/|$)#' => 'pages_menus',
@@ -197,7 +199,7 @@ check('system health page lists the checks', $r['status'] === 200 && str_contain
 // ---- Every admin route: permission matrix (acceptance 11) -----------------------
 // E2's services and bookings are off on this charity site; switch them on so their routes are in the matrix.
 $matrixFeatures = setting_fresh('features');
-setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
+setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
 $routes = app_routes()->routes();
 $adminRoutes = [];
 foreach ($routes as $route) {

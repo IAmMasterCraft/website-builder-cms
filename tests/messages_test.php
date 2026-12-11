@@ -47,7 +47,7 @@ function dm_start(array $sender, array $to, string $body = 'Hello there', array 
 }
 
 test('C3: messages is the eleventh permission key and only opens the Team inbox and reports', function (): void {
-    same(13, count(admin_permissions()), 'D2 added payments, E2 bookings');
+    same(14, count(admin_permissions()), 'D2 added payments, E2 bookings, H1 volunteers');
     ok(isset(admin_permissions()['messages']));
     $a = dm_staff(['messages']);
     ok(user_can($a, 'messages') && !user_can($a, 'members'));

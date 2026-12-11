@@ -19,8 +19,8 @@ declare(strict_types=1);
  * super admin, on Users and roles, makes an admin unscoped again.
  */
 
-/** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9). */
-const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments'];
+/** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9, volunteers since H1). */
+const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments', 'volunteers'];
 
 /** Content types that carry a chapter (branches are the chapters themselves). */
 const SCOPED_CONTENT_TYPES = ['posts', 'events', 'albums', 'downloads', 'leaders', 'branches'];
@@ -246,7 +246,11 @@ function scope_route_patterns(): array
         '#^/admin/(' . $types . ')(/new|/\d+(/edit|/delete)?)?$#',
         '#^/admin/events/\d+/registrations(\.csv|/\d+)?$#',
         '#^/admin/albums/\d+/photos(/save|/\d+/(move|delete))?$#',
-        '#^/admin/members(\.csv|/cards|/\d+(/status|/delete|/reset|/card-code|/notes|/card)?)?$#',
+        '#^/admin/members(\.csv|/cards|/\d+(/status|/delete|/reset|/card-code|/notes|/card|/officer)?)?$#',
+        // H5: membership type requests of their chapters' members (each handler checks the member's chapter).
+        '#^/admin/members/tier-requests(\.csv|/\d+/decide)?$#',
+        // H1: volunteer applications of their chapters' members (the areas list is global: closed).
+        '#^/admin/volunteers(\.csv|/\d+(/decide)?)?$#',
         '#^/admin/impersonate/\d+$#',
         '#^/admin/campaigns(/\d+(/preview|/test|/send|/cancel|/duplicate|/delete|/log|/retry|/resume)?)?$#',
         '#^/admin/inbox(/\d+(/read|/reply|/delete)?)?$#',

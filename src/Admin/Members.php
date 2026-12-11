@@ -13,7 +13,7 @@ final class Members
     private static function filters(): array
     {
         $f = [];
-        foreach (['q', 'status', 'type', 'region', 'field', 'value', 'loc', 'chapter'] as $k) {
+        foreach (['q', 'status', 'type', 'region', 'field', 'value', 'loc', 'chapter', 'officer'] as $k) {
             $f[$k] = mb_substr(query_param($k), 0, 100);
         }
         // C4: the location filter form sends loc_slot + lf_country/lf_state/lf_area; links carry "loc".
@@ -142,6 +142,8 @@ final class Members
             // G4: the member's chapter (automatic from where they live, or set here).
             'chapters_on' => feature_on('branches'),
             'chapter' => member_chapter($m),
+            // H5: a waiting membership type request (decided on Type change requests).
+            'tier_pending' => feature_on('tier_changes') ? tier_pending_for((int) $m['id']) : null,
         ], 'admin');
     }
 
@@ -308,6 +310,22 @@ final class Members
         audit('create', 'member_note', $noteId, 'note on ' . member_full_name($m));
         flash('Note added.');
         redirect('/admin/members/' . $m['id'] . '#notes');
+    }
+
+    /** DH1: mark or unmark a member as Officer (reports and expense claims in later stages). */
+    public static function officer(array $p): void
+    {
+        csrf_check();
+        require_permission('members');
+        $m = self::member($p);
+        $on = input('officer') === '1';
+        if (member_officer_set((int) $m['id'], $on)) {
+            audit($on ? 'officer_on' : 'officer_off', 'member', (int) $m['id'], member_full_name($m) . ($on ? ' marked as Officer' : ' is no longer an Officer'));
+            flash($on ? member_full_name($m) . ' is now an Officer.' : member_full_name($m) . ' is no longer an Officer.');
+        } else {
+            flash('Nothing changed.', 'info');
+        }
+        redirect('/admin/members/' . $m['id'] . '#officer');
     }
 
     /** One member's card (print layout). */

@@ -209,8 +209,9 @@ function payment_charge_create(int $itemId, int $memberId, int $amount): ?int
     if ($st->rowCount() !== 1) {
         return null;
     }
+    $id = (int) db()->lastInsertId(); // read before the item UPDATE, which resets it
     payment_item_bump($itemId, $amount, 0, max(0, $amount));
-    return (int) db()->lastInsertId();
+    return $id;
 }
 
 /** SQL (members m JOIN users u) for the members an item applies to. @return array{0:string,1:list<mixed>} */

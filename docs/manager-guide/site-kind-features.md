@@ -73,6 +73,11 @@ or publisher, and off for the other kinds until you tick them (see
 [Podcast](podcast.md)). The newsletter for people without an account is part
 of **Campaigns and newsletter** (see [Newsletter subscribers](newsletter.md)).
 
+**Volunteering** and **Membership type changes** are off for every kind
+until you tick them; both need **Membership** (see
+[Volunteering](volunteering.md) and
+[Membership type requests](members.md#membership-type-requests)).
+
 When **Comments** is on and **Membership** is off, readers comment with a
 **reader account**: they give a name and an email and sign in with a link
 (see [Comments](comments.md#reader-accounts)).

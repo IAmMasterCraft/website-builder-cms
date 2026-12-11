@@ -359,6 +359,40 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\n{poster} posted “{job_title}”. It is waiting for approval on the job board queue.",
             'button' => ['label' => 'Review jobs', 'url' => 'queue_url'],
         ],
+        // Addendum H1: volunteering decisions.
+        'volunteer_approved' => [
+            'label' => 'Volunteer application approved', 'group' => 'Volunteering',
+            'description' => 'Sent to a member when an admin approves their application to volunteer in an area.',
+            'placeholders' => ['first_name' => 'First name', 'area' => 'Volunteering area', 'note' => 'The admin’s note, starting “A note from us:” (empty when there is none)', 'account_url' => 'Volunteering page in the member’s account'],
+            'subject' => 'You are volunteering with us: {area}',
+            'body' => "Hello {first_name},\n\nThank you for offering your time. Your application to volunteer in {area} has been approved.\n\n{note}\n\nWe will be in touch about the next steps.",
+            'button' => ['label' => 'See my volunteering', 'url' => 'account_url'],
+        ],
+        'volunteer_declined' => [
+            'label' => 'Volunteer application declined', 'group' => 'Volunteering',
+            'description' => 'Sent to a member when an admin declines their application to volunteer in an area.',
+            'placeholders' => ['first_name' => 'First name', 'area' => 'Volunteering area', 'note' => 'The admin’s note, starting “A note from us:” (empty when there is none)', 'account_url' => 'Volunteering page in the member’s account'],
+            'subject' => 'Your volunteering application: {area}',
+            'body' => "Hello {first_name},\n\nThank you for offering to volunteer in {area}. We are not able to take up your offer for this area at the moment.\n\n{note}\n\nYou are welcome to apply for another area at any time.",
+            'button' => ['label' => 'See my volunteering', 'url' => 'account_url'],
+        ],
+        // Addendum H5: membership type change decisions.
+        'tier_change_approved' => [
+            'label' => 'Membership type change approved', 'group' => 'Membership',
+            'description' => 'Sent when an admin approves a member’s request to move to another membership type.',
+            'placeholders' => ['first_name' => 'First name', 'new_type' => 'The new membership type', 'note' => 'The admin’s note, starting “A note from us:” (empty when there is none)', 'account_url' => 'Membership type page in the member’s account'],
+            'subject' => 'Your membership type is now {new_type}',
+            'body' => "Hello {first_name},\n\nYour request has been approved: your membership type is now {new_type}.\n\n{note}\n\nDues for {new_type} apply from the next dues we send out. Anything you already owe stays as it is.",
+            'button' => ['label' => 'See my membership', 'url' => 'account_url'],
+        ],
+        'tier_change_declined' => [
+            'label' => 'Membership type change declined', 'group' => 'Membership',
+            'description' => 'Sent when an admin declines a member’s request to move to another membership type.',
+            'placeholders' => ['first_name' => 'First name', 'new_type' => 'The type the member asked for', 'note' => 'The admin’s note, starting “A note from us:”', 'account_url' => 'Membership type page in the member’s account'],
+            'subject' => 'Your request to change membership type',
+            'body' => "Hello {first_name},\n\nThank you for asking to move to {new_type}. We are not able to make this change at the moment.\n\n{note}\n\nYour membership type stays as it was.",
+            'button' => ['label' => 'See my membership', 'url' => 'account_url'],
+        ],
     ];
 }
 

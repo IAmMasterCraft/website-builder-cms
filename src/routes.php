@@ -85,6 +85,14 @@ function app_routes(): Router
     $r->get('/account/payments/{id:\d+}/receipt', [Account\Payments::class, 'receipt']);
     $r->get('/verify-receipt/{code:[a-f0-9]{24}}', [Account\Payments::class, 'verify']);
 
+    // Addendum H1: volunteering, member side; H5: asking for another membership type
+    $r->get('/account/volunteering', [Account\Volunteering::class, 'index']);
+    $r->post('/account/volunteering', [Account\Volunteering::class, 'apply']);
+    $r->post('/account/volunteering/{id:\d+}/withdraw', [Account\Volunteering::class, 'withdraw']);
+    $r->get('/account/membership', [Account\Membership::class, 'index']);
+    $r->post('/account/membership', [Account\Membership::class, 'request']);
+    $r->post('/account/membership/{id:\d+}/withdraw', [Account\Membership::class, 'withdraw']);
+
     // C3: direct messages, member side (the same handlers serve /admin/messages)
     message_routes($r, '/account/messages');
 
@@ -261,6 +269,10 @@ function app_routes(): Router
     $r->get('/admin/members/import', [Admin\Members::class, 'importForm']);
     $r->post('/admin/members/import', [Admin\Members::class, 'import']);
     $r->get('/admin/members/cards', [Admin\Members::class, 'cards']);
+    // H5: membership type requests (permission members)
+    $r->get('/admin/members/tier-requests', [Admin\TierRequests::class, 'index']);
+    $r->get('/admin/members/tier-requests.csv', [Admin\TierRequests::class, 'csv']);
+    $r->post('/admin/members/tier-requests/{id:\d+}/decide', [Admin\TierRequests::class, 'decide']);
     // D1: birthday list and the super admin's notice settings
     $r->get('/admin/members/birthdays', [Admin\Birthdays::class, 'index']);
     $r->get('/admin/members/birthdays.csv', [Admin\Birthdays::class, 'csv']);
@@ -274,6 +286,7 @@ function app_routes(): Router
     $r->post('/admin/members/{id:\d+}/card-code', [Admin\Members::class, 'regenerateCode']);
     $r->post('/admin/members/{id:\d+}/notes', [Admin\Members::class, 'addNote']);
     $r->get('/admin/members/{id:\d+}/card', [Admin\Members::class, 'card']);
+    $r->post('/admin/members/{id:\d+}/officer', [Admin\Members::class, 'officer']);
     $r->get('/admin/custom-fields', [Admin\CustomFields::class, 'index']);
     $r->get('/admin/custom-fields/new', [Admin\CustomFields::class, 'create']);
     $r->post('/admin/custom-fields', [Admin\CustomFields::class, 'store']);
@@ -463,6 +476,18 @@ function app_routes(): Router
     $r->get('/admin/payments/{id:\d+}/receipt', [$pay, 'receipt']);
     $r->get('/admin/settings/payments', [$pay, 'settings']);
     $r->post('/admin/settings/payments', [$pay, 'saveSettings']);
+
+    // Addendum H1: volunteering (permission volunteers; the areas are global)
+    $vol = Admin\Volunteers::class;
+    $r->get('/admin/volunteers', [$vol, 'index']);
+    $r->get('/admin/volunteers.csv', [$vol, 'csv']);
+    $r->get('/admin/volunteers/areas', [$vol, 'areas']);
+    $r->post('/admin/volunteers/areas', [$vol, 'storeArea']);
+    $r->get('/admin/volunteers/areas/{id:\d+}', [$vol, 'editArea']);
+    $r->post('/admin/volunteers/areas/{id:\d+}', [$vol, 'updateArea']);
+    $r->post('/admin/volunteers/areas/{id:\d+}/delete', [$vol, 'deleteArea']);
+    $r->get('/admin/volunteers/{id:\d+}', [$vol, 'show']);
+    $r->post('/admin/volunteers/{id:\d+}/decide', [$vol, 'decide']);
 
     // Addendum B3: help centre (docs/ rendered in the admin)
     $docImage = '{name:[a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g|gif)}';

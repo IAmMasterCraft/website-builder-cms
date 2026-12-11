@@ -9,6 +9,8 @@ $links = [
     ['downloads', '/account/downloads', 'Downloads', 'file-down', $verified],
     ['messages', '/account/messages', 'Messages', 'message', $verified],
     ['payments', '/account/payments', 'Payments', 'landmark', !$is_group && $verified],
+    ['membership', '/account/membership', 'Membership type', 'badge-check', !$is_group && $verified],
+    ['volunteering', '/account/volunteering', 'Volunteering', 'hand-heart', !$is_group && $verified],
     ['notices', '/account/notices', 'Notices', 'bell', $verified],
     ['preferences', '/account/preferences', 'Email preferences', 'mail', $verified],
     ['password', '/account/password', 'Email and password', 'lock', true],

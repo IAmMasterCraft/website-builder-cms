@@ -168,6 +168,7 @@ function admin_nav(?array $user): array
             ['/admin/members', 'Members', 'users', 'members'],
             ['/admin/groups', 'Groups', 'building', 'members'],
             ['/admin/members/birthdays', 'Birthdays', 'gift', 'members'],
+            ['/admin/members/tier-requests', 'Type changes', 'badge-check', 'members'],
             ['/admin/custom-fields', 'Custom fields', 'text-input', 'super_admin'],
             ['/admin/locations', 'Location lists', 'globe', 'super_admin'],
             ['/admin/settings/membership', 'Membership settings', 'settings', 'super_admin'],
@@ -175,6 +176,8 @@ function admin_nav(?array $user): array
         ]],
         ['community', 'Community', 'heart-handshake', [
             ['/admin/jobs', 'Jobs', 'briefcase', 'jobs'],
+            ['/admin/volunteers', 'Volunteers', 'hand-heart', 'volunteers'],
+            ['/admin/volunteers/areas', 'Volunteering areas', 'tag', 'volunteers'],
             ['/admin/comments', 'Comments', 'message', 'content'],
         ]],
         ['messages', 'Messages', 'message', [
@@ -227,7 +230,11 @@ function admin_nav(?array $user): array
             // G5: a chapter admin sees only the screens that work inside a chapter.
             if (($perm === null || user_can($user, $perm)) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
                 // D2: the pending payments count shows as a badge on its link.
-                $badge = match ($href) { '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(), default => 0 };
+                $badge = match ($href) {
+                    '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(),
+                    '/admin/volunteers' => volunteer_pending_count($user), '/admin/members/tier-requests' => tier_pending_count($user), // H1, H5
+                    default => 0,
+                };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
             }
         }
@@ -284,7 +291,10 @@ function admin_chrome(): array
     $payments = user_can($user, 'payments') && feature_on('payments') ? payment_pending_count() : 0;
     // E2: booking requests waiting for a first answer.
     $bookings = user_can($user, 'bookings') && feature_on('bookings') ? bookings_new_count() : 0;
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings];
+    // H1 / H5: volunteer applications and membership type requests waiting (a chapter admin's chapters only).
+    $volunteers = volunteer_pending_count($user);
+    $tiers = tier_pending_count($user);
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -314,6 +324,8 @@ function admin_notification_label(array $d): string
         ($d['birthdays'] ?? 0) > 0 ? pluralise((int) $d['birthdays'], 'birthday') . ' today' : '',
         ($d['payments'] ?? 0) > 0 ? pluralise((int) $d['payments'], 'payment report') . ' to review' : '',
         ($d['bookings'] ?? 0) > 0 ? pluralise((int) $d['bookings'], 'booking request') . ' to answer' : '',
+        ($d['volunteers'] ?? 0) > 0 ? pluralise((int) $d['volunteers'], 'volunteer application') . ' to review' : '',
+        ($d['tier_requests'] ?? 0) > 0 ? pluralise((int) $d['tier_requests'], 'membership type request') . ' to decide' : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

@@ -33,6 +33,7 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 | **Messages** | Answer the Team inbox (messages members send to "the team") and review reported messages. Every admin has their own messages without it. See [Messages](messages.md) |
 | **Payments** | Review payment reports, record payments, dues and other payment items, members' charges, payment reports and exports. They also receive the "new payment reports" emails. See [Payments](payments.md) |
 | **Bookings** | The bookings inbox: reply to, confirm, decline and export booking requests and questions. They also receive the "new booking requests" emails. See [Bookings and enquiries](bookings.md) |
+| **Volunteers** | Volunteer applications (approve or decline with a note, export) and the list of volunteering areas. Shown while Volunteering is switched on. See [Volunteering](volunteering.md) |
 | **Log in as a member** | View the site as a member or group account to help them (**Log in as this member** on a member's page). Nothing else on its own: give it together with **Members and groups** so the admin can find the member. See [Log in as a member](members.md#log-in-as-a-member) |
 
 Only super admins can reach Design, Site settings, Membership settings,
@@ -44,10 +45,10 @@ The menu on the left only shows what an admin may open: a group (such as
 *Radio*) disappears completely when they have none of its screens.
 
 Existing admins do not get the extra permissions (**Essential
-membership notices**, **Log in as a member**, **Messages**, **Payments**, **Bookings**)
-automatically when the site is updated: tick them for the people who need
+membership notices**, **Log in as a member**, **Messages**, **Payments**, **Bookings**,
+**Volunteers**) automatically when the site is updated: tick them for the people who need
 them. Until then only super admins see the Team inbox, reported messages,
-payments and bookings.
+payments, bookings and volunteer applications.
 
 ## Adding an admin
 
