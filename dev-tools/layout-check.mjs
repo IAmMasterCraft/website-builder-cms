@@ -18,7 +18,8 @@
 //     head without containment when that one fits (no shrink-wrapped column).
 // Usage:
 //   LC_EMAIL=admin@example.org LC_PASS=... node dev-tools/layout-check.mjs http://127.0.0.1:8080 [themes] [parts]
-//   parts: header,hero,footer,sections,motion,chapters (default: all). Exit code 1 when anything fails.
+//   parts: header,hero,footer,sections,motion,chapters,partners (default: all). Exit code 1 when anything fails.
+//   partners (Addendum H7): /groups, the first group pages it links to, /programmes and the first programme pages.
 //   chapters (Addendum G8): /chapters and every chapter page it links to, and, when the site has
 //   "Choose your country" on, each header style with the country panel open.
 import { createRequire } from 'node:module';
@@ -38,7 +39,7 @@ if (!base || !process.env.LC_EMAIL || !process.env.LC_PASS) {
 }
 const keys = (only && only !== 'all' ? only.split(',') : readdirSync(path.join(root, 'themes')))
   .filter((k) => /^[a-z0-9-]+$/.test(k) && existsSync(path.join(root, 'themes', k, 'theme.json')));
-const parts = new Set((partsArg || 'header,hero,footer,sections,motion,chapters').split(','));
+const parts = new Set((partsArg || 'header,hero,footer,sections,motion,chapters,partners').split(','));
 const HEADERS = ['edge', 'pill', 'masthead', 'slab', 'search', 'banner', 'rail'];
 const FOOTERS = ['columns', 'mast', 'statement', 'colophon', 'newsletter', 'letter'];
 const HEROES = ['settled', 'stage', 'banner', 'ledge', 'corridor', 'poster', 'counter', 'index'];
@@ -187,6 +188,19 @@ if (parts.has('chapters')) {
   await c0.close();
 }
 
+// H7: group and programme pages to check (found from the lists; at most 3 of each).
+let partnerPages = [];
+if (parts.has('partners')) {
+  const c0 = await context(keys[0]);
+  const p0 = await c0.newPage();
+  await p0.goto(base + '/groups', { waitUntil: 'networkidle' });
+  const groups = [...new Set(await p0.$$eval('main a[href^="/groups/"]', (as) => as.map((a) => a.getAttribute('href'))))].slice(0, 3);
+  const r = await p0.goto(base + '/programmes', { waitUntil: 'networkidle' });
+  const programmes = r && r.status() === 200 ? ['/programmes', ...[...new Set(await p0.$$eval('main a[href^="/programmes/"]', (as) => as.map((a) => a.getAttribute('href'))))].slice(0, 3)] : [];
+  partnerPages = ['/groups', ...groups, ...programmes];
+  await c0.close();
+}
+
 for (const key of keys) {
   const ctx = await context(key);
   const page = await ctx.newPage();
@@ -194,6 +208,7 @@ for (const key of keys) {
   if (parts.has('hero')) for (const s of HEROES) await check(page, `${key} hero ${s}`, `/?layout_try=hero:${s}`, ALL, 'hero');
   if (parts.has('footer')) for (const s of FOOTERS) await check(page, `${key} footer ${s}`, `/?layout_try=footer:${s}`, ALL, 'footer');
   if (parts.has('sections')) for (let n = 1; n <= 8; n++) await check(page, `${key} sections ${n}`, `/layout-specimen-${n}`, ALL, n > 4 ? 'hero' : 'main');
+  if (parts.has('partners')) for (const href of partnerPages) await check(page, `${key} partners`, href, ALL, 'main');
   if (parts.has('chapters')) {
     // G8: the chapters list and each chapter page (found from the list), then the header's country panel, open.
     await check(page, `${key} chapters list`, '/chapters', ALL, 'main');

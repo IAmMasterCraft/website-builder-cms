@@ -277,7 +277,10 @@ test('G5 campaigns: chapter admins send only to their chapters and see only thos
     $other = db_insert('campaigns', ['subject' => 'Global news', 'blocks' => '[]', 'audience' => json_encode(audience_default()), 'created_by' => $w['super']]);
     $ghana = db_insert('campaigns', ['subject' => 'Ghana news', 'blocks' => '[]', 'audience' => json_encode(['type' => 'chapter', 'value' => (string) $w['gh'], 'field_id' => 0]), 'chapter_id' => $w['gh'], 'created_by' => $w['super']]);
     act_as($w['admin']);
-    same(['chapter'], array_keys(audience_choices()['types']), 'only the chapter audience');
+    // H8: plus the coordinators, volunteers and Officers of their chapters (while those features are on).
+    $types = array_keys(audience_choices()['types']);
+    same('chapter', $types[0], 'the chapter audience first');
+    same([], array_diff($types, ['chapter', 'coordinators', 'volunteers', 'officers']), 'only chapter audiences');
     same([(string) $w['lagos'], (string) $w['ikeja']], array_map('strval', array_keys(audience_choices()['chapters'])));
     [$status, $loc] = g5_post(\Admin\Campaigns::class, 'store', [], ['subject' => 'Lagos news'], '/admin/campaigns');
     same(303, $status);

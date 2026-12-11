@@ -380,20 +380,23 @@ function scope_delete_problem(array $type, array $row, ?array $user = null): ?st
 
 // ---- Campaigns -----------------------------------------------------------------------------------
 
-/** The chapter of a campaign audience (null unless it is "members of a chapter"). */
+/** Audience types that can be limited to a chapter (G4 members of a chapter; H8 coordinators, volunteers, Officers). */
+const AUDIENCE_CHAPTER_TYPES = ['chapter', 'coordinators', 'volunteers', 'officers'];
+
+/** The chapter of a campaign audience (null when it is not limited to one). */
 function audience_chapter_id(array $a): ?int
 {
-    return $a['type'] === 'chapter' && (int) $a['value'] > 0 ? (int) $a['value'] : null;
+    return in_array($a['type'], AUDIENCE_CHAPTER_TYPES, true) && (int) $a['value'] > 0 ? (int) $a['value'] : null;
 }
 
-/** For a scoped admin: the audience must be one of their chapters. */
+/** For a scoped admin: one of the chapter audiences, limited to one of their chapters. */
 function scope_audience_error(array $a, ?array $user = null): ?string
 {
     if (admin_scope($user) === null) {
         return null;
     }
     $cid = audience_chapter_id($a);
-    return $cid !== null && scope_allows_chapter($cid, $user) ? null : 'Choose the members of one of your ' . chapter_word(true, true) . '.';
+    return $cid !== null && scope_allows_chapter($cid, $user) ? null : 'Choose the members of one of your ' . chapter_word(true, true) . ', or limit the audience to one of them.';
 }
 
 // ---- Payments (G9: chapter admins see their chapters' payments) -----------------------------------

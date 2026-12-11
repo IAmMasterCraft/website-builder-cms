@@ -120,7 +120,8 @@ A chapter admin can:
 - add and edit news, events, albums, downloads and leaders of their
   chapters;
 - see and manage their chapters' members (with the members permission);
-- send campaigns to their chapters' members;
+- send campaigns to their chapters' members, and to the coordinators,
+  chapter admins, approved volunteers or Officers of one of their chapters;
 - review payments of their chapters (with the payments permission).
 - decide membership type requests of their chapters' members (with the
   members permission) and mark them as Officers;

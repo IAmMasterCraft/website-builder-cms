@@ -22,12 +22,14 @@ $attention = [
     ['Reports to acknowledge', $counts['reports_new'] ?? 0, 'file', user_can($user, 'reports') ? '/admin/reports' : null, 'reports'],
     // H6: expense claims to check or to pay.
     ['Expense claims to handle', $counts['expenses_waiting'] ?? 0, 'ticket', user_can($user, 'expenses') ? '/admin/expenses' : null, 'expenses'],
+    // H7: partner products and services waiting for approval (site-wide; not for chapter admins).
+    ['Partner offers to approve', $counts['partner_offers'] ?? 0, 'handshake', user_can($user, 'members') ? '/admin/partners' : null, 'partner_tools'],
 ];
 // E1: cards of switched-off features are left out.
 $featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
 $cards = array_filter($cards, $featureOn);
 $attention = array_filter($attention, $featureOn);
-$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle'], true) || $c[3] !== null);
+$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle', 'Partner offers to approve'], true) || $c[3] !== null);
 // G5: a chapter admin's overview counts their chapters only; the site-wide queues are left out.
 $scoped = !empty($counts['scoped']);
 if ($scoped) {

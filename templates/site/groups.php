@@ -6,7 +6,7 @@
         <?php foreach ($rows as $g): $logo = media_find($g['logo_media_id'] ? (int) $g['logo_media_id'] : null); ?>
           <li class="dir-item" id="<?= e($g['slug']) ?>">
             <?php if ($logo): ?><?= img_html($logo, '56px', '', 'dir-logo', true, 400) ?><?php endif ?>
-            <h2><?= e($g['name']) ?></h2>
+            <h2><a href="/groups/<?= e(rawurlencode((string) $g['slug'])) ?>"><?= e($g['name']) ?></a></h2>
             <?php if ($g['group_number']): ?><span class="badge brand tabular"><?= e($g['group_number']) ?></span><?php endif ?>
             <?php if ($g['description']): ?><div class="prose"><?= rich($g['description']) ?></div><?php endif ?>
             <dl>

@@ -78,6 +78,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Comments and reports](comments.md)
 - [Payments: dues, payment reports and receipts](payments.md)
 - [Expense claims](expenses.md)
+- [Partner tools: offers, openings, programmes and referrals](partner-tools.md)
 
 **Communications**
 - [Messages, Team inbox and reported messages](messages.md)

@@ -262,6 +262,8 @@ function impersonation_blocked_pages(): array
         '#^/(join|reset|forgot-password)(/|$)#' => 'This page is not available while you view the site as a member.',
         // Review of stage 4: expense claims hold bank details and receipts (admins with the expenses permission open them in the admin).
         '#^/account/expenses(/|$)#' => 'Expense claims hold bank details, so they are closed while you view the site as the member. Admins with the expenses permission open them in Admin → Expense claims.',
+        // H7: the members interested in a group's opening (their names, emails and messages are for that group only).
+        '#^/account/partner/openings/\\d+(/|$)#' => 'The members interested in an opening are not shown while you view the site as the group. Admins see the opening in Admin → Partner openings.',
     ];
 }
 

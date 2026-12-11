@@ -41,13 +41,20 @@ where it can edit its profile.
 
 ![Groups](../images/admin-groups.webp)
 
+Every listed group has its own public page at `/groups/<url-slug>`, linked
+from the directory. With **Partner tools** on, a group also lists its
+products and services (once approved), posts openings for members, shares a
+sign-up link and sees its programmes; **Admin → Groups** then shows a
+**Referrals** column. See [Partner tools](partner-tools.md).
+
 You can email all group accounts with a [campaign](campaigns.md) (audience
 **Group accounts**). Custom fields can be asked of group accounts too (see
 [Custom fields](members.md#custom-fields)).
 
 ## On the site
 
-`/chapters` and `/groups` list them with their details. The **Branches or
+`/chapters` and `/groups` list them with their details; each listed group
+also has its own page (`/groups/<url-slug>`). The **Branches or
 groups** page section shows either directory on any page, and the
 **Chapters** and **Chapter news and events** sections show chapters and
 their content (see [Page builder](page-builder.md#community)).

@@ -89,6 +89,12 @@ need **Membership** (see [Project proposals](proposals.md) and
 [Expense claims](expenses.md)). Bank details of paid claims are still
 removed on time while it is off.
 
+**Partner tools** is off for every kind too, and needs **Membership** and
+**Chapters (branches) and groups** (see [Partner tools](partner-tools.md)).
+It adds products and services, openings, programmes and referral links for
+group accounts. The group pages themselves (`/groups/<url-slug>`) belong to
+groups and stay while it is off.
+
 When **Comments** is on and **Membership** is off, readers comment with a
 **reader account**: they give a name and an email and sign in with a link
 (see [Comments](comments.md#reader-accounts)).

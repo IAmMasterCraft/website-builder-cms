@@ -39,6 +39,15 @@ Mail transport** should say SMTP; see [Email settings](email-settings.md)).
   | **People registered for an event** | Including guests who registered |
   | **Group accounts** | Affiliated organisations |
   | **Admins** | Your admin team (handy for internal updates) |
+  | **Chapter coordinators and chapter admins** | The coordinator named on each chapter (the leader's email, or the chapter's email when a coordinator's name is typed instead) and the admins limited to those chapters. Shown while Chapters is on |
+  | **Approved volunteers** | Members with an approved volunteer application, in every area or one area. Shown while Volunteering is on (see [Volunteering](volunteering.md)) |
+  | **Officers** | Members marked **Officer** |
+
+  For the last three you can choose a **chapter**: only those of that
+  chapter and the chapters below it. Leave it on **The whole
+  organisation** for everyone. A coordinator or chapter admin without an
+  email address is left out. An admin limited to chapters must choose one of
+  their chapters (see [Chapters](chapters.md#chapter-admins)).
   | **Newsletter subscribers** | People who signed up for the newsletter and confirmed: all, or those who chose one topic (see [Newsletter subscribers](newsletter.md)) |
 
   The box shows the number of recipients and how many are left out.

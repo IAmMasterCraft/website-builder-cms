@@ -7,7 +7,7 @@ const csrf = document.querySelector('meta[name="csrf"]')?.content ?? '';
 document.querySelectorAll('[data-audience]').forEach((set) => {
   const select = set.querySelector('select[name="audience_type"]');
   const update = () => {
-    set.querySelectorAll('[data-audience-for]').forEach((el) => { el.hidden = el.dataset.audienceFor !== select.value; });
+    set.querySelectorAll('[data-audience-for]').forEach((el) => { el.hidden = !el.dataset.audienceFor.split(' ').includes(select.value); });
   };
   select?.addEventListener('change', update);
   update();

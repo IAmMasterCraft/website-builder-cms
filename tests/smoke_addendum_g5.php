@@ -43,7 +43,7 @@ function g5_expected_reachable(string $path): bool
 }
 
 $g5Features = setting_fresh('features');
-setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true] + (is_array($g5Features) ? $g5Features : []));
+setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true, 'partner_tools' => true] + (is_array($g5Features) ? $g5Features : []));
 
 // Two national chapters, one with a local chapter; the admin is limited to the first.
 $g5Nation = (int) db_insert('branches', ['name' => 'G5 Nation', 'slug' => 'g5-nation', 'level' => 'national', 'status' => 'published']);

@@ -4602,6 +4602,202 @@ later stages.
   in the permission matrices.
 - Counts: 17 permission keys and 26 features in the older tests.
 
+## Addendum H stage 5: partner tools, audiences (2026-12-11)
+
+Builds H7 (partner tools for group accounts) and H8 (new email audiences),
+using the recommended options of DH1-DH7, plus the fixes from the fresh
+review of stage 4 (commit ecb49d3). The fixes are in their own commit
+(69bd27f), before H7/H8. The DIRAi site pack switches the H features on in
+its own repository. This is the last stage of Addendum H.
+
+### Review fixes for stage 4 (separate commit 69bd27f)
+
+1. **Impersonation (high).** `impersonation_blocked_pages()` closes
+   `/account/expenses` and everything below it ("Expense claims hold bank
+   details, so they are closed while you view the site as the member").
+   `Site\Attachments::download` answers 404 for `expense_claim` attachments
+   while impersonating, even for an admin who could see the claim in the
+   admin. The H7 per-opening list of interested members is closed the same
+   way (see below).
+2. **Stale decisions.** The decision form carries a hidden `seen`
+   fingerprint (`expense_fingerprint()`: sha256 of updated_at, total,
+   currency, status, attachment ids and lines). `expense_decide` compares it
+   on the locked row and refuses with "The claim changed while you were
+   looking at it: check it again."; it also re-runs `scope_allows_chapter`
+   on the locked row (a claim moved to another chapter meanwhile).
+3. **Quantities.** A comma is accepted only as a thousands separator
+   (`/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/`); "2,5" is refused with "Use a full
+   stop for decimals in the quantity (2.5, not 2,5)."
+4. **Remembered input.** When a note, reference or answer is refused for
+   holding bank details, `expense_input_to_remember()` drops note,
+   reference and answer from the remembered form input.
+5. **Account deletion.** `expenses_account_purge` also replaces the
+   claimant's name in `expense_claims.admin_note` of kept paid claims.
+6. **Rate limit.** Sending a claim uses the atomic `rate_take` (20 a day),
+   released again on a validation error or an exception.
+7. **Docs** (`expenses.md`): the bank-detail check is best effort (short
+   numbers are not caught; do not type bank details into the title,
+   details or lines); sealed bank details stay in database backups until
+   those backups expire; decisions refused when the claim changed;
+   impersonation closes claims.
+- Tests: `tests/addendum_h6_review_test.php` (6 tests); the H6 tests and
+  smoke post the fingerprint, and the smoke adds a stale-decision check.
+- Left for the user (not built): deleting former claimants' paid claims
+  after the retention period, and a four-eyes rule (payer is not the
+  approver).
+
+### What was built (H7)
+
+- **Migration 044** (`044_partner_tools.sql`):
+  - `partner_offers`: `group_id` (FK groups_orgs CASCADE), `name`,
+    `description`, `link`, `image_media_id` (FK media SET NULL), `status`
+    (pending / approved / declined), `admin_note`, `decided_by/at`,
+    timestamps;
+  - `partner_openings`: `group_id` (FK CASCADE), `title`, `description`,
+    `closes_on` DATE, `status` (open / closed), timestamps;
+  - `partner_interests`: `opening_id` (FK CASCADE), `member_id` (FK members
+    CASCADE), `message`, `created_at`, UNIQUE (opening_id, member_id);
+  - `programmes`: `name` (unique), `slug` (unique), `description`,
+    `published`, `sort`, timestamps; `programme_groups` (programme_id,
+    group_id), both FK CASCADE;
+  - `groups_orgs.ref_code` CHAR(12) unique and
+    `groups_orgs.referred_by_group_id` (FK groups_orgs SET NULL).
+- **Feature** `partner_tools`: off for every kind, needs `membership` and
+  `branches` (group accounts live under branches); paths `/account/partner`,
+  `/account/offers`, `/account/openings`, `/programmes`, `/admin/partners`,
+  `/admin/programmes`; emails `partner_`. 27 features.
+- **Permission**: none added (still 17 keys). The admin screens reuse
+  `members` (Admin → Groups already uses it) and are for admins of the
+  whole site only: groups have no chapter, so the routes are not in
+  `scope_route_patterns()` (403 for chapter admins) and each handler checks
+  `admin_is_scoped()` again.
+- **Library** `src/lib/partners.php`: offers (validation, http/https links
+  through `safe_url` + `FILTER_VALIDATE_URL`, image through `media_store`
+  in the public folder `partners`, create with a per-group limit of 50 under
+  a row lock, update back to pending, decide, notify, CSV), openings (open
+  state, validation, interest under a lock on the opening, withdraw,
+  notify, CSV without member details), programmes (validation, groups,
+  public lists, seeding), referrals (lazy random code, share URL, referrer
+  lookup, counts) and privacy (export, account purge).
+- **Routes**:
+  - public: `GET /groups/{slug}` (listed groups; owned by `branches`, so it
+    stays while partner tools are off, showing items and programmes only
+    while they are on), `GET /programmes`, `GET /programmes/{slug}`;
+  - group account: `GET /account/partner`, `GET/POST
+    /account/partner/offers`, `GET/POST /account/partner/offers/{id}`,
+    `POST /account/partner/offers/{id}/delete`, `GET/POST
+    /account/partner/openings`, `GET/POST /account/partner/openings/{id}`,
+    `POST /account/partner/openings/{id}/delete`;
+  - member account: `GET /account/offers` (search `q`), `GET
+    /account/openings`, `POST /account/openings/{id}/interest`, `POST
+    /account/openings/{id}/withdraw`;
+  - admin (`members`, unscoped): `GET /admin/partners`, `GET
+    /admin/partners.csv`, `GET /admin/partners/{id}`, `POST
+    /admin/partners/{id}/decide`, `POST /admin/partners/{id}/delete`, `GET
+    /admin/partners/openings`, `GET /admin/partners/openings.csv`, `GET
+    /admin/partners/openings/{id}`, `POST
+    /admin/partners/openings/{id}/delete`, `GET/POST /admin/programmes`,
+    `GET/POST /admin/programmes/{id}`, `POST /admin/programmes/{id}/delete`.
+- **Screens**: Members → Partner offers (bell badge and an overview card
+  "Partner offers to approve"), Partner openings, Programmes; Admin →
+  Groups gets a **Referrals** column while the feature is on. Account menu:
+  Partner tools (groups), Partner offers and Work with a partner (members).
+  The groups directory links each name to its page. `/join/group?ref=`
+  shows "You were invited by …" and carries the code in a hidden field.
+- **Emails** `partner_offer_status` (to the group on a decision) and
+  `partner_interest` (to the group's own account address on new interest;
+  the member's email is not in the email).
+- **Privacy**: `member_export()['partner_tools']` (a member's interest
+  with messages, or a group's items and openings); `account_delete` runs
+  `partner_account_purge` before it removes or detaches the group row: a
+  group's openings (with interest) go; an unverified group's items go with
+  their history and images; verified groups stay listed with their items, as
+  before. A member's interest goes with the member row (FK CASCADE).
+- **Impersonation**: `/account/partner/openings/{id}` (the interested
+  members' names, emails and messages) is closed while viewing as the group;
+  the openings list (counts only) and the items stay open.
+- **CSS**: tokens only, in `site.css` (group page, offer cards, account
+  tabs and lists, and a `.btn.danger-ghost` the site had no rule for) and
+  `admin.css` (programme group columns, item image).
+- **Dev tool**: `dev-tools/layout-check.mjs` has a `partners` part
+  (`/groups`, the first group pages, `/programmes` and its pages).
+
+### What was built (H8)
+
+- `audience_types()` adds `coordinators` ("Chapter coordinators and chapter
+  admins"), `volunteers` ("Approved volunteers") and `officers`. Each takes
+  an optional chapter (`audience_scope_chapter`, stored as `value`; the
+  chapter and the chapters below it); volunteers take an optional area
+  (`audience_area`, stored as `field_id`).
+- SQL:
+  - coordinators: the email of the leader named as a chapter's
+    coordinator, else the chapter's email when a coordinator's name is
+    typed, plus active chapter admins (`admin_chapters`) of those chapters.
+    A coordinator whose email is a member account counts as that member
+    (their newsletter preference applies);
+  - volunteers: active members with an approved application (optionally in
+    the area); officers: active members with `officer = 1`. Both as members.
+- Counts, campaigns and exclusions run through the existing
+  `audience_resolve` (dedup, suppressed addresses, the newsletter
+  preference for members; essential notices skip only the preference).
+- Choices: coordinators while branches is on, volunteers while
+  volunteering is on, officers while membership is on. A chapter admin gets
+  "Members of one of your chapters" plus the three, and
+  `scope_audience_error` requires one of their chapters (the whole site is
+  refused). `audience_chapter_id` returns the chapter for all four chapter
+  audiences, so `campaigns.chapter_id` keeps scoping campaign lists.
+- `campaigns.js` shows `[data-audience-for]` blocks for any type in a
+  space-separated list.
+
+### Interpretations
+
+- **Permission**: `members` reused; partner screens are unscoped only.
+- **Referral reference**: the spec allows the group number or a ref token;
+  a random 12-character token is used (group numbers are predictable). A
+  referral is stored only while the feature is on and the referrer is
+  verified and not suspended, and counted once the new group verifies.
+- **Approval**: editing an approved or a declined item sends it back to
+  pending (and clears the note). Declining needs a note. Saving unchanged
+  values changes nothing.
+- **Visibility**: only active (listed) groups' approved items show, on the
+  group page and in the members' list; programme pages list only active
+  groups, while a hidden group still sees its programmes in its account.
+- **Openings**: a new opening is always open and its closing date must be
+  today or later (at most two years ahead); a closed opening may keep a past
+  date. "Expired" means the closing date has passed (site time zone).
+  Withdrawing deletes the interest. The group's list shows active member
+  accounts only. 20 expressions of interest a day per member.
+- **Group-account links**: proposals (H2) and expense claims (H6, when
+  allowed) were already in the group menu; a test checks them.
+- **Coordinator audience**: a chapter with neither a coordinator leader nor
+  a typed coordinator name contributes nobody (its general email is not a
+  coordinator).
+
+### Tests
+
+- `tests/addendum_h7_test.php` (14 tests: 12 H7, 2 H8): migration and feature;
+  offer validation, approval, back-to-pending, suspended groups; a group
+  changing only its own items; images; the members-only list and the group
+  page; interest rules (once, withdraw, closed and expired, the group's
+  view, another group refused); admin permission, bell, sidebar and chapter
+  admins refused; programmes; referrals through the join form; the group
+  menu; privacy; impersonation; H8 audiences (with chapters, areas,
+  exclusions) and their scope for chapter admins.
+- `tests/smoke_addendum_h7.php` (HTTP): off by default, a real image upload,
+  CSRF, approval, back-to-pending, another group refused, openings and
+  interest, programmes, the referral form, chapter admin 403, the H8
+  audience picker, emails without the member's address, clean-up.
+- `smoke_admin.php` (partners and programmes need `members`) and
+  `smoke_addendum_g5.php` (403 for chapter admins) cover the new routes.
+- Counts: 27 features (E1 test), 17 permission keys.
+- Full check: 651 tests, 0 failed; 1148 smoke checks, 0 failed.
+- Sweeps: sloplint `--render --genre editorial` on `/groups`,
+  `/groups/{slug}`, `/programmes`, `/programmes/{slug}`: 0 FAIL. axe
+  (dev-tools/audit.mjs) on the public, member, group-account and admin
+  partner pages, desktop, dark and mobile: 0 serious. layout-check
+  `partners`: 55 themes, 2970 layouts, 0 failed. Account and admin screens
+  checked at 1280 and 390 px.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

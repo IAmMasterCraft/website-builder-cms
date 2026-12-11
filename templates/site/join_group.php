@@ -1,14 +1,18 @@
 <?php /** @var array $values @var array $errors @var array $settings @var array $fields */
 $fv = ['values' => $values, 'errors' => $errors];
 $terms = safe_url($settings['terms_url']) ?: '/privacy-policy';
+$ref = partner_ref_clean($values['ref'] ?? ''); // H7: the share link of the group that invited this one
+$referrer = $ref !== '' ? partner_ref_group($ref) : null;
 ?>
 <?= view('partials/page_hero', ['heading' => 'Register a group', 'intro' => 'Affiliated associations, towns and community groups can register here. Once your email is confirmed, your group gets an ID and appears in our directory.', 'crumbs' => ['Join' => '/join', 'Register a group' => null]]) ?>
 <section class="section">
   <div class="container narrow">
+    <?php if ($referrer !== null): ?><p class="notice">You were invited by <strong><?= e($referrer['name']) ?></strong>.</p><?php endif ?>
     <?php if ($errors): ?><div class="flash error" role="alert"><?= icon('alert') ?><span><?= isset($errors['form']) ? e($errors['form']) : 'Please check the ' . e(pluralise(count($errors), 'highlighted field')) . ' below.' ?></span></div><?php endif ?>
     <form class="form join-form" method="post" action="/join/group" enctype="multipart/form-data" novalidate>
       <?= csrf_field() ?>
       <?= form_guard_fields('join_group') ?>
+      <?php if ($referrer !== null): ?><input type="hidden" name="ref" value="<?= e($ref) ?>"><?php endif ?>
       <fieldset class="form-section"><legend>Your organisation</legend>
         <?= view('partials/ffield', ['name' => 'name', 'label' => 'Organisation name', 'required' => true, 'auto' => 'organization', 'extra' => ' maxlength="200"'] + $fv) ?>
         <div class="form-row">

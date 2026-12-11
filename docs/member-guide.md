@@ -365,6 +365,43 @@ get an email each time the status changes.
 is declined or withdrawn, and a few weeks after it is paid (90 days unless
 your organisation chose otherwise). They never appear in emails.
 
+## Partner offers and working with a partner
+
+If your organisation has switched partner tools on, your account has two
+more pages:
+
+- **Partner offers**: products and services from the organisations we work
+  with, approved by us. Search them, and contact the partner through its
+  link or its page.
+- **Work with a partner**: openings partner organisations posted for
+  members. To take part, write a short message and click **I am
+  interested**. The partner then sees your **name, email address and
+  message** (nothing else) and contacts you itself. You can express
+  interest once per opening and **withdraw** it while the opening is listed;
+  closed openings take no new interest.
+
+Never send bank details, references or guarantors to a partner through
+these pages; we do not ask for them.
+
+## For partner groups
+
+A group account (an organisation registered with **Register a group**) has
+**Partner tools** in its account when your organisation switches them on:
+
+- **Products and services**: add what you offer (a name, a description, a
+  link and an image). Each one waits for our approval before it shows on
+  your public page and to members; changing one sends it back for approval.
+- **Openings**: post an opening with a closing date. Members who are
+  interested send a short message; you see their names, emails and messages
+  and contact them yourselves. Close the opening when you have enough people.
+- **Share**: your share link to pass on to other organisations. When one
+  registers through it, we know you referred it; we never email anyone for
+  you.
+- The **programmes** you take part in.
+
+Group accounts also send [project proposals](#project-proposals) and, when
+allowed, [expense claims](#expense-claims).
+
 ## Comments and likes
 
 On news posts that allow it, members can **like** a post and leave
@@ -458,7 +495,8 @@ you have already paid, report the payment so the treasurer can confirm it.
 - **Download my data**: a file with everything the organisation holds about
   you (profile, preferences, event registrations, comments, the messages
   you sent, your dues and payment records, your certificate number, and
-  your expense claims with their history).
+  your expense claims with their history, and the partner openings you
+  expressed interest in with your messages).
 - **Delete my account**: enter your password and click **Request deletion**.
   An administrator confirms it. Your profile and photo are removed, your
   member number is retired, event registrations are kept without your name,
@@ -473,7 +511,7 @@ you have already paid, report the payment so the treasurer can confirm it.
   chose otherwise). Paid expense claims are kept the same way, as the
   organisation's accounts (with your name, but without your bank details or
   the answers you wrote); every other expense claim of yours is deleted with
-  its receipts.
+  its receipts. Your interest in partner openings is deleted.
 
 ![Your data](images/member-privacy.webp)
 

@@ -18,6 +18,10 @@ $links = [
     ['reports', '/account/reports', 'Reports', 'file', !empty($reports_link)],
     // H6: Officers (and partner groups when allowed) claim expenses.
     ['expenses', '/account/expenses', 'Expense claims', 'ticket', !empty($expenses_link)],
+    // H7: partner tools for groups; the partner offers and openings for members.
+    ['partner', '/account/partner', 'Partner tools', 'handshake', $is_group && $verified],
+    ['offers', '/account/offers', 'Partner offers', 'tag', !$is_group && $verified],
+    ['openings', '/account/openings', 'Work with a partner', 'briefcase', !$is_group && $verified],
     ['notices', '/account/notices', 'Notices', 'bell', $verified],
     ['preferences', '/account/preferences', 'Email preferences', 'mail', $verified],
     ['password', '/account/password', 'Email and password', 'lock', true],

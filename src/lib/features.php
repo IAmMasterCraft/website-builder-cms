@@ -227,6 +227,14 @@ function feature_registry(): array
             'permissions' => ['expenses'],
             'emails' => ['expense_'],
         ],
+        // Addendum H7: off by default for every kind; group accounts live under branches. Reuses the members permission
+        // (groups are site-wide, so chapter admins never reach these screens). The group page /groups/{slug} stays with branches.
+        'partner_tools' => [
+            'label' => 'Partner tools', 'built' => true, 'requires' => ['membership', 'branches'],
+            'help' => 'Partner groups list products and services (shown once an admin approves them), post openings members can express interest in, share a sign-up link and see their programmes; programme pages list the groups taking part.',
+            'paths' => ['/account/partner', '/account/offers', '/account/openings', '/programmes', '/admin/partners', '/admin/programmes'],
+            'emails' => ['partner_'],
+        ],
     ];
 }
 

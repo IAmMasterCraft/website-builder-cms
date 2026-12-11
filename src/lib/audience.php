@@ -4,7 +4,9 @@ declare(strict_types=1);
 /*
  * Audiences for campaigns and notices (§5): all active members, a
  * membership type, a region, a custom field value, birthdays this month,
- * event registrants, groups, admins.
+ * event registrants, groups, admins; H8: chapter coordinators (and chapter
+ * admins), approved volunteers (optionally one area) and Officers, each for
+ * the whole site or one chapter and the chapters below it.
  * Bulk email honours preferences: members only receive it with
  * "newsletters" switched on, and unsubscribed addresses are always skipped.
  */
@@ -23,6 +25,10 @@ function audience_types(): array
         'event' => 'People registered for an event',
         'groups' => 'Group accounts',
         'admins' => 'Admins',
+        // H8: optionally limited to one chapter (and its local chapters); chapter admins must choose one of theirs.
+        'coordinators' => 'Chapter coordinators and chapter admins',
+        'volunteers' => 'Approved volunteers',
+        'officers' => 'Officers',
         // E3: newsletter subscribers (not members), all or one topic. Campaigns only.
         'subscribers' => 'Newsletter subscribers',
     ];
@@ -90,6 +96,28 @@ function audience_validate(array $in): array
                 $errors['audience'] = 'Choose an event.';
             }
             break;
+        case 'coordinators':
+        case 'volunteers':
+        case 'officers':
+            // H8: '' = the whole site; otherwise a chapter (with the chapters below it).
+            $raw = (string) ($in['audience_scope_chapter'] ?? $in['value'] ?? '');
+            $a['value'] = $raw === '' || $raw === '0' ? '' : (string) (int) $raw;
+            if ($a['value'] !== '' && chapter_find((int) $a['value']) === null) {
+                $errors['audience'] = 'Choose a ' . chapter_word(false, true) . '.';
+            }
+            if ($type === 'volunteers') {
+                $a['field_id'] = (int) ($in['audience_area'] ?? $in['field_id'] ?? 0);
+                if ($a['field_id'] > 0 && volunteer_area($a['field_id']) === null) {
+                    $errors['audience'] = 'Choose a volunteering area.';
+                }
+                if (!feature_on('volunteering')) {
+                    $errors['audience'] = 'Choose who should receive this.';
+                }
+            }
+            if ($type === 'coordinators' && !feature_on('branches')) {
+                $errors['audience'] = 'Choose who should receive this.';
+            }
+            break;
         case 'all_members':
         case 'birthday_month':
         case 'groups':
@@ -121,8 +149,34 @@ function audience_label(array $a): string
         'custom_field' => 'Members where ' . (string) (q_val('SELECT label FROM custom_fields WHERE id = ?', [$a['field_id']]) ?? 'field') . ' = ' . $a['value'],
         'event' => 'Registered for ' . (string) (q_val('SELECT title FROM events WHERE id = ?', [(int) $a['value']]) ?? 'an event'),
         'subscribers' => $a['value'] === '' ? 'All newsletter subscribers' : 'Newsletter subscribers: ' . (string) (q_val('SELECT name FROM newsletter_topics WHERE id = ?', [(int) $a['value']]) ?? 'a topic'),
+        'coordinators' => 'Chapter coordinators and chapter admins' . audience_chapter_suffix($a),
+        'volunteers' => 'Approved volunteers' . ($a['field_id'] > 0 ? ' in ' . (string) (q_val('SELECT name FROM volunteer_areas WHERE id = ?', [$a['field_id']]) ?? 'an area') : '') . audience_chapter_suffix($a),
+        'officers' => 'Officers' . audience_chapter_suffix($a),
         default => audience_types()[$a['type']] ?? 'Unknown audience',
     };
+}
+
+/** H8: " of Lagos State (and its local chapters)" for an audience limited to a chapter, '' for the whole site. */
+function audience_chapter_suffix(array $a): string
+{
+    if ($a['value'] === '' || (int) $a['value'] <= 0) {
+        return '';
+    }
+    $c = chapter_find((int) $a['value']);
+    return $c !== null ? ' of ' . $c['name'] . ' (and its local ' . chapter_word(true, true) . ')' : ' of a ' . chapter_word(false, true);
+}
+
+/**
+ * H8: the chapters an audience covers: null = the whole site, else the
+ * chosen chapter and every chapter below it ([] when it no longer exists).
+ * @return list<int>|null
+ */
+function audience_chapter_ids(array $a): ?array
+{
+    if ($a['value'] === '' || (int) $a['value'] <= 0) {
+        return null;
+    }
+    return chapter_find((int) $a['value']) !== null ? chapter_descendant_ids((int) $a['value']) : [];
 }
 
 /**
@@ -167,9 +221,52 @@ function audience_sql(array $a, ?DateTimeImmutable $now = null): array
         case 'admins':
             return ["SELECT u.id AS user_id, u.email, u.display_name AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member
                        FROM users u WHERE u.role IN ('super_admin','admin') AND u.status = 'active'", []];
+        case 'officers':
+        case 'volunteers':
+            // H8: Officers (DH1) or members with an approved volunteer application (optionally in one area), as members: their preferences apply.
+            $ids = audience_chapter_ids($a);
+            $sql = $member . ($a['type'] === 'officers' ? ' AND m.officer = 1' : " AND EXISTS (SELECT 1 FROM volunteer_applications va WHERE va.member_id = m.id AND va.status = 'approved'" . ($a['field_id'] > 0 ? ' AND va.area_id = ?' : '') . ')');
+            $params = $a['type'] === 'volunteers' && $a['field_id'] > 0 ? [$a['field_id']] : [];
+            if ($ids !== null) {
+                $sql .= $ids === [] ? ' AND 1 = 0' : ' AND m.chapter_id IN (' . db_placeholders(count($ids)) . ')';
+                array_push($params, ...$ids);
+            }
+            return [$sql, $params];
+        case 'coordinators':
+            return audience_coordinators_sql(audience_chapter_ids($a));
         default:
             return [$member, []];
     }
+}
+
+/**
+ * H8: the coordinators named on chapters (the coordinator leader's email,
+ * else the chapter's email when a coordinator's name is typed) and the
+ * active chapter admins of those chapters. A coordinator whose email is a
+ * member's account counts as that member (their email preferences apply).
+ * @param list<int>|null $chapterIds null = every chapter
+ * @return array{0:string,1:list<mixed>}
+ */
+function audience_coordinators_sql(?array $chapterIds): array
+{
+    if ($chapterIds === []) {
+        return ["SELECT NULL AS user_id, '' AS email, '' AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member FROM DUAL WHERE 1 = 0", []];
+    }
+    $in = $chapterIds === null ? '' : ' IN (' . db_placeholders(count($chapterIds)) . ')';
+    $ids = $chapterIds ?? [];
+    $asMember = static fn (string $email, string $name): string => "SELECT u2.id AS user_id, $email AS email, $name AS first_name, '' AS last_name, m2.prefs, IF(m2.id IS NULL, 0, 1) AS is_member";
+    $sql = '(' . $asMember('l.email', 'l.name') . "
+               FROM branches b JOIN leaders l ON l.id = b.coordinator_leader_id
+               LEFT JOIN users u2 ON u2.email = l.email LEFT JOIN members m2 ON m2.user_id = u2.id AND u2.role = 'member'
+              WHERE l.email IS NOT NULL AND l.email <> '' AND (u2.id IS NULL OR u2.status = 'active')" . ($in !== '' ? ' AND b.id' . $in : '') . ')
+         UNION ALL (' . $asMember('b.email', 'b.contact_person') . "
+               FROM branches b
+               LEFT JOIN users u2 ON u2.email = b.email LEFT JOIN members m2 ON m2.user_id = u2.id AND u2.role = 'member'
+              WHERE b.coordinator_leader_id IS NULL AND b.contact_person <> '' AND b.email IS NOT NULL AND b.email <> '' AND (u2.id IS NULL OR u2.status = 'active')" . ($in !== '' ? ' AND b.id' . $in : '') . ")
+         UNION ALL (SELECT u.id AS user_id, u.email, u.display_name AS first_name, '' AS last_name, NULL AS prefs, 0 AS is_member
+               FROM users u WHERE u.role = 'admin' AND u.status = 'active' AND u.scoped = 1
+                AND EXISTS (SELECT 1 FROM admin_chapters ac WHERE ac.user_id = u.id" . ($in !== '' ? ' AND ac.chapter_id' . $in : '') . '))';
+    return [$sql, [...$ids, ...$ids, ...$ids]];
 }
 
 /**
@@ -228,14 +325,28 @@ function audience_choices(bool $subscribers = true): array
     } else {
         $types['chapter'] = 'Members of a ' . chapter_word(false, true) . ' (and its local ' . chapter_word(true, true) . ')';
     }
+    // H8: the new audiences while their features are on.
+    if (!feature_on('branches')) {
+        unset($types['coordinators']);
+    } else {
+        $types['coordinators'] = chapter_word(false) . ' coordinators and ' . chapter_word(false, true) . ' admins';
+    }
+    if (!feature_on('volunteering')) {
+        unset($types['volunteers']);
+    }
+    if (!feature_on('membership')) {
+        unset($types['officers']);
+    }
     if (admin_is_scoped()) {
-        // G5: a chapter admin sends only to the members of their chapters.
-        $types = ['chapter' => 'Members of one of your ' . chapter_word(true, true) . ' (and its local ' . chapter_word(true, true) . ')'];
+        // G5: a chapter admin sends only to the members of their chapters; H8: and to the new audiences inside them.
+        $types = ['chapter' => 'Members of one of your ' . chapter_word(true, true) . ' (and its local ' . chapter_word(true, true) . ')']
+            + array_intersect_key($types, ['coordinators' => 1, 'volunteers' => 1, 'officers' => 1]);
     }
     $scoped = admin_is_scoped();
     if ($scoped) {
         // The other pickers are not offered, so their lists are not sent either.
-        return ['topics' => [], 'types' => $types, 'membership_types' => [], 'regions' => [], 'location_slots' => geo_filter_slots(), 'chapters' => scope_chapter_options(), 'fields' => [], 'events' => []];
+        return ['topics' => [], 'types' => $types, 'membership_types' => [], 'regions' => [], 'location_slots' => geo_filter_slots(), 'chapters' => scope_chapter_options(), 'fields' => [], 'events' => [],
+            'areas' => isset($types['volunteers']) ? array_column(volunteer_areas(), 'name', 'id') : [], 'scoped' => true];
     }
     return [
         'topics' => newsletter_topic_options(),
@@ -246,5 +357,7 @@ function audience_choices(bool $subscribers = true): array
         'chapters' => feature_on('branches') ? scope_chapter_options() : [],
         'fields' => q_all("SELECT id, label, type, options FROM custom_fields WHERE applies_to = 'member' ORDER BY sort, label"),
         'events' => q_all('SELECT id, title, start_at FROM events ORDER BY start_at DESC LIMIT 60'),
+        'areas' => isset($types['volunteers']) ? array_column(volunteer_areas(), 'name', 'id') : [],
+        'scoped' => false,
     ];
 }

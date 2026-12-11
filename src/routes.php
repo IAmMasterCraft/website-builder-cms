@@ -116,6 +116,23 @@ function app_routes(): Router
     $r->get('/account/expenses/{id:\d+}', [Account\Expenses::class, 'show']);
     $r->post('/account/expenses/{id:\d+}', [Account\Expenses::class, 'update']);
     $r->post('/account/expenses/{id:\d+}/withdraw', [Account\Expenses::class, 'withdraw']);
+    // Addendum H7: partner tools (group side), the members' offers list and openings
+    $pt = Account\Partner::class;
+    $r->get('/account/partner', [$pt, 'index']);
+    $r->get('/account/partner/offers', [$pt, 'offers']);
+    $r->post('/account/partner/offers', [$pt, 'storeOffer']);
+    $r->get('/account/partner/offers/{id:\d+}', [$pt, 'editOffer']);
+    $r->post('/account/partner/offers/{id:\d+}', [$pt, 'updateOffer']);
+    $r->post('/account/partner/offers/{id:\d+}/delete', [$pt, 'deleteOffer']);
+    $r->get('/account/partner/openings', [$pt, 'openings']);
+    $r->post('/account/partner/openings', [$pt, 'storeOpening']);
+    $r->get('/account/partner/openings/{id:\d+}', [$pt, 'opening']);
+    $r->post('/account/partner/openings/{id:\d+}', [$pt, 'updateOpening']);
+    $r->post('/account/partner/openings/{id:\d+}/delete', [$pt, 'deleteOpening']);
+    $r->get('/account/offers', [Account\PartnerOffers::class, 'offers']);
+    $r->get('/account/openings', [Account\PartnerOffers::class, 'openings']);
+    $r->post('/account/openings/{id:\d+}/interest', [Account\PartnerOffers::class, 'interest']);
+    $r->post('/account/openings/{id:\d+}/withdraw', [Account\PartnerOffers::class, 'withdraw']);
     // H2/H3: private attachments, only after the record's access check (random token per file)
     $r->get('/attachments/{token:[a-f0-9]{32}}', [Site\Attachments::class, 'download']);
 
@@ -217,6 +234,9 @@ function app_routes(): Router
     $r->get('/chapters', [Site\Chapters::class, 'index']);
     $r->get('/chapters/' . $slug, [Site\Chapters::class, 'show']);
     $r->get('/groups', [Site\Directory::class, 'groups']);
+    $r->get('/groups/' . $slug, [Site\Directory::class, 'group']); // H7: a listed group's page
+    $r->get('/programmes', [Site\Directory::class, 'programmes']);
+    $r->get('/programmes/' . $slug, [Site\Directory::class, 'programme']);
 
     // Admin
     $r->get('/admin', [Admin\Dashboard::class, 'overview']);
@@ -574,6 +594,24 @@ function app_routes(): Router
     $r->post('/admin/expenses/{id:\d+}/delete', [$exp, 'delete']);
     $r->get('/admin/settings/expenses', [$exp, 'settings']);
     $r->post('/admin/settings/expenses', [$exp, 'saveSettings']);
+
+    // Addendum H7: partner offers, openings and programmes (members permission, admins of the whole site)
+    $par = Admin\Partners::class;
+    $r->get('/admin/partners', [$par, 'index']);
+    $r->get('/admin/partners.csv', [$par, 'csv']);
+    $r->get('/admin/partners/openings', [$par, 'openings']);
+    $r->get('/admin/partners/openings.csv', [$par, 'openingsCsv']);
+    $r->get('/admin/partners/openings/{id:\d+}', [$par, 'opening']);
+    $r->post('/admin/partners/openings/{id:\d+}/delete', [$par, 'deleteOpening']);
+    $r->get('/admin/partners/{id:\d+}', [$par, 'show']);
+    $r->post('/admin/partners/{id:\d+}/decide', [$par, 'decide']);
+    $r->post('/admin/partners/{id:\d+}/delete', [$par, 'delete']);
+    $prg = Admin\Programmes::class;
+    $r->get('/admin/programmes', [$prg, 'index']);
+    $r->post('/admin/programmes', [$prg, 'store']);
+    $r->get('/admin/programmes/{id:\d+}', [$prg, 'edit']);
+    $r->post('/admin/programmes/{id:\d+}', [$prg, 'update']);
+    $r->post('/admin/programmes/{id:\d+}/delete', [$prg, 'delete']);
 
     // Addendum B3: help centre (docs/ rendered in the admin)
     $docImage = '{name:[a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g|gif)}';

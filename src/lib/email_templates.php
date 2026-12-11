@@ -436,6 +436,23 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\nYour expense claim “{title}” ({total}) is now: {status}.\n\n{note}\n\n{next}",
             'button' => ['label' => 'Open my claim', 'url' => 'claim_url'],
         ],
+        // Addendum H7: partner tools (to the group account's own email address only).
+        'partner_offer_status' => [
+            'label' => 'Partner item approved or declined', 'group' => 'Partner tools',
+            'description' => 'Sent to a partner group when an admin approves or declines one of its products or services, or changes the note.',
+            'placeholders' => ['group_name' => 'The group’s name', 'item' => 'The product or service', 'status' => 'The decision in words', 'note' => 'The admin’s note (empty when there is none)', 'account_url' => 'The group’s products and services'],
+            'subject' => '“{item}”: {status}',
+            'body' => "Hello {group_name},\n\nYour product or service “{item}” was {status}.\n\n{note}",
+            'button' => ['label' => 'Open my products and services', 'url' => 'account_url'],
+        ],
+        'partner_interest' => [
+            'label' => 'A member is interested in an opening', 'group' => 'Partner tools',
+            'description' => 'Sent to a partner group when a member expresses interest in one of its openings. The member’s email and message are shown in the group’s account, not in the email.',
+            'placeholders' => ['group_name' => 'The group’s name', 'opening' => 'The opening', 'member_name' => 'The member’s name', 'opening_url' => 'The opening in the group’s account'],
+            'subject' => 'New interest in “{opening}”',
+            'body' => "Hello {group_name},\n\n{member_name} is interested in your opening “{opening}”. Their email address and message are in your account: please contact them yourselves.",
+            'button' => ['label' => 'Open the opening', 'url' => 'opening_url'],
+        ],
     ];
 }
 

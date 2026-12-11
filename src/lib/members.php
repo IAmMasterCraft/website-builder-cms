@@ -679,6 +679,8 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
             q("UPDATE event_registrations SET name = 'Former member', email = '', phone = '' WHERE user_id IS NULL AND email = ?", [$email]);
         }
         q("UPDATE event_registrations SET name = 'Former member', email = '', phone = '', user_id = NULL WHERE user_id = ?", [$userId]);
+        // H7: a group's openings (and who was interested) go with its account; an unverified group's items too.
+        $logos = array_merge($logos, partner_account_purge($userId));
         // A group that never verified was never listed: remove it with the account.
         q('DELETE FROM groups_orgs WHERE user_id = ? AND verified_at IS NULL', [$userId]);
         q('UPDATE groups_orgs SET user_id = NULL WHERE user_id = ?', [$userId]);
@@ -769,6 +771,8 @@ function member_export(int $userId): array
         'membership_certificate' => $m !== null ? certificate_export((int) $m['id']) : null,
         // H6: their expense claims (their bank details while kept, their own words in the history).
         'expense_claims' => expense_export($userId),
+        // H7: interest in partner openings (members), or a group's products, services and openings.
+        'partner_tools' => partner_export($userId),
     ];
 }
 
@@ -789,14 +793,15 @@ function member_full_name(array $m): string
  * Create an unverified group account; it is listed once the email is verified.
  * @return array{user_id:int, group_id:int, token:string}
  */
-function group_signup(string $email, string $password, array $group, array $customValues, ?int $logoMediaId): array
+function group_signup(string $email, string $password, array $group, array $customValues, ?int $logoMediaId, ?int $referredByGroupId = null): array
 {
     $userId = create_user($email, $password, 'group', $group['name'], 'unverified');
-    return db_tx(static function () use ($userId, $group, $customValues, $logoMediaId, $email): array {
+    return db_tx(static function () use ($userId, $group, $customValues, $logoMediaId, $email, $referredByGroupId): array {
         $groupId = db_insert('groups_orgs', [
             'user_id' => $userId, 'name' => $group['name'], 'slug' => unique_slug('groups_orgs', slugify($group['name']) ?: 'group'),
             'contact_person' => $group['contact_person'], 'email' => strtolower($email), 'phone' => $group['phone'], 'address' => $group['address'],
             'country' => $group['country'], 'logo_media_id' => $logoMediaId, 'status' => 'hidden', 'sort' => 0,
+            'referred_by_group_id' => $referredByGroupId, // H7: the group whose share link was used
         ]);
         custom_values_save('group_field_values', 'group_id', $groupId, $customValues);
         return ['user_id' => $userId, 'group_id' => $groupId, 'token' => user_token_create($userId, 'verify')];

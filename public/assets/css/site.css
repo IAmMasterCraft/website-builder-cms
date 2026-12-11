@@ -1842,3 +1842,35 @@ img.show-cover { width: 10rem; height: 10rem; object-fit: cover; border-radius: 
 .bank-facts dd { overflow-wrap: anywhere; }
 .expense-flow > * + * { margin-block-start: var(--s-3); }
 .expense-flow > h3 { margin-block-start: var(--s-5); }
+
+/* ---- Addendum H7: partner tools (group page, programmes, account screens) ---- */
+.btn.danger-ghost { --btn-bg: transparent; --btn-ink: var(--c-danger); --btn-line: color-mix(in srgb, var(--c-danger) 40%, transparent); box-shadow: none; }
+.btn.danger-ghost:hover { background: var(--c-danger-soft); color: var(--c-danger); }
+.grid.cols-2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+@media (min-width: 40rem) { .grid.cols-2.partner-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.partner-offers { margin-block: var(--s-4) var(--s-7); }
+.partner-offer .card-body > :is(h2, h3) { overflow-wrap: anywhere; }
+.partner-offer-by { margin: 0; font-size: var(--step--1); }
+.partner-offer-text { margin: 0; color: var(--c-ink-soft); overflow-wrap: anywhere; }
+.partner-offer-link { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; overflow-wrap: anywhere; }
+.group-show-logo { margin: 0 0 var(--s-5); max-width: 8rem; }
+.group-show-logo img { border-radius: var(--radius-m); }
+.group-show-title { font-size: var(--step-2); margin: var(--s-7) 0 var(--s-3); }
+.group-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-4); margin: 0; font-size: var(--step--1); }
+.group-facts dt { color: var(--c-muted); }
+.group-facts dd { margin: 0; overflow-wrap: anywhere; }
+.group-programmes, .partner-programmes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.group-programmes a, .partner-programmes a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--c-line); border-radius: var(--radius-pill); text-decoration: none; font-weight: 600; }
+.group-programmes a:hover, .partner-programmes a:hover { border-color: var(--c-ink); }
+.partner-tabs ul { list-style: none; margin: 0 0 var(--s-5); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.partner-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--c-line); border-radius: var(--radius-m); text-decoration: none; font-weight: 600; font-size: var(--step--1); color: var(--c-ink-soft); }
+.partner-tabs a[aria-current="page"] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-surface); }
+.partner-summary { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-bottom: var(--s-4); }
+.account-main > .dash-card + .dash-card, .partner-opening + .partner-opening, .partner-summary + .dash-card { margin-top: var(--s-4); }
+.partner-search { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); max-width: 32rem; }
+.partner-search label { font-weight: 600; }
+.partner-search .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.partner-search input { flex: 1 1 12rem; min-width: 0; }
+.partner-opening-text { overflow-wrap: anywhere; }
+.partner-thumb { margin: 0 0 var(--s-3); max-width: 12rem; }
+.partner-thumb img { border-radius: var(--radius-m); }

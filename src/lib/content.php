@@ -1516,6 +1516,9 @@ function admin_list_cells(array $type, array $rows): array
             $counts['posts'][(int) $r['category_id']] = (int) $r['n'];
         }
     }
+    if ($ids && isset($type['columns']['referrals'])) {
+        $counts['referrals'] = partner_referral_counts($ids); // H7
+    }
     $out = [];
     foreach ($rows as $r) {
         $cells = [];
@@ -1535,6 +1538,7 @@ function admin_list_cells(array $type, array $rows): array
                 'registrations' => [(string) ($counts['registrations'][$id] ?? 0), 'link', '/admin/events/' . $id . '/registrations'],
                 'photos' => [(string) ($counts['photos'][$id] ?? 0), 'link', '/admin/albums/' . $id . '/photos'],
                 'posts' => [(string) ($counts['posts'][$id] ?? 0), 'text', null],
+                'referrals' => [(string) ($counts['referrals'][$id] ?? 0), 'text', null],
                 'slug' => [match ($type['key']) { 'leader-groups' => '/leaders/' . $r['slug'], 'series' => '/series/' . $r['slug'], 'disciplines' => '/portfolio?discipline=' . $r['slug'], default => '/' . $r['slug'] }, 'text', null],
                 'base' => [ucfirst((string) $r['base']), 'text', null],
                 default => [(string) ($r[$col] ?? ''), 'text', null],

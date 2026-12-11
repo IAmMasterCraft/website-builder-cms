@@ -167,6 +167,10 @@ function admin_nav(?array $user): array
         ['members', 'Members', 'id-card', [
             ['/admin/members', 'Members', 'users', 'members'],
             ['/admin/groups', 'Groups', 'building', 'members'],
+            // H7: partner tools (members permission; admins of the whole site only).
+            ['/admin/partners', 'Partner offers', 'handshake', 'members'],
+            ['/admin/partners/openings', 'Partner openings', 'briefcase', 'members'],
+            ['/admin/programmes', 'Programmes', 'layers', 'members'],
             ['/admin/members/birthdays', 'Birthdays', 'gift', 'members'],
             ['/admin/members/tier-requests', 'Type changes', 'badge-check', 'members'],
             ['/admin/custom-fields', 'Custom fields', 'text-input', 'super_admin'],
@@ -247,6 +251,7 @@ function admin_nav(?array $user): array
                     '/admin/volunteers' => volunteer_pending_count($user), '/admin/members/tier-requests' => tier_pending_count($user), // H1, H5
                     '/admin/proposals' => proposal_new_count($user), '/admin/reports' => report_new_count($user), // H2, H3
                     '/admin/expenses' => expense_waiting_count($user), // H6
+                    '/admin/partners' => partner_offer_pending_count($user), // H7
                     default => 0,
                 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];
@@ -313,7 +318,9 @@ function admin_chrome(): array
     $reports = report_new_count($user);
     // H6: expense claims to check or to pay (a chapter admin's chapters only; their own claims left out).
     $expenses = expense_waiting_count($user);
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports, 'expenses' => $expenses];
+    // H7: partner products and services waiting for approval (admins of the whole site with the members permission).
+    $partnerOffers = partner_offer_pending_count($user);
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports, 'expenses' => $expenses, 'partner_offers' => $partnerOffers];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -348,6 +355,7 @@ function admin_notification_label(array $d): string
         ($d['proposals'] ?? 0) > 0 ? pluralise((int) $d['proposals'], 'new project proposal') . ' to review' : '',
         ($d['reports'] ?? 0) > 0 ? pluralise((int) $d['reports'], 'report') . ' to acknowledge' : '',
         ($d['expenses'] ?? 0) > 0 ? pluralise((int) $d['expenses'], 'expense claim') . ' to handle' : '',
+        ($d['partner_offers'] ?? 0) > 0 ? pluralise((int) $d['partner_offers'], 'partner item') . ' to approve' : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

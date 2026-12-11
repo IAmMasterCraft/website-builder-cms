@@ -180,7 +180,7 @@ final class Join
         if (($u = current_user()) !== null) {
             redirect(home_for($u));
         }
-        self::renderGroup([], [], 200);
+        self::renderGroup(['ref' => partner_ref_clean(query_param('ref'))], [], 200); // H7: carry the share link's code
     }
 
     private static function renderGroup(array $values, array $errors, int $status): void
@@ -233,7 +233,8 @@ final class Join
             return;
         }
         try {
-            $r = group_signup($email, (string) $_POST['password'], $g, $custom, $logoId);
+            $referrer = partner_ref_group((string) ($values['ref'] ?? '')); // H7: null when unknown, suspended or the feature is off
+            $r = group_signup($email, (string) $_POST['password'], $g, $custom, $logoId, $referrer !== null ? (int) $referrer['id'] : null);
         } catch (\PDOException $e) {
             if ($e->getCode() !== '23000') {
                 throw $e;

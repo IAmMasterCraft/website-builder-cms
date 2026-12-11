@@ -23,7 +23,7 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 |---|---|
 | **Content (posts, downloads, leaders, awards, FAQ, branches)** | Posts, categories, downloads, leaders, leader groups, awards, FAQs, branches (chapters), comments |
 | **Pages and menus** | Pages, the page builder, templates, menus, header and footer |
-| **Members and groups** | Members, groups, member card printing, import/export; with Certificates on, the certificates list and printing (issuing and reissuing inauguration certificates only for admins not limited to chapters). See [Certificates](certificates.md) |
+| **Members and groups** | Members, groups, member card printing, import/export; with Certificates on, the certificates list and printing (issuing and reissuing inauguration certificates only for admins not limited to chapters). With Partner tools on, partner offers, openings and programmes (admins not limited to chapters only). See [Certificates](certificates.md) and [Partner tools](partner-tools.md) |
 | **Communications** | Campaigns, notices, inbox, email templates, delivery log, suppression list |
 | **Radio** | The radio library, playlists and schedule |
 | **Events** | Events and registrations |

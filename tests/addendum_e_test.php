@@ -67,7 +67,7 @@ test('E1 migration 025: an existing install is a charity with every pre-E featur
 
 test('E1 registry: twenty-two features, all built (services and bookings in E2; portfolio, publishing and podcast in E3; volunteering and tier changes in H), dependencies on membership', function (): void {
     $reg = feature_registry();
-    same(26, count($reg)); // H2 proposals and H3 reports added two, H4 certificates one, H6 expenses one
+    same(27, count($reg)); // H2 proposals and H3 reports added two, H4 certificates one, H6 expenses one, H7 partner tools one
     same([], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
     setting_set('features', ['portfolio' => true, 'podcast' => true] + kind_default_features('charity'));
     ok(feature_on('portfolio') && feature_on('podcast') && !feature_on('publishing'), 'the E3 features follow their switches on a charity site');
@@ -81,7 +81,7 @@ test('E1 registry: twenty-two features, all built (services and bookings in E2; 
 
 test('E1 kind defaults: charity = today, business and creator = the spec lists; kind change keeps content', function (): void {
     $on = static fn (string $kind): array => array_keys(array_filter(kind_default_features($kind)));
-    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast', 'volunteering', 'tier_changes', 'proposals', 'reports', 'certificates', 'expenses'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2, E3 and H features stay off)');
+    same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast', 'volunteering', 'tier_changes', 'proposals', 'reports', 'certificates', 'expenses', 'partner_tools'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2, E3 and H features stay off)');
     same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings'], $on('business'));
     same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast'], $on('creator'));
     $eventId = fixture_content('events', ['title' => 'Kept while hidden', 'start_at' => local_in('+3 days'), 'status' => 'published']);

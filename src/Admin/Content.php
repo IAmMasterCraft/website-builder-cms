@@ -32,6 +32,9 @@ final class Content
     {
         $type = self::type($p);
         require_permission($type['permission']);
+        if ($type['key'] === 'groups' && feature_on('partner_tools')) {
+            $type['columns']['referrals'] = 'Referrals'; // H7: verified groups that registered through this group's share link
+        }
         $filters = ['q' => mb_substr(query_param('q'), 0, 100)];
         foreach (array_keys($type['filters']) as $k) {
             $filters[$k] = query_param($k);

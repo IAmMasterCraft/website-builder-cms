@@ -950,3 +950,8 @@ tr.is-today td { background: var(--accent-soft); }
 .expense-flow > h3 { margin-block-start: 1.5rem; }
 /* H6: the lines table scrolls inside its panel on phones instead of widening the page. */
 .booking-layout > .thread:has(.expense-flow), .thread > .panel:has(.expense-flow) { min-width: 0; }
+
+/* Addendum H7: programme groups as columns of checkboxes */
+.check-columns { display: grid; gap: 0.5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.partner-thumb { max-width: 20rem; margin: 1rem 0; }
+.partner-thumb img { display: block; width: 100%; height: auto; border-radius: var(--r-m); }
