@@ -82,6 +82,9 @@ until you tick them; both need **Membership** (see
 need **Membership** (see [Project proposals](proposals.md) and
 [Reports](reports.md)).
 
+**Certificates** is off for every kind too, and needs **Membership** (see
+[Certificates](certificates.md)).
+
 When **Comments** is on and **Membership** is off, readers comment with a
 **reader account**: they give a name and an email and sign in with a link
 (see [Comments](comments.md#reader-accounts)).

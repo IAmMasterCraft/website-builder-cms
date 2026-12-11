@@ -65,6 +65,8 @@ function expected_permission(string $path): ?string
         '#^/admin/proposals(/|\.|$)#' => 'proposals',
         '#^/admin/reports/(new|mine)(/|$)#' => null,
         '#^/admin/reports(/|\.|$)#' => 'reports',
+        // H4: certificates need `members` (issuing also needs an admin limited to no chapter); Certificate settings are super admin (below).
+        '#^/admin/certificates(/|\.|$)#' => 'members',
         '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health)(\b|/|\.)#' => 'super_admin',
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
         '#^/admin/(menus|pages|templates|layout)(/|$)#' => 'pages_menus',
@@ -203,7 +205,7 @@ check('system health page lists the checks', $r['status'] === 200 && str_contain
 // ---- Every admin route: permission matrix (acceptance 11) -----------------------
 // E2's services and bookings are off on this charity site; switch them on so their routes are in the matrix.
 $matrixFeatures = setting_fresh('features');
-setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
+setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
 $routes = app_routes()->routes();
 $adminRoutes = [];
 foreach ($routes as $route) {

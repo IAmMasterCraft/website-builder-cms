@@ -212,6 +212,12 @@ function feature_registry(): array
             'permissions' => ['reports'],
             'emails' => ['report_'],
         ],
+        // Addendum H4: off by default for every kind (issuing needs an unscoped admin with the members permission).
+        'certificates' => [
+            'label' => 'Certificates', 'built' => true, 'requires' => ['membership'],
+            'help' => 'A membership certificate for every active member, beside the card, and inauguration certificates you issue to chapters; A4 print pages saved as PDF from the browser, checked with a QR code.',
+            'paths' => ['/account/certificate', '/verify/certificate', '/admin/certificates', '/admin/settings/certificates'],
+        ],
     ];
 }
 

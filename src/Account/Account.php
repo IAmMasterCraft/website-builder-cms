@@ -49,6 +49,8 @@ final class Account
         $user = $data['user'];
         $data += ['title' => $title, 'active' => $active, 'noindex' => true, 'is_group' => $user['role'] === 'group', 'extra_css' => ['assets/css/card.css']];
         $data['unread_notices'] = $user['status'] === 'active' ? notices_unread_count((int) $user['id']) : 0;
+        // H4: the Certificate link needs a member number (as the card does).
+        $data['has_number'] = $user['role'] === 'member' && feature_on('certificates') && q_val('SELECT member_number FROM members WHERE user_id = ?', [(int) $user['id']]) !== null;
         $data['unread_messages'] = $user['status'] === 'active' ? msg_unread_count((int) $user['id']) : 0;
         // H3: Officers write reports; other members read their chapter's when the owner allows it, or their own past ones.
         $data['reports_link'] = $user['role'] === 'member' && $user['status'] === 'active' && feature_on('reports')
@@ -368,6 +370,33 @@ final class Account
     {
         [, $member] = self::memberWithCard();
         render('account/card_print', ['title' => 'Print my member card', 'cards' => [card_data($member)], 'mode' => 'cr80'], 'print');
+    }
+
+    /** H4: the member's certificate (created the first time it is opened). */
+    private static function memberCertificate(): array
+    {
+        [$user, $member] = self::memberWithCard();
+        $cert = certificate_for_member($member);
+        if ($cert === null) {
+            abort(404);
+        }
+        return [$user, $member, $cert];
+    }
+
+    public static function certificate(array $p): void
+    {
+        [$user, $member, $cert] = self::memberCertificate();
+        self::page('certificate', 'My membership certificate', 'certificate', [
+            'user' => $user, 'member' => $member, 'cert' => certificate_member_data($member, $cert), 'card' => card_data($member),
+            'extra_css' => ['assets/css/card.css', 'assets/css/certificate.css'],
+        ]);
+    }
+
+    public static function certificatePrint(array $p): void
+    {
+        [, $member, $cert] = self::memberCertificate();
+        header('Cache-Control: private, no-store');
+        render('account/certificate_print', ['title' => 'Print my membership certificate', 'certs' => [certificate_member_data($member, $cert)], 'extra_css' => ['assets/css/certificate.css']], 'print');
     }
 
     // ---- Events, downloads, notices ------------------------------------------

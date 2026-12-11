@@ -108,6 +108,22 @@ renew.
 
 ![The member card on a phone](images/member-card-mobile.webp)
 
+## Your membership certificate
+
+If your organisation uses certificates, **Certificate** (next to **Member
+card**) shows your membership certificate: your name, member number,
+membership type, chapter, the date you joined, a signature and a **QR
+code**.
+
+- **Print or save as PDF** opens an A4 landscape page. In the print dialog
+  choose **Landscape** and **Save as PDF** to keep a copy, or print it.
+- **See what the QR code shows**: anyone who scans it sees that the
+  certificate is genuine and whether your membership is current, with your
+  name, member number and "valid until" date only.
+
+The certificate always shows your current details. If your membership has
+expired, the check page says so: contact the organisation to renew.
+
 ## Profile and photo
 
 **Profile and photo** lets you correct your details and upload a new photo
@@ -408,12 +424,13 @@ you have already paid, report the payment so the treasurer can confirm it.
 
 - **Download my data**: a file with everything the organisation holds about
   you (profile, preferences, event registrations, comments, the messages
-  you sent, your dues and payment records).
+  you sent, your dues and payment records, and your certificate number).
 - **Delete my account**: enter your password and click **Request deletion**.
   An administrator confirms it. Your profile and photo are removed, your
   member number is retired, event registrations are kept without your name,
   your comments show as "former member", and the messages you sent are
-  emptied (others see "Former member · Message deleted"). Payment records
+  emptied (others see "Former member · Message deleted"). Your membership
+  certificate is deleted, so its QR code no longer checks as valid. Payment records
   are kept for the organisation's accounts (what was paid, amounts, dates,
   method, receipt number) with your name replaced by "Former member" and
   your member number, and the notes, references and descriptions you typed

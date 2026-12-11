@@ -230,6 +230,10 @@ door volunteers how it works.
 Members download or print their own card from their account. See the
 [member guide](../member-guide.md#your-member-card).
 
+With **Certificates** on, members also have a membership certificate next
+to their card, and the member's page has **Print certificate**. See
+[Certificates](certificates.md).
+
 ### Printing cards
 
 **Print selected cards** (or **Print all filtered cards**) opens a print

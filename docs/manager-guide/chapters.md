@@ -132,6 +132,9 @@ A chapter admin can:
   permission), and open their files; write reports for their chapters
   (the report types and the members' switch stay with the whole-site
   admins).
+- see and print their chapters' [inauguration certificates](certificates.md)
+  and their members' membership certificates (with the members
+  permission; issuing and reissuing stay with the whole-site admins).
 
 A chapter admin cannot change settings, design, menus or features, and
 cannot see or change content that belongs to the whole site or to other

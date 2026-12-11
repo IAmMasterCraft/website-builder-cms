@@ -42,7 +42,7 @@ function help_manifest(): array
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
-        'members', 'volunteering', 'proposals', 'reports', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
+        'members', 'certificates', 'volunteering', 'proposals', 'reports', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
@@ -487,6 +487,9 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/members/tier-requests' => 'manager-guide/members#membership-type-requests',
         '/admin/volunteers' => 'manager-guide/volunteering',
         '/admin/volunteers/areas' => 'manager-guide/volunteering#volunteering-areas',
+        '/admin/certificates' => 'manager-guide/certificates',
+        '/admin/certificates/new' => 'manager-guide/certificates#issuing-an-inauguration-certificate',
+        '/admin/settings/certificates' => 'manager-guide/certificates#certificate-settings',
         '/admin/proposals' => 'manager-guide/proposals',
         '/admin/reports' => 'manager-guide/reports',
         '/admin/reports/new' => 'manager-guide/reports#writing-a-report',

@@ -10,5 +10,6 @@
   <a class="btn" href="/account/card/print" target="_blank" rel="noopener"><?= icon('file') ?> Print or save as PDF</a>
   <?php if ($card['verify_url'] !== ''): ?><a class="btn ghost" href="<?= e(parse_url($card['verify_url'], PHP_URL_PATH) ?: '/') ?>" target="_blank" rel="noopener"><?= icon('check') ?> See what the QR code shows</a><?php endif ?>
 </div>
+<?php if (feature_on('certificates')): ?><p class="card-cert-link"><?= icon('award') ?> Your <a href="/account/certificate">membership certificate</a> is ready to print or save as a PDF.</p><?php endif ?>
 <p class="hint muted">The print page is sized for a standard ID card (85.6 × 54 mm), front and back on separate pages.</p>
 <script type="module" src="<?= e(asset('assets/js/card.js')) ?>"></script>

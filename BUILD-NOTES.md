@@ -4224,6 +4224,210 @@ creation, Officer reports, members' switch). `smoke_admin.php` and
 chapter-admin matrices. Counts in older tests: 16 permission keys, 24
 features.
 
+## Addendum H stage 3: certificates (2026-12-11)
+
+Builds H4 (membership and inauguration certificates, DH4: print pages saved
+as PDF from the browser, no PDF library) and the fixes from the review of
+stage 2. The recommended options of DH1-DH7 apply. H6, H7, H8 and the DIRAi
+pack are later stages.
+
+### What was built
+
+- **Migration 042** (`042_certificates.sql`): one `certificates` table for
+  both kinds: `kind` ENUM membership / inauguration, `number` UNIQUE, `code`,
+  `member_id` UNIQUE FK members CASCADE (one membership certificate a member;
+  deleting the member or the account deletes it), `chapter_id` FK branches
+  SET NULL, `chapter_name` and `level` (kept as issued), `issued_on`,
+  `signatories` (JSON list of name, title, media id), `status` ENUM current /
+  replaced, `replaced_by` (self FK SET NULL), `replaced_at`, `issued_by` FK
+  users SET NULL. Numbers come from `number_sequences` (scopes `cert_m`,
+  `cert_i`, per year): `{PREFIX}-MC-2026-00001` and `{PREFIX}-IC-2026-00001`
+  (the member prefix of Membership settings). Codes use `card_code_new()`.
+- **Feature** `certificates` (off for every kind, needs membership; paths
+  `/account/certificate`, `/verify/certificate`, `/admin/certificates`,
+  `/admin/settings/certificates`). 25 features. **No new permission**: the
+  existing `members` key opens the list, the certificates and the print
+  pages; issuing and reissuing also need an admin limited to no chapter
+  (route allow-list closes them to chapter admins, and the handler checks
+  again). A new key did not fit: the people who manage members are the ones
+  who certify them, and chapter admins already keep `members`.
+- **Library** `src/lib/certificates.php`: settings with defaults, wording
+  validation and rendering (`certificate_wording_html()`), numbers, the
+  member's certificate (`certificate_for_member()`, created on first open
+  under a member row lock), print data (`certificate_member_data()`,
+  `certificate_inauguration_data()`), issue / reissue
+  (`certificate_issue_validate()`, `certificate_issue()` under a chapter row
+  lock), the admin list/CSV with `scope_sql('c.chapter_id')`,
+  `certificate_lookup()` for /verify and `certificate_export()`.
+- **Print design** (`templates/partials/certificate.php`,
+  `public/assets/css/certificate.css`): A4 landscape, every size in
+  container-query units of the certificate's width (as the ID card), so the
+  account preview, the admin preview and the print page share one design.
+  `@page certificate { size: A4 landscape; margin: 0 }`, one certificate per
+  page, `print-color-adjust: exact`. Four CSS-only frames drawn with the
+  theme tokens (classic double rule, ribbon with corner marks, engraved
+  pattern band, simple line). Seal: the settings image, else the site logo,
+  else the site's initial in a medallion. QR code drawn by `card.js`
+  (`data-qr`, the vendored generator), "Print or save as PDF" button
+  (`data-print`) in the print layout. A replaced certificate prints with a
+  faint "Replaced" mark.
+- **Member side**: `GET /account/certificate` (preview, print link, "See
+  what the QR code shows", the expired notice as on the card) and `GET
+  /account/certificate/print`; "Certificate" in the account menu after
+  "Member card" (members with a number) and a line on the card page.
+- **Admin side** (`Admin\Certificates`): `/admin/certificates` (tabs
+  Current / Replaced / All, search, chapter filter, pager),
+  `/admin/certificates.csv` (audited `export`), `/admin/certificates/new`
+  (GET, POST; `?chapter=` preselects), `/admin/certificates/{id}`,
+  `/{id}/print`, `/{id}/reissue` (GET, POST),
+  `/admin/members/{id}/certificate` (a member's certificate print page,
+  scoped like the member), `/admin/settings/certificates` (GET, POST, super
+  admin). Sidebar: Members -> Certificates (members) and Certificate settings
+  (super admin). The chapter's admin page (content form for branches) lists
+  its certificates with Print, Reissue (whole-site admins) or Issue. The
+  member's page has "Print certificate". Audit: `issue` and `reissue` on
+  `certificate` (number, chapter, level, date; a reissue names the number it
+  replaces), `update settings` "certificate settings".
+- **/verify**: `GET /verify/certificate/{number}/{code}` (registered before
+  the card check, same rate limit bucket, `no-store`, `noindex`). States:
+  valid, expired (membership: the card's valid-until date passed), replaced
+  ("replaced by a newer one issued on ...; no longer valid"), withdrawn
+  (the chapter was deleted), invalid (404: unknown number, wrong code, or a
+  member account that is not active, the same answer as the card check).
+  A membership certificate shows the name, member number and valid-until
+  date only (what the card check shows, without the photo); an inauguration
+  certificate the chapter name as issued, level and date.
+- **Settings** (`setting('certificates')`): title and wording of each kind,
+  levels (default National, Zonal, State or province, Cell or local),
+  border, seal image, and two suggested signatories (name, title, signature
+  image). Placeholders: membership `{name} {member_number}
+  {membership_type} {chapter} {join_date} {date} {site}`; inauguration
+  `{chapter} {level} {date} {site} {chapter_word}`; any other `{...}` is
+  refused on save.
+- **Media**: the seal is stored public, folder `certificates`; signature
+  images private in folder `certificates`, which `media_can_view()` opens to
+  staff only (chapter admins too, so they can print). The membership
+  certificate reuses the card's signatory title and signature image
+  (Membership settings).
+- **Privacy**: `member_export()` adds `membership_certificate` (number and
+  date, or null); account deletion removes it (FK cascade).
+- **Docs**: `docs/manager-guide/certificates.md` (help manifest and screen
+  links), member guide ("Your membership certificate", data export and
+  deletion lines), site-kind-features, members, chapters, users-roles, the
+  guide README.
+
+### Interpretations
+
+- **"Every active member gets one"**: the certificate row (number + code)
+  is created the first time the member or an admin opens it, not in bulk;
+  numbers follow the order of first opening. Eligible: member accounts that
+  are active and have a member number (as the card).
+- **Live vs as issued**: a membership certificate always shows the member's
+  current name, type, chapter and the current wording; an inauguration
+  certificate keeps the chapter name, level, date and signatories it was
+  issued with (reissue to change them). The wording, border and seal follow
+  the settings for both.
+- **Validity of a membership certificate** = the account is an active
+  member and the card's valid-until date has not passed (no date = valid).
+  Regenerating the card code does not affect the certificate code.
+- **One current inauguration certificate per chapter**: issuing a second is
+  refused ("open it and choose Reissue"); a reissue may change level, date
+  and signatories, takes the chapter's current name, and keeps a level
+  removed from the list since. Only the current certificate can be
+  reissued. A deleted chapter's certificate stays listed ("deleted") and
+  checks as no longer valid.
+- **Signature images** for inauguration certificates come from the two
+  places in Certificate settings ("Print the signature image" on the issue
+  form); a reissue may keep the old image if the settings have none.
+- **Join date** = `members.verified_at`, else `created_at`.
+- The admin preview uses the admin's colours and fonts (a note under it
+  says so); the print page uses the site theme.
+- Dates on certificates use non-breaking spaces so they never wrap.
+
+### Fixes from the review of stage 2
+
+1. The file hint on report forms (account and admin, `'context' =>
+   'report'` from `_report_fields.php`) says members of the chapter (and of
+   chapters below it) may open the files once the report is acknowledged, if
+   the organisation allows it. Member guide line added under Reports.
+2. `attachments_remove_chosen()` deletes only the attachment rows and
+   returns the media ids; `proposal_update()` and `report_update()` purge
+   them with `attachments_purge_media()` after the commit, so a rollback
+   keeps the files.
+3. The three update handlers (`Account\Proposals`, `Account\Reports`,
+   `Admin\Reports`) discard newly stored media when the update throws, as
+   `store()` does.
+4. `report_decide()` refuses an admin's own report ("another admin has to
+   acknowledge or return it"); the report page shows that instead of the
+   decision form.
+5. `/attachments/{token}` while logged in as a member: the real admin must
+   pass the record's check too (else 404), and each download is audited
+   (`attachment_access` on the record).
+6. The media library refuses the reserved folders `messages`, `receipts`,
+   `attachments` and `certificates` (`MEDIA_RESERVED_FOLDERS`,
+   `media_folder_reserved()`) on upload and when editing; a file in one of
+   them cannot be moved out; private certificate images are not library
+   items (404), a public seal can be edited but not moved.
+7. PDFs download with `Content-Disposition: attachment`; images stay
+   inline.
+8. Proposal and report titles collapse whitespace and newlines on
+   validation.
+
+### Tests
+
+- `tests/addendum_h4_test.php` (10 tests: migration; feature off by
+  default and gating, including the member print page; membership
+  certificate created once, numbering, eligibility, everything printed, the
+  account pages and the card link; escaping of member names, chapter names,
+  signatory names and the owner's wording, and placeholder validation;
+  /verify valid / expired / not valid with no extra personal data and a
+  separate card code; inauguration issue, one current per chapter,
+  validation, reissue and "replaced", a deleted chapter; issuing needs an
+  unscoped admin with members, audit, settings for super admins only; chapter
+  scope for the list, show, print, CSV, the route allow-list, members'
+  certificates, the chapter page and the sidebar; export and deletion; the
+  signature-image media rule).
+- `tests/addendum_h2_review_test.php` (8 tests, one per review fix).
+- `tests/smoke_addendum_h4.php` over HTTP (34 checks: 404 while off; the
+  member's page, print page (A4 landscape stylesheet, QR data, no-store) and
+  escaped name; /verify valid, expired, wrong code; the super admin issues,
+  prints, opens settings and the chapter page; the G5 chapter admin lists,
+  prints and exports only their chapter, 404 outside it, 403 on issue,
+  reissue and settings; reissue and "replaced" on /verify; settings saved
+  and shown with an escaped chapter name; deletion with the account).
+- `tests/smoke_addendum_h2_review.php` (9 checks: one-line titles, PDF as
+  attachment and image inline, a failing update (a temporary trigger) leaves
+  no stray media, downloads while logged in as the member refused without
+  the proposals permission and audited with it, reserved upload folder).
+- The permission matrices (`smoke_admin.php`, `smoke_addendum_g5.php`)
+  switch certificates on and cover the new routes (`/admin/certificates*`
+  needs members; a chapter admin reaches the list, CSV, show and print only;
+  `/admin/members/{id}/certificate` with the members rules). Counts: 25
+  features (E1 test); the C3 media test now reads the reserved folders.
+- Render: the account page, print pages (member and inauguration) and admin
+  screens were screenshotted on the dev site at desktop and 390 px; both
+  print pages save as one A4 landscape PDF page (842 x 595 pt). axe
+  (`dev-tools/audit.mjs`, desktop, dark, mobile): `/account/certificate`,
+  `/account/certificate/print`, `/account/card`, `/verify/certificate/...`,
+  `/admin/certificates`, `/admin/certificates/{id}`, `/new`, `/{id}/reissue`,
+  `/{id}/print`, `/admin/settings/certificates`, `/admin/branches/{id}/edit`:
+  0 serious (print pages now wrap their content in `<main>`; the chapter
+  page's certificate list wraps on phones). Hallmark sloplint: only the
+  static tier ran usefully (saved pages; the render tier could not load the
+  site's stylesheets, as in stage 1); its FAILs are about the linked CSS it
+  could not read (focus styles, overflow clip), not the certificate.
+- `bin/check` (PHP 8.5, MariaDB): lint, secrets and theme clean; 612 tests,
+  0 failed; smoke 1067 checks, 0 failed.
+
+### Left open
+
+- Membership certificates are not bulk-printed (one at a time from the
+  member's page); no A4 sheet of many.
+- No "withdraw" for an inauguration certificate other than reissuing or
+  deleting the chapter.
+- The print page uses the browser's print dialog: margins and "Background
+  graphics" are the user's choice (the help page says what to pick).
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

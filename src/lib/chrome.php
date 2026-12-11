@@ -171,7 +171,9 @@ function admin_nav(?array $user): array
             ['/admin/members/tier-requests', 'Type changes', 'badge-check', 'members'],
             ['/admin/custom-fields', 'Custom fields', 'text-input', 'super_admin'],
             ['/admin/locations', 'Location lists', 'globe', 'super_admin'],
+            ['/admin/certificates', 'Certificates', 'award', 'members'],
             ['/admin/settings/membership', 'Membership settings', 'settings', 'super_admin'],
+            ['/admin/settings/certificates', 'Certificate settings', 'settings', 'super_admin'],
             ['/admin/settings/birthdays', 'Birthday notices', 'bell', 'super_admin'],
         ]],
         ['community', 'Community', 'heart-handshake', [

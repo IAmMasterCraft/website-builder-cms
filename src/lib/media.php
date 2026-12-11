@@ -469,6 +469,9 @@ function media_can_view(array $m, ?array $user): bool
     if ((string) $m['folder'] === 'receipts' && $m['visibility'] === 'private') {
         return payment_receipt_can_view((int) $m['id'], $user); // D2: the member and payments admins only
     }
+    if ((string) $m['folder'] === 'certificates' && $m['visibility'] === 'private') {
+        return is_staff($user); // H4: signature images for inauguration certificates (admins print them, chapter admins too)
+    }
     if ((string) $m['folder'] === ATTACHMENT_FOLDER) {
         return false; // H2/H3: workflow attachments are served only by /attachments/{token} after the record's check
     }

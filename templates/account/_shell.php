@@ -4,6 +4,8 @@ $links = [
     ['home', '/account', 'Overview', 'home', true],
     ['profile', '/account/profile', $is_group ? 'Group profile' : 'Profile and photo', 'user', true],
     ['card', '/account/card', 'Member card', 'id-card', !$is_group && $verified],
+    // H4: the membership certificate, beside the card (members with a number).
+    ['certificate', '/account/certificate', 'Certificate', 'award', !$is_group && $verified && !empty($has_number)],
     ['events', '/account/events', 'My events', 'calendar', $verified],
     ['jobs', '/account/jobs', 'Jobs', 'briefcase', $verified],
     ['downloads', '/account/downloads', 'Downloads', 'file-down', $verified],

@@ -45,6 +45,8 @@ function app_routes(): Router
     $r->post('/join/verify/{token:[a-f0-9]{64}}', [Site\Join::class, 'verify']);
     $r->get('/verify', [Site\Verify::class, 'index']);
     $r->post('/verify', [Site\Verify::class, 'check']);
+    // Addendum H4: certificate check (registered before the card check; feature certificates)
+    $r->get('/verify/certificate/{number:[A-Za-z0-9-]{1,40}}/{code:[a-z0-9]{6,40}}', [Site\Verify::class, 'certificate']);
     $r->get('/verify/{number:[A-Za-z0-9._%-]{1,60}}/{code:[a-z0-9]{6,40}}', [Site\Verify::class, 'show']);
     $r->get('/verify/{number:[A-Za-z0-9._%-]{1,60}}/{code:[a-z0-9]{6,40}}/photo', [Site\Verify::class, 'photo']);
     $r->get('/account', [Account\Account::class, 'home']);
@@ -60,6 +62,9 @@ function app_routes(): Router
     $r->post('/account/email/confirm/{token:[a-f0-9]{64}}', [Account\Account::class, 'emailConfirm']);
     $r->get('/account/card', [Account\Account::class, 'card']);
     $r->get('/account/card/print', [Account\Account::class, 'cardPrint']);
+    // Addendum H4: the member's membership certificate (A4 landscape print page)
+    $r->get('/account/certificate', [Account\Account::class, 'certificate']);
+    $r->get('/account/certificate/print', [Account\Account::class, 'certificatePrint']);
     $r->get('/account/events', [Account\Account::class, 'events']);
     $r->post('/account/events/{id:\d+}/cancel', [Account\Account::class, 'cancelEvent']);
     $r->get('/account/downloads', [Account\Account::class, 'downloads']);
@@ -300,6 +305,7 @@ function app_routes(): Router
     $r->post('/admin/members/{id:\d+}/card-code', [Admin\Members::class, 'regenerateCode']);
     $r->post('/admin/members/{id:\d+}/notes', [Admin\Members::class, 'addNote']);
     $r->get('/admin/members/{id:\d+}/card', [Admin\Members::class, 'card']);
+    $r->get('/admin/members/{id:\d+}/certificate', [Admin\Certificates::class, 'member']); // H4
     $r->post('/admin/members/{id:\d+}/officer', [Admin\Members::class, 'officer']);
     $r->get('/admin/custom-fields', [Admin\CustomFields::class, 'index']);
     $r->get('/admin/custom-fields/new', [Admin\CustomFields::class, 'create']);
@@ -532,6 +538,19 @@ function app_routes(): Router
     $r->post('/admin/reports/{id:\d+}/delete', [$rep, 'delete']);
     $r->get('/admin/settings/reports', [$rep, 'settings']);
     $r->post('/admin/settings/reports', [$rep, 'saveSettings']);
+
+    // Addendum H4: certificates (permission members; issuing and reissuing only for admins limited to no chapter)
+    $cert = Admin\Certificates::class;
+    $r->get('/admin/certificates', [$cert, 'index']);
+    $r->get('/admin/certificates.csv', [$cert, 'csv']);
+    $r->get('/admin/certificates/new', [$cert, 'create']);
+    $r->post('/admin/certificates/new', [$cert, 'store']);
+    $r->get('/admin/certificates/{id:\d+}', [$cert, 'show']);
+    $r->get('/admin/certificates/{id:\d+}/print', [$cert, 'printPage']);
+    $r->get('/admin/certificates/{id:\d+}/reissue', [$cert, 'reissueForm']);
+    $r->post('/admin/certificates/{id:\d+}/reissue', [$cert, 'reissue']);
+    $r->get('/admin/settings/certificates', [$cert, 'settings']);
+    $r->post('/admin/settings/certificates', [$cert, 'saveSettings']);
 
     // Addendum B3: help centre (docs/ rendered in the admin)
     $docImage = '{name:[a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g|gif)}';

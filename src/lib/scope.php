@@ -246,7 +246,7 @@ function scope_route_patterns(): array
         '#^/admin/(' . $types . ')(/new|/\d+(/edit|/delete)?)?$#',
         '#^/admin/events/\d+/registrations(\.csv|/\d+)?$#',
         '#^/admin/albums/\d+/photos(/save|/\d+/(move|delete))?$#',
-        '#^/admin/members(\.csv|/cards|/\d+(/status|/delete|/reset|/card-code|/notes|/card|/officer)?)?$#',
+        '#^/admin/members(\.csv|/cards|/\d+(/status|/delete|/reset|/card-code|/notes|/card|/certificate|/officer)?)?$#',
         // H5: membership type requests of their chapters' members (each handler checks the member's chapter).
         '#^/admin/members/tier-requests(\.csv|/\d+/decide)?$#',
         // H1: volunteer applications of their chapters' members (the areas list is global: closed).
@@ -255,6 +255,8 @@ function scope_route_patterns(): array
         '#^/admin/proposals(\.csv|/\d+(/decide|/note|/project|/delete)?)?$#',
         // H3: reports of their chapters, and their own reports (the report types are global: closed).
         '#^/admin/reports(\.csv|/new|/mine(/\d+)?|/\d+(/decide|/delete)?)?$#',
+        // H4: view and print their chapters' inauguration certificates (issuing and reissuing are closed).
+        '#^/admin/certificates(\.csv|/\d+(/print)?)?$#',
         '#^/admin/impersonate/\d+$#',
         '#^/admin/campaigns(/\d+(/preview|/test|/send|/cancel|/duplicate|/delete|/log|/retry|/resume)?)?$#',
         '#^/admin/inbox(/\d+(/read|/reply|/delete)?)?$#',

@@ -773,6 +773,7 @@ img { object-position: var(--fx, 50%) var(--fy, 50%); }
 .flash.warn { background: var(--warn-soft); color: var(--warn); }
 .plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
 .plain-list li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.plain-list.wrap-list li { flex-wrap: wrap; align-items: center; } /* H4: a chapter's certificates with their buttons */
 .plain-list .icon { margin-top: 3px; color: var(--accent-ink); }
 
 /* B3: contextual help link in screen headers, and the help centre */

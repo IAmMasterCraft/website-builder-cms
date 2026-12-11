@@ -761,6 +761,8 @@ function member_export(int $userId): array
         // H2/H3: their project proposals and reports (file names; the files are in their account).
         'project_proposals' => proposal_export($userId),
         'reports' => report_export($userId),
+        // H4: their membership certificate's number (deleted with the member row).
+        'membership_certificate' => $m !== null ? certificate_export((int) $m['id']) : null,
     ];
 }
 

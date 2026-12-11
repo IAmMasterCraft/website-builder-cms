@@ -84,6 +84,27 @@ final class Verify
         ], 'site', $r['state'] === 'invalid' ? 404 : 200);
     }
 
+    /**
+     * H4: /verify/certificate/{number}/{code}. Genuine and still valid, expired
+     * (membership), replaced (a newer inauguration certificate), withdrawn
+     * (the chapter was deleted) or not valid. A membership certificate shows
+     * no more than the card check: name, member number, valid until.
+     */
+    public static function certificate(array $p): void
+    {
+        $bucket = 'verify:' . client_ip();
+        if (rate_limited($bucket, 60, 600)) {
+            abort(429);
+        }
+        rate_hit($bucket);
+        $r = certificate_lookup((string) $p['number'], (string) $p['code']);
+        header('Cache-Control: no-store');
+        render('site/verify_certificate', [
+            'title' => 'Certificate check', 'state' => $r['state'], 'cert' => $r['cert'], 'member' => $r['member'], 'newer_date' => $r['newer_date'],
+            'noindex' => true,
+        ], 'site', $r['state'] === 'invalid' ? 404 : 200);
+    }
+
     /** The holder's photo, only for a matching (valid or expired) card. */
     public static function photo(array $p): void
     {

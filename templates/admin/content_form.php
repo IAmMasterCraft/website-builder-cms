@@ -71,6 +71,19 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
     <p class="hint">To add a post, open it and choose this issue under “Magazine issue”; its “Position in the issue” sets the order.</p>
   </section>
 <?php endif ?>
+<?php if ($row && $key === 'branches' && feature_on('certificates') && user_can(current_user(), 'members')): $chapterCerts = certificates_for_chapter((int) $row['id']); $canIssue = !admin_is_scoped(); ?>
+  <section class="panel panel-body" id="certificates" aria-labelledby="chapter-certs-h">
+    <h2 id="chapter-certs-h">Inauguration certificate</h2>
+    <?php if ($chapterCerts): ?>
+      <ul class="plain-list wrap-list">
+        <?php foreach ($chapterCerts as $cc): ?><li><a href="/admin/certificates/<?= (int) $cc['id'] ?>"><?= e($cc['number']) ?></a> <span class="muted"><?= e($cc['level']) ?>, <?= e(certificate_date_words((string) $cc['issued_on'])) ?></span> <span class="badge <?= $cc['status'] === 'current' ? 'ok' : 'draft' ?>"><?= $cc['status'] === 'current' ? 'Current' : 'Replaced' ?></span><?php if ($cc['status'] === 'current'): ?><span class="btn-row"><a class="btn small ghost" href="/admin/certificates/<?= (int) $cc['id'] ?>/print" target="_blank" rel="noopener"><?= icon('file') ?> Print</a><?php if ($canIssue): ?> <a class="btn small ghost" href="/admin/certificates/<?= (int) $cc['id'] ?>/reissue">Reissue</a><?php endif ?></span><?php endif ?></li><?php endforeach ?>
+      </ul>
+    <?php else: ?>
+      <p class="muted">No inauguration certificate yet.</p>
+      <?php if ($canIssue): ?><a class="btn small" href="/admin/certificates/new?chapter=<?= (int) $row['id'] ?>"><?= icon('award') ?> Issue a certificate</a><?php endif ?>
+    <?php endif ?>
+  </section>
+<?php endif ?>
 <?php if ($row): ?>
   <form method="post" action="/admin/<?= e($key) ?>/<?= (int) $row['id'] ?>/delete" class="panel panel-body" data-confirm="Delete this <?= e(content_label_lower($type)) ?>? This cannot be undone.">
     <?= csrf_field() ?>
