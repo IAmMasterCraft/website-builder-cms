@@ -34,7 +34,7 @@ function builder_section_types(): array
         Sections\Leaders::class, Sections\Awards::class, Sections\Directory::class, Sections\Chapters::class, Sections\ChapterFeed::class, Sections\Birthdays::class, Sections\RadioPlayer::class,
         Sections\Services::class, Sections\PriceList::class, Sections\Hours::class,
         Sections\Portfolio::class, Sections\Subscribe::class, Sections\LatestEpisodes::class, Sections\LatestIssue::class,
-        Sections\Donate::class, Sections\Contact::class, Sections\Embed::class,
+        Sections\Donate::class, Sections\Contact::class, Sections\Embed::class, Sections\CertificateCheck::class,
     ];
     $out = [];
     foreach ($classes as $c) {
