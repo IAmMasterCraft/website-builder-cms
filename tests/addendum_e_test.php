@@ -270,7 +270,7 @@ test('E4 owner overrides and the contrast table keep working on top of a Hallmar
     $css = theme_css();
     contains('"Lora', $css, 'the override font loads');
     not_contains('"Sofia Sans Extra Condensed', $css, 'the replaced theme heading font does not');
-    same(5, count(design_contrast_report($d)));
+    same(6, count(design_contrast_report($d)), "five text pairs and the focus ring");
     e_reset();
 });
 

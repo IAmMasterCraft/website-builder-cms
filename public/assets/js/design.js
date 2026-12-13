@@ -25,6 +25,13 @@ export function ensureContrast(fg, bg, target = 4.5) {
   for (let i = 0; i < 20 && contrast(c, bg) < target; i++) c = mix(c, towards, 0.1);
   return c;
 }
+// Focus ring: the accent, or its nearest shade keeping 3:1 on the page and its second tone, else ink (focus_color()).
+export function focusColor(accent, bg, bg2 = '') {
+  let c = ensureContrast(accent, bg, 3);
+  if (bg2 && isDarkGround(bg2) === isDarkGround(bg)) c = ensureContrast(c, bg2, 3);
+  const ok = contrast(c, bg) >= 3 && (!bg2 || contrast(c, bg2) >= 3);
+  return ok ? c : bestInk(bg);
+}
 
 export function tokens(d, fonts, radii, scales = {}) {
   const brandStrong = mix(d.brand, '#000000', 0.28);
@@ -47,6 +54,7 @@ export function tokens(d, fonts, radii, scales = {}) {
     '--c-accent-soft': accentSoft,
     '--c-accent-text': ensureContrast(d.accent, accentSoft),
     '--c-link': ensureContrast(d.accent, d.surface ?? '#ffffff'),
+    '--c-focus': focusColor(d.accent, d.surface ?? '#ffffff', hexOk(d.surface_2 ?? '') ? d.surface_2 : ''),
     '--focus-ring': `color-mix(in srgb, ${d.accent} 30%, transparent)`,
     '--font-heading': fonts[d.heading_font] ?? '',
     '--font-body': fonts[d.body_font] ?? '',
@@ -86,6 +94,7 @@ function init(config) {
     radius: radioValue('radius'),
     button: radioValue('button'),
     surface: config.defaults[theme]?.surface ?? '#ffffff',
+    surface_2: config.defaults[theme]?.surface_2 ?? '',
   });
 
   function applyToFrame() {
@@ -104,12 +113,13 @@ function init(config) {
     const pairs = [
       [t['--c-brand-ink'], d.brand], [t['--c-accent-ink'], d.accent], [d.accent, d.surface],
       [t['--c-on-dark'], t['--c-brand-strong']], [t['--c-on-dark-muted'], t['--c-brand-strong']],
+      [t['--c-focus'], d.surface, 3],
     ];
-    pairs.forEach(([fg, bg], i) => {
+    pairs.forEach(([fg, bg, min = 4.5], i) => {
       const li = form.querySelector(`[data-check="${i}"]`);
       if (!li) return;
       const ratio = contrast(fg, bg);
-      const ok = Math.round(ratio * 100) / 100 >= 4.5;
+      const ok = Math.round(ratio * 100) / 100 >= min;
       li.className = ok ? 'pass' : 'fail';
       li.querySelector('.contrast-ratio').textContent = `${ratio.toFixed(2)}:1`;
       const badge = li.querySelector('.badge');

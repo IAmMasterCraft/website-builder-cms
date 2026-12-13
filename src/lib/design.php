@@ -244,6 +244,37 @@ function ensure_contrast(string $fg, string $bg, float $target = 4.5): string
     return $c;
 }
 
+/**
+ * Keyboard focus ring colour on $bg (WCAG 2.2 focus appearance, 3:1): the
+ * accent when it already reaches 3:1 there, otherwise the nearest darker shade
+ * (lighter on a dark ground) that does, otherwise the ground's own ink.
+ * $bg2 is the page's second tone; the ring keeps 3:1 on it too.
+ */
+function focus_color(string $accent, string $bg, string $bg2 = ''): string
+{
+    $c = ensure_contrast($accent, $bg, 3.0);
+    if ($bg2 !== '' && is_dark_ground($bg2) === is_dark_ground($bg)) {
+        $c = ensure_contrast($c, $bg2, 3.0);
+    }
+    $ok = contrast_ratio($c, $bg) >= 3.0 && ($bg2 === '' || contrast_ratio($c, $bg2) >= 3.0);
+    return $ok ? $c : best_ink($bg, '#111111', '#fcfcf8');
+}
+
+/** A hex colour a theme's tokens.css sets for $name ("var(--x)" followed one step), or null. */
+function theme_token_hex(string $theme, string $name, int $depth = 0): ?string
+{
+    $file = BASE . '/themes/' . $theme . '/tokens.css';
+    $css = is_file($file) ? (string) file_get_contents($file) : '';
+    if (!preg_match('/(?<![\w-])' . preg_quote($name, '/') . ':\s*([^;]+);/', $css, $m)) {
+        return null;
+    }
+    $v = strtolower(trim($m[1]));
+    if (hex_valid($v)) {
+        return $v;
+    }
+    return $depth < 2 && preg_match('/^var\((--[a-z0-9-]+)\)$/', $v, $r) ? theme_token_hex($theme, $r[1], $depth + 1) : null;
+}
+
 // ---- Tokens -------------------------------------------------------------------
 
 /** Theme defaults from theme.json "design" (colours, fonts, radius, button). */
@@ -263,6 +294,11 @@ function theme_design_defaults(string $theme): array
         'photos' => 'theme',
         // E4: the theme's figure face (Hallmark "outlier"); not an owner setting.
         'outlier_font' => array_key_exists((string) ($d['outlier_font'] ?? ''), design_fonts()) ? (string) $d['outlier_font'] : '',
+        // The theme's dark band and its accent there, so owner colours can keep focus rings and links readable on it.
+        // The theme's second page tone (wells, quiet footers), which focus rings are also drawn over.
+        'surface_2' => theme_token_hex($theme, '--c-surface-2') ?? '',
+        'dark' => theme_token_hex($theme, '--c-dark') ?? '',
+        'dark_accent' => theme_token_hex($theme, '--c-dark-accent-text') ?? '',
     ];
 }
 
@@ -325,6 +361,8 @@ function design_tokens(array $d): array
         '--c-accent-soft' => $accentSoft,
         '--c-accent-text' => ensure_contrast($accent, $accentSoft),
         '--c-link' => ensure_contrast($accent, $surface),
+        // Keyboard focus outline on the page: keeps 3:1 against the surface whatever accent is picked.
+        '--c-focus' => focus_color($accent, $surface, hex_valid((string) ($d['surface_2'] ?? '')) ? (string) $d['surface_2'] : ''),
         '--focus-ring' => 'color-mix(in srgb, ' . $accent . ' 30%, transparent)',
         '--font-heading' => $fonts[$d['heading_font']]['stack'],
         '--font-body' => $fonts[$d['body_font']]['stack'],
@@ -352,15 +390,23 @@ function design_tokens(array $d): array
 function design_own_tokens(array $d): array
 {
     $out = [];
+    // The dark bands: the owner's dark brand, else the theme's own dark.
+    $ownDark = !empty($d['brand_own']) && is_dark_ground($d['brand']);
+    $darkBand = $ownDark ? $d['brand'] : (hex_valid((string) ($d['dark'] ?? '')) ? (string) $d['dark'] : '');
     if (!empty($d['accent_own'])) {
         $a = $d['accent'];
+        $darkAccent = color_mix($a, '#ffffff', 0.45);
         $out += [
             '--c-highlight' => $a,
             '--c-highlight-strong' => color_mix($a, '#000000', 0.18),
             '--c-highlight-ink' => best_ink($a, '#111111', '#fcfcf8'),
             '--c-glow' => $a,
-            '--c-dark-accent-text' => color_mix($a, '#ffffff', 0.45),
+            // Links and focus rings on the dark bands: kept at 4.5:1 there.
+            '--c-dark-accent-text' => $darkBand !== '' ? ensure_contrast($darkAccent, $darkBand) : $darkAccent,
         ];
+    } elseif ($ownDark && hex_valid((string) ($d['dark_accent'] ?? ''))) {
+        // The theme's dark-band accent was tuned for the theme's dark, not the owner's brand.
+        $out['--c-dark-accent-text'] = ensure_contrast((string) $d['dark_accent'], $darkBand);
     }
     if (!empty($d['brand_own']) && is_dark_ground($d['brand'])) {
         $b = $d['brand'];
@@ -386,11 +432,15 @@ function design_contrast_report(array $d): array
         ['Accent colour as link text on the page', $d['accent'], $surface],
         ['Footer and top bar text', $t['--c-on-dark'], $t['--c-brand-strong']],
         ['Muted footer text', $t['--c-on-dark-muted'], $t['--c-brand-strong']],
+        // Focus outlines are not text: WCAG 2.2 asks 3:1 against what they are drawn over.
+        ['Keyboard focus outline on the page (needs 3:1)', $t['--c-focus'], $surface, 3.0],
     ];
     $out = [];
-    foreach ($pairs as [$label, $fg, $bg]) {
+    foreach ($pairs as $pair) {
+        [$label, $fg, $bg] = $pair;
+        $min = $pair[3] ?? 4.5;
         $ratio = round(contrast_ratio($fg, $bg), 2);
-        $out[] = ['label' => $label, 'fg' => $fg, 'bg' => $bg, 'ratio' => $ratio, 'ok' => $ratio >= 4.5];
+        $out[] = ['label' => $label, 'fg' => $fg, 'bg' => $bg, 'ratio' => $ratio, 'ok' => $ratio >= $min, 'min' => $min];
     }
     return $out;
 }
