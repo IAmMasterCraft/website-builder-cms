@@ -29,9 +29,13 @@ $message = match ($d['state']) {
     'preview' => ['Preview', 'Certificates are not looked up in the page preview.'],
     default => null,
 }; ?>
-<div class="container narrow">
-  <?php if ($s['heading'] !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>><?php endif ?>
-  <?= lead_in_html((string) $s['eyebrow'], (string) $s['intro'], ' class="lede"') ?>
+<div class="container<?= ($s['variant'] ?? '') === 'split' ? '' : ' narrow' ?>">
+  <?php if ($s['heading'] !== '' || $s['intro'] !== '' || $s['eyebrow'] !== ''): ?>
+    <div class="blk-head"><div>
+      <?php if ($s['heading'] !== ''): ?><<?= $h ?> class="<?= e(fit_cls((string) $s['heading'])) ?>"><?= fit_in((string) $s['heading']) ?></<?= $h ?>><?php endif ?>
+      <?= lead_in_html((string) $s['eyebrow'], (string) $s['intro'], ' class="lede"') ?>
+    </div></div>
+  <?php endif ?>
   <div class="form-card" id="certificate-check">
     <?php if ($d['state'] === 'found'): ?>
       <section class="member-check-result<?= $current ? ' is-found' : '' ?>" aria-labelledby="cc-result-title" role="status">

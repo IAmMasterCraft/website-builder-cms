@@ -409,6 +409,10 @@ function layout_variant_table(): array
             'showcase' => $v('Showcase: across the page', 'showcase'),
             'split' => $v('Heading beside the embed', 'split'),
         ],
+        'certificate_check' => [
+            'form' => $v('The heading over the form', 'form'),
+            'split' => $v('Heading beside the form', 'split'),
+        ],
     ];
     return $t;
 }
