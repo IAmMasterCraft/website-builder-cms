@@ -32,14 +32,16 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
     <?php if ($s['show_form']): ?>
       <div class="form-card">
         <?php if ($d['sent']): ?>
-          <div class="flash success" role="status"><?= icon('check') ?><span><?= $concern ? 'Thank you. Your concern has reached the people who handle safeguarding.' : 'Thank you, your message has been sent. We will reply by email.' ?></span></div>
+          <div class="flash success" role="status"><?= icon('check') ?><span><?= $concern ? 'Thank you. Your concern has reached the people who handle safeguarding.' : e((string) ($s['success_message'] ?? '') !== '' ? (string) $s['success_message'] : 'Thank you, your message has been sent. We will reply by email.') ?></span></div>
         <?php endif ?>
-        <?php if (isset($err['form'])): ?><div class="flash error" role="alert"><?= icon('alert') ?><span><?= e($err['form']) ?></span></div><?php endif ?>
+        <?php if (isset($err['form'])): ?><div class="flash error" role="alert"><?= icon('alert') ?><span><?= e($err['form']) ?></span></div>
+        <?php elseif ($err && !$concern && (string) ($s['error_message'] ?? '') !== ''): ?><div class="flash error" role="alert"><?= icon('alert') ?><span><?= e((string) $s['error_message']) ?></span></div><?php endif ?>
         <form class="form" method="post" action="/contact" novalidate>
           <?= csrf_field() ?>
           <?= form_guard_fields('contact') ?>
           <input type="hidden" name="return" value="<?= e(request_path()) ?>">
           <?php if ($page): ?><input type="hidden" name="page_id" value="<?= (int) $page['id'] ?>"><?php endif ?>
+          <?php if (($ctx['section_id'] ?? '') !== ''): ?><input type="hidden" name="section" value="<?= e((string) $ctx['section_id']) ?>"><?php endif ?>
           <?php if ($concern): ?>
             <input type="hidden" name="purpose" value="concern">
             <?= $field('message', 'What happened', 'textarea') ?>
@@ -49,12 +51,40 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
             <p><button class="btn accent" type="submit"><?= icon('shield-check') ?> Send in confidence</button></p>
             <p class="hint muted">Only the people who handle safeguarding read this. You can leave your name and email out, but then we cannot reply to you.</p>
           <?php else: ?>
-            <div class="form-row"><?= $field('name', 'Your name', 'text', true, 'name') ?><?= $field('email', 'Email', 'email', true, 'email') ?></div>
-            <div class="form-row"><?= $field('phone', 'Phone', 'tel', false, 'tel') ?><?= $field('subject', 'Subject', 'text', false) ?></div>
-            <?= $field('message', 'Message', 'textarea') ?>
-            <div class="field"><label class="check-line"><input type="checkbox" id="cf-send_copy" name="send_copy" value="1"<?= $val('send_copy') === '1' ? ' checked' : '' ?>> <span>Email me a confirmation that you received my message</span></label></div>
-            <p><button class="btn accent" type="submit"><?= icon('mail') ?> Send message</button></p>
-            <p class="hint muted">We use your details only to reply to you.</p>
+            <?php
+            $lbl = static fn (string $k, string $fallback): string => trim((string) ($s[$k] ?? '')) !== '' ? (string) $s[$k] : $fallback;
+            // Optional fields, laid out two to a row in the order the form asks for them.
+            $extra = [];
+            if (!empty($s['show_phone'])) { $extra[] = $field('phone', $lbl('phone_label', 'Phone'), 'tel', false, 'tel'); }
+            if (!empty($s['show_subject'])) { $extra[] = $field('subject', 'Subject', 'text', false); }
+            if (!empty($s['show_organisation'])) { $extra[] = $field('organisation', $lbl('organisation_label', 'Organisation'), 'text', false, 'organization'); }
+            if (!empty($s['show_role'])) { $extra[] = $field('role', $lbl('role_label', 'Your role'), 'text', false, 'organization-title'); }
+            ?>
+            <div class="form-row"><?= $field('name', $lbl('name_label', 'Your name'), 'text', true, 'name') ?><?= $field('email', $lbl('email_label', 'Email'), 'email', true, 'email') ?></div>
+            <?php foreach (array_chunk($extra, 2) as $pair): ?><div class="form-row"><?= implode('', $pair) ?></div><?php endforeach ?>
+            <?php foreach ($d['questions'] as $qi => $q):
+                $qk = 'q' . $qi; $qid = 'cf-' . $qk; $qe = $err[$qk] ?? null;
+                $chosen = \Sections\Contact::preselect($q, $val($qk), (string) $d['interest']); ?>
+              <div class="field"><label for="<?= $qid ?>"><?= e($q['label']) ?><?= $q['required'] ? '' : ' <span class="muted">(optional)</span>' ?></label>
+                <select id="<?= $qid ?>" name="<?= $qk ?>"<?= $q['required'] ? ' required' : '' ?><?= $qe ? ' aria-invalid="true" aria-describedby="' . $qid . '-err"' : '' ?>>
+                  <option value="">Choose one</option>
+                  <?php foreach ($q['options'] as $o): ?><option<?= $o['label'] === $chosen ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach ?>
+                </select>
+                <?php if ($qe): ?><p class="error" id="<?= $qid ?>-err"><?= e($qe) ?></p><?php endif ?>
+              </div>
+            <?php endforeach ?>
+            <?= $field('message', $lbl('message_label', 'Message'), 'textarea') ?>
+            <?php if (!empty($s['show_copy'])): ?><div class="field"><label class="check-line"><input type="checkbox" id="cf-send_copy" name="send_copy" value="1"<?= $val('send_copy') === '1' ? ' checked' : '' ?>> <span>Email me a confirmation that you received my message</span></label></div><?php endif ?>
+            <p><button class="btn accent" type="submit"><?= icon('mail') ?> <?= e($lbl('submit_label', 'Send message')) ?></button></p>
+            <?php
+            $note = e($lbl('privacy_note', ''));
+            $words = trim((string) ($s['privacy_link_text'] ?? ''));
+            $href = safe_url((string) ($s['privacy_url'] ?? ''));
+            if ($words !== '' && $href !== '' && str_contains($note, e($words))) {
+                $note = preg_replace('/' . preg_quote(e($words), '/') . '/', '<a href="' . e($href) . '">' . e($words) . '</a>', $note, 1);
+            }
+            ?>
+            <?php if ($note !== ''): ?><p class="hint muted"><?= $note ?></p><?php endif ?>
           <?php endif ?>
         </form>
       </div>

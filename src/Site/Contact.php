@@ -16,7 +16,14 @@ final class Contact
         $return = safe_redirect_target(input('return'), '/');
         // A form set to "concerns" (safeguarding, whistleblowing) may be anonymous and goes to the safeguarding address.
         $concern = input('purpose') === 'concern';
-        $values = ['name' => input('name'), 'email' => strtolower(input('email')), 'phone' => input('phone'), 'subject' => input('subject'), 'message' => input('message'), 'send_copy' => input('send_copy') === '1' ? '1' : ''];
+        $values = ['name' => input('name'), 'email' => strtolower(input('email')), 'phone' => input('phone'), 'subject' => input('subject'), 'message' => input('message'), 'send_copy' => input('send_copy') === '1' ? '1' : '',
+            'organisation' => input('organisation'), 'role' => input('role')];
+        // The form's own setup (extra fields and dropdowns) is read from the live page, never from the post.
+        $form = $concern ? null : \Sections\Contact::liveSettings(input_int('page_id'), input('section'));
+        $questions = $form !== null ? \Sections\Contact::questions($form) : [];
+        foreach (array_keys($questions) as $qi) {
+            $values['q' . $qi] = input('q' . $qi);
+        }
         $back = static function (array $errors) use ($values, $return): never {
             $_SESSION['contact_errors'] = $errors;
             $_SESSION['contact_old'] = $values;
@@ -43,6 +50,22 @@ final class Contact
         if ($values['message'] === '' || mb_strlen($values['message']) > 5000) {
             $errors['message'] = 'Write your message (up to 5,000 characters).';
         }
+        foreach (['organisation', 'role'] as $k) {
+            if (mb_strlen($values[$k]) > 190) {
+                $errors[$k] = 'Keep this under 190 characters.';
+            }
+        }
+        $answers = [];
+        foreach ($questions as $qi => $q) {
+            $v = $values['q' . $qi];
+            if ($v !== '' && !in_array($v, array_column($q['options'], 'label'), true)) {
+                $errors['q' . $qi] = 'Choose one of the answers in the list.';
+            } elseif ($v === '' && $q['required']) {
+                $errors['q' . $qi] = 'Choose an answer.';
+            } elseif ($v !== '') {
+                $answers[$q['label']] = $v;
+            }
+        }
         if ($errors) {
             $back($errors);
         }
@@ -59,6 +82,28 @@ final class Contact
         }
         $pageId = input_int('page_id');
         $subject = $values['subject'] !== '' ? $values['subject'] : 'Message from the website';
+        $body = $values['message'];
+        if ($form !== null) {
+            $prefix = trim((string) ($form['subject_prefix'] ?? ''));
+            if ($prefix !== '') {
+                $first = $answers !== [] ? reset($answers) : '';
+                $subject = mb_substr($prefix . ($first !== '' ? ': ' . $first : '') . ($values['subject'] !== '' ? ' (' . $values['subject'] . ')' : ''), 0, 200);
+            }
+            // Extra answers go above the message, so the inbox and the email both show them.
+            $lines = [];
+            if (!empty($form['show_organisation']) && $values['organisation'] !== '') {
+                $lines[] = (trim((string) $form['organisation_label']) ?: 'Organisation') . ': ' . $values['organisation'];
+            }
+            if (!empty($form['show_role']) && $values['role'] !== '') {
+                $lines[] = (trim((string) $form['role_label']) ?: 'Role') . ': ' . $values['role'];
+            }
+            foreach ($answers as $label => $v) {
+                $lines[] = $label . ': ' . $v;
+            }
+            if ($lines !== []) {
+                $body = implode("\n", $lines) . "\n\n" . $body;
+            }
+        }
         if ($concern) {
             $subject = mb_substr('Confidential concern' . ($values['subject'] !== '' ? ': ' . $values['subject'] : ''), 0, 200);
         } elseif ($chapter !== null) {
@@ -68,7 +113,7 @@ final class Contact
             'kind' => $concern ? 'concern' : 'message',
             'name' => $values['name'], 'email' => $values['email'], 'phone' => $values['phone'],
             'subject' => $subject,
-            'body' => $values['message'], 'page_id' => $pageId > 0 ? $pageId : null, 'ip' => client_ip(),
+            'body' => $body, 'page_id' => $pageId > 0 ? $pageId : null, 'ip' => client_ip(),
             'chapter_id' => $chapter !== null ? (int) $chapter['id'] : null,
         ]);
         if ($concern) {
@@ -82,10 +127,10 @@ final class Contact
         }
         $to = $chapter !== null ? (string) $chapter['email'] : (string) setting('contact.email', '');
         if ($to !== '') {
-            send_template_mail($to, $chapter !== null ? (string) $chapter['name'] : (string) setting('site.name'), 'contact_message', ['subject' => $subject, 'phone' => $values['phone'] !== '' ? $values['phone'] : 'not given', 'inbox_url' => base_url('/admin/inbox/' . $messageId)] + $values);
+            send_template_mail($to, $chapter !== null ? (string) $chapter['name'] : (string) setting('site.name'), 'contact_message', ['subject' => $subject, 'phone' => $values['phone'] !== '' ? $values['phone'] : 'not given', 'inbox_url' => base_url('/admin/inbox/' . $messageId), 'message' => $body] + $values);
         }
         // The confirmation is opt-in, never repeats the message and is limited per address.
-        if (input('send_copy') === '1' && unsolicited_mail_allowed('contact_copy', $values['email'])) {
+        if (input('send_copy') === '1' && ($form === null || !empty($form['show_copy'])) && unsolicited_mail_allowed('contact_copy', $values['email'])) {
             send_template_mail($values['email'], $values['name'], 'contact_copy', ['subject' => $values['subject'] !== '' ? $values['subject'] : 'Message from the website']);
         }
         $_SESSION['contact_sent'] = time();

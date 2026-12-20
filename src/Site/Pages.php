@@ -50,7 +50,7 @@ final class Pages
             return;
         }
         render('site/page', [
-            'title' => $isHome ? '' : ($page['seo_title'] ?: $page['title']),
+            'title' => $isHome ? (string) $page['seo_title'] : ($page['seo_title'] ?: $page['title']),
             'meta_description' => $page['seo_description'] ?: excerpt($page['summary'] ?: $page['body'], 300),
             'page' => $page,
             'cover' => $cover,
@@ -70,7 +70,7 @@ final class Pages
         $viewer = current_user();
         $ctx = ['viewer' => $viewer, 'page' => $page, 'preview' => $frame];
         render('site/page_sections', [
-            'title' => $isHome ? '' : ($page['seo_title'] ?: $page['title']),
+            'title' => $isHome ? (string) $page['seo_title'] : ($page['seo_title'] ?: $page['title']),
             'meta_description' => $page['seo_description'] ?: excerpt($page['summary'] ?: $page['body'], 300),
             'page' => $page,
             'is_home' => $isHome,

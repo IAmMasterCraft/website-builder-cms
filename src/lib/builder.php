@@ -486,7 +486,7 @@ function builder_render(array $sections, array $ctx): string
         $settings = (is_array($s['settings'] ?? null) ? $s['settings'] : []) + $class::defaults();
         $settings = layout_apply_variant((string) $s['type'], $settings, $resolved[(string) ($s['id'] ?? '')]['variant'] ?? null);
         $style = (is_array($s['style'] ?? null) ? $s['style'] : []) + $class::defaultStyle();
-        $sctx = $ctx + ['heading_tag' => 'h2'];
+        $sctx = ['section_id' => (string) ($s['id'] ?? '')] + $ctx + ['heading_tag' => 'h2'];
         if ($firstVisible && $s['type'] === 'hero' && empty($s['hidden'])) {
             $sctx['heading_tag'] = 'h1';
         }

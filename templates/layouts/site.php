@@ -1,7 +1,8 @@
 <?php
 /** @var array $chrome @var string $content @var string $title */
 $c = $chrome;
-$pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $c['site_name'] : $c['site_name'] . ($c['tagline'] !== '' ? ' · ' . $c['tagline'] : '');
+// A title that already names the site (an owner's SEO title such as “Courses | Acme”) is used as it is.
+$pageTitle = ($title ?? '') !== '' ? (str_contains(mb_strtolower($title), mb_strtolower($c['site_name'])) ? $title : $title . ' · ' . $c['site_name']) : $c['site_name'] . ($c['tagline'] !== '' ? ' · ' . $c['tagline'] : '');
 $description = $meta_description ?? $c['tagline'];
 $socialLabels = ['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn'];
 $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));

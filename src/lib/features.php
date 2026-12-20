@@ -401,6 +401,12 @@ function kind_word(string $key): string
  */
 function kind_cta(): ?array
 {
+    // The owner's own header button (Header and footer) replaces the kind's.
+    $label = trim((string) setting('header.cta_label', ''));
+    $href = safe_url((string) setting('header.cta_url', ''));
+    if ($label !== '' && $href !== '') {
+        return ['label' => $label, 'href' => $href, 'long' => $label];
+    }
     return match (site_kind()) {
         'business' => feature_on('bookings') ? ['label' => 'Book', 'href' => '/book', 'long' => 'Book or ask us']
             : (q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null),

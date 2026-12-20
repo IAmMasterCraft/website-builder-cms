@@ -1000,6 +1000,7 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .split.no-media { max-width: var(--container-narrow); }
 .split-media { margin: 0; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-3); }
 .split-media img { width: 100%; aspect-ratio: 4 / 3.3; object-fit: cover; outline: none; }
+.blk.blk-text-image .split-media.fit-whole img { aspect-ratio: auto; height: auto; object-fit: contain; }
 .split-action { margin-top: var(--s-6); }
 .split-copy :is(h1, h2) { max-width: 18ch; }
 .sm-grid { display: grid; gap: clamp(2rem, 1rem + 4.5vw, 5.5rem); align-items: center; }

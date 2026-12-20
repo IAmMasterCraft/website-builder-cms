@@ -36,6 +36,8 @@
       <section class="panel"><div class="panel-head"><h2>Header</h2></div><div class="panel-body fields">
         <label class="check"><input type="checkbox" name="topbar" value="1"<?= $header['topbar'] ? ' checked' : '' ?>> Show the top bar (phone, email, charity number, social icons)</label>
         <label class="check"><input type="checkbox" name="show_auth" value="1"<?= $header['show_auth'] ? ' checked' : '' ?>> Show log in and “Join us” buttons</label>
+        <?= field_html('cta_label', 'Header button text (optional)', 'text', $header['cta_label'], $errors['cta_label'] ?? null, ['max' => 30, 'prefix' => 'hd']) ?>
+        <?= field_html('cta_url', 'Header button link', 'text', $header['cta_url'], $errors['cta_url'] ?? null, ['max' => 300, 'prefix' => 'hd', 'hint' => 'For example “Learner login” and your learning portal’s address. It replaces the kind of site’s own button (Book, Join us or Subscribe); leave both empty to keep that.']) ?>
         <label class="check"><input type="checkbox" name="sticky" value="1"<?= $header['sticky'] ? ' checked' : '' ?>> Keep the header visible when scrolling</label>
         <label class="check"><input type="checkbox" name="listen_live" value="1"<?= $header['listen_live'] ? ' checked' : '' ?>> Show a “Listen live” button while the radio is on air</label>
         <p class="hint">The button appears only while the station is switched on (Radio → Library) and something is on air.</p>

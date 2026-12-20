@@ -21,6 +21,8 @@ function settings_defaults(): array
         'social'               => ['facebook' => '', 'x' => '', 'instagram' => '', 'youtube' => '', 'linkedin' => ''],
         'header.topbar'        => true,
         'header.show_auth'     => true,
+        'header.cta_label'     => '',
+        'header.cta_url'       => '',
         'header.sticky'        => true,
         'home.page_id'         => null,
         'cron.last_run'        => null,

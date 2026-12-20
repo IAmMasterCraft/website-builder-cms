@@ -12,6 +12,7 @@ final class Layout
         self::form(footer_columns(), [
             'topbar' => (bool) setting('header.topbar', true), 'show_auth' => (bool) setting('header.show_auth', true),
             'sticky' => (bool) setting('header.sticky', true), 'listen_live' => (bool) setting('header.listen_live', true),
+            'cta_label' => (string) setting('header.cta_label', ''), 'cta_url' => (string) setting('header.cta_url', ''),
         ] + footer_cta_settings(), []);
     }
 
@@ -34,6 +35,8 @@ final class Layout
         foreach (['topbar', 'show_auth', 'sticky', 'listen_live', 'footer_cta', 'footer_word'] as $k) {
             $header[$k] = input($k) === '1';
         }
+        $header['cta_label'] = input('cta_label');
+        $header['cta_url'] = input('cta_url');
         $header['footer_cta_heading'] = input('footer_cta_heading');
         $header['footer_cta_text'] = input('footer_cta_text');
         $widgets = input_list('col_widget');
@@ -42,6 +45,15 @@ final class Layout
         $texts = input_list('col_text');
         $columns = [];
         $errors = [];
+        if (mb_strlen($header['cta_label']) > 30) {
+            $errors['cta_label'] = 'Keep the button text under 30 characters.';
+        }
+        if ($header['cta_url'] !== '' && safe_url($header['cta_url']) === '') {
+            $errors['cta_url'] = 'Enter a web address starting with https:// or a page path starting with /.';
+        }
+        if (($header['cta_label'] === '') !== ($header['cta_url'] === '')) {
+            $errors[$header['cta_label'] === '' ? 'cta_label' : 'cta_url'] = 'Give both the button text and its link, or leave both empty.';
+        }
         if (mb_strlen($header['footer_cta_heading']) > 120) {
             $errors['footer_cta_heading'] = 'Keep the heading under 120 characters.';
         }
@@ -74,6 +86,8 @@ final class Layout
         foreach (['topbar', 'show_auth', 'sticky', 'listen_live'] as $k) {
             setting_set('header.' . $k, $header[$k]);
         }
+        setting_set('header.cta_label', $header['cta_label']);
+        setting_set('header.cta_url', $header['cta_url']);
         setting_set('footer.cta', $header['footer_cta']);
         setting_set('footer.wordmark', $header['footer_word']);
         setting_set('footer.cta_heading', $header['footer_cta_heading']);
