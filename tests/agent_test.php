@@ -156,8 +156,10 @@ test('agent gate: live sites, unapproved plans, missing permissions and read-onl
     agent_refused('permission', static fn () => $r->call('site_overview', []));
     // The mode needs the flag and a local address and a local database.
     foreach ([['base_url', 'https://example.org'], ['db', ['host' => 'db.example.org']]] as [$k, $v]) {
-        config_all([$k => $v] + config_all());
+        $saved = config_all();
+        config_all([$k => $v] + $saved);
         same('managed', Context::mode());
+        config_all($saved); // whole: agent_kit() alone would leave later tests without a database name
         agent_kit();
     }
     same(null, q_val("SELECT 1 FROM pages WHERE title = 'Gate page' AND status = 'published'"));

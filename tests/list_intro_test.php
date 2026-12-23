@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // The introductions of the events, services and FAQ pages, changed by the
-// owner on the admin list screens. Uses g5_world/g5_post/g5_status and hb_page.
+// owner on the admin list screens. Uses g_reset, g5_world, g5_post and hb_page.
 
 test('list introductions: neutral text until changed; the owner can change or empty it', function (): void {
     e_reset();
@@ -53,5 +53,6 @@ test('list introductions: need the list’s permission, and chapter admins canno
     Admin\Content::index(['type' => 'events']);
     not_contains('id="introduction"', (string) ob_get_clean());
     $_SESSION = [];
+    g_reset(); // later tests delete chapters
     e_reset();
 });
