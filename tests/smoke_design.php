@@ -36,6 +36,10 @@ check('A6: photos carry focal point classes', (bool) preg_match('/class="[^"]*fx
 $mem = (new Browser($base))->get('/membership')['body'];
 check('A6: membership page has tiers with a featured dark card and an FAQ', str_contains($mem, 'blk-tiers') && str_contains($mem, 'tier is-featured') && str_contains($mem, 'class="faq-body"'));
 status_is($visitor, '/events', 200, 'event-card');
+$r = $admin->submit('/admin/events', '/admin/events/introduction', ['introduction' => 'Come and see what is on.']);
+check('the owner can change the introduction of the events page', $r['status'] === 303 && str_contains($visitor->get('/events')['body'], '<p>Come and see what is on.</p>'));
+$r = $admin->submit('/admin/events', '/admin/events/introduction', ['introduction' => '']);
+check('and empty it', $r['status'] === 303 && !str_contains($visitor->get('/events')['body'], 'Come and see what is on.') && !str_contains($visitor->get('/events')['body'], e(list_intro_defaults()['events'][1])));
 status_is($visitor, '/gallery', 200, 'album-tile');
 status_is($visitor, '/leaders', 200, 'person-card');
 status_is($visitor, '/login', 200, 'auth-wrap');

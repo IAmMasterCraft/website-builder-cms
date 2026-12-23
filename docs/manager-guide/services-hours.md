@@ -26,6 +26,16 @@ for search engines, in the background of the home page.
   while [bookings](bookings.md) are on).
 - **Status**: drafts are not shown anywhere.
 
+## The services page
+
+**Introduction on the public page**, below the list of services, is the
+sentence under the heading of `/services`. Change it, or empty the box to show
+none.
+
+A service that can be booked has an **Ask to book** button. Any other service
+shows your own [header button](header-footer-menus.md#the-header) when you have
+set one, otherwise **Contact us**.
+
 ## Who offers a service
 
 On a team member's page under **Content → Team** (called Leaders on a

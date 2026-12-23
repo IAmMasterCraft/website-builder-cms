@@ -625,6 +625,7 @@ function app_routes(): Router
     $r->get('/admin/' . $type, [Admin\Content::class, 'index']);
     $r->get('/admin/' . $type . '/new', [Admin\Content::class, 'create']);
     $r->post('/admin/' . $type, [Admin\Content::class, 'store']);
+    $r->post('/admin/' . $type . '/introduction', [Admin\Content::class, 'saveIntro']);
     $r->get('/admin/' . $type . '/{id:\d+}/edit', [Admin\Content::class, 'edit']);
     $r->post('/admin/' . $type . '/{id:\d+}', [Admin\Content::class, 'update']);
     $r->post('/admin/' . $type . '/{id:\d+}/delete', [Admin\Content::class, 'delete']);

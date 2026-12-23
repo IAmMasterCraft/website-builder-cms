@@ -1,7 +1,8 @@
 <?php /** @var array $service @var ?array $cover @var array $team */
 $price = service_price_label($service);
 $duration = service_duration_label($service['duration_minutes'] !== null ? (int) $service['duration_minutes'] : null);
-$book = service_bookable($service); ?>
+$book = service_bookable($service);
+$own = owner_cta(); ?>
 <?= view('partials/page_hero', ['heading' => $service['name'], 'intro' => (string) ($service['summary'] ?? ''), 'crumbs' => ['Services' => '/services', $service['name'] => null]]) ?>
 <section class="section">
   <div class="container svc-show">
@@ -28,6 +29,8 @@ $book = service_bookable($service); ?>
         <?php if ($book): ?>
           <p><a class="btn accent" href="/book?service=<?= e(rawurlencode((string) $service['slug'])) ?>"><?= icon('calendar-check') ?> Ask to book</a></p>
           <p class="hint muted">You suggest a time, we confirm it by email.</p>
+        <?php elseif ($own !== null && link_available($own['href'])): ?>
+          <p><a class="btn accent" href="<?= e($own['href']) ?>"><?= e($own['label']) ?></a></p>
         <?php elseif (link_available('/contact')): ?>
           <p><a class="btn ghost" href="/contact">Contact us</a></p>
         <?php endif ?>

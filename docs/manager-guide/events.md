@@ -70,7 +70,9 @@ with the audience **People registered for an event**.
 ## On the site
 
 - **Events** (`/events`): **Upcoming**, **Today** and **Past** events as cards
-  with date badges.
+  with date badges. The sentence under the heading is yours to change: use
+  **Introduction on the public page** below the list in **Admin → Events**, or
+  empty the box to show none.
 - **The event page**: date, time, venue with map, online link, a countdown,
   the registration form, and **Add to calendar** (downloads an `.ics` file
   for Outlook, Apple or Google Calendar).

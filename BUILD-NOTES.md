@@ -4877,7 +4877,7 @@ tools; a person approves the plan.
   finding is fixed with a test in `tests/agent_test.php`. Not fixable here: a
   database reached over a tunnel looks local (stated in the guide).
 
-Found in Gather by the agent's checks, not changed:
+Found in Gather by the agent's checks (fixed since, see the next section):
 
 - `.countdown span` on event pages is 4.14:1 with some brand colours (needs
   4.5:1).
@@ -4887,6 +4887,29 @@ Found in Gather by the agent's checks, not changed:
   workshops and celebrations...", "What we offer, with prices.").
 - Service pages offer "Contact us" even when the owner set a header button.
 - Hiding "Log in" also hides the owner's header button.
+
+## Faults found by the site agent, fixed (2026-12-23)
+
+- **Quiet text on dark bands**: `design_own_tokens()` sets `--c-dark-muted`
+  when the owner's brand is the dark band and the usual 68 % light ink is
+  below 4.5:1 on it. Countdown labels, footer and statistic labels all use
+  that token. Darker brands get no override, so they look as before.
+- **Focus ring in "Call to action" bands**: each tone names its band and ring
+  colour (`--band`, `--band-ring`); the ring is the band's ink over a 3px gap
+  in the band's colour. The Statement variant has no band and is unchanged.
+- **List introductions**: `list_intro()` with `lists.events_intro`,
+  `lists.services_intro` and `lists.faqs_intro`, edited below the admin list
+  (that list's permission; not chapter admins). Empty shows none. The
+  defaults no longer make promises ("Everyone is welcome", "with prices").
+- **Service pages** offer the owner's header button (`owner_cta()`) in place
+  of "Contact us", unless it points to a switched-off feature.
+- **Header button and "Log in" are separate**: `header_cta()` returns the
+  owner's button always, the kind's only while `header.show_auth` is on. A
+  site that had hidden "Log in" and also typed a button now shows it.
+
+Other public pages still have fixed introductions (gallery, downloads, awards,
+jobs, portfolio, programmes, groups, chapters, authors, podcast, issues, book,
+join).
 
 ## Known gaps / next steps
 

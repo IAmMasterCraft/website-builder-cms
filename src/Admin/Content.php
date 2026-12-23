@@ -32,6 +32,32 @@ final class Content
     {
         $type = self::type($p);
         require_permission($type['permission']);
+        self::list($type);
+    }
+
+    /** The introduction of a public list page (events, services, FAQ). It may be empty. */
+    public static function saveIntro(array $p): void
+    {
+        csrf_check();
+        $type = self::type($p);
+        require_permission($type['permission']);
+        // Site-wide wording: not for chapter admins (their routes exclude it too).
+        if (!isset(list_intro_defaults()[$type['key']]) || admin_is_scoped(current_user())) {
+            abort(404);
+        }
+        $text = (string) preg_replace('/\s+/u', ' ', input('introduction'));
+        if (mb_strlen($text) > 300) {
+            self::list($type, $text, 'Keep the introduction under 300 characters.', 422);
+            return;
+        }
+        setting_set('lists.' . $type['key'] . '_intro', $text);
+        audit('update', 'settings', null, 'introduction of ' . list_intro_defaults()[$type['key']][0]);
+        flash($text === '' ? 'Introduction removed.' : 'Introduction saved.');
+        redirect('/admin/' . $type['key']);
+    }
+
+    private static function list(array $type, ?string $intro = null, ?string $introError = null, int $status = 200): void
+    {
         if ($type['key'] === 'groups' && feature_on('partner_tools')) {
             $type['columns']['referrals'] = 'Referrals'; // H7: verified groups that registered through this group's share link
         }
@@ -52,7 +78,9 @@ final class Content
             'page' => $page,
             'per' => 25,
             'filters' => $filters,
-        ], 'admin');
+            'intro' => isset(list_intro_defaults()[$type['key']]) && !admin_is_scoped(current_user()) ? $intro ?? list_intro($type['key']) : null,
+            'intro_error' => $introError,
+        ], 'admin', $status);
     }
 
     private static function preloadListMedia(array $type, array $rows): void

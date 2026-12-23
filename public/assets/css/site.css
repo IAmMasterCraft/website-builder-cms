@@ -1261,6 +1261,16 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .cta-glass p { color: rgb(var(--light-rgb) / 0.88); opacity: 1; }
 .cta-glass .hero-actions { margin-top: var(--s-6); }
 .blk.bg-dark .cta-band.tone-brand { background: var(--c-dark-2); }
+/* Focus outlines inside the band use the band's own ink, over a gap in the band's own colour, so they
+   keep 3:1 whatever the accent, the glow behind them or the section around the band. The Statement
+   variant has no band and keeps the section's outline. */
+.cta-band { --band: var(--c-brand); --band-ring: var(--c-brand-ink); }
+.cta-band.tone-accent { --band: var(--c-accent); --band-ring: var(--c-accent-ink); }
+.cta-band.tone-dark { --band: var(--c-dark); --band-ring: var(--c-light); }
+.cta-band.tone-soft { --band: var(--c-surface-2); --band-ring: var(--c-focus, var(--c-accent)); }
+.cta-band.tone-image { --band: var(--glass-dark-solid); --band-ring: var(--c-light); }
+.blk.bg-dark .cta-band.tone-brand { --band: var(--c-dark-2); --band-ring: var(--c-light); }
+:not(.v-statement) > .container > .cta-band :focus-visible { outline-color: var(--band-ring); box-shadow: 0 0 0 3px var(--band); }
 
 /* ---- Other section types ------------------------------------------------------------ */
 .post-list { list-style: none; margin: 0; padding: 0; display: grid; }

@@ -36,6 +36,8 @@ for example **Radio** for Library, Playlists and Schedule).
 | …share a document (minutes, constitution)? | Admin → **Downloads** → **New download**. See [Downloads](downloads.md) |
 | …update the committee? | Admin → **Leaders**. See [Leaders](leaders.md) |
 | …add an award winner? | Admin → **Awards**. See [Awards](awards.md) |
+| …change the sentence at the top of the events, services or FAQ page? | Admin → **Events**, **Services** or **FAQ** → **Introduction on the public page**, below the list |
+| …put my own button in the header? | Admin → **Header and footer** → **Header button text** and **link**. See [the header](header-footer-menus.md#the-header) |
 | …add a frequently asked question? | Admin → **FAQ**. See [FAQs](faqs.md) |
 | …list a local branch? | Admin → **Branches**. See [Chapters](chapters.md) |
 | …let visitors put their country's news first? | Admin → **Design** → **Choose your country**. See [Chapters](chapters.md#choose-your-country) |

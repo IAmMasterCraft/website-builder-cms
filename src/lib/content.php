@@ -506,6 +506,26 @@ function content_types(): array
     return $types;
 }
 
+/**
+ * List pages whose introduction the owner can change on the admin list screen:
+ * content type => [public path, neutral text used until it is changed].
+ * @return array<string,array{0:string,1:string}>
+ */
+function list_intro_defaults(): array
+{
+    return [
+        'events' => ['/events', 'Our events, with dates, times and places.'],
+        'services' => ['/services', 'The services we offer.'],
+        'faqs' => ['/faq', 'Answers to common questions.'],
+    ];
+}
+
+/** The introduction under a list page's heading; '' when the owner emptied it. */
+function list_intro(string $type): string
+{
+    return (string) setting("lists.{$type}_intro", list_intro_defaults()[$type][1] ?? '');
+}
+
 /** A type's label inside a sentence: "post", "leader group", but acronyms stay ("FAQ"). */
 function content_label_lower(array $type): string
 {

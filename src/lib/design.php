@@ -411,6 +411,13 @@ function design_own_tokens(array $d): array
     if (!empty($d['brand_own']) && is_dark_ground($d['brand'])) {
         $b = $d['brand'];
         $out += ['--c-dark' => $b, '--c-dark-2' => color_mix($b, '#ffffff', 0.08), '--glass-dark-solid' => color_mix($b, '#ffffff', 0.06)];
+        // Quiet text on the dark bands (the theme's is 68% light ink): lighter where the brand is too bright for it.
+        $muted = color_mix($b, '#fcfcf8', 0.68);
+        if (contrast_ratio($muted, $b) < 4.5) {
+            $lifted = ensure_contrast($muted, $b);
+            // The brightest dark brands (4.5 to 4.57:1 with white) leave room for white only.
+            $out['--c-dark-muted'] = contrast_ratio($lifted, $b) >= 4.5 ? $lifted : '#ffffff';
+        }
     }
     if (($d['photos'] ?? 'theme') === 'colour') {
         $out['--photo-filter'] = 'none';

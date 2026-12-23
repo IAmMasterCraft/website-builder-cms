@@ -21,7 +21,7 @@ any time. The kind decides:
 - **Some public wording**. For example, a charity has **Leaders** and *Our
   leaders*; a business or creator has **Team** and *Our team*. The admin
   screens keep their usual names.
-- **The header button**:
+- **The header button**, unless you set [your own](header-footer-menus.md#the-header):
   - charity: **Join us** (when membership is on);
   - business: **Book**, which leads to your Contact page;
   - creator: **Subscribe**, which leads to the newsletter sign-up page (when campaigns and newsletter are on).

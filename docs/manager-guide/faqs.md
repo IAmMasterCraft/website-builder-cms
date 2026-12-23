@@ -23,7 +23,9 @@ The list can be filtered by category.
 
 ## On the site
 
-`/faq` shows all questions by category. The **FAQ accordion** page section
+`/faq` shows all questions by category. To change the sentence under its
+heading, use **Introduction on the public page** below the list in **Admin →
+FAQ**, or empty the box to show none. The **FAQ accordion** page section
 shows one category (or all) on any page. The Contact and Membership starter
 pages use it (see [Page builder](page-builder.md#content)).
 

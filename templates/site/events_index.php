@@ -1,4 +1,4 @@
-<?= view('partials/page_hero', ['heading' => 'Events', 'intro' => 'Gatherings, workshops and celebrations. Everyone is welcome unless an event says otherwise.', 'crumbs' => ['Events' => null]]) ?>
+<?= view('partials/page_hero', ['heading' => 'Events', 'intro' => list_intro('events'), 'crumbs' => ['Events' => null]]) ?>
 <section class="section">
   <div class="container">
     <div class="filter-bar">

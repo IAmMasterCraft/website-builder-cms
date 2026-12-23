@@ -51,7 +51,7 @@ function site_chrome(): array
         'footer_cta' => footer_cta_settings(),
         'donate_links' => feature_on('donations') ? donate_links() : [],
         // E1: the header call to action and log-in link follow the kind and features.
-        'cta' => kind_cta(),
+        'cta' => header_cta(),
         'show_login' => public_login_visible(),
         'user' => current_user(),
         'path' => $path,

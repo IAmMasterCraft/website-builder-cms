@@ -13,7 +13,8 @@ in them.
 | Option | Effect |
 |---|---|
 | **Show the top bar** | The thin strip above the header with phone, email, charity number and social icons (from [Site settings](settings.md)) and the top-bar menu |
-| **Show log in and "Join us" buttons** | The buttons at the top right |
+| **Show "Log in" and the standard button** | The **Log in** link and the button your [kind of site](site-kind-features.md) normally has (Join us, Book or Subscribe). Untick it to hide both. Your own header button, below, is not affected |
+| **Header button text** and **Header button link** | Your own button, for example "Opening times" and `/visit-us`. It replaces the standard button in the header, the phone menu and the footer strip, and always shows to visitors who are not logged in. Service pages that cannot be booked offer it too. Leave both empty to use the standard button |
 | **Keep the header visible when scrolling** | The header sticks to the top of the screen. On pages that start with a full-screen photo it is see-through at first and turns into a solid (frosted) bar as you scroll |
 | **Show a "Listen live" button while the radio is on air** | Appears only while the station is switched on and something is playing (see [Radio](radio.md)) |
 
@@ -46,8 +47,8 @@ skipped automatically.
 ### Footer call to action
 
 - **Show a large "join us" strip at the top of the footer**: a big band with
-  your **Heading** and **Text**. It links to the sign-up page and, when set,
-  to your first donation link.
+  your **Heading** and **Text**. It has your header button (or the standard
+  button, while that is switched on) and, when set, your first donation link.
 - **Show the site name as a large outlined word at the very bottom**: a
   decorative touch.
 

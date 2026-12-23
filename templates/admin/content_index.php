@@ -1,4 +1,4 @@
-<?php /** @var array $type @var array $rows @var array $cells @var array $filters @var array $filter_options */
+<?php /** @var array $type @var array $rows @var array $cells @var array $filters @var array $filter_options @var ?string $intro @var ?string $intro_error */
 $key = $type['key'];
 $query = array_filter($filters, static fn ($v) => $v !== '');
 $pages = (int) ceil($total / $per);
@@ -50,3 +50,12 @@ $pages = (int) ceil($total / $per);
     </span></div>
   <?php endif ?>
 </div>
+<?php if ($intro !== null): [$introPath, $introDefault] = list_intro_defaults()[$key]; ?>
+<section class="panel" id="introduction"><div class="panel-head"><h2>Introduction on the public page</h2></div>
+  <form class="panel-body fields" method="post" action="/admin/<?= e($key) ?>/introduction">
+    <?= csrf_field() ?>
+    <?= field_html('introduction', 'Text under the heading of ' . $introPath, 'textarea', $intro, $intro_error, ['max' => 300, 'rows' => 2, 'prefix' => 'li', 'hint' => 'One or two sentences. Leave it empty to show no introduction. The standard text is “' . $introDefault . '”']) ?>
+    <div><button class="btn accent" type="submit"><?= icon('check') ?> Save introduction</button></div>
+  </form>
+</section>
+<?php endif ?>

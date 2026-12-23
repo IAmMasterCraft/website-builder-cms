@@ -28,16 +28,16 @@
       <section class="panel"><div class="panel-head"><h2>Footer call to action</h2></div><div class="panel-body fields">
         <label class="check"><input type="checkbox" name="footer_cta" value="1"<?= $header['footer_cta'] ? ' checked' : '' ?>> Show a large “join us” strip at the top of the footer</label>
         <?= field_html('footer_cta_heading', 'Heading', 'text', $header['footer_cta_heading'], $errors['footer_cta_heading'] ?? null, ['max' => 120, 'prefix' => 'fc']) ?>
-        <?= field_html('footer_cta_text', 'Text', 'textarea', $header['footer_cta_text'], $errors['footer_cta_text'] ?? null, ['max' => 300, 'rows' => 2, 'prefix' => 'fc', 'hint' => 'The strip links to the sign-up page and, when set up in Site settings, your first donation link.']) ?>
+        <?= field_html('footer_cta_text', 'Text', 'textarea', $header['footer_cta_text'], $errors['footer_cta_text'] ?? null, ['max' => 300, 'rows' => 2, 'prefix' => 'fc', 'hint' => 'The strip has your header button (or the standard button, while that is switched on) and, when set up in Site settings, your first donation link.']) ?>
         <label class="check"><input type="checkbox" name="footer_word" value="1"<?= $header['footer_word'] ? ' checked' : '' ?>> Show the site name as a large outlined word at the very bottom</label>
       </div></section>
     </div>
     <div class="side">
       <section class="panel"><div class="panel-head"><h2>Header</h2></div><div class="panel-body fields">
         <label class="check"><input type="checkbox" name="topbar" value="1"<?= $header['topbar'] ? ' checked' : '' ?>> Show the top bar (phone, email, charity number, social icons)</label>
-        <label class="check"><input type="checkbox" name="show_auth" value="1"<?= $header['show_auth'] ? ' checked' : '' ?>> Show log in and “Join us” buttons</label>
+        <label class="check"><input type="checkbox" name="show_auth" value="1"<?= $header['show_auth'] ? ' checked' : '' ?>> Show “Log in” and the standard button (Join us, Book or Subscribe)</label>
         <?= field_html('cta_label', 'Header button text (optional)', 'text', $header['cta_label'], $errors['cta_label'] ?? null, ['max' => 30, 'prefix' => 'hd']) ?>
-        <?= field_html('cta_url', 'Header button link', 'text', $header['cta_url'], $errors['cta_url'] ?? null, ['max' => 300, 'prefix' => 'hd', 'hint' => 'For example “Learner login” and your learning portal’s address. It replaces the kind of site’s own button (Book, Join us or Subscribe); leave both empty to keep that.']) ?>
+        <?= field_html('cta_url', 'Header button link', 'text', $header['cta_url'], $errors['cta_url'] ?? null, ['max' => 300, 'prefix' => 'hd', 'hint' => 'For example “Learner login” and your learning portal’s address. It replaces the standard button and shows even when the box above is unticked. Leave both empty to use the standard button.']) ?>
         <label class="check"><input type="checkbox" name="sticky" value="1"<?= $header['sticky'] ? ' checked' : '' ?>> Keep the header visible when scrolling</label>
         <label class="check"><input type="checkbox" name="listen_live" value="1"<?= $header['listen_live'] ? ' checked' : '' ?>> Show a “Listen live” button while the radio is on air</label>
         <p class="hint">The button appears only while the station is switched on (Radio → Library) and something is on air.</p>

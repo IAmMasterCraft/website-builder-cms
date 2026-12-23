@@ -1,4 +1,4 @@
-<?= view('partials/page_hero', ['heading' => 'Frequently asked questions', 'intro' => 'Quick answers to common questions.', 'crumbs' => ['FAQ' => null]]) ?>
+<?= view('partials/page_hero', ['heading' => 'Frequently asked questions', 'intro' => list_intro('faqs'), 'crumbs' => ['FAQ' => null]]) ?>
 <section class="section">
   <div class="container narrow-wide">
     <?php if (count($groups) > 1): ?>

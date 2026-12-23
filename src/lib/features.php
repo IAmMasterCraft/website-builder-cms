@@ -402,17 +402,33 @@ function kind_word(string $key): string
 function kind_cta(): ?array
 {
     // The owner's own header button (Header and footer) replaces the kind's.
-    $label = trim((string) setting('header.cta_label', ''));
-    $href = safe_url((string) setting('header.cta_url', ''));
-    if ($label !== '' && $href !== '') {
-        return ['label' => $label, 'href' => $href, 'long' => $label];
-    }
-    return match (site_kind()) {
+    return owner_cta() ?? match (site_kind()) {
         'business' => feature_on('bookings') ? ['label' => 'Book', 'href' => '/book', 'long' => 'Book or ask us']
             : (q_val("SELECT id FROM pages WHERE slug = 'contact' AND status = 'published'") !== null ? ['label' => 'Book', 'href' => '/contact', 'long' => 'Book or ask us'] : null),
         'creator' => feature_on('campaigns') ? ['label' => 'Subscribe', 'href' => '/newsletter', 'long' => 'Get the newsletter'] : null,
         default => feature_on('membership') ? ['label' => 'Join us', 'href' => '/join', 'long' => 'Become a member'] : null,
     };
+}
+
+/**
+ * The owner's own header button (Header and footer), or null when none is set.
+ * @return array{label:string, href:string, long:string}|null
+ */
+function owner_cta(): ?array
+{
+    $label = trim((string) setting('header.cta_label', ''));
+    $href = safe_url((string) setting('header.cta_url', ''));
+    return $label !== '' && $href !== '' ? ['label' => $label, 'href' => $href, 'long' => $label] : null;
+}
+
+/**
+ * The button the header and footer show signed-out visitors: the owner's own
+ * always; the kind's only while the log-in and standard buttons are switched on.
+ * @return array{label:string, href:string, long:string}|null
+ */
+function header_cta(): ?array
+{
+    return (bool) setting('header.show_auth', true) ? kind_cta() : owner_cta();
 }
 
 /** Show the public "Log in" link: members can sign up, or readers comment. */

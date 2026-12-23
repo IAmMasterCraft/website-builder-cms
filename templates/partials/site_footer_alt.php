@@ -6,7 +6,7 @@
  */
 $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 $links = footer_links_flat($c['footer_blocks']);
-$cta = $c['show_auth'] && $c['user'] === null && $c['cta'] ? $c['cta'] : null;
+$cta = $c['user'] === null ? $c['cta'] : null;
 $heading = $fc['footer_cta_heading'] !== '' ? $fc['footer_cta_heading'] : footer_cta_defaults()[0];
 $about = trim((string) $c['footer_about']);
 $linkList = static function (array $links, string $extraClass = ''): string {

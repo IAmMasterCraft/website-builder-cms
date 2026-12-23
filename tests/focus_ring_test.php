@@ -63,3 +63,50 @@ test('focus ring: site.css and layout.css draw page focus outlines with --c-focu
         same(0, preg_match_all('/[^\n]*focus[^\n{]*\{[^}]*outline(?:-color)?:(?![^;]*--c-focus)[^;]*var\(--c-(?:accent|highlight)\)/', $css), "$f has no focus outline in the raw accent");
     }
 });
+
+test('focus ring: inside a call to action band the ring is the band’s own ink, 3:1 for any brand and accent', function (): void {
+    $css = (string) file_get_contents(BASE . '/public/assets/css/site.css');
+    contains(':not(.v-statement) > .container > .cta-band :focus-visible { outline-color: var(--band-ring); box-shadow: 0 0 0 3px var(--band); }', $css);
+    // tone => [band, ring] as custom properties; read from the stylesheet so the pairs below are the ones used.
+    $pairs = [];
+    foreach (['.cta-band', '.cta-band.tone-accent', '.cta-band.tone-dark', '.cta-band.tone-soft', '.cta-band.tone-image', '.blk.bg-dark .cta-band.tone-brand'] as $sel) {
+        ok((bool) preg_match('/^' . preg_quote($sel, '/') . ' \{ --band: var\((--[a-z0-9-]+)\); --band-ring: var\((--[a-z0-9-]+)[,)]/m', $css, $m), "ring pair for $sel");
+        $pairs[$sel] = [$m[1], $m[2]];
+    }
+    foreach (array_keys(theme_list()) as $theme) {
+        foreach (['#1f5c4a', '#c828c8', '#787878', '#ffe600', '#0a0a0a'] as $brand) {
+            foreach (['#ffb300', '#ffffff', '#808080', '#1949c5', '#000000'] as $accent) {
+                $d = design_effective($theme, ['brand' => $brand, 'accent' => $accent]);
+                $t = design_tokens($d) + ['--c-light' => '#fcfcf8', '--c-dark' => $d['dark'], '--c-surface-2' => $d['surface_2'], '--glass-dark-solid' => theme_token_hex($theme, '--glass-dark-solid') ?? '#1a1b1f'];
+                $t += ['--c-dark-2' => theme_token_hex($theme, '--c-dark-2') ?? color_mix($t['--c-dark'], '#fcfcf8', 0.12)];
+                foreach ($pairs as $sel => [$band, $ring]) {
+                    $r = contrast_ratio($t[$ring], $t[$band]);
+                    ok($r >= 3.0, "$sel: $theme, brand $brand, accent $accent is " . round($r, 2));
+                }
+            }
+        }
+    }
+});
+
+test('dark bands: quiet text (countdown labels) keeps 4.5:1 on any dark brand, and is left alone where it already does', function (): void {
+    contains('.countdown span { font-size: var(--step--1); color: var(--c-dark-muted); }', (string) file_get_contents(BASE . '/public/assets/css/site.css'));
+    $steps = [0, 51, 102, 153, 204, 255];
+    foreach (array_keys(theme_list()) as $theme) {
+        $d = design_effective($theme, []);
+        ok(contrast_ratio(color_mix($d['dark'], '#fcfcf8', 0.68), $d['dark']) >= 4.5, "$theme as it comes");
+        foreach ($steps as $r) {
+            foreach ($steps as $g) {
+                foreach ($steps as $b) {
+                    $d = design_effective($theme, ['brand' => rgb_to_hex([$r, $g, $b])]);
+                    $t = design_tokens($d);
+                    $dark = $t['--c-dark'] ?? $d['dark'];
+                    $muted = $t['--c-dark-muted'] ?? color_mix($dark, '#fcfcf8', 0.68);
+                    ok(contrast_ratio($muted, $dark) >= 4.5, "$theme, brand {$d['brand']}: " . round(contrast_ratio($muted, $dark), 2));
+                }
+            }
+        }
+    }
+    foreach (['#0e2f24', '#122438'] as $brand) {
+        ok(!isset(design_tokens(design_effective('civic', ['brand' => $brand]))['--c-dark-muted']), "$brand is dark enough already");
+    }
+});
