@@ -1,0 +1,228 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// The site agent (docs/agent.md). An AI model plans, builds and changes a local
+// draft site through Gather's own functions; a person approves the plan.
+use Agent\Changes;
+use Agent\Context;
+use Agent\Http;
+use Agent\Models;
+use Agent\Plan;
+use Agent\Prompts;
+use Agent\Provider\Provider;
+use Agent\Registry;
+use Agent\Runner;
+use Agent\Session;
+use Agent\ToolError;
+use Agent\Tools\Check;
+use Agent\Tools\Notes;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+
+const USAGE = <<<'T'
+Usage: php bin/agent <command> [options]
+
+  key <service>          Store the key of an AI service (asks for it; nothing is shown)
+  test                   One tiny question to the AI service, to prove the key works
+  limit <dollars>        Most to spend per calendar month (now: see "runs")
+  plan                   Read the brief and propose a plan
+  show-plan              Print the plan
+  approve [answers]      Approve the plan; answers to its questions go in quotes
+  build                  Build the approved plan, then check it
+  ask "<request>"        Change something on the draft site
+  review                 A second opinion on the finished site, without changing it
+  check                  The automatic check only (free, no AI)
+  missing                What the client still owes (free, no AI)
+  changes | undo <id>    What the agent changed; put one change back
+  runs                   Past runs and what they cost
+
+Options:
+  --brief=FOLDER         The client's brief (default: agent.brief in config.php)
+  --service=NAME         anthropic, openai, google or compatible (default: anthropic)
+  --model=ID             Default: a recommended model of that service
+  --base=URL             Address of a compatible service, such as https://api.example.com/v1
+  --effort=LEVEL         low, medium or high (default: medium)
+  --limit=DOLLARS        Most to spend on this command (default: 10)
+  --as=EMAIL             The administrator the agent works for (needed when there are several)
+
+T;
+
+$args = [];
+$opt = ['brief' => (string) config('agent.brief', ''), 'service' => 'anthropic', 'model' => '', 'base' => '', 'effort' => 'medium', 'limit' => '10', 'as' => ''];
+foreach (array_slice($argv, 1) as $a) {
+    if (preg_match('/^--([a-z]+)=(.*)$/s', $a, $m) && isset($opt[$m[1]])) {
+        $opt[$m[1]] = $m[2];
+    } elseif (str_starts_with($a, '--')) {
+        fwrite(STDERR, "Unknown option: $a\n" . USAGE);
+        exit(1);
+    } else {
+        $args[] = $a;
+    }
+}
+$command = array_shift($args) ?? '';
+$say = static function (string $line): void {
+    // Text from the model: no terminal control codes.
+    echo preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $line), "\n";
+};
+$fail = static function (string $why): never {
+    fwrite(STDERR, $why . "\n");
+    exit(1);
+};
+
+$service = $opt['service'];
+isset(Models::SERVICES[$service]) || $fail('Unknown service. Use: ' . implode(', ', array_keys(Models::SERVICES)));
+in_array($opt['effort'], Provider::EFFORTS, true) || $fail('Effort is low, medium or high.');
+is_numeric($opt['limit']) && (float) $opt['limit'] > 0 || $fail('The limit is an amount in dollars.');
+$model = $opt['model'] !== '' ? $opt['model'] : (string) config('agent.model.' . $service, Models::DEFAULT_MODEL[$service]);
+
+/** Run the model on a task and print the outcome. */
+$run = static function (string $kind, string $system, string $task, string $said = '', ?float $limit = null) use ($opt, $service, $model, $say, $fail, &$userId): array {
+    $model !== '' || $fail('Say which model: --model=ID');
+    $key = Models::key($service);
+    $key !== '' || $service === 'compatible' || $fail('There is no key for ' . Models::SERVICES[$service] . ". Run: php bin/agent key $service");
+    (int) q_val("SELECT GET_LOCK(CONCAT(DATABASE(), '.agent'), 0)") === 1 || $fail('The agent is already running on this site. Wait for it to finish.');
+    $ctx = new Context($userId, $opt['brief'] !== '' ? new Agent\Brief($opt['brief']) : null, Runner::open($userId, $kind, $service, $model, $task), in_array($kind, ['plan', 'review'], true), $said, $kind === 'review');
+    $registry = new Registry($ctx);
+    $provider = Provider::make($service, new Http(), $model, $key, $system, $registry->available(), $opt['effort'], $opt['base']);
+    $out = (new Runner($registry, $ctx, $provider, Models::price($model), $limit ?? (float) $opt['limit'], $say))->run($task);
+    $say(sprintf("\n%s after %d steps, about $%.2f.%s", ucfirst($out['status']), $out['steps'], $out['cost_usd'] ?? 0, $out['note'] !== '' ? ' ' . $out['note'] : ''));
+    return $out;
+};
+$report = static function (array $r) use ($say): void {
+    $say(sprintf("\nChecked %d pages and %d links: %s.", $r['pages'], $r['links'], $r['problems'] ? count($r['problems']) . ' problems' : 'no problems'));
+    foreach ($r['problems'] as $p) {
+        $say("  {$p['where']}: {$p['problem']}");
+    }
+};
+/** The list for the client, next to the brief folder. */
+$writeMissing = static function () use ($opt, $say): void {
+    $m = Notes::missing();
+    $lines = ["# Still needed from the client\n"];
+    foreach ($m['on_the_site'] as $p) {
+        $lines[] = "- [ ] {$p['missing']} ({$p['where']})";
+    }
+    foreach ($m['noted'] as $p) {
+        $lines[] = "- [ ] {$p['label']}" . ($p['detail'] !== '' ? ": {$p['detail']}" : '');
+    }
+    if ($opt['brief'] !== '' && is_dir($opt['brief'])) {
+        $file = dirname((string) realpath($opt['brief'])) . '/PLACEHOLDERS.md';
+        file_put_contents($file, implode("\n", $lines) . "\n");
+        $say(count($lines) - 1 . " things still needed from the client: $file");
+    } else {
+        $say(implode("\n", $lines));
+    }
+};
+
+try {
+    if (in_array($command, ['', 'help', '--help'], true)) {
+        echo USAGE;
+        exit(0);
+    }
+    $userId = Session::start($opt['as']);
+    user_can(current_user(), 'super_admin') || in_array($command, ['check', 'missing', 'changes', 'runs', 'show-plan'], true) || $fail('Only a super admin can use the agent for now.');
+    switch ($command) {
+        case 'key':
+            $service = $args[0] ?? $service;
+            isset(Models::SERVICES[$service]) || $fail('Unknown service. Use: ' . implode(', ', array_keys(Models::SERVICES)));
+            stream_isatty(STDIN) || $fail('Run this in a terminal, so the key can be typed without being shown. Or set ' . Models::envName($service) . '.');
+            echo 'Key for ' . Models::SERVICES[$service] . ' (not shown; empty removes it): ';
+            system('stty -echo');
+            try {
+                $key = trim((string) fgets(STDIN));
+            } finally {
+                system('stty echo');
+            }
+            echo "\n";
+            Models::saveKey($service, $key);
+            $say($key === '' ? 'Removed.' : 'Saved, encrypted with this site\'s app key.');
+            break;
+        case 'test':
+            Models::spentThisMonth() < Models::monthlyLimit() * 1e6 || $fail('The monthly limit is reached.');
+            $p = Provider::make($service, new Http(), $model, Models::key($service), 'Answer in one word.', [], 'low', $opt['base']);
+            $p->user('Say "ready".');
+            $r = $p->send();
+            $price = Models::price($model);
+            $id = Runner::open($userId, 'test', $service, $model, 'test');
+            db_update('agent_runs', $id, ['status' => 'done', 'steps' => 1, 'input_tokens' => $r->usage['input'], 'output_tokens' => $r->usage['output'], 'cost_microusd' => $price ? Models::cost($price, $r->usage) : null, 'finished_at' => utc_now()]);
+            $say($r->stop === 'done' ? "$model answered. The key works." : "$model answered, but stopped early: {$r->why}");
+            break;
+        case 'limit':
+            is_numeric($args[0] ?? '') && (float) $args[0] >= 0 || $fail('Give an amount in dollars.');
+            setting_set('agent.monthly_limit_usd', (float) $args[0]);
+            audit('update', 'agent_limit', null, $args[0]);
+            $say('Monthly limit: $' . $args[0]);
+            break;
+        case 'plan':
+            $opt['brief'] !== '' || $fail('Say where the brief is: --brief=FOLDER');
+            $run('plan', Prompts::site(), Prompts::plan());
+            if (Plan::current()) {
+                $say('Read the plan with "show-plan", then approve it with "approve".');
+            }
+            break;
+        case 'show-plan':
+            $plan = Plan::current() ?? $fail('There is no plan yet.');
+            $say(strtoupper($plan['status']) . "\n\n" . $plan['summary'] . "\n\nKind: {$plan['site_kind']}\nFeatures: " . implode(', ', $plan['features_on']) . "\nMenu: " . implode(' | ', $plan['menu']));
+            foreach ($plan['pages'] as $p) {
+                $say("\n{$p['title']}: {$p['purpose']}\n  - " . implode("\n  - ", $p['sections']));
+            }
+            $say("\nThemes:\n  - " . implode("\n  - ", array_map(static fn (array $t): string => "{$t['key']}: {$t['why']}", $plan['themes'])));
+            $say("\nMissing:\n  - " . implode("\n  - ", $plan['missing'] ?: ['nothing']) . "\n\nQuestions:\n  - " . implode("\n  - ", $plan['questions'] ?: ['none']));
+            Plan::shown();
+            break;
+        case 'approve':
+            Plan::approve($userId, implode(' ', $args));
+            $say('Approved. Build it with "build".');
+            break;
+        case 'build':
+            Plan::approved() || $fail('The plan is not approved yet.');
+            $out = $run('build', Prompts::site(), Prompts::build());
+            $left = (float) $opt['limit'] - ($out['cost_usd'] ?? 0); // one limit for the whole command
+            for ($round = 1; $out['status'] === 'done'; $round++) {
+                $report($check = Check::run());
+                if (!$check['problems'] || $round > 3) {
+                    break;
+                }
+                $out = $run('fix', Prompts::site(), Prompts::fix($check['problems']), '', max(0.0, $left));
+                $left -= $out['cost_usd'] ?? 0;
+            }
+            $writeMissing();
+            break;
+        case 'ask':
+            ($args[0] ?? '') !== '' || $fail('Say what to change, in quotes.');
+            $request = implode(' ', $args);
+            $run('ask', Prompts::site(), $request, $request);
+            $writeMissing();
+            break;
+        case 'review':
+            $run('review', Prompts::review(), 'Review the site.');
+            break;
+        case 'check':
+            $report($r = Check::run());
+            exit($r['problems'] ? 1 : 0);
+        case 'missing':
+            $writeMissing();
+            break;
+        case 'changes':
+            foreach (Changes::recent(200) as $c) {
+                $say(sprintf('%5d  %s  %s%s', $c['id'], $c['created_at'], $c['summary'], $c['undone_at'] ? '  (undone)' : ''));
+            }
+            break;
+        case 'undo':
+            $say('Undone: ' . Changes::undo((int) ($args[0] ?? 0), new Context($userId)));
+            break;
+        case 'runs':
+            foreach (q_all('SELECT * FROM agent_runs ORDER BY id DESC LIMIT 50') as $r) {
+                $say(sprintf('%4d  %s  %-6s  %-18s  %-7s  %3d steps  $%.2f  %s', $r['id'], $r['created_at'], $r['kind'], $r['model'], $r['status'], $r['steps'], (int) $r['cost_microusd'] / 1e6, $r['note']));
+            }
+            $say(sprintf('Spent this month: about $%.2f of $%.2f.', Models::spentThisMonth() / 1e6, Models::monthlyLimit()));
+            break;
+        default:
+            $fail("Unknown command: $command\n" . USAGE);
+    }
+} catch (ToolError | Agent\ProviderError | DomainException | InvalidArgumentException $e) {
+    $fail($e->getMessage());
+}

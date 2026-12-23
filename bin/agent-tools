@@ -1,0 +1,31 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// The site agent's tools over the Model Context Protocol (stdio), for an AI app
+// that brings its own model. Local draft sites only; same rules as bin/agent.
+//   php bin/agent-tools [--brief=FOLDER] [--as=EMAIL] [--review]
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+ini_set('display_errors', 'stderr'); // stdout carries the protocol
+
+$o = getopt('', ['brief:', 'as:', 'review']) ?: [];
+try {
+    if (Agent\Context::mode() !== 'workspace') {
+        throw new DomainException('This works on a local draft site only (agent.workspace in config.php).');
+    }
+    $user = Agent\Session::start((string) ($o['as'] ?? ''));
+    if (!user_can(current_user(), 'super_admin')) {
+        throw new DomainException('Only a super admin can use the agent for now.');
+    }
+    $brief = (string) ($o['brief'] ?? config('agent.brief', ''));
+    $review = isset($o['review']);
+    $ctx = new Agent\Context($user, $brief !== '' ? new Agent\Brief($brief) : null, Agent\Runner::open($user, $review ? 'review' : 'mcp', 'mcp', '', 'connected AI app'), $review, '', $review);
+    (new Agent\McpServer(new Agent\Registry($ctx), $review ? Agent\Prompts::review() : Agent\Prompts::site()))->serve(STDIN, STDOUT);
+    db_update('agent_runs', $ctx->runId, ['status' => 'done', 'finished_at' => utc_now()]);
+} catch (DomainException | InvalidArgumentException $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}

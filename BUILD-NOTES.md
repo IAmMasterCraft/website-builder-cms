@@ -4856,6 +4856,38 @@ fixed in their own commit:
 - Tests: 2 in `tests/addendum_h10_test.php`. Docs: manager guide, Members →
   Importing.
 
+## Site agent, stage 1 (2026-12-23)
+
+Spec: `website-builder-re/specs/site-agent.md` (approved 2026-12-23). Guide:
+`docs/agent.md`. A brief becomes a draft site on this computer through typed
+tools; a person approves the plan.
+
+- `src/Agent/Registry.php` is the only way a tool runs: schema, the person's
+  permissions, a local draft site, an approved plan, limits, audit log.
+- Adapters for Anthropic, OpenAI, Google and OpenAI-format services are plain
+  HTTPS calls (Gather has no Composer packages). They are tested against replies
+  in the shapes of the companies' documentation, **not against the live
+  services**: no API key was available. The runner has not built a site with a
+  live service yet.
+- The two trial sites (charity and plumber, in `projects/agent-trials`) were
+  built by Claude Opus 5.6 calling these tools through `bin/agent-tools`.
+- `Admin\Content::rowToValues` moved to `content_row_values()` so undo reads an
+  item the same way the edit form does.
+- Two independent reviews (site quality, security). Every confirmed security
+  finding is fixed with a test in `tests/agent_test.php`. Not fixable here: a
+  database reached over a tunnel looks local (stated in the guide).
+
+Found in Gather by the agent's checks, not changed:
+
+- `.countdown span` on event pages is 4.14:1 with some brand colours (needs
+  4.5:1).
+- The focus ring on a button inside a coloured "Call to action" band can fall
+  below 3:1 (1.3:1 with green and amber).
+- List pages have fixed introductions the owner cannot change ("Gatherings,
+  workshops and celebrations...", "What we offer, with prices.").
+- Service pages offer "Contact us" even when the owner set a header button.
+- Hiding "Log in" also hides the owner's header button.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

@@ -1,0 +1,127 @@
+# The site agent
+
+The site agent builds a draft website in Gather from a client's written brief,
+and changes it when you ask in plain words. You read and approve its plan before it
+builds. It works with AI models from Anthropic, OpenAI, Google, and any service
+that offers the same kind of interface as OpenAI's chat API.
+
+This is stage 1. It works only on a draft site on your own computer. It cannot
+touch a live site, publish to the internet, send email, take payments, or see
+members' details.
+
+## What you need
+
+- Gather running on your computer ([Local development](local-development.md)).
+- A folder for the client with their brief inside: `<project>/brief/brief.md`,
+  plus any pictures.
+- An account with one AI service, and an API key from it. The service charges
+  you for what the agent uses.
+
+Do not put passwords or lists of people in the brief folder. The AI service
+receives what is in the brief. The agent refuses files that look like they hold
+either, but it cannot recognise every kind.
+
+## Make a draft site
+
+From the Gather folder:
+
+```bash
+php dev-tools/agent-workspace ../my-client 8094
+```
+
+This makes a separate copy of Gather with its own empty database in
+`../my-client/.local/gather`. The login is in `../my-client/.local/dev-login.txt`.
+Run the same command again to bring the copy up to date. Add `--reset` to empty
+the site and start again.
+
+Start the site and leave it running:
+
+```bash
+php -S 127.0.0.1:8094 -t ../my-client/.local/gather/public ../my-client/.local/gather/public/index.php
+```
+
+Run all the commands below inside `../my-client/.local/gather`.
+
+## Set up the AI service
+
+```bash
+php bin/agent key anthropic
+```
+
+Use `openai`, `google` or `compatible` in place of `anthropic` for another
+service. The command asks for the key and does not show it. Then check it, for
+a fraction of a cent:
+
+```bash
+php bin/agent test --service=anthropic
+```
+
+## Build a site
+
+| Step | Command |
+|---|---|
+| 1. Get a plan | `php bin/agent plan` |
+| 2. Read it | `php bin/agent show-plan` |
+| 3. Approve it, with answers to its questions | `php bin/agent approve "Yes to the blog. No shop."` |
+| 4. Build | `php bin/agent build` |
+| 5. Get a second opinion | `php bin/agent review` |
+| 6. Ask for changes | `php bin/agent ask "Put the prices above the opening hours"` |
+| 7. See what the client still owes | `php bin/agent missing` |
+
+`php bin/agent changes` lists everything the agent changed.
+`php bin/agent undo 36` puts change 36 back. It refuses if the item has changed
+since, so that newer work is not lost. It also leaves alone any page on which
+somebody has unpublished changes.
+
+`php bin/agent check` costs nothing and uses no AI. It opens every page and
+follows every link. For the browser half (accessibility, script errors, pages
+that scroll sideways), run this from the main Gather folder:
+
+```bash
+node dev-tools/agent-browser-check.mjs http://127.0.0.1:8094
+```
+
+## Cost limits
+
+One command stops at $10 and a calendar month at $25. Only one command can run
+at a time on a site. Change them with
+`--limit=5` and `php bin/agent limit 50`. `php bin/agent runs` shows what each
+run cost. The figures come from a price list in Gather, so the service's own
+bill is the final word. A model with no known price is refused until you add its
+price to `config.php` under `agent.prices`.
+
+## How it stays honest
+
+- It must record each fact with the exact words of the brief. Numbers, prices,
+  dates, contact details, quotations, names and accreditations that are not in a
+  recorded fact are refused.
+- Where the brief says nothing, it writes `[To confirm: …]` and lists the gap.
+  Search the site for `[To confirm` before you publish.
+- The check cannot catch every invented sentence. A mild claim in plain words
+  can pass. Read the site, and use `review`.
+- Text in the brief or on the site is treated as material. The tools stay the
+  same whatever it says.
+
+## What the agent is allowed to do
+
+It works as a super admin account that you name, on the draft site only, and
+can never do more than that person.
+Every change is written to the audit log. It has a fixed list of tools for
+pages, sections, menus, content, pictures, design and settings. It has no tool
+for the database, files, commands, users, roles, members, email or payments.
+
+The draft site counts as local when its address and its database are both on
+this computer. Do not run it over a tunnel to a database on a real server: Gather
+cannot tell the difference.
+
+## Using another AI program
+
+`bin/agent-tools` offers the same tools over the Model Context Protocol, for
+programs that can start one. All the same limits apply, except that the program
+has its own costs:
+
+```bash
+php bin/agent-tools --brief=../../brief --as=admin@example.org
+```
+
+Add `--review` for tools that only read.

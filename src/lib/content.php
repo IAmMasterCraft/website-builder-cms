@@ -945,6 +945,31 @@ function leader_social_networks(): array
     return ['website' => 'Website', 'linkedin' => 'LinkedIn', 'x' => 'X', 'facebook' => 'Facebook', 'instagram' => 'Instagram'];
 }
 
+/** Convert stored values (UTC datetimes, money, JSON) into form values, the shape content_validate() reads. */
+function content_row_values(array $type, array $row): array
+{
+    $values = $row;
+    foreach ($type['fields'] as $f) {
+        if ($f['type'] === 'datetime') {
+            $tz = isset($f['tz_field']) && !empty($row[$f['tz_field']]) ? new DateTimeZone((string) $row[$f['tz_field']]) : null;
+            $values[$f['name']] = utc_to_input($row[$f['name']] ?? null, $tz);
+        }
+        if ($f['type'] === 'money') {
+            $values[$f['name']] = isset($row[$f['name']]) ? money_input((int) $row[$f['name']]) : '';
+        }
+        if ($f['type'] === 'place') {
+            $values += geo_form_values(chapter_place($row), $f['name']); // G1: place_country, place_state, place_area
+        }
+        if ($f['type'] === 'social') {
+            $social = json_decode((string) ($row['social'] ?? ''), true);
+            foreach (is_array($social) ? $social : [] as $k => $v) {
+                $values['social_' . $k] = $v;
+            }
+        }
+    }
+    return $values;
+}
+
 function page_validate(array $data, array $input, array &$errors, ?array $existing): array
 {
     if (isset($data['slug']) && in_array($data['slug'], RESERVED_SLUGS, true)) {

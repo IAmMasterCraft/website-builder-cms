@@ -23,6 +23,7 @@ Start with the requirements, then follow the guide for your kind of hosting.
 | [Install on aaPanel](install-aaPanel.md) | The aaPanel control panel |
 | [Install on Plesk](install-plesk.md) | Short notes for Plesk |
 | [Local development](local-development.md) | Running Gather on your own computer with PHP's built-in server |
+| [The site agent](agent.md) | Building a draft website from a client's brief with an AI model, on your own computer |
 | [Email deliverability](email-deliverability.md) | SMTP, SPF/DKIM/DMARC, the bounce mailbox, provider webhooks, suppression list |
 | [Publishing the documentation as a website](docs-website.md) | `bin/docs-html`: these guides as a static website for GitHub Pages or any web host |
 

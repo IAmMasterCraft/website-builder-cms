@@ -1,0 +1,66 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Make (or refresh) a local draft site for the site agent.
+//   php dev-tools/agent-workspace <project-folder> <port> [--reset]
+// Copies this Gather checkout to <project>/.local/gather, gives it its own local
+// database, an admin (login in <project>/.local/dev-login.txt) and a config.php
+// that marks it as a workspace. Run again to update the code. --reset empties
+// the site first. Local development only.
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+$fail = static function (string $why): never {
+    fwrite(STDERR, $why . "\n");
+    exit(1);
+};
+$run = static function (array $cmd, ?array $env = null, ?string $cwd = null) use ($fail): void {
+    $p = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => STDERR], $pipes, $cwd, $env === null ? null : $env + getenv());
+    (is_resource($p) && proc_close($p) === 0) || $fail('Failed: ' . basename($cmd[0]) . ' ' . basename((string) ($cmd[1] ?? '')));
+};
+
+$src = dirname(__DIR__);
+$project = realpath((string) ($argv[1] ?? '')) ?: $fail('Usage: php dev-tools/agent-workspace <project-folder> <port> [--reset]');
+$port = (int) ($argv[2] ?? 0);
+($port >= 1024 && $port <= 65535) || $fail('Give a port such as 8092.');
+$reset = in_array('--reset', $argv, true);
+is_dir("$project/brief") || $fail("Put the client's brief in $project/brief first.");
+$db = 'agent_' . trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(basename($project))), '_');
+$own = (array) require $src . '/config.php';
+in_array($own['db']['host'] ?? '', ['127.0.0.1', 'localhost'], true) || $fail('config.php of this checkout does not use a local database.');
+
+$local = "$project/.local";
+is_dir($local) || mkdir($local, 0700, true);
+// Never let the login or the config reach the project's repository.
+$ignore = is_file("$project/.gitignore") ? (string) file_get_contents("$project/.gitignore") : '';
+preg_match('#^/?\.local/?$#m', $ignore) || file_put_contents("$project/.gitignore", rtrim($ignore) . ($ignore === '' ? '' : "\n") . "/.local/\n");
+
+$run(['rsync', '-a', '--delete', '--exclude=/.git', '--exclude=/config.php', '--exclude=/dist', '--exclude=/tests', '--exclude=/dev-tools/node_modules', '--exclude=/storage/*/*', '--exclude=/public/uploads/*', "$src/", "$local/gather/"]);
+
+$mariadb = getenv('MARIADB') ?: '/opt/homebrew/opt/mariadb/bin/mariadb';
+$user = (string) $own['db']['user'];
+preg_match('/^[a-z0-9_]+$/i', $user) || $fail('Unexpected database user name.');
+$run([$mariadb, '-e', ($reset ? "DROP DATABASE IF EXISTS `$db`; " : '') . "CREATE DATABASE IF NOT EXISTS `$db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON `$db`.* TO '$user'@'localhost';"]);
+
+$config = "$local/gather/config.php";
+$old = is_file($config) ? (array) require $config : [];
+$new = [
+    'installed' => true, 'debug' => false, 'app_key' => $old['app_key'] ?? bin2hex(random_bytes(32)), 'base_url' => "http://127.0.0.1:$port", 'trusted_proxies' => [],
+    'db' => ['name' => $db] + $own['db'], 'mail' => ['driver' => 'file', 'from_email' => 'no-reply@example.org', 'from_name' => ''],
+    'agent' => ['workspace' => true, 'brief' => "$project/brief", 'browser_script' => "$src/dev-tools/page-shot.mjs", 'node' => trim((string) shell_exec('command -v node'))] + ($old['agent'] ?? []),
+];
+touch($config);
+chmod($config, 0600);
+file_put_contents($config, "<?php\nreturn " . var_export($new, true) . ";\n");
+
+$run([PHP_BINARY, 'bin/migrate'], null, "$local/gather");
+$login = "$local/dev-login.txt";
+if ($reset || !is_file($login)) {
+    $password = rtrim(strtr(base64_encode(random_bytes(18)), '+/', 'xy'), '=');
+    touch($login);
+    chmod($login, 0600);
+    file_put_contents($login, "Address: http://127.0.0.1:$port/login\nEmail: admin@example.test\nPassword: $password\n");
+    $run([PHP_BINARY, 'bin/make-admin', 'admin@example.test', '--name=Site admin'], ['GATHER_ADMIN_PASSWORD' => $password], "$local/gather");
+}
+echo "Ready: $local/gather (database $db)\nStart it:\n  cd '$local/gather' && php -S 127.0.0.1:$port -t public public/index.php\n";

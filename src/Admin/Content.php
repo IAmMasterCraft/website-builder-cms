@@ -86,32 +86,7 @@ final class Content
         $type = self::type($p);
         require_permission($type['permission']);
         $row = self::find($type, (int) $p['id']);
-        self::form($type, self::rowToValues($type, $row), [], $row);
-    }
-
-    /** Convert stored values (UTC datetimes, JSON) into form values. */
-    private static function rowToValues(array $type, array $row): array
-    {
-        $values = $row;
-        foreach ($type['fields'] as $f) {
-            if ($f['type'] === 'datetime') {
-                $tz = isset($f['tz_field']) && !empty($row[$f['tz_field']]) ? new \DateTimeZone((string) $row[$f['tz_field']]) : null;
-                $values[$f['name']] = utc_to_input($row[$f['name']] ?? null, $tz);
-            }
-            if ($f['type'] === 'money') {
-                $values[$f['name']] = isset($row[$f['name']]) ? money_input((int) $row[$f['name']]) : '';
-            }
-            if ($f['type'] === 'place') {
-                $values += geo_form_values(chapter_place($row), $f['name']); // G1: place_country, place_state, place_area
-            }
-            if ($f['type'] === 'social') {
-                $social = json_decode((string) ($row['social'] ?? ''), true);
-                foreach (is_array($social) ? $social : [] as $k => $v) {
-                    $values['social_' . $k] = $v;
-                }
-            }
-        }
-        return $values;
+        self::form($type, content_row_values($type, $row), [], $row);
     }
 
     private static function form(array $type, array $values, array $errors, ?array $row, int $status = 200): void

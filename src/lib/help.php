@@ -49,7 +49,7 @@ function help_manifest(): array
     }
     $list['member-guide'] = ['file' => 'member-guide.md', 'section' => 'Member guide'];
     $list['email-deliverability'] = ['file' => 'email-deliverability.md', 'section' => 'Email'];
-    foreach (['getting-the-code', 'requirements', 'install-cpanel', 'install-vps', 'install-aaPanel', 'install-plesk', 'local-development', 'docs-website'] as $name) {
+    foreach (['getting-the-code', 'requirements', 'install-cpanel', 'install-vps', 'install-aaPanel', 'install-plesk', 'local-development', 'agent', 'docs-website'] as $name) {
         $list[strtolower($name)] = ['file' => $name . '.md', 'section' => 'Installing and hosting'];
     }
     return $list;
