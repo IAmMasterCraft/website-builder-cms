@@ -17,7 +17,11 @@ final class MediaFiles
             abort(404);
         }
         $inline = in_array($m['kind'], ['image', 'audio', 'video'], true) || $m['mime'] === 'application/pdf';
-        send_file($file, (string) $m['mime'], basename((string) $p['name']), $inline, $m['visibility'] === 'public');
+        // The end of the name follows the file: it may have been replaced by one of another type.
+        $name = pathinfo((string) $p['name'], PATHINFO_FILENAME) . '.' . strtolower(pathinfo((string) $m['path'], PATHINFO_EXTENSION));
+        send_file($file, (string) $m['mime'], $name, $inline, $m['visibility'] === 'public',
+            // A replaced document keeps its address: visitors should not see the old one for long.
+            $m['kind'] === 'document' && $m['visibility'] === 'public' ? 'public, max-age=300' : null);
     }
 
     public static function variant(array $p): void

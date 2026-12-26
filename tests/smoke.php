@@ -363,6 +363,24 @@ foreach (['features', 'agent.setup', 'agent.tested'] as $i => $k) {
     setting_set($k, $agentWas[$i]);
 }
 
+// The bin of the media library: off the site at once, back with Restore, gone with Delete now.
+$binJpg = (string) tempnam(sys_get_temp_dir(), 'bin');
+imagejpeg(imagecreatetruecolor(900, 600), $binJpg);
+$r = $admin->post('/admin/media/upload', ['_csrf' => $admin->csrf('/admin/media'), 'files[0]' => new CURLFile($binJpg, 'image/jpeg', 'bin-test.jpg')]);
+$binId = (int) q_val("SELECT id FROM media WHERE original_name = 'bin-test.jpg'");
+$binUrl = '/' . json_decode((string) q_val('SELECT variants FROM media WHERE id = ?', [$binId]), true)[400];
+check('the picture to delete is public', $visitor->get($binUrl)['status'] === 200 && $visitor->get("/media/$binId/x.jpg")['status'] === 200);
+$r = $admin->submit("/admin/media/$binId", "/admin/media/$binId/delete", []);
+check('a deleted file is off the site at once', $r['status'] === 303 && $visitor->get($binUrl)['status'] === 404 && $visitor->get("/media/$binId/x.jpg")['status'] === 404 && $visitor->get("/media/$binId/w/400")['status'] === 404);
+$binPage = $admin->get('/admin/media/bin');
+check('the bin lists it with a picture', $binPage['status'] === 200 && str_contains($binPage['body'], 'bin-test') && $admin->get("/admin/media/bin/$binId/picture")['status'] === 200);
+check('visitors cannot open the bin', $visitor->get('/admin/media/bin')['status'] !== 200 && $visitor->get("/admin/media/bin/$binId/picture")['status'] !== 200 && $visitor->get('/storage/bin/originals/')['status'] === 404);
+$r = $admin->submit('/admin/media/bin', "/admin/media/bin/$binId/restore", []);
+check('restore puts the file back at its old address', $r['status'] === 303 && $visitor->get($binUrl)['status'] === 200);
+$admin->submit("/admin/media/$binId", "/admin/media/$binId/delete", []);
+$r = $admin->submit('/admin/media/bin', "/admin/media/bin/$binId/erase", []);
+check('delete now erases it for good', $r['status'] === 303 && !str_contains($admin->get('/admin/media/bin')['body'], 'bin-test') && $admin->get("/admin/media/bin/$binId/picture")['status'] === 404);
+
 // Menu: deleting a linked page flags the item.
 $aboutId = (int) q_val("SELECT id FROM pages WHERE slug = 'about-us'");
 $r = $admin->submit("/admin/pages/$aboutId/edit", "/admin/pages/$aboutId/delete", []);

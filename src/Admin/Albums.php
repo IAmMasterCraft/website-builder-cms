@@ -107,7 +107,7 @@ final class Albums
         q('DELETE FROM album_photos WHERE id = ?', [$photo['id']]);
         // Delete the file too when nothing else uses it.
         if (input('delete_file') === '1' && media_usage((int) $photo['media_id']) === []) {
-            media_delete((int) $photo['media_id']);
+            media_bin_put((int) $photo['media_id'], (int) current_user()['id']);
         }
         audit('delete', 'album_photo', (int) $photo['id'], 'from album #' . $album['id'] . (input('delete_file') === '1' ? ' (file deleted if unused)' : ''));
         flash('Photo removed from the album.');

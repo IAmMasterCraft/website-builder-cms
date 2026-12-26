@@ -45,6 +45,12 @@ final class Media
                 'type' => 'object', 'additionalProperties' => false, 'required' => ['id'],
                 'properties' => ['id' => ['type' => 'integer', 'minimum' => 1], 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200], 'alt' => $alt, 'folder' => ['type' => 'string', 'maxLength' => 80, 'description' => 'Small letters, digits and hyphens. Empty takes the file out of its folder']],
             ]]], ['files'], 'gallery_media', true, self::update(...)),
+            new Tool('media_delete', 'Take files that nothing on this site uses off the site, into the bin of the Media screen. A person can put them back for 30 days. Put all files of one job in one call, at most 20. Only files the person asked to delete, or agreed to.',
+                ['ids' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 20, 'items' => ['type' => 'integer', 'minimum' => 1]]], ['ids'], 'gallery_media', true, self::delete(...)),
+            new Tool('media_replace', 'Let a new file take the place of an old one of the same kind, everywhere it is used. The old content goes to the bin. The item keeps its number, folder, title and description: give a new title or description here when the old one does not fit the new file (another year in the name, another picture). Look at a new picture with media_view first. Do not use media_update on the new file for this.', [
+                'id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'The file to replace'], 'with' => ['type' => 'integer', 'minimum' => 1, 'description' => 'The new file: one the person attached, not used anywhere yet'],
+                'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200], 'alt' => $alt,
+            ], ['id', 'with'], 'gallery_media', true, self::replace(...)),
         ];
     }
 
@@ -257,6 +263,121 @@ final class Media
             db_update('media', (int) $id, array_intersect_key($v, ['title' => 1, 'alt' => 1, 'folder' => 1]));
             media_forget((int) $id);
         }
+    }
+
+    private static function delete(array $in, Context $ctx): Result
+    {
+        $ids = array_values(array_unique($in['ids']));
+        sort($ids);
+        $before = self::binSnapshot($ids);
+        $used = [];
+        foreach ($ids as $id) {
+            if (!isset($before[$id]) || $before[$id]['in_bin']) {
+                throw new ToolError("There is no file $id in the media library (see media_list).");
+            }
+            if (($places = self::uses(media_references($id))) !== []) {
+                $used[] = "$id (“{$before[$id]['title']}”) in " . implode(', ', $places);
+            }
+        }
+        if ($used !== []) {
+            throw new ToolError('Files in use cannot be deleted: ' . implode('; ', $used) . '. Take them off those places first, or leave them out.');
+        }
+        media_tx(static function () use ($ids, $before, $ctx): void {
+            foreach ($ids as $id) {
+                media_bin_put($id, $ctx->userId);
+            }
+            Changes::record($ctx, 'media_delete', 'bin', 'media', null, count($ids) === 1 ? 'delete the file “' . $before[$ids[0]]['title'] . '”' : 'delete ' . count($ids) . ' files', $before, self::binSnapshot($ids));
+        }, $ids);
+        return new Result(['ok' => true, 'files' => count($ids)]);
+    }
+
+    private static function replace(array $in, Context $ctx): Result
+    {
+        [$id, $with] = [$in['id'], $in['with']];
+        foreach ([$id, $with] as $x) {
+            if (q_val('SELECT id FROM media WHERE id = ? AND ' . self::LIBRARY, [$x]) === null) {
+                throw new ToolError("There is no file $x in the media library (see media_list).");
+            }
+        }
+        if ($id === $with) {
+            throw new ToolError('A file cannot take its own place.');
+        }
+        $m = media_find($id);
+        $n = media_find($with);
+        $words = array_intersect_key($in, ['title' => 1, 'alt' => 1]);
+        if (isset($words['alt']) && $m['kind'] !== 'image') {
+            throw new ToolError('Only pictures have a description. Give the file a clear title.');
+        }
+        if (trim($words['title'] ?? 'x') === '') {
+            throw new ToolError('The file needs a title.');
+        }
+        foreach ($words as $k => $text) {
+            if ($text !== $m[$k]) {
+                Facts::require([$k => $text], implode("\n", [$m['title'], $m['alt'], $n['title'], $n['alt'], $n['original_name']]));
+            }
+        }
+        $like = ['with' => $with, 'was' => []];
+        media_tx(static function () use ($id, $with, $m, $like, $words, $ctx): void {
+            $before = self::swapSnapshot($id, $like);
+            $was = media_take_place($id, $with, $ctx->userId);
+            if ($words !== []) {
+                db_update('media', $id, $words);
+                media_forget($id);
+            }
+            Changes::record($ctx, 'media_replace', 'swap', 'media', $id, 'replace the file “' . $m['title'] . '”', $before, self::swapSnapshot($id, ['was' => $was] + $like));
+        }, [$id, $with]);
+        return new Result(['ok' => true] + ($m['kind'] === 'image' && !isset($in['alt']) ? ['check' => 'The description is still that of the old picture.'] : []));
+    }
+
+    /** Each file with whether it is in the bin; one that is gone for good or private is missing. @param list<int> $ids */
+    public static function binSnapshot(array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $m = self::stored((int) $id);
+            if ($m !== null) {
+                $out[$id] = ['title' => $m['title'], 'folder' => $m['folder'], 'kind' => $m['kind']] + self::about($m) + ['in_bin' => isset($m['binned_at'])];
+            }
+        }
+        return $out;
+    }
+
+    public static function restoreBin(array $files): void
+    {
+        foreach (array_keys($files) as $id) {
+            media_bin_restore((int) $id);
+        }
+    }
+
+    /** What file an item holds, and where the one that takes or took its place is. @param array{with:int, was:array} $like, was: from media_take_place() */
+    public static function swapSnapshot(int $id, array $like): ?array
+    {
+        $m = self::stored($id);
+        $w = self::stored((int) $like['with']);
+        return $m === null || isset($m['binned_at']) || $w === null ? null : ['kind' => $m['kind'], 'title' => $m['title'], 'alt' => $m['alt'], 'file' => self::about($m), 'with' => (int) $like['with'], 'with_file' => self::about($w), 'with_in_bin' => isset($w['binned_at']), 'was' => $like['was']];
+    }
+
+    public static function restoreSwap(int $id, array $before, array $after): void
+    {
+        db_update('media', $id, ['title' => $before['title'], 'alt' => $before['alt']]);
+        media_swap_back($id, (int) $after['with'], $after['was']);
+    }
+
+    /** A file of the library, there or in the bin; never a private one. */
+    private static function stored(int $id): ?array
+    {
+        return media_decode(q_one('SELECT * FROM media WHERE id = ? AND ' . self::LIBRARY, [$id])) ?? media_bin_find($id);
+    }
+
+    private static function about(array $m): array
+    {
+        return ['path' => $m['path'], 'name' => $m['original_name'], 'size' => (int) $m['size'], 'width' => $m['width'] === null ? null : (int) $m['width'], 'height' => $m['height'] === null ? null : (int) $m['height']];
+    }
+
+    /** The library item that holds this file now, if any. */
+    public static function holding(string $path): ?array
+    {
+        return media_decode(q_one('SELECT * FROM media WHERE path = ? AND ' . self::LIBRARY, [$path]));
     }
 
     public static function snapshot(int $id): ?array

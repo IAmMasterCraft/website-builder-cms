@@ -35,6 +35,8 @@ final class Changes
             'hours' => Tools\Site::hoursSnapshot((int) $itemId),
             'media' => Tools\Media::snapshot((int) $itemId),
             'files' => Tools\Media::filesSnapshot(array_keys((array) $like)),
+            'bin' => Tools\Media::binSnapshot(array_keys((array) $like)),
+            'swap' => Tools\Media::swapSnapshot((int) $itemId, (array) $like),
             default => throw new \LogicException('unknown change kind ' . $kind),
         };
     }
@@ -53,7 +55,7 @@ final class Changes
             'content' => $itemType === 'page' ? 'pages_menus' : (string) (content_type_by_item($itemType)['permission'] ?? 'super_admin'),
             'settings' => isset(list_intro_defaults()[$itemType]) ? (string) content_types()[$itemType]['permission'] : 'super_admin',
             'hours' => 'content',
-            'media', 'files' => 'gallery_media',
+            'media', 'files', 'bin', 'swap' => 'gallery_media',
             default => 'super_admin',
         };
     }
@@ -75,9 +77,23 @@ final class Changes
         $before = $c['before_json'] === null ? null : json_decode((string) $c['before_json'], true, 64, JSON_THROW_ON_ERROR);
         $after = json_decode((string) $c['after_json'], true, 64, JSON_THROW_ON_ERROR);
         $itemId = $c['item_id'] !== null ? (int) $c['item_id'] : null;
-        $now = self::snapshot((string) $c['kind'], (string) $c['item_type'], $itemId, $after);
-        if (json_encode($now) !== json_encode($after)) {
+        $look = static fn (): mixed => self::snapshot((string) $c['kind'], (string) $c['item_type'], $itemId, $after);
+        $now = $look();
+        $files = in_array($c['kind'], ['bin', 'swap'], true);
+        if (!$files && json_encode($now) !== json_encode($after)) {
             throw new ToolError('This item has changed since, so undoing would lose the newer change. Undo the newer change first, or edit it.');
+        }
+        $undone = static fn (): \PDOStatement => q('UPDATE agent_changes SET undone_at = UTC_TIMESTAMP() WHERE id = ?', [$id]);
+        if ($files) { // the files, their rows and this mark go together
+            media_tx(static function () use ($c, $itemId, $before, $after, $undone, $look): void {
+                if (json_encode($look()) !== json_encode($after) || q_val('SELECT undone_at FROM agent_changes WHERE id = ? FOR UPDATE', [$c['id']]) !== null) {
+                    throw new ToolError('Not everything is as this change left it: a file was put back, erased, renamed or replaced since. See the Bin on the Media screen.');
+                }
+                $c['kind'] === 'bin' ? Tools\Media::restoreBin($before) : Tools\Media::restoreSwap((int) $itemId, $before, $after);
+                $undone();
+            }, self::fileIds($c));
+            audit('undo', (string) $c['item_type'], $itemId, 'agent change undone: ' . $c['summary']);
+            return (string) $c['summary'];
         }
         match ($c['kind']) {
             'settings' => Tools\Site::restoreSettings($before),
@@ -89,12 +105,19 @@ final class Changes
             'media' => Tools\Media::restore((int) $itemId, $before, $ctx),
             'files' => Tools\Media::restoreFiles((array) $before),
         };
-        q('UPDATE agent_changes SET undone_at = UTC_TIMESTAMP() WHERE id = ?', [$id]);
+        $undone();
         if ($c['kind'] === 'publish') {
             self::editsUndone($id, (int) $itemId, (array) ($after['sections'] ?? []), (array) ($before['sections'] ?? []));
         }
         audit('undo', (string) $c['item_type'], $itemId, 'agent change undone: ' . $c['summary']);
         return (string) $c['summary'];
+    }
+
+    /** The files that a change of the kinds bin and swap is about. @return list<int> */
+    public static function fileIds(array $c): array
+    {
+        $state = (array) json_decode((string) $c['before_json'], true);
+        return $c['kind'] === 'bin' ? array_keys($state) : [(int) $c['item_id'], (int) ($state['with'] ?? 0)];
     }
 
     /** Undoing what went live puts the draft back too, so the edits that led to it are undone with it. */

@@ -755,15 +755,12 @@ function media_set_visibility(int $id, string $visibility): bool
             throw new RuntimeException('Bad variant path');
         }
         if (is_file($from)) {
-            $dir = dirname($to);
-            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                throw new RuntimeException('Cannot create variant folder');
-            }
-            if (!rename($from, $to)) {
-                throw new RuntimeException('Could not move ' . basename($from));
-            }
+            media_move_file($from, $to, true);
         }
         $variants[$w] = ($visibility === 'public' ? 'uploads/' : '') . $rel;
+    }
+    if ($m['visibility'] === 'public' && ($share = media_share_file($m)) !== null) {
+        media_erase_file($share);
     }
     db_update('media', $id, [
         'visibility' => $visibility,
@@ -806,14 +803,15 @@ function media_delete_files(array $m): void
     foreach ($m['variants'] as $p) {
         $files[] = $m['visibility'] === 'public' ? BASE . '/public/' . $p : BASE . '/storage/variants/' . $p;
     }
+    if (($share = media_share_file($m)) !== null) {
+        $files[] = $share;
+    }
     foreach ($files as $f) {
-        if (is_file($f) && str_starts_with((string) realpath($f), (string) realpath(BASE))) {
-            unlink($f);
-        }
+        media_erase_file($f);
     }
 }
 
-/** Delete a media item; refused while it is in use. */
+/** Erase a media item at once, for private files and clean-up. What a person deletes goes to the bin: media_bin_put(). */
 function media_delete(int $id): void
 {
     $m = media_find($id);
@@ -828,30 +826,22 @@ function media_delete(int $id): void
     media_forget($id);
 }
 
-/** Replace a media item's file with a new one of the same kind, keeping its id. */
-function media_replace(int $id, string $tmp, string $originalName, int $size, bool $isUpload = true): void
+/** Replace a media item's file with a new one of the same kind, keeping its id. The old file goes to the bin, and texts that show it are repaired. */
+function media_replace(int $id, string $tmp, string $originalName, int $size, bool $isUpload = true, ?int $userId = null): void
 {
     $m = media_find($id);
     if ($m === null) {
         throw new UploadException('Media item not found.');
     }
-    if (q_val('SELECT 1 FROM radio_media WHERE media_id = ? LIMIT 1', [$id]) !== null) {
-        // Its measured duration drives the radio schedule: upload a new programme instead.
-        throw new UploadException('This file is a radio programme. Upload a new programme in the Radio library instead of replacing it.');
+    media_swap_check($id);
+    $new = media_store($tmp, $originalName, $size, $userId ?? ($m['uploaded_by'] !== null ? (int) $m['uploaded_by'] : null), $isUpload,
+        ['kind' => $m['kind'], 'visibility' => $m['visibility'], 'folder' => $m['folder'], 'title' => $m['title'], 'alt' => $m['alt'], 'focal_x' => $m['focal_x'], 'focal_y' => $m['focal_y']]);
+    try {
+        media_take_place($id, $new, $userId);
+    } catch (Throwable $e) {
+        media_delete($new);
+        throw $e;
     }
-    $info = media_validate($tmp, $originalName, $size, (string) $m['kind']);
-    $stored = media_write_files($tmp, $info, $isUpload, (string) $m['visibility']);
-    db_update('media', $id, [
-        'path' => $stored['path'],
-        'original_name' => mb_substr(basename($originalName), 0, 255),
-        'mime' => $info['kind'] === 'image' ? $stored['mime'] : $info['mime'],
-        'size' => $stored['size'],
-        'width' => $stored['width'],
-        'height' => $stored['height'],
-        'variants' => $stored['variants'] ? json_encode($stored['variants'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) : null,
-    ]);
-    media_delete_files($m);
-    media_forget($id);
 }
 
 /** Absolute path of a stored file for serving; null when outside storage. */

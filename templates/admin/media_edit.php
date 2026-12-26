@@ -41,10 +41,10 @@
     </div></div>
     <form class="panel panel-body fields" method="post" action="/admin/media/<?= (int) $m['id'] ?>/replace" enctype="multipart/form-data">
       <?= csrf_field() ?>
-      <div class="field"><label for="m-file">Replace file</label><input type="file" id="m-file" name="file" required accept="<?= e(media_accept((string) $m['kind'])) ?>"><p class="hint">Must be the same kind of file. Everything using it updates.</p></div>
+      <div class="field"><label for="m-file">Replace file</label><input type="file" id="m-file" name="file" required accept="<?= e(media_accept((string) $m['kind'])) ?>"><p class="hint">Must be the same kind of file. Everything using it updates.<?= media_is_private($m) ? '' : ' The old file goes to the bin for ' . MEDIA_BIN_DAYS . ' days.' ?></p></div>
       <button class="btn ghost" type="submit"><?= icon('upload') ?> Replace</button>
     </form>
-    <form class="panel panel-body" method="post" action="/admin/media/<?= (int) $m['id'] ?>/delete" data-confirm="Delete this file permanently?">
+    <form class="panel panel-body" method="post" action="/admin/media/<?= (int) $m['id'] ?>/delete" data-confirm="Move this file to the bin? You can put it back for <?= MEDIA_BIN_DAYS ?> days.">
       <?= csrf_field() ?>
       <button class="btn danger-ghost" type="submit"<?= $usage ? ' disabled aria-describedby="del-hint"' : '' ?>><?= icon('trash') ?> Delete file</button>
       <?php if ($usage): ?><p class="hint" id="del-hint">Files that are in use cannot be deleted.</p><?php endif ?>

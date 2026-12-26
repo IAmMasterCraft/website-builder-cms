@@ -23,7 +23,7 @@ final class Proposals
         }
         // A newer proposal for the same thing in this conversation takes the older one's place.
         foreach (q_all("SELECT id, item_id, input_json, before_json FROM agent_proposals WHERE status = 'waiting' AND task_id <=> ? AND tool = ? AND kind = ? AND item_type = ? AND item_id <=> ?", [$ctx->taskId, $tool->name, $c['kind'], $c['item_type'], $c['item_id']]) as $old) {
-            if ($old['item_id'] !== null || $c['kind'] === 'menu' || $old['input_json'] === self::json($input) || (in_array($c['kind'], ['settings', 'files'], true) && self::keys($old['before_json']) === self::keys($c['before_json']))) {
+            if ($old['item_id'] !== null || $c['kind'] === 'menu' || $old['input_json'] === self::json($input) || (in_array($c['kind'], ['settings', 'files', 'bin'], true) && self::keys($old['before_json']) === self::keys($c['before_json']))) {
                 q("UPDATE agent_proposals SET status = 'replaced' WHERE id = ?", [$old['id']]);
             }
         }
@@ -153,7 +153,7 @@ final class Proposals
                 $before = $p['before_json'] === null ? null : json_decode((string) $p['before_json'], true, 64, JSON_THROW_ON_ERROR);
                 $stale = true; // whatever goes wrong in these two checks: the site moved on
                 $unmoved = static function () use ($p, $before): void {
-                    if (($p['item_id'] !== null || in_array($p['kind'], ['settings', 'menu', 'files'], true))
+                    if (($p['item_id'] !== null || in_array($p['kind'], ['settings', 'menu', 'files', 'bin'], true))
                         && self::json(Changes::snapshot((string) $p['kind'], (string) $p['item_type'], $p['item_id'] === null ? null : (int) $p['item_id'], $before ?? [])) !== self::json($before)) {
                         throw new ToolError('This item has changed since the proposal was made, so it was not applied. Ask the assistant to look again.');
                     }
@@ -162,10 +162,13 @@ final class Proposals
                 if (self::same(self::rehearse($tool, $input, $ctx)['after_json']) !== self::same($p['after_json'])) {
                     throw new ToolError('Applying this now would not give what was shown, so it was not applied. Ask the assistant to look again.');
                 }
-                $unmoved(); // the rehearsal took a moment: look once more, right before
-                $stale = false;
                 $last = (int) q_val('SELECT COALESCE(MAX(id), 0) FROM agent_changes');
-                ($tool->handler)($input, $ctx);
+                $run = static function () use ($unmoved, $tool, $input, $ctx, &$stale): void {
+                    $unmoved(); // the rehearsal took a moment: look once more, right before
+                    $stale = false;
+                    ($tool->handler)($input, $ctx);
+                };
+                in_array($p['kind'], ['bin', 'swap'], true) ? media_tx($run, Changes::fileIds($p)) : $run();
                 $change = $p['tool'] === 'change_undo' ? (int) $input['id'] : (int) q_val('SELECT MIN(id) FROM agent_changes WHERE id > ? AND user_id = ?', [$last, $ctx->userId]);
                 q('UPDATE agent_proposals SET change_id = ? WHERE id = ?', [$change ?: null, $id]);
                 audit('approve', 'agent_proposal', $id, (string) $p['summary']);

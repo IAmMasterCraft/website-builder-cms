@@ -62,11 +62,27 @@ On the right:
   items, links and pictures inside texts, drafts and older versions of pages,
   saved templates, menus, newsletters and settings.
 - **Replace file**: upload a new version (the same kind of file).
-  Everything that uses it updates at once, which is handy for a new logo or
-  an updated document.
+  Everything that uses it updates at once, also pictures inside texts, which is
+  handy for a new logo or an updated document. The old file goes to the bin.
 - **Delete file**: only possible when the file is not used anywhere. Remove
-  it from the pages first (**Used on** shows where).
+  it from the pages first (**Used on** shows where). The file goes to the bin.
 - **Open original**: the file as uploaded.
+
+## The bin
+
+Deleted and replaced files are off the site at once and wait **30 days** in
+**Media library → Bin**. Then they are erased.
+
+- **Restore** puts a file back in the library, at its old address.
+- **Delete now** erases it for good. This cannot be undone.
+
+After a replacement, the old file is in the bin under its old title. Restoring
+it puts it in the library as a separate file; it does not undo the replacement.
+If the assistant made the replacement, undo it under **Assistant → History**.
+
+Files in the bin still take up space. Private files, such as members' photos
+and receipts, never go to the bin: they are erased at once. Emails already sent
+and other websites may still link to a file that you deleted or replaced.
 
 ## Focal points
 

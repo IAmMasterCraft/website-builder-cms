@@ -16,7 +16,7 @@ final class Diff
         return $before === null || (in_array($kind, ['content', 'publish'], true) && Proposals::visible($after) && !Proposals::visible($before));
     }
 
-    /** @return list<array{label:string, before:string, after:string, code:bool, picture?:?array}> */
+    /** @return list<array{label:string, before:string, after:string, code:bool, picture?:?array, open?:array{0:?array, 1:?array}}> */
     public static function rows(string $kind, string $itemType, ?array $before, ?array $after): array
     {
         $rows = [];
@@ -39,6 +39,28 @@ final class Diff
                 $lines = static fn (array $v): string => implode("\n", array_map(static fn (string $k, string $label): string => $label . ': ' . (($v[$k] ?? '') !== '' ? $v[$k] : ($k === 'folder' ? 'no folder' : 'none')),
                     array_keys($show = array_filter(['title' => 'Title', 'alt' => 'Description', 'folder' => 'Folder'], static fn (string $k): bool => ($old[$k] ?? '') !== $new[$k], ARRAY_FILTER_USE_KEY)), $show));
                 $rows[] = ['picture' => $m !== null && $m['kind'] === 'image' && media_attachable($m) ? $m : null] + self::row(($m['original_name'] ?? 'A file that is no longer there') . " (number $id)", $lines($old), $lines($new));
+            }
+            return $rows;
+        }
+        if ($kind === 'bin') {
+            foreach ($after ?? [] as $id => $new) {
+                $m = Tools\Media::holding((string) $new['path']);
+                $where = static fn (array $v): string => $v['in_bin'] ? 'In the bin: off the site, and erased after ' . MEDIA_BIN_DAYS . ' days unless somebody puts it back' : 'In the media library, not used anywhere on this site';
+                $rows[] = ['picture' => $m !== null && $m['kind'] === 'image' ? $m : null, 'open' => [$m, null]] + self::row("{$new['title']} (number $id)", self::file($new) . "\n" . $where($before[$id] ?? $new), $where($new));
+            }
+            return $rows;
+        }
+        if ($kind === 'swap') {
+            $files = [Tools\Media::holding((string) $before['file']['path']), Tools\Media::holding((string) $after['file']['path'])];
+            $rows[] = ['open' => $files] + self::row('The file', self::file($before['file']), self::file($after['file']));
+            // Always shown, also when they stay: whoever approves sees whether the old words fit the new file.
+            $rows[] = self::row('Title', $before['title'], $after['title']);
+            if ($after['kind'] === 'image') {
+                $rows[] = self::row('Description', $before['alt'], $after['alt']);
+            }
+            $links = count($after['was']['links'] ?? $before['was']['links'] ?? []);
+            if ($links > 0) {
+                $rows[] = self::row('Texts that show the picture', pluralise($links, 'text') . ' with the old picture', 'The same, with the new picture');
             }
             return $rows;
         }
@@ -232,6 +254,11 @@ final class Diff
             'media', 'file' => self::picture((int) $s),
             default => self::plain($s),
         };
+    }
+
+    private static function file(array $f): string
+    {
+        return $f['name'] . ', ' . Tools\Media::size((int) $f['size']) . ($f['width'] !== null ? ", {$f['width']} × {$f['height']} pixels" : '');
     }
 
     private static function picture(int $id): string

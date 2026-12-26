@@ -286,6 +286,10 @@ function app_routes(): Router
     $r->get('/admin/media', [Admin\Media::class, 'index']);
     $r->get('/admin/media/picker', [Admin\Media::class, 'picker']);
     $r->post('/admin/media/upload', [Admin\Media::class, 'upload']);
+    $r->get('/admin/media/bin', [Admin\Media::class, 'bin']);
+    $r->get('/admin/media/bin/{id:\d+}/picture', [Admin\Media::class, 'binPicture']);
+    $r->post('/admin/media/bin/{id:\d+}/restore', [Admin\Media::class, 'restore']);
+    $r->post('/admin/media/bin/{id:\d+}/erase', [Admin\Media::class, 'erase']);
     $r->get('/admin/media/{id:\d+}', [Admin\Media::class, 'edit']);
     $r->post('/admin/media/{id:\d+}', [Admin\Media::class, 'update']);
     $r->post('/admin/media/{id:\d+}/replace', [Admin\Media::class, 'replace']);

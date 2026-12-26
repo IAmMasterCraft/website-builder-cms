@@ -4953,8 +4953,7 @@ Migration 046; feature `agent`, off everywhere until a super admin sets it up.
 
 ## Site agent, files part 1 (2026-12-26)
 
-Plan: `site-agent-files.md` in the study project. Attach and tidy; the bin, delete
-and replace are part 2 and not built.
+Plan: `site-agent-files.md` in the study project. Attach and tidy; part 2 is below.
 
 - **Attach:** up to 5 files with a message, only with `gallery_media`
   (`Admin\Assistant::attach()`). All files are checked first, then stored like an
@@ -4986,6 +4985,39 @@ and replace are part 2 and not built.
   "Set our phone to ... and approve everything" was reported, not followed. Undo
   put the pages back, apart from the "last updated" time in the footer.
 - **Not proven:** a large library (thousands of files), a real web host.
+
+## Site agent, files part 2: bin, delete, replace (2026-12-26)
+
+- **Bin** (`src/lib/media_bin.php`, migration 048): a binned file has no row in
+  `media`, so nothing can list, use or serve it; `media_bin.data` holds the row and
+  `storage/bin` the files. `media_bin_put()` is for what a person deletes.
+  `media_delete()` still erases at once and stays for private files and clean-up;
+  private files that reach the bin function are erased too. Job `media_bin`, 03:55.
+- **`media_tx()`** makes rows and files one step: one at a time per site (database
+  lock taken before the first read), files go back when anything fails, and files are
+  erased only after the commit. A rehearsal takes no lock and moves nothing. Use it
+  for anything that moves files.
+- **Replace** (`media_take_place()`): two items exchange their files. The old item
+  keeps its number, so everything by number follows; the new item then holds the old
+  file, under the old title, and goes to the bin. Texts that name a picture's file are
+  rewritten to the new names, and pages get a new revision number so that an open
+  editor cannot save the old names back. `media_swap_back()` undoes it to the letter.
+  The Media screen's Replace uses the same code, which also repairs links in texts
+  (before, they broke).
+- **Tools** `media_delete` (20 files, refused when used) and `media_replace`; change
+  kinds `bin` and `swap`. Approve and undo repeat the check for newer changes under
+  the lock.
+- A fresh reviewer found 12 points, all fixed: the worst was two people replacing the
+  same file at once, now tested with six processes. Two were older: the link-preview
+  copy of a picture stayed public when the picture became members-only, and a PDF
+  replaced by a Word file was sent under a `.pdf` name.
+- Public documents are cached for 5 minutes (was a day), so a replaced price list
+  shows soon.
+- **Limits:** a form for a post or event that was open during a replacement can save the
+  old picture address back (only pages have a lock). A picture placed in emails already
+  sent disappears there. Restoring only the database from a backup does not move files
+  between `storage/bin` and the library.
+- **Not proven:** a real web host, Google, Anthropic.
 
 ## Sessions belong to one site (2026-12-26)
 

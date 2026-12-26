@@ -54,8 +54,19 @@ at a picture only when it has to, and never at pictures for members only.
 Members' photos, receipts and files from messages are out of its reach.
 
 *Unused* means unused on this site. Other websites, printed codes and emails you
-have already sent may still link to a file. To delete one, use the media
-library.
+have already sent may still link to a file.
+
+It can also **delete** and **replace** files, always as a proposal:
+
+- *Delete IMG_2042 and IMG_2043.* Up to 20 files at a time, and only files the
+  site does not use. They wait 30 days in the
+  [bin](media-library.md#the-bin).
+- *Here is the new price list. Replace the old one.* (with the file) Everything
+  that uses the old file then shows the new one. The approval page shows both
+  files, the title and description, and where the file is used.
+
+**Undo** under History puts everything back, as long as the files are still in
+the bin. The assistant cannot empty the bin or erase a file for good.
 
 ## Proposed changes
 

@@ -121,7 +121,7 @@ final class Portfolio
         }
         q('DELETE FROM portfolio_items WHERE id = ?', [$item['id']]);
         if ($item['media_id'] !== null && media_usage((int) $item['media_id']) === []) {
-            media_delete((int) $item['media_id']);
+            media_bin_put((int) $item['media_id'], (int) current_user()['id']);
         }
         audit('delete', 'portfolio_item', (int) $item['id'], 'from project #' . $project['id']);
         flash($item['kind'] === 'video' ? 'Video removed.' : 'Image removed.');

@@ -42,6 +42,8 @@ function cron_jobs_all(): array
         'chapters_recalc' => ['every' => 1, 'run' => 'cron_chapters_recalc'],
         // H6: bank details of paid claims blanked after the set days, old receipts of former claimants (runs even with the feature off).
         'expense_privacy' => ['daily_at' => '04:05', 'run' => 'cron_expense_privacy'],
+        // Deleted and replaced files of the media library are erased after 30 days.
+        'media_bin' => ['daily_at' => '03:55', 'run' => 'cron_media_bin'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
         // The assistant's waiting work, a few steps each minute, one site-wide at a time (its own database lock).
@@ -116,6 +118,11 @@ function cron_bounce_mailbox(): string
 function cron_message_digests(): string
 {
     return msg_digest_run() . ' message notification(s) queued';
+}
+
+function cron_media_bin(): string
+{
+    return media_bin_purge() . ' file(s) in the media bin erased';
 }
 
 function cron_message_retention(): string

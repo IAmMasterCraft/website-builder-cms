@@ -205,7 +205,7 @@ final class Radio
         }
         q('DELETE FROM radio_media WHERE id = ?', [$r['id']]);
         try {
-            media_delete((int) $r['media_id']);
+            media_bin_put((int) $r['media_id'], (int) current_user()['id']);
         } catch (UploadException) {
             // The file is also used elsewhere: keep it.
         }

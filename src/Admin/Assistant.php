@@ -241,6 +241,7 @@ final class Assistant
             'title' => ucfirst((string) $x['summary']), 'x' => $x, 'rows' => Diff::rows((string) $x['kind'], (string) $x['item_type'], $before, $after), 'new' => $new = Diff::appears((string) $x['kind'], $before, $after),
             'about' => $about = $x['kind'] === 'media', 'pictures' => array_values(array_filter(array_map(media_find(...), $about ? [(int) $x['item_id']] : Diff::pictures($new ? null : $before, $after)), static fn (?array $m): bool => $m !== null && $m['kind'] === 'image')),
             'task' => $x['task_id'] !== null ? Tasks::find((int) $x['task_id'], (int) $user['id']) : null, 'edit' => self::editor($x), 'undone' => $x['change_id'] !== null && q_val('SELECT undone_at FROM agent_changes WHERE id = ?', [$x['change_id']]) !== null,
+            'usage' => $x['kind'] === 'swap' ? media_usage((int) $x['item_id']) : null,
             'preview' => $x['kind'] === 'publish' || ($x['kind'] === 'content' && $x['item_type'] === 'page' && $x['item_id'] !== null) ? '/admin/pages/' . (int) $x['item_id'] . '/preview' : null,
         ], 'admin');
     }
@@ -256,7 +257,8 @@ final class Assistant
             $x['kind'] === 'menu' => '/admin/menus',
             $x['kind'] === 'hours' => '/admin/hours',
             $x['kind'] === 'media' => "/admin/media/$id",
-            $x['kind'] === 'files' => '/admin/media',
+            in_array($x['kind'], ['files', 'bin'], true) => '/admin/media',
+            $x['kind'] === 'swap' => "/admin/media/$id",
             $x['kind'] === 'settings' && $x['item_type'] === 'settings' => match ($x['tool']) {
                 'features_set', 'site_kind_set' => '/admin/settings/features', 'design_set' => '/admin/design', default => '/admin/settings',
             },

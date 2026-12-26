@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 const BACKUP_DIR = '/storage/backups';
 /** Folders that hold uploaded files, relative to BASE. */
-const BACKUP_UPLOAD_DIRS = ['public/uploads', 'storage/originals', 'storage/variants'];
+const BACKUP_UPLOAD_DIRS = ['public/uploads', 'storage/originals', 'storage/variants', 'storage/bin'];
 
 /** @return array{enabled:bool, time:string, keep:int, uploads:bool} */
 function backup_settings(): array

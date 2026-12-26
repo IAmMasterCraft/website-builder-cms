@@ -1,5 +1,6 @@
 <?php $query = array_filter(['q' => $q, 'kind' => $kind, 'folder' => $folder]); $pages = (int) ceil($total / $per); ?>
-<div class="page-head"><div><h1>Media library</h1><p class="tabular"><?= e(pluralise($total, 'file')) ?>. Images are resized to 400/800/1600 px WebP automatically.</p></div></div>
+<div class="page-head"><div><h1>Media library</h1><p class="tabular"><?= e(pluralise($total, 'file')) ?>. Images are resized to 400/800/1600 px WebP automatically.</p></div>
+  <div class="actions"><a class="btn ghost" href="/admin/media/bin"><?= icon('trash') ?> Bin</a></div></div>
 <div class="panel">
   <form class="upload-box" method="post" action="/admin/media/upload" enctype="multipart/form-data">
     <?= csrf_field() ?>
