@@ -5046,8 +5046,17 @@ Rules: `docs/agent.md`, "On a live site". Migration 049.
   written for; switching off the reading of messages ends older conversations.
 - **Tried by hand** on the local test copy with invented people: a reply reworded in
   the browser, approved, written as an email file; a booking rejected.
-- **Not proven:** the admin tasks with a live AI model (only a scripted stand-in), a
-  real web host and mail server. Masking cannot know every name.
+- **Tried live** on 2026-12-26 with OpenAI `gpt-6.2-sol` on the local test copy, invented
+  people only: 14 requests, $0.35 in all. Daily summary, new event, phone number
+  everywhere, reply without a price, newsletter draft, booking outside opening hours,
+  a message with planted instructions (ignored), an administrator without the
+  permission (refused) and a regular task all passed. None of the invented names,
+  addresses or numbers were in the saved conversations. One fault, fixed in the
+  instructions: a direct request was declined because an older proposal waited.
+- A date or time that only the enquirer wrote is not a fact, so a draft says "your
+  requested date" unless the person repeats it.
+- **Not proven:** a real web host and mail server, Google, Anthropic. Masking cannot
+  know every name.
 
 ## Sessions belong to one site (2026-12-26)
 
