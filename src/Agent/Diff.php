@@ -34,7 +34,7 @@ final class Diff
         $fields = $kind === 'content' ? self::fields($itemType) : [];
         $skip = $kind === 'content' && $itemType === 'page' && isset($after['_sections']) ? ['_sections'] : [];
         foreach (array_keys(($before ?? []) + ($after ?? [])) as $k) {
-            if (in_array($k, $skip, true)) {
+            if (in_array($k, $skip, true) || (str_ends_with((string) $k, '_present') && !isset($fields[$k]))) { // a mark of the form, not a value
                 continue;
             }
             [$b, $a] = [$before[$k] ?? null, $after[$k] ?? null];
@@ -56,6 +56,11 @@ final class Diff
             }
             if ($kind === 'settings' && str_ends_with((string) $k, 'media_id')) {
                 $rows[] = self::row($label, $b ? self::picture((int) $b) : '', $a ? self::picture((int) $a) : '');
+                continue;
+            }
+            if (($kind === 'menu' && $k === 'items') || ($kind === 'hours' && $k === 'week')) {
+                $words = $kind === 'menu' ? self::menu(...) : self::week(...);
+                array_push($rows, ...self::pair($kind === 'menu' ? 'Links' : 'Open', $words((array) $b), $words((array) $a), $b, $a));
                 continue;
             }
             array_push($rows, ...self::pair($label, self::show($fields[$k] ?? null, $b), self::show($fields[$k] ?? null, $a), $b, $a));
@@ -138,6 +143,26 @@ final class Diff
     private static function text(array $s): string
     {
         return trim((string) preg_replace("/\n{3,}/", "\n\n", self::plain(Sections::text($s))));
+    }
+
+    /** A menu as a list: one link per line, those of a submenu indented. */
+    private static function menu(array $items, string $in = ''): string
+    {
+        $lines = [];
+        foreach ($items as $i) {
+            $lines[] = $in . $i['label'] . ' → ' . ($i['link'] !== '' ? $i['link'] : 'no link') . (!empty($i['open_new_tab']) ? ' (opens a new tab)' : '') . (!empty($i['is_hidden']) ? ' (hidden)' : '');
+            if (!empty($i['children'])) {
+                $lines[] = self::menu($i['children'], $in . '    ');
+            }
+        }
+        return implode("\n", $lines);
+    }
+
+    /** Opening hours, one line per opening. */
+    private static function week(array $rows): string
+    {
+        $days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        return implode("\n", array_map(static fn (array $r): string => ($days[(int) $r['weekday']] ?? $r['weekday']) . ': ' . substr((string) $r['opens'], 0, 5) . ' to ' . substr((string) $r['closes'], 0, 5), $rows));
     }
 
     /** The settings that differ, as "name: value" lines. @return array{0:string, 1:string} */

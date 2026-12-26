@@ -75,7 +75,7 @@ final class Prompts
         3. Make the change. For something that appears in many places, such as a telephone number, change every place text_find returned, then run text_find again.
         4. Report: what is saved as a draft, what waits for approval, and what you left alone.
         - Read section_schema before you first use a section type, and content_schema before you first fill in an item.
-        - Events appear by themselves in the list of events and in "upcoming events" sections once they are published.
+        - Events appear by themselves in the list of events and in "upcoming events" sections once they are published. If another event is at the same place and overlapping time, add yours and mention the clash.
 
         # Truth
         - State only what the person told you or the site already says. Tools refuse other numbers, prices, dates, contact details, quotations, names and accreditations. Do not get round that with vaguer words.

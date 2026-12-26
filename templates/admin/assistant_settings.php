@@ -20,7 +20,7 @@ $kinds = ['ask' => 'Conversation', 'test' => 'Connection test', 'plan' => 'Plan'
       <?= field_html('service', 'Company', 'select', $v('service'), $err('service'), ['options' => Models::SERVICES]) ?>
       <div class="field"><label for="f-model">Model</label><input type="text" id="f-model" name="model" list="ai-models" maxlength="120" value="<?= e($v('model')) ?>" autocomplete="off" spellcheck="false" aria-describedby="f-model-hint<?= $err('model') ? ' f-model-err" aria-invalid="true' : '' ?>">
         <datalist id="ai-models"><?php foreach ($models as $m): ?><option value="<?= e($m) ?>"><?php endforeach ?></datalist>
-        <p class="hint" id="f-model-hint">Empty takes our suggestion for the company. No model has been tried with a real account yet, so begin with small requests.</p><?php if ($err('model')): ?><p class="error" id="f-model-err"><?= e($err('model')) ?></p><?php endif ?></div>
+        <p class="hint" id="f-model-hint">Empty takes our suggestion for the company. Tried with a real account so far: gpt-6.2-sol from OpenAI. With another one, begin with small requests.</p><?php if ($err('model')): ?><p class="error" id="f-model-err"><?= e($err('model')) ?></p><?php endif ?></div>
       <?= field_html('base', 'Address of the service', 'url', $v('base'), $err('base'), ['max' => 300, 'hint' => 'Only for “Another service in the OpenAI format”, such as https://api.example.com/v1.']) ?>
       <?= field_html('effort', 'Thinking', 'select', $v('effort'), null, ['options' => ['low' => 'Low: quicker and cheaper', 'medium' => 'Medium', 'high' => 'High: slower and dearer']]) ?>
     </div></section>

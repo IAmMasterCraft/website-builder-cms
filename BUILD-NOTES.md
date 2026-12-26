@@ -4927,8 +4927,17 @@ Migration 046; feature `agent`, off everywhere until a super admin sets it up.
   (`Admin\Studio`), and conversations on a live one (`Admin\Assistant`).
 - A proposal cannot be edited in place: reject it and change the item by hand, or
   tell the assistant what to do differently.
-- **Not proven: any live AI service.** No key was available. The screens were
-  tried in a browser on a copy of a trial site with a scripted stand-in.
+- Tried live on 2026-12-26 on a copy of the charity trial with OpenAI
+  `gpt-6.2-sol`: 12 conversations (phone number, picture description, post, event,
+  menu, opening hours, page edit, invented facts, hidden instructions in a page,
+  deleting and emailing, a question, going back) and two follow-ups. About $0.02
+  each, 3 to 15 seconds. It asked about a wrong weekday, invented nothing and
+  followed no hidden instruction. Approvals and undo put the public pages back
+  exactly. Found and fixed: menus and opening hours were shown for approval as
+  raw values; History offered to undo edits that undoing their publication had
+  already put back; a clash of two events in one hall was not mentioned.
+- **Not proven:** Anthropic, Google and other services with a real key; plan and
+  build of a draft site with a live model; a real web host.
 - Security review, fixed with tests ("assistant review: ..."): text behind a stray
   `<` was hidden on the approval page and skipped by the fact check
   (`Facts::untag()` replaces `strip_tags()`); a rehearsed undo deleted picture

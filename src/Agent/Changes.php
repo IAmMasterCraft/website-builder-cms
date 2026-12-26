@@ -88,7 +88,22 @@ final class Changes
             'media' => Tools\Media::restore((int) $itemId, $before, $ctx),
         };
         q('UPDATE agent_changes SET undone_at = UTC_TIMESTAMP() WHERE id = ?', [$id]);
+        if ($c['kind'] === 'publish') {
+            self::editsUndone($id, (int) $itemId, (array) ($after['sections'] ?? []), (array) ($before['sections'] ?? []));
+        }
         audit('undo', (string) $c['item_type'], $itemId, 'agent change undone: ' . $c['summary']);
         return (string) $c['summary'];
+    }
+
+    /** Undoing what went live puts the draft back too, so the edits that led to it are undone with it. */
+    private static function editsUndone(int $publish, int $page, array $from, array $to): void
+    {
+        foreach (q_all("SELECT id, before_json, after_json FROM agent_changes WHERE kind = 'sections' AND item_id = ? AND id < ? AND undone_at IS NULL ORDER BY id DESC", [$page, $publish]) as $e) {
+            if (json_encode($from) === json_encode($to) || json_encode(json_decode((string) $e['after_json'], true)) !== json_encode($from)) {
+                return; // the rest was live before, or somebody else edited in between
+            }
+            q('UPDATE agent_changes SET undone_at = UTC_TIMESTAMP() WHERE id = ?', [$e['id']]);
+            $from = json_decode((string) $e['before_json'], true);
+        }
     }
 }

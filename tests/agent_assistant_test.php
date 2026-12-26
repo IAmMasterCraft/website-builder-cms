@@ -480,3 +480,32 @@ test('assistant review: money that may have been spent is counted, and private a
     same('8.8.8.8', Agent\Http::target('https://8.8.8.8/v1')[2]);
     same('2606:4700::1111', Agent\Http::target('https://[2606:4700::1111]/v1')[2]);
 });
+
+test('assistant: menus and opening hours are shown in words for approval', function (): void {
+    [$r] = assistant_kit('Open on Wednesday 10:00 to 13:00.');
+    $i = static fn (string $l, string $to, array $more = []): array => ['label' => $l, 'link' => $to, 'target_type' => 'url', 'target_ref' => null, 'target_id' => null, 'url' => $to, 'open_new_tab' => 0, 'is_hidden' => 0] + $more;
+    $a = $i('Give', '/give', ['children' => []]);
+    $b = $i('About', '/about', ['children' => [$i('Team', '/team')]]);
+    $rows = Diff::rows('menu', 'menu', ['name' => 'Main', 'items' => [$b, $a]], ['name' => 'Main', 'items' => [$a, ['is_hidden' => 1] + $b]]);
+    same(['Links', "About → /about\n    Team → /team\nGive → /give", "Give → /give\nAbout → /about (hidden)\n    Team → /team"], [$rows[0]['label'], $rows[0]['before'], $rows[0]['after']]);
+    same(1, count($rows));
+    // A difference that the words do not show still gets a row.
+    same(true, Diff::rows('menu', 'menu', ['items' => [$a]], ['items' => [['target_type' => 'page'] + $a]])[0]['code']);
+    $rows = Diff::rows('hours', 'location', ['week' => [['weekday' => 2, 'opens' => '10:00:00', 'closes' => '13:00:00']]], ['week' => [['weekday' => 3, 'opens' => '10:00:00', 'closes' => '13:00:00']]]);
+    same(['Tuesday: 10:00 to 13:00', 'Wednesday: 10:00 to 13:00'], [$rows[0]['before'], $rows[0]['after']]);
+});
+
+test('assistant: undoing a publication also undoes the edits in it, and no others', function (): void {
+    [$r, $ctx] = assistant_kit('Say one, two, three.');
+    $page = assistant_page('Steps', 'Zero.');
+    $put = static fn (string $t) => $r->call('section_update', ['page_id' => $page, 'section_id' => builder_draft_sections(q_one('SELECT * FROM pages WHERE id = ?', [$page]))[0]['id'], 'settings' => ['body' => "<p>$t</p>"]]);
+    $publish = static fn (): int => Proposals::approve($r->call('page_publish', ['page_id' => $page])->data['proposal']);
+    $put('One.');
+    $publish();
+    $put('Two.');
+    $put('Three.');
+    $second = $publish();
+    Changes::undo($second, new Context($ctx->userId, null, null, live: true, approved: true));
+    contains('One.', assistant_public($page));
+    same([null, false, false], array_map(static fn (array $c): ?bool => $c['undone_at'] === null ? null : false, q_all("SELECT undone_at FROM agent_changes WHERE kind = 'sections' AND item_id = ? ORDER BY id", [$page])));
+});
