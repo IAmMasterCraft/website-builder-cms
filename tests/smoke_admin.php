@@ -367,4 +367,4 @@ $admin->submit('/admin/settings', '/admin/settings', ['site_name' => 'Smoke Test
 check('analytics off again: banner gone', !str_contains($visitorB->get('/')['body'], 'data-cookie-banner'));
 $r = $visitorB->get('/');
 check('security headers on public pages', str_contains($r['headers'], 'X-Content-Type-Options: nosniff') && str_contains($r['headers'], 'Referrer-Policy:') && str_contains($r['headers'], 'Cross-Origin-Opener-Policy: same-origin')
-    && !preg_match('/^X-Powered-By/mi', $r['headers']) && preg_match('/gather_sid=[^;]+;.*HttpOnly.*SameSite=Lax/i', $admin->get('/login')['headers'] . (new Browser($base))->get('/login')['headers']) === 1);
+    && !preg_match('/^X-Powered-By/mi', $r['headers']) && preg_match('/gather_sid_[a-f0-9]{8}=[^;]+;.*HttpOnly.*SameSite=Lax/i', $admin->get('/login')['headers'] . (new Browser($base))->get('/login')['headers']) === 1);

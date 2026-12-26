@@ -168,11 +168,11 @@ final class Studio
         try {
             $r = Check::run();
         } catch (ToolError) {
-            session_start();
+            session_open();
             flash('The site could not open its own pages. Start it so that it can answer several requests at once: PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:' . (parse_url(base_url(), PHP_URL_PORT) ?: 8080) . ' -t public public/index.php', 'error');
             redirect('/admin/assistant#check');
         }
-        session_start();
+        session_open();
         setting_set('agent.checked', ['at' => utc_now()] + $r);
         flash($r['problems'] ? pluralise(count($r['problems']), 'problem') . ' found.' : "No problems on {$r['pages']} pages.", $r['problems'] ? 'error' : 'success');
         redirect('/admin/assistant#check');

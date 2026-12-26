@@ -167,7 +167,7 @@ final class AssistantSettings
             $id = (int) $user['id'];
             session_write_close();
             $why = Setup::test($id);
-            session_start();
+            session_open();
             audit('test', 'settings', null, 'AI assistant: ' . ($why === null ? 'passed' : 'failed'));
             flash($why ?? 'It works. The assistant is ready.', $why === null ? 'success' : 'error');
         }

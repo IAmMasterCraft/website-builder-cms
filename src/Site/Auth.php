@@ -63,7 +63,7 @@ final class Auth
             logout_user();
         }
         if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
+            session_open();
         }
         flash('You have been logged out.');
         redirect('/');

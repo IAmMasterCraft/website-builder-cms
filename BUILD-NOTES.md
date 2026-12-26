@@ -4942,6 +4942,32 @@ Migration 046; feature `agent`, off everywhere until a super admin sets it up.
 - After the review fixes the approval page was checked by tests and axe, not
   clicked through again by hand.
 
+## Sessions belong to one site (2026-12-26)
+
+Fault, confirmed with two real servers: sites that share PHP's session folder
+(usual when one hosting account holds several) accepted each other's sessions.
+A cookie copied from site A opened site B as the account with the same id.
+
+- `src/lib/session.php`: every session carries `$_SESSION['site']`, an HMAC of
+  the database host, port and name with a key derived from `app_key`. So a copy
+  that kept the same `app_key` but has its own database is another site too.
+- `session_open()` replaces `session_start()` everywhere: **never call
+  `session_start()` directly**. A session with another mark, or none, is not
+  read at all (login, CSRF token, view as a member, form contents, messages):
+  the visitor gets a new, empty one, and the other site's stays untouched.
+- `current_user()` and `session_keep_current()` check the mark again. Code that
+  fills `$_SESSION` itself must call `session_mark()` (`login_user()`,
+  `Agent\Session`, the installer once the key exists, `act_as()` in the tests).
+- The cookie is now `gather_sid_` plus 8 characters from the place of
+  `config.php`, so copies on one host name (other ports or folders) keep
+  separate logins. The protection is the mark, not the name.
+- **After this update everybody logs in once more.** The same happens when
+  `app_key`, the database's host, port or name changes, or the site moves folder.
+- Not covered: whoever can read or write the files of the hosting account can
+  still change stored sessions, as they can read `config.php`.
+- Tests: `tests/session_site_test.php` (5; two start two servers with one
+  session folder).
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

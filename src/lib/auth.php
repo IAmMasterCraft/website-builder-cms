@@ -75,6 +75,11 @@ function current_user(bool $refresh = false): ?array
     if ($id === null) {
         return null;
     }
+    // session_open() already refuses other sites' sessions; a login is checked here as well.
+    if (!session_is_ours()) {
+        unset($_SESSION['user_id'], $_SESSION['sv'], $_SESSION['imp']);
+        return null;
+    }
     if ($refresh || !array_key_exists($id, $cache)) {
         $user = q_one('SELECT id, email, role, scoped, status, session_version, display_name, last_login_at FROM users WHERE id = ?', [$id]);
         if ($user !== null) {
@@ -108,7 +113,7 @@ function user_end_sessions(int $userId): void
 /** After changing their own account, keep the current browser logged in (other sessions stay ended). */
 function session_keep_current(int $userId): void
 {
-    if (($_SESSION['user_id'] ?? null) === $userId) {
+    if (($_SESSION['user_id'] ?? null) === $userId && session_is_ours()) {
         $_SESSION['sv'] = (int) q_val('SELECT session_version FROM users WHERE id = ?', [$userId]);
         current_user(true);
     }
@@ -240,6 +245,10 @@ function login_user(int $userId): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_regenerate_id(true);
+    }
+    if (!session_is_ours()) {
+        $_SESSION = []; // nothing from elsewhere goes along into the login
+        session_mark();
     }
     $_SESSION['user_id'] = $userId;
     $_SESSION['sv'] = (int) q_val('SELECT session_version FROM users WHERE id = ?', [$userId]);

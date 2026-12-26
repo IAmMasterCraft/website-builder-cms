@@ -227,7 +227,7 @@ function impersonation_end(string $reason, bool $restore = true): string
     if (!$restore || !$adminValid) {
         logout_user();
         if (session_status() !== PHP_SESSION_ACTIVE && PHP_SAPI !== 'cli') {
-            session_start();
+            session_open();
         }
         return '/login';
     }

@@ -6,10 +6,10 @@ declare(strict_types=1);
 // tests/smoke.php after smoke_design.php (uses its Browser, check(),
 // status_is(), $admin (super admin), $base, login_as() and meta_csrf()).
 
-/** The gather_sid value a response set, or '' (a new value = the session id was regenerated). */
+/** The session cookie's value a response set, or '' (a new value = the session id was regenerated). */
 function set_session_cookie(array $r): string
 {
-    return preg_match('/^Set-Cookie:\s*gather_sid=([^;]+)/mi', $r['headers'] ?? '', $m) ? $m[1] : '';
+    return preg_match('/^Set-Cookie:\s*gather_sid_[a-f0-9]{8}=([^;]+)/mi', $r['headers'] ?? '', $m) ? $m[1] : '';
 }
 
 // ---- B1: sidebar groups ------------------------------------------------------------

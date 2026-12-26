@@ -59,6 +59,7 @@ function throws(string $class, callable $fn): Throwable
 function act_as(?int $userId): void
 {
     $_SESSION = $userId === null ? [] : ['user_id' => $userId, 'sv' => (int) q_val('SELECT session_version FROM users WHERE id = ?', [$userId])];
+    session_mark();
     current_user(true);
 }
 

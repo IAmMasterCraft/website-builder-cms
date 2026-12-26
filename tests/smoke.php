@@ -254,7 +254,7 @@ $home = $visitor->get('/');
 check('home page has header menu, footer and theme CSS', str_contains($home['body'], 'id="site-nav"') && str_contains($home['body'], 'site-footer') && str_contains($home['body'], '/theme.css'));
 check('security headers are sent', str_contains($home['headers'], 'Content-Security-Policy:') && str_contains($home['headers'], 'X-Content-Type-Options: nosniff'));
 $fresh = (new Browser($base))->get('/login');
-check('session cookie is HttpOnly and SameSite=Lax', (bool) preg_match('/Set-Cookie: gather_sid=[^\n]*HttpOnly[^\n]*SameSite=Lax/i', $fresh['headers']), $fresh['headers']);
+check('session cookie is HttpOnly and SameSite=Lax', (bool) preg_match('/Set-Cookie: gather_sid_[a-f0-9]{8}=[^\n]*HttpOnly[^\n]*SameSite=Lax/i', $fresh['headers']), $fresh['headers']);
 $r = $visitor->get('/theme.css');
 check('theme CSS served with tokens', str_contains($r['type'], 'text/css') && str_contains($r['body'], '--c-brand'));
 $r = $visitor->get('/feed.xml');

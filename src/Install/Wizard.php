@@ -140,6 +140,7 @@ final class Wizard
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+        session_mark(); // the site has its key now
         $_SESSION['install_token'] = $config['install_token'];
         redirect('/install/admin');
     }

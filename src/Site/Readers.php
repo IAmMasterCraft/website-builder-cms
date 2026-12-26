@@ -94,7 +94,7 @@ final class Readers
         if (is_impersonating()) {
             impersonation_end('reader sign-in', false);
             if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
-                session_start();
+                session_open();
             }
         }
         login_user($id);
@@ -140,7 +140,7 @@ final class Readers
         reader_delete_account((int) $user['id']);
         logout_user();
         if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
-            session_start();
+            session_open();
         }
         flash('Your reader account and comments have been deleted.');
         redirect('/');
