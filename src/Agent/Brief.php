@@ -9,6 +9,7 @@ namespace Agent;
  */
 final class Brief
 {
+    public const SECRET = 'a password or key';
     private const TEXT = ['md', 'txt', 'csv', 'html', 'htm'];
     private const PICTURES = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
     private const MAX_BYTES = 400000;
@@ -87,10 +88,10 @@ final class Brief
     {
         $header = array_map(static fn (string $h): string => strtolower(trim($h, " \t\"'")), preg_split('/[,;\t|]/', strtok(ltrim($text, "\u{FEFF}\r\n "), "\r\n") ?: '') ?: []);
         $columns = static fn (string $re): bool => count($header) > 1 && preg_grep($re, $header) !== [];
-        if (preg_match('/(?<![a-z])(pass(word|code|phrase)?|pwd|secret|api[ _-]?key|access[ _-]?(token|key)|private[ _-]?key|token|pin)(?![a-z])(_[a-z_]+)?["\'`*_ \t]*(is|=|:)["\'`*_ \t]*[^\s"\'`*]{4,}/i', $text)
+        if (preg_match('/(?<![a-z])(pass(word|code|phrase)?|pwd|secret|api[ _-]?key|access[ _-]?(token|key)|private[ _-]?key|token|pin)(?![a-z])(_[a-z_]+)?["\'`*_ \t]*((is|=|:)["\'`*_ \t]*)+[^\s"\'`*]{4,}/i', $text)
             || $columns('/^(user )?(pass(word|code)?|pwd|secret|token|pin)$/')
             || preg_match('/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|pk|rk)[-_](live|test|ant|proj)[-_A-Za-z0-9]{10,}|\bsk-[A-Za-z0-9]{20,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_\w{20,}|\bxox[abeoprs]-[\w-]{10,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{30,}/', $text)) {
-            return 'a password or key';
+            return self::SECRET;
         }
         preg_match_all('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', $text, $m);
         if (count(array_unique(array_map('strtolower', $m[0]))) > self::MAX_EMAILS) {

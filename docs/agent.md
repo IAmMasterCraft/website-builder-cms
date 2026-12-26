@@ -5,9 +5,16 @@ and changes it when you ask in plain words. You read and approve its plan before
 builds. It works with AI models from Anthropic, OpenAI, Google, and any service
 that offers the same kind of interface as OpenAI's chat API.
 
-This is stage 1. It works only on a draft site on your own computer. It cannot
-touch a live site, publish to the internet, send email, take payments, or see
-members' details.
+It has two places of work:
+
+- **A draft site on your own computer.** It builds the whole site from the brief.
+  Use the commands below, or the same steps in the admin area.
+- **A live site.** The assistant in the admin area prepares changes, and a person
+  approves them. The [manager guide](manager-guide/assistant.md) explains the
+  screens. [On a live site](#on-a-live-site) explains the rules.
+
+It cannot send email, take payments, delete anything or see members' details in
+either place.
 
 ## What you need
 
@@ -81,6 +88,26 @@ that scroll sideways), run this from the main Gather folder:
 node dev-tools/agent-browser-check.mjs http://127.0.0.1:8094
 ```
 
+### The same steps in the admin area
+
+Set the assistant up under **Admin → System → AI assistant**, then open **Admin →
+Assistant**. On a draft site it shows the brief, the plan, the build and the
+check. The key, the company and the limits there are separate from the options
+of the commands.
+
+Something has to do the work. Leave this running in a second terminal:
+
+```bash
+php bin/agent work
+```
+
+**Check every page** makes the site open its own pages, so the server has to
+answer several requests at once:
+
+```bash
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8094 -t public public/index.php
+```
+
 ## Cost limits
 
 One command stops at $10 and a calendar month at $25. Only one command can run
@@ -104,8 +131,8 @@ price to `config.php` under `agent.prices`.
 
 ## What the agent is allowed to do
 
-It works as a super admin account that you name, on the draft site only, and
-can never do more than that person.
+On a draft site it works as a super admin account that you name, on a live site
+as the person who asked, and it can never do more than that person.
 Every change is written to the audit log. It has a fixed list of tools for
 pages, sections, menus, content, pictures, design and settings. It has no tool
 for the database, files, commands, users, roles, members, email or payments.
@@ -113,6 +140,32 @@ for the database, files, commands, users, roles, members, email or payments.
 The draft site counts as local when its address and its database are both on
 this computer. Do not run it over a tunnel to a database on a real server: Gather
 cannot tell the difference.
+
+## On a live site
+
+A site is live unless `agent.workspace` is set in `config.php` and its address and
+database are both on this computer.
+
+- **Done alone:** reading, new items as hidden drafts, and a page's unpublished
+  draft. Everything else becomes a proposal, also a tool added later: the list
+  in `src/Agent/Live.php` names what is allowed.
+- **A proposal** holds what the change really does. Gather tries it out in the
+  database, takes the before and after, and rolls everything back.
+- **Approving** needs the permission for doing the same by hand. Gather compares
+  the item with the "before", tries the change again, compares it with the
+  "after", and only then applies it. If anything differs, nothing is applied.
+- **Facts** come from what the person wrote, and from what the site already says.
+  A text with `[To confirm: …]` cannot go live.
+- **The work** is done by the minute job (`bin/cron`), in steps of up to 50
+  seconds. An interrupted step is not repeated: the assistant is told that it may
+  or may not have been carried out, and looks. A request to the AI service
+  without an answer counts at its highest possible cost.
+- **The key** is encrypted in the database with the site's `app_key`. It goes to
+  the address it was saved for and is removed when that address changes. An
+  address on a private network is refused.
+- The host must have the `curl` extension and allow outgoing HTTPS connections.
+
+`bin/agent` and `bin/agent-tools` refuse to work on a live site.
 
 ## Using another AI program
 

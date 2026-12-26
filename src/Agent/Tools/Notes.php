@@ -42,9 +42,9 @@ final class Notes
                     'questions' => ['type' => 'array', 'maxItems' => 5, 'description' => 'Only questions whose answers change the design', 'items' => ['type' => 'string', 'maxLength' => 400]],
                 ], ['summary', 'site_kind', 'features_on', 'pages', 'menu', 'themes', 'missing', 'questions'], 'pages_menus', false, self::planSubmit(...), true),
             new Tool('plan_read', 'Read the submitted plan, whether it is approved, and the person\'s answers.', [], [], 'pages_menus', false, static fn (array $in, Context $c): Result => new Result(['plan' => Plan::current()])),
-            new Tool('changes_list', 'List your latest changes, newest first.', ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200]], [], 'pages_menus', false,
-                static fn (array $in, Context $c): Result => new Result(['changes' => Changes::recent($in['limit'] ?? 50)])),
-            new Tool('change_undo', 'Undo one change by its id. Refused when the item changed again since.', ['id' => ['type' => 'integer', 'minimum' => 1]], ['id'], 'super_admin', true,
+            new Tool('changes_list', 'List your latest changes, newest first.', ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200]], [], '', false,
+                static fn (array $in, Context $c): Result => new Result(['changes' => Changes::recent($in['limit'] ?? 50, $c->live ? $c->userId : null)])),
+            new Tool('change_undo', 'Undo one change by its id. Refused when the item changed again since.', ['id' => ['type' => 'integer', 'minimum' => 1]], ['id'], '', true,
                 static fn (array $in, Context $c): Result => new Result(['undone' => Changes::undo($in['id'], $c)])),
         ];
     }

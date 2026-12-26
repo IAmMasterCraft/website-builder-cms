@@ -252,6 +252,29 @@ function app_routes(): Router
     $r->get('/admin/settings/features', [Admin\Features::class, 'edit']);
     $r->post('/admin/settings/features', [Admin\Features::class, 'update']);
     $r->post('/admin/settings/kind', [Admin\Features::class, 'kind']);
+    // The AI assistant (docs/agent.md). Who may use it: Agent\Setup::allowed(); each change also needs the permission of doing it by hand.
+    $r->get('/admin/settings/assistant', [Admin\AssistantSettings::class, 'edit']);
+    $r->post('/admin/settings/assistant', [Admin\AssistantSettings::class, 'save']);
+    $r->post('/admin/settings/assistant/key', [Admin\AssistantSettings::class, 'key']);
+    $r->post('/admin/settings/assistant/test', [Admin\AssistantSettings::class, 'test']);
+    $r->get('/admin/assistant', [Admin\Assistant::class, 'index']);
+    $r->post('/admin/assistant', [Admin\Assistant::class, 'start']);
+    $r->get('/admin/assistant/changes', [Admin\Assistant::class, 'changes']);
+    $r->get('/admin/assistant/changes/{id:\d+}', [Admin\Assistant::class, 'change']);
+    $r->post('/admin/assistant/changes/{id:\d+}/approve', [Admin\Assistant::class, 'approve']);
+    $r->post('/admin/assistant/changes/{id:\d+}/reject', [Admin\Assistant::class, 'reject']);
+    $r->get('/admin/assistant/history', [Admin\Assistant::class, 'history']);
+    $r->post('/admin/assistant/history/{id:\d+}/undo', [Admin\Assistant::class, 'undo']);
+    $r->get('/admin/assistant/{id:\d+}', [Admin\Assistant::class, 'show']);
+    $r->get('/admin/assistant/{id:\d+}/messages', [Admin\Assistant::class, 'messages']);
+    $r->post('/admin/assistant/{id:\d+}', [Admin\Assistant::class, 'reply']);
+    $r->post('/admin/assistant/{id:\d+}/stop', [Admin\Assistant::class, 'stop']);
+    // Local draft sites only: from a brief to a finished draft.
+    $r->post('/admin/assistant/brief', [Admin\Studio::class, 'brief']);
+    $r->post('/admin/assistant/brief/remove', [Admin\Studio::class, 'removeFile']);
+    $r->post('/admin/assistant/run/{kind:plan|build|review}', [Admin\Studio::class, 'run']);
+    $r->post('/admin/assistant/plan/approve', [Admin\Studio::class, 'approve']);
+    $r->post('/admin/assistant/check', [Admin\Studio::class, 'check']);
     // Addendum G: chapter wording, counts, global content and the members' chapter recalculation (super admin).
     $r->get('/admin/settings/chapters', [Admin\ChapterSettings::class, 'edit']);
     $r->post('/admin/settings/chapters', [Admin\ChapterSettings::class, 'update']);

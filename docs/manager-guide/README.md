@@ -42,6 +42,7 @@ of the menu, or the **Help** button next to a screen's title.
 **Your site's look and structure**
 - [Site settings](settings.md) *(super admin)*
 - [Site kind and features](site-kind-features.md) *(super admin)*
+- [The AI assistant](assistant.md)
 - [Design, themes and the theme gallery](design.md) *(super admin)*
 - [Header, footer and menus](header-footer-menus.md)
 - [Pages and the page builder](page-builder.md) (every section type explained)

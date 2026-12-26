@@ -39,7 +39,7 @@ final class Check
         foreach (Content::TYPES as $key) {
             $type = content_types()[$key];
             $fields = array_column(array_filter($type['fields'], static fn (array $f): bool => in_array($f['type'], ['text', 'textarea', 'richtext'], true) && empty($f['virtual'])), 'name');
-            foreach (q_all('SELECT * FROM ' . db_ident($type['table'])) as $r) {
+            foreach (q_all('SELECT * FROM ' . db_ident($type['table']) . ' ORDER BY id DESC LIMIT 2000') as $r) {
                 $out[$type['label'] . ': ' . $r[$type['title']]] = implode("\n", array_map(static fn (string $f): string => (string) ($r[$f] ?? ''), $fields));
             }
         }

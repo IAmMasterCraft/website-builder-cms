@@ -16,6 +16,56 @@ final class Facts
     private const MAX_MARKER = 120;
     private const NUMBER_WORDS = 'ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|dozens?|decades?';
 
+    private static ?Context $ctx = null;
+
+    /**
+     * Where facts come from while a tool runs. On a live site: what the person
+     * asked for and what the site already says. Otherwise: the recorded facts.
+     */
+    public static function source(?Context $ctx): void
+    {
+        self::$ctx = $ctx;
+    }
+
+    /** What the site says, and the person's own words with the days they mean. */
+    private static function live(): string
+    {
+        return self::$ctx->said . "\n" . self::days(self::$ctx->said) . "\n" . implode("\n", Tools\Check::siteTexts())
+            . "\n" . implode("\n", array_map(static fn (array $l): string => implode("\n", array_map('strval', $l)), q_all('SELECT name, address, phone, email FROM business_locations')))
+            . "\n" . implode("\n", array_map(static fn (array $h): string => substr((string) $h['opens'], 0, 5) . ' to ' . substr((string) $h['closes'], 0, 5), q_all('SELECT DISTINCT opens, closes FROM opening_hours')));
+    }
+
+    /** "Next Friday" and "tomorrow" as dates, so that the date itself can be written. */
+    private static function days(string $said): string
+    {
+        $today = new \DateTimeImmutable('today', site_tz());
+        $out = [];
+        foreach (['today' => 0, 'tonight' => 0, 'tomorrow' => 1] as $w => $n) {
+            if (preg_match("/\\b$w\\b/i", $said)) {
+                $out[] = $today->modify("+$n days")->format('j F Y');
+            }
+        }
+        foreach (WEEKDAYS as $day) {
+            if (preg_match('/\b' . $day . 's?\b/i', $said)) {
+                $first = $today->modify('next ' . $day);
+                array_push($out, $first->format('j F Y'), $first->modify('+7 days')->format('j F Y'));
+            }
+        }
+        return implode("\n", $out);
+    }
+
+    /** A person read and approved the change, so there is nothing left to check. */
+    public static function settled(): bool
+    {
+        return (bool) self::$ctx?->approved;
+    }
+
+    /** Where a person's agreement to be quoted must be found: never in ordinary site text. */
+    public static function consent(): string
+    {
+        return self::$ctx?->live ? self::$ctx->said : self::quotes();
+    }
+
     /** @return list<array{name:string, value:string, source_file:string, quote:string}> */
     public static function all(): array
     {
@@ -25,12 +75,18 @@ final class Facts
     /** Everything the facts say, as one text. */
     public static function text(): string
     {
+        if (self::$ctx?->live) {
+            return self::live();
+        }
         return implode("\n", array_map(static fn (array $f): string => $f['value'] . "\n" . $f['quote'], self::all()));
     }
 
     /** Only the words copied from the brief: what names, quotations and consent are checked against. */
     public static function quotes(): string
     {
+        if (self::$ctx?->live) {
+            return self::live();
+        }
         return implode("\n", array_column(self::all(), 'quote'));
     }
 
@@ -47,11 +103,36 @@ final class Facts
         return $n !== '' && str_contains(self::squash($haystack), $n);
     }
 
+    /**
+     * Take the tags out of a text, and nothing else. strip_tags() also drops all
+     * that follows a stray "<", which visitors do read when the text is not HTML.
+     * With $say, the words and outside addresses in the attributes stay.
+     */
+    public static function untag(string $s, bool $say = false): string
+    {
+        return (string) preg_replace_callback('~</?[a-z][a-z0-9-]*((?:\s+[a-z][a-z0-9:-]*(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'))?)*)\s*/?>~i', static function (array $m) use ($say): string {
+            if (!$say || trim($m[1]) === '') {
+                return '';
+            }
+            preg_match_all('~([a-z][a-z0-9:-]*)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'))?~i', $m[1], $all, PREG_SET_ORDER);
+            $out = '';
+            foreach ($all as $a) {
+                $v = ($a[2] ?? '') . ($a[3] ?? '');
+                $out .= match (strtolower($a[1])) {
+                    'class', 'style', 'rel', 'target', 'id', 'width', 'height', 'loading', 'colspan', 'rowspan', 'scope', 'dir', 'lang', 'srcset', 'sizes' => '',
+                    'href', 'src' => ' ' . Tools\Site::external(html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8')) . ' ',
+                    default => ' ' . $a[1] . ' ' . $v . ' ',
+                };
+            }
+            return $out;
+        }, $s);
+    }
+
     /** Plain words of a text or HTML. What stands inside a [To confirm: …] marker is checked like the rest. */
     private static function plain(string $text): string
     {
         $text = (string) preg_replace('#</(p|li|h[1-6]|td|th|div)>|<br\s*/?>#i', "\n", $text);
-        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = html_entity_decode(self::untag($text, true), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return (string) preg_replace('/\[To confirm:([^\]]*)\]/iu', "\n$1\n", $text);
     }
 
@@ -153,6 +234,9 @@ final class Facts
     /** Refuse texts that say things the facts do not. @param array<string,string> $texts by place */
     public static function require(array $texts): void
     {
+        if (self::$ctx?->approved) {
+            return; // a person read exactly this
+        }
         $known = self::text();
         $errors = [];
         foreach ($texts as $place => $text) {
@@ -163,17 +247,21 @@ final class Facts
         }
         if ($errors) {
             throw new ToolError(ToolError::fields($errors)->getMessage()
-                . "\nEither record the fact from the brief (facts_record), reword without it, or write [To confirm: what is missing].");
+                . (self::$ctx?->live ? "\nFacts come from what the person told you and what the site already says. Ask the person, reword without it, or in a draft write [To confirm: what is missing]."
+                    : "\nEither record the fact from the brief (facts_record), reword without it, or write [To confirm: what is missing]."));
         }
     }
 
     /** A named person, client or partner must be in the facts. */
     public static function requireName(string $place, string $name): void
     {
+        if (self::$ctx?->approved) {
+            return;
+        }
         // A marker may stand in for the name, not cover for one.
         $rest = trim((string) preg_replace('/\[To confirm:[^\]]*\]/iu', ' ', $name));
         if ($rest !== '' && !self::hasPhrase($rest, self::quotes())) {
-            throw ToolError::fields([$place => "“{$name}” is not in the words recorded from the brief. People, clients, partners and awards must be written as the brief writes them."]);
+            throw ToolError::fields([$place => "“{$name}” is not in the words of the brief, the site or the person. People, clients, partners and awards must be written as the brief writes them."]);
         }
     }
 

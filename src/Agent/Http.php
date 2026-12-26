@@ -13,18 +13,25 @@ class Http
     private const TRIES = 5;
     private const MAX_REPLY = 20_000_000;
 
+    /** @param int $timeout longest wait for one answer, in seconds */
+    public function __construct(private readonly int $timeout = 900)
+    {
+    }
+
     /** @param array<string,string> $headers */
     public function post(string $url, array $headers, string $body): \stdClass
     {
+        $lost = false;
         for ($try = 1; ; $try++) {
             [$status, $reply, $wait] = $this->send($url, $headers, $body);
             if ($status >= 200 && $status < 300) {
                 $data = json_decode($reply, false, 256);
-                return $data instanceof \stdClass ? $data : throw new ProviderError('The AI service sent an answer that is not JSON.');
+                return $data instanceof \stdClass ? $data : throw new ProviderError('The AI service sent an answer that is not JSON.', ProviderError::MAYBE_BILLED);
             }
-            // 0 = no connection was made, so nothing was billed. A timeout is not repeated: it may have been.
-            if ($try >= self::TRIES || !in_array($status, [0, 429, 500, 502, 503, 504, 529], true)) {
-                throw new ProviderError($this->explain($status, $reply, $headers));
+            // 0 = no connection was made, so nothing was billed. A timeout (504 too) is not repeated: it may have been.
+            $lost = $lost || in_array($status, [502, 504], true);
+            if ($try >= self::TRIES || !in_array($status, [0, 429, 500, 502, 503, 529], true)) {
+                throw new ProviderError($this->explain($status, $reply, $headers), $lost ? ProviderError::MAYBE_BILLED : 0);
             }
             $this->pause($wait ?? min(60, 2 ** $try));
         }
@@ -43,7 +50,7 @@ class Http
         $reply = '';
         $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 900,
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => $this->timeout,
             CURLOPT_PROTOCOLS_STR => 'https,http', CURLOPT_RESOLVE => ["$host:$port:$ip"], CURLOPT_PROXY => '',
             CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json', 'User-Agent: Gather-agent'], array_map(static fn (string $k, string $v): string => "$k: $v", array_keys($headers), $headers)),
             CURLOPT_HEADERFUNCTION => static function ($ch, string $h) use (&$wait): int {
@@ -84,11 +91,31 @@ class Http
             throw new ProviderError("The address $host could not be found.");
         }
         foreach ($allowed ? [] : $ips as $ip) {
-            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            if (!self::isPublic($ip)) {
                 throw new ProviderError("$host is an address inside a private network. Add it to agent.allow_private_hosts in config.php if that is meant.");
             }
         }
         return [$host, (int) ($p['port'] ?? ($scheme === 'https' ? 443 : 80)), $ips[0]];
+    }
+
+    /** On the open internet: PHP's own filter leaves out shared, test and translated addresses. */
+    private static function isPublic(string $ip): bool
+    {
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+        if (str_contains($ip, ':')) {
+            $b = unpack('n2', (string) inet_pton($ip));
+            // Only 2000::/3, without 2001:0::/23 (Teredo and others), 2001:db8:: and 2002:: (6to4).
+            return ($b[1] & 0xE000) === 0x2000 && $b[1] !== 0x2002 && !($b[1] === 0x2001 && ($b[2] < 0x0200 || $b[2] === 0x0DB8));
+        }
+        $n = ip2long($ip);
+        foreach (['100.64.0.0' => 10, '192.0.0.0' => 24, '192.0.2.0' => 24, '192.88.99.0' => 24, '198.18.0.0' => 15, '198.51.100.0' => 24, '203.0.113.0' => 24, '224.0.0.0' => 3] as $net => $bits) {
+            if (($n >> (32 - $bits)) === (ip2long($net) >> (32 - $bits))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** @param array<string,string> $headers */

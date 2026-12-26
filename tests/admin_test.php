@@ -165,6 +165,12 @@ test('every admin POST route writes an audit entry (static check of the handlers
         'Admin\\Inbox::read' => 'marking a message read is not a change to site data',
         'Site\\Messages::read' => 'marking a conversation read is not a change to site data (like the inbox)',
         'Admin\\Messages::teamRead' => 'marking a Team inbox thread read is not a change to site data',
+        'Admin\\AssistantSettings::key' => 'Agent\\Models::saveKey() logs it, without the key (tested in agent_test.php)',
+        'Admin\\Assistant::approve' => 'Agent\\Proposals::approve() logs it (tested in agent_assistant_test.php)',
+        'Admin\\Assistant::reject' => 'Agent\\Proposals::reject() logs it (tested in agent_assistant_test.php)',
+        'Admin\\Assistant::undo' => 'Agent\\Changes::undo() logs it (tested in agent_assistant_test.php)',
+        'Admin\\Studio::approve' => 'Agent\\Plan::approve() logs it',
+        'Admin\\Studio::check' => 'opening the pages of the site is not a change to site data',
         'Admin\\Impersonation::start' => 'impersonation_start() writes the impersonate_start entry before the session switches (tested in impersonation_test.php)',
     ];
     $source = static function (string $class, string $method): string {

@@ -26,8 +26,15 @@ final class Models
     /** @return array{0:float,1:float,2:float}|null */
     public static function price(string $model): ?array
     {
-        $p = ((array) config('agent.prices', []))[$model] ?? self::PRICES[$model] ?? null;
+        $p = ((array) config('agent.prices', []))[$model] ?? ((array) setting('agent.prices', []))[$model] ?? self::PRICES[$model] ?? null;
         return is_array($p) && count($p) === 3 ? array_map('floatval', array_values($p)) : null;
+    }
+
+    /** Models with a known price, for suggestions. @return list<string> */
+    public static function known(string $service): array
+    {
+        $start = ['anthropic' => 'claude-', 'openai' => 'gpt-', 'google' => 'gemini-'][$service] ?? null;
+        return $start === null ? [] : array_values(array_filter(array_keys(self::PRICES), static fn (string $m): bool => str_starts_with($m, $start)));
     }
 
     /** Millionths of a dollar. */

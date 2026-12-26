@@ -39,6 +39,7 @@ Usage: php bin/agent <command> [options]
   missing                What the client still owes (free, no AI)
   changes | undo <id>    What the agent changed; put one change back
   runs                   Past runs and what they cost
+  work                   Do what is asked for in the admin area, until you press Ctrl+C
 
 Options:
   --brief=FOLDER         The client's brief (default: agent.brief in config.php)
@@ -88,7 +89,7 @@ $run = static function (string $kind, string $system, string $task, string $said
     $ctx = new Context($userId, $opt['brief'] !== '' ? new Agent\Brief($opt['brief']) : null, Runner::open($userId, $kind, $service, $model, $task), in_array($kind, ['plan', 'review'], true), $said, $kind === 'review');
     $registry = new Registry($ctx);
     $provider = Provider::make($service, new Http(), $model, $key, $system, $registry->available(), $opt['effort'], $opt['base']);
-    $out = (new Runner($registry, $ctx, $provider, Models::price($model), $limit ?? (float) $opt['limit'], $say))->run($task);
+    $out = (new Runner($registry, $ctx, $provider, Models::price($model), $limit ?? (float) $opt['limit'], static fn (string $line, string $kind) => $say(in_array($kind, ['tool', 'refused'], true) ? '  ' . $line : $line)))->run($task);
     $say(sprintf("\n%s after %d steps, about $%.2f.%s", ucfirst($out['status']), $out['steps'], $out['cost_usd'] ?? 0, $out['note'] !== '' ? ' ' . $out['note'] : ''));
     return $out;
 };
@@ -173,6 +174,14 @@ try {
             $say("\nMissing:\n  - " . implode("\n  - ", $plan['missing'] ?: ['nothing']) . "\n\nQuestions:\n  - " . implode("\n  - ", $plan['questions'] ?: ['none']));
             Plan::shown();
             break;
+        case 'work':
+            $say('Working on what is asked for in the admin area. Press Ctrl+C to stop.');
+            while (true) {
+                setting_set('cron.last_run', gmdate('Y-m-d H:i:s')); // the admin area sees that something is working
+                settings_all([]);
+                Agent\Worker::work(50);
+                sleep(2);
+            }
         case 'approve':
             Plan::approve($userId, implode(' ', $args));
             $say('Approved. Build it with "build".');

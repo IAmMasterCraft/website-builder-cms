@@ -22,7 +22,8 @@ final class Media
         $alt = ['type' => 'string', 'maxLength' => 300, 'description' => 'What the picture shows, for people who cannot see it. Only what is visible or in the brief'];
         return [
             new Tool('picture_view', 'Look at a picture of the brief before using it.', ['file' => $file], ['file'], 'pages_menus', false, self::view(...)),
-            new Tool('media_list', 'The pictures in the media library, with where each is used.', [], [], 'pages_menus', false, self::list(...)),
+            new Tool('media_list', 'The pictures in the media library, with where each is used.', [], [], '', false, self::list(...)),
+            new Tool('media_view', 'Look at a picture of the media library.', ['id' => ['type' => 'integer', 'minimum' => 1]], ['id'], '', false, self::viewStored(...)),
             new Tool('media_add', 'Add a picture from the brief to the media library. Returns the media id that pages and settings use.', ['file' => $file, 'alt' => $alt, 'title' => ['type' => 'string', 'maxLength' => 200]], ['file', 'alt'], 'gallery_media', true, self::add(...)),
             new Tool('media_update', 'Change the description or title of a picture.', ['id' => ['type' => 'integer', 'minimum' => 1], 'alt' => $alt, 'title' => ['type' => 'string', 'maxLength' => 200]], ['id'], 'gallery_media', true, self::update(...)),
         ];
@@ -30,7 +31,20 @@ final class Media
 
     private static function view(array $in, Context $ctx): Result
     {
-        $path = $ctx->brief()->path($in['file'], 'picture');
+        return self::picture($ctx->brief()->path($in['file'], 'picture'), ['file' => $in['file']]);
+    }
+
+    private static function viewStored(array $in, Context $ctx): Result
+    {
+        $m = media_find($in['id']);
+        if ($m === null || $m['kind'] !== 'image' || $m['visibility'] !== 'public' || !is_file(BASE . '/storage/originals/' . $m['path'])) {
+            throw new ToolError('There is no such picture (see media_list).');
+        }
+        return self::picture(BASE . '/storage/originals/' . $m['path'], ['media_id' => $in['id'], 'alt' => $m['alt']]);
+    }
+
+    private static function picture(string $path, array $about): Result
+    {
         $info = media_validate($path, basename($path), (int) filesize($path), 'image');
         $img = image_orient(image_load($path, $info['mime']), exif_orientation($path));
         [$w, $h] = [imagesx($img), imagesy($img)];
@@ -39,7 +53,7 @@ final class Media
         }
         ob_start();
         imagejpeg($img, null, 78);
-        return new Result(['file' => $in['file'], 'width' => $w, 'height' => $h], [['mime' => 'image/jpeg', 'data' => (string) ob_get_clean()]]);
+        return new Result($about + ['width' => $w, 'height' => $h], [['mime' => 'image/jpeg', 'data' => (string) ob_get_clean()]]);
     }
 
     private static function list(array $in, Context $ctx): Result

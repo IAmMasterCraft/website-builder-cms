@@ -587,6 +587,9 @@ function media_references(int $id): array
     if ((int) setting('site.favicon_media_id', 0) === $id) {
         $add('Site icon (favicon)', 'Settings', '/admin/settings', 'public', 'settings:site.favicon_media_id');
     }
+    if ((int) setting('site.share_image_media_id', 0) === $id) {
+        $add('Sharing picture', 'Settings', '/admin/settings', 'public', 'settings:site.share_image_media_id');
+    }
     foreach (['card.background_media_id' => 'Member card background', 'card.signature_media_id' => 'Member card signature'] as $key => $label) {
         if ((int) setting($key, 0) === $id) {
             $add($label, 'Membership settings', '/admin/settings/membership', 'members', 'settings:' . $key);
@@ -701,6 +704,9 @@ function media_set_visibility(int $id, string $visibility): bool
 /** Give media the visibility their uses require (members-only items keep their files members-only). */
 function media_sync_visibility(array $ids): int
 {
+    if (db_rehearsing()) {
+        return 0; // would move files
+    }
     $n = 0;
     foreach (array_unique(array_filter(array_map('intval', $ids), static fn (int $i): bool => $i > 0)) as $id) {
         media_forget($id);
@@ -721,6 +727,9 @@ function media_sync_all(): int
 /** Delete the files of a media row (original and variants). */
 function media_delete_files(array $m): void
 {
+    if (db_rehearsing()) {
+        return; // the row comes back, so its files must stay
+    }
     $files = [BASE . '/storage/originals/' . $m['path']];
     foreach ($m['variants'] as $p) {
         $files[] = $m['visibility'] === 'public' ? BASE . '/public/' . $p : BASE . '/storage/variants/' . $p;

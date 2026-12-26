@@ -55,6 +55,9 @@ When a feature is off, Gather hides it everywhere:
 content stay in the database. Switch the feature back on and everything
 returns as it was.
 
+**AI assistant** is off for every kind of site. It needs an account with an AI
+company: see [The AI assistant](assistant.md).
+
 Some features need **Membership and ID cards**: payments and dues,
 birthdays, messages and jobs. If membership is off, they stay hidden even
 when ticked; the screen says so.

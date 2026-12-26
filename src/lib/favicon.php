@@ -74,6 +74,9 @@ function favicon_dir(string $sig): string
  */
 function favicon_ensure(?array $in = null, bool $wait = false): ?string
 {
+    if (db_rehearsing()) {
+        return null; // would write files
+    }
     static $done = [];
     $in ??= favicon_inputs();
     $sig = favicon_signature($in);

@@ -134,6 +134,12 @@ function admin_nav(?array $user): array
             ['/admin/layout', 'Header and footer', 'panels', 'pages_menus'],
             ['/admin/media', 'Media library', 'image', 'gallery_media'],
         ]],
+        // Who sees these: Agent\Setup::allowed() ('assistant' below).
+        ['assistant', 'Assistant', 'sparkles', [
+            ['/admin/assistant', 'Assistant', 'message', 'assistant'],
+            ['/admin/assistant/changes', 'Proposed changes', 'inbox', 'assistant'],
+            ['/admin/assistant/history', 'History', 'history', 'assistant'],
+        ]],
         ['content', 'Content', 'layers', [
             ['/admin/posts', 'Posts', 'pen', 'content'],
             ['/admin/categories', 'Categories', 'tag', 'content'],
@@ -229,6 +235,7 @@ function admin_nav(?array $user): array
             ['/admin/design', 'Design', 'palette', 'super_admin'],
             ['/admin/settings', 'Site settings', 'settings', 'super_admin'],
             ['/admin/settings/features', 'Site kind and features', 'layers', 'super_admin'],
+            ['/admin/settings/assistant', 'AI assistant', 'message', 'super_admin'],
             ['/admin/settings/demo', 'Demo content', 'sparkles', 'super_admin'],
             ['/admin/users', 'Users and roles', 'shield', 'super_admin'],
             ['/admin/audit', 'Audit log', 'history', 'super_admin'],
@@ -241,10 +248,13 @@ function admin_nav(?array $user): array
     foreach ($groups as [$key, $label, $groupIcon, $links]) {
         $visible = [];
         foreach ($links as [$href, $text, $icon, $perm]) {
+            if ($href === '/admin/assistant/changes' && !Admin\Assistant::live()) {
+                continue; // on a local draft site nothing waits for approval
+            }
             // E1: links of switched-off features disappear (their pages answer 404).
             // G5: a chapter admin sees only the screens that work inside a chapter.
             // H3/H6: every admin writes reports and claims expenses ('report_writer' = any staff account).
-            if (($perm === null || ($perm === 'report_writer' ? is_staff($user) : user_can($user, $perm))) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
+            if (($perm === null || ($perm === 'assistant' ? Agent\Setup::allowed($user) : ($perm === 'report_writer' ? is_staff($user) : user_can($user, $perm)))) && feature_path_on($href) && (!$scoped || scope_route_allowed($href))) {
                 // D2: the pending payments count shows as a badge on its link.
                 $badge = match ($href) {
                     '/admin/payments' => payment_pending_count(), '/admin/bookings' => bookings_new_count(),
@@ -252,6 +262,7 @@ function admin_nav(?array $user): array
                     '/admin/proposals' => proposal_new_count($user), '/admin/reports' => report_new_count($user), // H2, H3
                     '/admin/expenses' => expense_waiting_count($user), // H6
                     '/admin/partners' => partner_offer_pending_count($user), // H7
+                    '/admin/assistant/changes' => Agent\Proposals::waiting($user),
                     default => 0,
                 };
                 $visible[] = $badge > 0 ? [$href, $text, $icon, $badge] : [$href, $text, $icon];

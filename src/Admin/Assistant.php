@@ -1,0 +1,269 @@
+<?php
+declare(strict_types=1);
+
+namespace Admin;
+
+use Agent\Changes;
+use Agent\Context;
+use Agent\Diff;
+use Agent\Proposals;
+use Agent\Setup;
+use Agent\Tasks;
+use Agent\ToolError;
+use Agent\Worker;
+
+/**
+ * The AI assistant (docs/agent.md): conversations, the changes that wait for
+ * approval, and what was done. Nothing here calls the AI service: the worker
+ * does that in the background.
+ */
+final class Assistant
+{
+    private const MAX_MESSAGE = 8000;
+    /** Conversations started and messages sent per person and hour. */
+    private const PER_HOUR = 60;
+
+    /** Who may use the assistant is the owner's choice, not a permission of its own. */
+    public static function guard(): array
+    {
+        $user = require_staff();
+        if (!Setup::allowed($user)) {
+            throw new \Core\HttpException(403);
+        }
+        return $user;
+    }
+
+    /** The build screens belong to a local draft site and to super admins. */
+    public static function live(): bool
+    {
+        return Context::mode() === 'managed';
+    }
+
+    public static function index(array $p): void
+    {
+        $user = self::guard();
+        if (!self::live()) {
+            Studio::index($p);
+            return;
+        }
+        render('admin/assistant', self::common($user) + ['title' => 'Assistant', 'text' => '', 'error' => null], 'admin');
+    }
+
+    public static function start(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $text = input('message');
+        $error = self::refused($user, $text);
+        if ($error !== null) {
+            if (!self::live()) {
+                flash($error, 'error');
+                redirect('/admin/assistant');
+            }
+            render('admin/assistant', self::common($user) + ['title' => 'Assistant', 'text' => $text, 'error' => $error], 'admin', 422);
+            return;
+        }
+        $id = Tasks::start((int) $user['id'], 'ask', $text);
+        audit('create', 'agent_task', $id, 'asked the assistant');
+        Worker::soon();
+        redirect('/admin/assistant/' . $id);
+    }
+
+    public static function show(array $p): void
+    {
+        $user = self::guard();
+        $task = Tasks::find((int) $p['id'], (int) $user['id']) ?? abort(404);
+        self::page($user, $task);
+    }
+
+    private static function page(array $user, array $task, string $text = '', ?string $error = null): void
+    {
+        render('admin/assistant_talk', [
+            'title' => $task['title'], 'task' => $task, 'messages' => Tasks::messages((int) $task['id']), 'proposals' => self::proposals((int) $task['id']),
+            'cost' => (int) q_val('SELECT COALESCE(SUM(cost_microusd), 0) FROM agent_runs WHERE task_id = ?', [$task['id']]), 'closed' => Tasks::closed($task), 'problem' => Setup::problem(),
+            'text' => $text, 'error' => $error, 'slow' => self::slow($task), 'live' => self::live(), 'owner' => user_can($user, 'super_admin'),
+        ], 'admin', $error !== null ? 422 : 200);
+    }
+
+    /** Waiting work that nothing picks up: the minute job is not running. */
+    private static function slow(array $task): bool
+    {
+        return $task['status'] === 'queued' && strtotime($task['updated_at'] . ' UTC') < time() - 120 && !Worker::busy();
+    }
+
+    /** New lines of a conversation, for the script that keeps the page current. */
+    public static function messages(array $p): void
+    {
+        $user = self::guard();
+        $task = Tasks::find((int) $p['id'], (int) $user['id']);
+        if ($task === null) {
+            json_out(['error' => 'Not found.'], 404);
+        }
+        json_out(['status' => $task['status'], 'stopping' => (bool) $task['stop_requested'], 'slow' => self::slow($task),
+            'messages' => array_map(static fn (array $m): array => ['id' => (int) $m['id'], 'role' => $m['role'], 'text' => $m['body']], Tasks::messages((int) $task['id'], max(0, (int) query_param('after', '0'))))]);
+    }
+
+    public static function reply(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $task = Tasks::find((int) $p['id'], (int) $user['id']) ?? abort(404);
+        $text = input('message');
+        $error = $task['kind'] !== 'ask' ? 'This one cannot be answered. Start a new conversation.' : self::refused($user, $text);
+        if ($error === null) {
+            try {
+                Tasks::reply($task, $text);
+            } catch (\DomainException $e) {
+                $error = $e->getMessage();
+            }
+        }
+        if ($error !== null) {
+            self::page($user, $task, $text, $error);
+            return;
+        }
+        audit('update', 'agent_task', (int) $task['id'], 'answered the assistant');
+        Worker::soon();
+        redirect('/admin/assistant/' . $task['id'] . '#end');
+    }
+
+    public static function stop(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $task = Tasks::find((int) $p['id'], (int) $user['id']) ?? abort(404);
+        Tasks::stop($task);
+        audit('update', 'agent_task', (int) $task['id'], 'stopped the assistant');
+        flash('The assistant stops after the step it is on.');
+        redirect('/admin/assistant/' . $task['id']);
+    }
+
+    /** Why a message cannot be sent, or null. */
+    private static function refused(array $user, string $text): ?string
+    {
+        $why = Setup::problem();
+        return match (true) {
+            $why !== null => 'The assistant is not ready yet. ' . $why,
+            trim($text) === '' => 'Write what you want changed.',
+            mb_strlen($text) > self::MAX_MESSAGE => 'Keep it under ' . number_format(self::MAX_MESSAGE) . ' characters.',
+            \Agent\Brief::unsafe($text) !== null => 'This looks like it holds ' . \Agent\Brief::unsafe($text) . '. It was not sent. Take that out first.',
+            (int) q_val('SELECT COUNT(*) FROM agent_messages m JOIN agent_tasks t ON t.id = m.task_id WHERE t.user_id = ? AND m.role = ? AND m.created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR', [$user['id'], 'person']) >= self::PER_HOUR => 'That is a lot of messages in one hour. Wait a little.',
+            default => null,
+        };
+    }
+
+    private static function common(array $user): array
+    {
+        return ['problem' => Setup::problem(), 'recent' => Tasks::recent((int) $user['id'], 20), 'waiting' => Proposals::waiting($user), 'owner' => user_can($user, 'super_admin'),
+            'company' => Setup::company(Setup::get()), 'cron' => health_cron_running() || function_exists('fastcgi_finish_request')];
+    }
+
+    /** @return list<array> the proposals of one conversation, whatever became of them */
+    private static function proposals(int $taskId): array
+    {
+        return array_merge(Proposals::list(current_user(), 'waiting', $taskId), Proposals::list(current_user(), 'decided', $taskId));
+    }
+
+    // ---- Proposed changes -----------------------------------------------------
+
+    public static function changes(array $p): void
+    {
+        $user = self::guard();
+        $tab = query_param('show') === 'decided' ? 'decided' : 'waiting';
+        render('admin/assistant_changes', ['title' => 'Proposed changes', 'tab' => $tab, 'proposals' => Proposals::list($user, $tab, null, 100), 'waiting' => Proposals::waiting($user)], 'admin');
+    }
+
+    /** @return array{0:array, 1:array} the person and a proposal they may decide on */
+    private static function proposal(array $p): array
+    {
+        $user = self::guard();
+        $x = Proposals::find((int) $p['id']);
+        if ($x === null) {
+            abort(404);
+        }
+        if (!Proposals::may($user, $x)) {
+            throw new \Core\HttpException(403);
+        }
+        return [$user, $x];
+    }
+
+    public static function change(array $p): void
+    {
+        [$user, $x] = self::proposal($p);
+        $decode = static fn (?string $j): ?array => $j === null ? null : (array) json_decode($j, true);
+        [$before, $after] = [$decode($x['before_json']), $decode($x['after_json'])];
+        render('admin/assistant_change', [
+            'title' => ucfirst((string) $x['summary']), 'x' => $x, 'rows' => Diff::rows((string) $x['kind'], (string) $x['item_type'], $before, $after), 'new' => $new = Diff::appears((string) $x['kind'], $before, $after),
+            'pictures' => array_values(array_filter(array_map(media_find(...), Diff::pictures($new ? null : $before, $after)), static fn (?array $m): bool => $m !== null && $m['kind'] === 'image')),
+            'task' => $x['task_id'] !== null ? Tasks::find((int) $x['task_id'], (int) $user['id']) : null, 'edit' => self::editor($x), 'undone' => $x['change_id'] !== null && q_val('SELECT undone_at FROM agent_changes WHERE id = ?', [$x['change_id']]) !== null,
+            'preview' => $x['kind'] === 'publish' || ($x['kind'] === 'content' && $x['item_type'] === 'page' && $x['item_id'] !== null) ? '/admin/pages/' . (int) $x['item_id'] . '/preview' : null,
+        ], 'admin');
+    }
+
+    /** The screen where the same thing is changed by hand. */
+    private static function editor(array $x): ?string
+    {
+        $type = $x['kind'] === 'content' ? content_type_by_item((string) $x['item_type']) : null;
+        $id = (int) $x['item_id'];
+        return match (true) {
+            $x['kind'] === 'publish' => "/admin/pages/$id/builder",
+            $type !== null && $id > 0 => '/admin/' . array_search($type, content_types(), true) . "/$id/edit",
+            $x['kind'] === 'menu' => '/admin/menus',
+            $x['kind'] === 'hours' => '/admin/hours',
+            $x['kind'] === 'media' => "/admin/media/$id",
+            $x['kind'] === 'settings' && $x['item_type'] === 'settings' => match ($x['tool']) {
+                'features_set', 'site_kind_set' => '/admin/settings/features', 'design_set' => '/admin/design', default => '/admin/settings',
+            },
+            default => null,
+        };
+    }
+
+    public static function approve(array $p): void
+    {
+        csrf_check();
+        [, $x] = self::proposal($p);
+        try {
+            Proposals::approve((int) $x['id']);
+            flash('Done: ' . $x['summary'] . '. You can undo it under History.');
+        } catch (ToolError $e) {
+            flash($e->getMessage(), 'error');
+            redirect('/admin/assistant/changes/' . $x['id']);
+        }
+        redirect('/admin/assistant/changes');
+    }
+
+    public static function reject(array $p): void
+    {
+        csrf_check();
+        [, $x] = self::proposal($p);
+        try {
+            Proposals::reject((int) $x['id'], mb_substr(input('note'), 0, 500));
+            flash('Rejected. Nothing was changed.');
+        } catch (ToolError $e) {
+            flash($e->getMessage(), 'error');
+        }
+        redirect('/admin/assistant/changes');
+    }
+
+    // ---- History --------------------------------------------------------------
+
+    public static function history(array $p): void
+    {
+        $user = self::guard();
+        $rows = q_all('SELECT c.id, c.kind, c.item_type, c.item_id, c.summary, c.undone_at, c.created_at, u.display_name AS person, r.model FROM agent_changes c LEFT JOIN users u ON u.id = c.user_id LEFT JOIN agent_runs r ON r.id = c.run_id ORDER BY c.id DESC LIMIT 200');
+        render('admin/assistant_history', ['title' => 'History', 'changes' => array_values(array_filter($rows, static fn (array $c): bool => user_can($user, Changes::permission((string) $c['kind'], (string) $c['item_type']))))], 'admin');
+    }
+
+    public static function undo(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        try {
+            // The person decides here themselves, so nothing waits for approval.
+            $what = Changes::undo((int) $p['id'], new Context((int) $user['id'], null, null, live: self::live(), approved: true));
+            flash('Undone: ' . $what . '.');
+        } catch (ToolError $e) {
+            flash($e->getMessage(), 'error');
+        }
+        redirect('/admin/assistant/history');
+    }
+}

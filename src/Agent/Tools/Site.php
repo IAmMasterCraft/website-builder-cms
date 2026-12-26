@@ -32,10 +32,10 @@ final class Site
         $link = ['type' => 'string', 'maxLength' => 500];
         $item = ['label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 120], 'link' => $link + ['description' => 'A page address such as /about, or a full https:// link']];
         return [
-            new Tool('site_overview', 'The state of the site: kind, features, settings, theme, pages, menus and content counts. Start here.', [], [], 'pages_menus', false, self::overview(...)),
+            new Tool('site_overview', 'The state of the site: kind, features, settings, theme, pages, menus and content counts. Start here.', [], [], '', false, self::overview(...)),
             new Tool('site_kind_set', 'Set what kind of site it is. This also sets the features that kind normally uses.', ['kind' => ['type' => 'string', 'enum' => array_keys(site_kinds())]], ['kind'], 'super_admin', true, self::kindSet(...)),
             new Tool('features_set', 'Switch features on or off. Only name the ones to change. Switch off what the client does not need.',
-                ['features' => ['type' => 'object', 'additionalProperties' => false, 'properties' => array_map(static fn (array $f): array => ['type' => 'boolean', 'description' => $f['label']], feature_registry())]], ['features'], 'super_admin', true, self::featuresSet(...)),
+                ['features' => ['type' => 'object', 'additionalProperties' => false, 'properties' => array_map(static fn (array $f): array => ['type' => 'boolean', 'description' => $f['label']], array_diff_key(feature_registry(), ['agent' => 1]))]], ['features'], 'super_admin', true, self::featuresSet(...)),
             new Tool('settings_update', 'Change site settings. Only send what changes. An empty text clears it. footer_columns replaces all columns (up to 4). header_button is the main button in the header; it shows whatever show_login is. show_login covers the log-in link (which also needs membership or comments on) and the standard button used when header_button is empty.',
                 $texts + array_map(static fn (): array => ['type' => 'boolean'], self::SWITCHES) + array_map(static fn (): array => ['type' => 'integer', 'minimum' => 1], self::PICTURES) + [
                     'timezone' => ['type' => 'string', 'maxLength' => 60],
@@ -46,6 +46,8 @@ final class Site
                         'widget' => ['type' => 'string', 'enum' => array_keys(footer_widgets())], 'title' => ['type' => 'string', 'maxLength' => 60], 'text' => ['type' => 'string', 'maxLength' => 500],
                         'menu' => ['type' => 'string', 'enum' => ['footer_1', 'footer_2', 'footer_3', 'footer_4']]]]],
                 ], [], 'super_admin', true, self::settingsUpdate(...)),
+            new Tool('list_intro_set', 'Set the introduction under the heading of a built-in list page: events, services or faqs. Empty text removes it.',
+                ['list' => ['type' => 'string', 'enum' => array_keys(list_intro_defaults())], 'text' => ['type' => 'string', 'maxLength' => 300]], ['list', 'text'], '', true, self::listIntroSet(...)),
             new Tool('themes_find', 'Find themes. With words (a mood, trade, genre or font): matching themes. Without: a list of all themes, and three suggestions made from kind and about. The suggestions only match keywords; judge for yourself from the list.', ['kind' => ['type' => 'string', 'enum' => array_keys(site_kinds())], 'words' => ['type' => 'string', 'maxLength' => 80], 'about' => ['type' => 'string', 'maxLength' => 600, 'description' => 'For suggestions: a few words about the client']], [], 'pages_menus', false, self::themesFind(...)),
             new Tool('design_options', 'The choices design_set accepts: fonts, corner shapes, buttons, header and footer styles, hero postures, motion and spacing.', [], [], 'pages_menus', false, self::designOptions(...)),
             new Tool('design_set', 'Set the theme and, on top of it, brand and accent colours (#rrggbb), fonts, shapes and layout. with_theme_layout uses the theme\'s own header, footer, hero and section layouts (recommended). Colours that make text hard to read are refused.',
@@ -68,26 +70,60 @@ final class Site
     {
         $home = (int) setting('home.page_id', 0);
         $counts = [];
-        foreach (Content::TYPES as $key) {
+        foreach (array_filter(Content::TYPES, Content::mine(...)) as $key) {
             $t = content_types()[$key];
             $counts[$key] = (int) q_val('SELECT COUNT(*) FROM ' . db_ident($t['table']));
         }
         return new Result([
-            'mode' => Context::mode(), 'plan' => Plan::current()['status'] ?? 'none',
+            'mode' => Context::mode()] + ($ctx->live ? [] : ['plan' => Plan::current()['status'] ?? 'none']) + [
             'kind' => site_kind(), 'kinds' => array_map(static fn (array $k): string => (string) ($k['label'] ?? ''), site_kinds()),
             'features' => array_map(static fn (string $k): array => ['on' => feature_on($k), 'what' => feature_registry()[$k]['help']], array_combine(array_keys(feature_registry()), array_keys(feature_registry()))),
             'settings' => ['name' => setting('site.name'), 'tagline' => setting('site.tagline'), 'footer_about' => setting('site.footer_about'), 'timezone' => setting('site.timezone'), 'contact_email' => setting('contact.email'),
                 'currency' => site_currency(), 'contact_phone' => setting('contact.phone'), 'contact_address' => setting('contact.address'), 'header_button' => [setting('header.cta_label', ''), setting('header.cta_url', '')], 'social' => setting('social'), 'logo_media_id' => setting('site.logo_media_id'),
                 'footer_columns' => footer_columns()],
+            'list_introductions' => array_map(static fn (string $t): string => list_intro($t), array_combine(array_keys(list_intro_defaults()), array_keys(list_intro_defaults()))),
             'settings_note' => 'A new Gather site starts with sample wording in tagline and footer_about. Replace both.',
             'theme' => active_theme(), 'design' => design_effective(), 'layout' => layout_saved(),
-            'pages' => array_map(static fn (array $p): array => ['id' => (int) $p['id'], 'title' => $p['title'], 'address' => (int) $p['id'] === $home ? '/' : '/' . $p['slug'], 'status' => $p['status']], q_all('SELECT id, title, slug, status FROM pages ORDER BY id')),
+            'pages' => !user_can(current_user(), 'pages_menus') ? 'The person does not work with pages.' : array_map(static fn (array $p): array => ['id' => (int) $p['id'], 'title' => $p['title'], 'address' => (int) $p['id'] === $home ? '/' : '/' . $p['slug'], 'status' => $p['status']], q_all('SELECT id, title, slug, status FROM pages ORDER BY id')),
             'content' => $counts,
             'built_in_addresses' => array_map(static fn (array $l): string => $l[1], menu_list_targets()),
         ]);
     }
 
     // ---- Settings -------------------------------------------------------------
+
+    /** A setting's name for people. */
+    public static function label(string $key): string
+    {
+        foreach ([array_map(static fn (array $s): string => $s[0], self::TEXTS), self::SWITCHES, self::PICTURES] as $names) {
+            $name = array_search($key, $names, true);
+            if ($name !== false) {
+                $key = str_replace('_media_id', '', (string) $name);
+                break;
+            }
+        }
+        if ($key === 'name') {
+            return 'Site name';
+        }
+        if (preg_match('/^lists\.(\w+)_intro$/', $key, $m)) {
+            return 'Introduction of the ' . $m[1] . ' list';
+        }
+        return ucfirst(trim((string) preg_replace('/[._]+/', ' ', $key)));
+    }
+
+    /** The wording kept in settings, by the name the tools use. @return array<string,string> */
+    public static function texts(): array
+    {
+        $out = array_map(static fn (array $s): string => (string) setting($s[0], ''), self::TEXTS);
+        $out['header_button'] = setting('header.cta_label', '') . "\n" . self::external((string) setting('header.cta_url', ''));
+        foreach (footer_columns() as $n => $c) {
+            $out['footer_columns ' . ($n + 1)] = ($c['title'] ?? '') . "\n" . ($c['text'] ?? '');
+        }
+        foreach (array_keys(list_intro_defaults()) as $l) {
+            $out["list_intro_set $l"] = list_intro($l);
+        }
+        return $out;
+    }
 
     /** Stored values, null for "not stored". @param list<string> $keys */
     public static function rawSettings(array $keys): array
@@ -119,19 +155,23 @@ final class Site
     }
 
     /** Save settings through $apply and log the keys that changed. */
-    private static function changing(Context $ctx, string $tool, string $summary, array $keys, callable $apply): void
+    private static function changing(Context $ctx, string $tool, string $summary, array $keys, callable $apply, string $itemType = 'settings'): void
     {
         $before = self::rawSettings($keys);
         $apply();
         $after = self::rawSettings($keys);
         if ($before !== $after) {
-            Changes::record($ctx, $tool, 'settings', 'settings', null, $summary, $before, $after);
+            Changes::record($ctx, $tool, 'settings', $itemType, null, $summary, $before, $after);
         }
     }
 
     private static function kindSet(array $in, Context $ctx): Result
     {
-        self::changing($ctx, 'site_kind_set', 'site kind: ' . $in['kind'], ['site.kind', 'features'], static fn () => site_kind_apply($in['kind'], true));
+        self::changing($ctx, 'site_kind_set', 'site kind: ' . $in['kind'], ['site.kind', 'features'], static function () use ($in): void {
+            $own = feature_switches()['agent'] ?? false;
+            site_kind_apply($in['kind'], true);
+            setting_set('features', ['agent' => $own] + (array) setting('features', [])); // its own switch is not the agent's to change
+        });
         return new Result(['kind' => site_kind(), 'features_on' => array_values(array_filter(array_keys(feature_registry()), 'feature_on'))]);
     }
 
@@ -166,7 +206,7 @@ final class Site
                 $errors[$arg] = 'cannot be a placeholder. Leave it empty and use missing_add';
             }
         }
-        if (($new['contact.address'] ?? '') !== '' && !Facts::placeholders($new['contact.address']) && !self::partsKnown($new['contact.address'])) {
+        if (($new['contact.address'] ?? '') !== '' && !Facts::settled() && !Facts::placeholders($new['contact.address']) && !self::partsKnown($new['contact.address'])) {
             $errors['contact_address'] = 'is not in the recorded facts';
         }
         foreach (self::SWITCHES as $arg => $key) {
@@ -220,10 +260,20 @@ final class Site
             throw ToolError::fields($errors);
         }
         Facts::require($texts);
-        self::changing($ctx, 'settings_update', 'settings: ' . implode(', ', array_keys($in)), array_keys($new), static function () use ($new): void {
+        self::changing($ctx, 'settings_update', 'settings: ' . implode(', ', array_map(static fn (string $k): string => lcfirst(self::label($k)), array_keys($in))), array_keys($new), static function () use ($new): void {
             self::restoreSettings($new);
         });
         return new Result(['saved' => array_keys($in)]);
+    }
+
+    private static function listIntroSet(array $in, Context $ctx): Result
+    {
+        if (!Content::mine($in['list'])) {
+            throw new ToolError('The person you work for does not have permission for this.');
+        }
+        Facts::require(['text' => $in['text']]);
+        self::changing($ctx, 'list_intro_set', 'introduction of ' . list_intro_defaults()[$in['list']][0], ["lists.{$in['list']}_intro"], static fn () => setting_set("lists.{$in['list']}_intro", trim($in['text'])), $in['list']);
+        return new Result(['saved' => true]);
     }
 
     /** Each comma or line of an address is in the facts. */

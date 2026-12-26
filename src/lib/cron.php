@@ -44,7 +44,15 @@ function cron_jobs_all(): array
         'expense_privacy' => ['daily_at' => '04:05', 'run' => 'cron_expense_privacy'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
+        // The assistant's waiting work, a few steps each minute, one site-wide at a time (its own database lock).
+        'agent' => ['every' => 1, 'run' => 'cron_agent', 'own_lock' => true],
     ];
+}
+
+function cron_agent(): string
+{
+    \Agent\Tasks::prune();
+    return \Agent\Worker::work(50);
 }
 
 function cron_newsletter_cleanup(): string

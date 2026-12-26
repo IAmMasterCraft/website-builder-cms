@@ -40,7 +40,7 @@ final class Pages
             new Tool('section_add', 'Add one section. position 0 is the top; left out: at the end.', ['page_id' => $id, 'section' => $section, 'position' => ['type' => 'integer', 'minimum' => 0]], ['page_id', 'section'], 'pages_menus', true, static function (array $in, Context $c): Result {
                 $all = self::stored($in['page_id']);
                 array_splice($all, min($in['position'] ?? count($all), count($all)), 0, [$in['section']]);
-                return self::save($c, 'section_add', $in['page_id'], $all, 'added ' . $in['section']['type']);
+                return self::save($c, 'section_add', $in['page_id'], $all, 'added ' . self::called($in['section']['type']));
             }),
             new Tool('section_update', 'Change settings or style of one section. Only send the settings that change; a list setting is replaced as a whole.', ['page_id' => $id, 'section_id' => ['type' => 'string', 'maxLength' => 20], 'settings' => ['type' => 'object'], 'style' => ['type' => 'object'], 'hidden' => ['type' => 'boolean']], ['page_id', 'section_id'], 'pages_menus', true, static function (array $in, Context $c): Result {
                 [$all, $n] = self::at($in);
@@ -48,18 +48,19 @@ final class Pages
                     $all[$n][$k] = ($in[$k] ?? []) + $all[$n][$k];
                 }
                 $all[$n]['hidden'] = $in['hidden'] ?? $all[$n]['hidden'] ?? false;
-                return self::save($c, 'section_update', $in['page_id'], $all, 'changed ' . $all[$n]['type']);
+                return self::save($c, 'section_update', $in['page_id'], $all, 'changed ' . self::called($all[$n]['type']));
             }),
             new Tool('section_move', 'Move a section to another position (0 is the top).', ['page_id' => $id, 'section_id' => ['type' => 'string', 'maxLength' => 20], 'position' => ['type' => 'integer', 'minimum' => 0]], ['page_id', 'section_id', 'position'], 'pages_menus', true, static function (array $in, Context $c): Result {
                 [$all, $n] = self::at($in);
                 $s = array_splice($all, $n, 1);
                 array_splice($all, $in['position'], 0, $s);
-                return self::save($c, 'section_move', $in['page_id'], $all, 'moved ' . $s[0]['type']);
+                return self::save($c, 'section_move', $in['page_id'], $all, 'moved ' . self::called($s[0]['type']));
             }),
+            new Tool('page_publish', 'Make the prepared draft of a page visible to visitors. On a live site a person approves it first.', ['page_id' => $id], ['page_id'], 'pages_menus', true, self::publish(...)),
             new Tool('section_remove', 'Remove a section from a page.', ['page_id' => $id, 'section_id' => ['type' => 'string', 'maxLength' => 20]], ['page_id', 'section_id'], 'pages_menus', true, static function (array $in, Context $c): Result {
                 [$all, $n] = self::at($in);
                 $s = array_splice($all, $n, 1);
-                return self::save($c, 'section_remove', $in['page_id'], $all, 'removed ' . $s[0]['type']);
+                return self::save($c, 'section_remove', $in['page_id'], $all, 'removed ' . self::called($s[0]['type']));
             }),
         ];
     }
@@ -95,7 +96,7 @@ final class Pages
     private static function read(array $in, Context $ctx): Result
     {
         $p = self::page($in['page_id']);
-        return new Result(['id' => (int) $p['id'], 'title' => $p['title'], 'address' => content_public_url('page', $p), 'status' => $p['status'], 'search_title' => $p['seo_title'], 'search_description' => $p['seo_description'],
+        return new Result(['id' => (int) $p['id'], 'title' => $p['title'], 'address' => content_public_url('page', $p), 'status' => $p['status'], 'visibility' => $p['visibility'] ?? 'public', 'search_title' => $p['seo_title'], 'search_description' => $p['seo_description'],
             'is_home' => (int) setting('home.page_id', 0) === (int) $p['id'], 'sections' => self::stored((int) $p['id'])]);
     }
 
@@ -139,7 +140,7 @@ final class Pages
         $form = self::form($in);
         // Going live also publishes the sections prepared while it was a draft.
         $publish = ($in['status'] ?? '') === 'published' && $p['status'] !== 'published';
-        if ($publish && !self::ours((int) $p['id'])) {
+        if ($publish && !$ctx->approved && !self::ours((int) $p['id'])) {
             throw new ToolError(self::NOT_OURS);
         }
         Content::store($ctx, 'page_update', 'pages', $form, (int) $p['id'], $publish ? static function (int $id) use ($ctx): void {
@@ -163,30 +164,77 @@ final class Pages
         return $now === '[]';
     }
 
+    /** A section type by the name people see. */
+    private static function called(string $type): string
+    {
+        $class = builder_section_class($type);
+        return '“' . ($class !== null ? $class::LABEL : $type) . '”';
+    }
+
     private static function save(Context $ctx, string $tool, int $pageId, array $sections, string $what): Result
     {
         $page = self::page($pageId);
         $before = self::stored($pageId);
-        self::put($page, Sections::build($sections), $ctx->userId);
+        self::put($page, Sections::build($sections), $ctx);
         Changes::record($ctx, $tool, 'sections', 'page', $pageId, $page['title'] . ': ' . $what, $before, self::stored($pageId));
         return self::done($pageId);
     }
 
-    private static function put(array $page, array $sections, int $userId): void
+    private static function put(array $page, array $sections, Context $ctx): void
     {
-        // The agent always publishes its own edits of a live page, so a waiting draft is a person's.
-        if ($page['status'] === 'published' && builder_has_unpublished($page)) {
+        // On a draft site the agent publishes its own edits at once, so a waiting draft is a person's.
+        if (builder_has_unpublished($page) && ($ctx->live ? !self::ours((int) $page['id']) : $page['status'] === 'published')) {
             throw new ToolError(self::NOT_OURS);
         }
-        $rev = builder_save_draft((int) $page['id'], $sections, (int) $page['revision'], $userId);
-        if ($page['status'] === 'published') {
-            builder_publish((int) $page['id'], $rev, $userId);
+        $rev = builder_save_draft((int) $page['id'], $sections, (int) $page['revision'], $ctx->userId);
+        if ($page['status'] === 'published' && !$ctx->live) {
+            builder_publish((int) $page['id'], $rev, $ctx->userId);
+        }
+    }
+
+    private static function publish(array $in, Context $ctx): Result
+    {
+        $p = self::page($in['page_id']);
+        if (!builder_has_unpublished($p)) {
+            throw new ToolError('This page has no unpublished draft.' . ($p['status'] === 'draft' ? ' Make the page visible with page_update, status published.' : ''));
+        }
+        // Once approved, what the person was shown is compared instead (Proposals::approve).
+        if (!$ctx->approved && !self::ours((int) $p['id'])) {
+            throw new ToolError(self::NOT_OURS);
+        }
+        $before = self::published((int) $p['id']);
+        builder_publish((int) $p['id'], (int) $p['revision'], $ctx->userId);
+        Changes::record($ctx, 'page_publish', 'publish', 'page', (int) $p['id'], 'publish ' . $p['title'], $before, self::published((int) $p['id']));
+        return self::done((int) $p['id']);
+    }
+
+    /** What visitors see of a page. @return array{status:string, sections:list<array>} */
+    public static function published(int $id): array
+    {
+        $p = self::page($id);
+        $sections = builder_draft_sections(['draft_revision_id' => null] + $p);
+        if ($p['sections'] === null && $sections) {
+            $sections[0]['id'] = 'body'; // an old page without sections: always the same id
+        }
+        return ['status' => $p['status'], 'sections' => $sections];
+    }
+
+    public static function restorePublished(int $id, array $before, Context $ctx): void
+    {
+        $p = self::page($id);
+        if (builder_has_unpublished($p)) {
+            throw new ToolError('This page has unpublished changes. Publish or discard those first.');
+        }
+        $rev = builder_save_draft($id, $before['sections'], (int) $p['revision'], $ctx->userId);
+        builder_publish($id, $rev, $ctx->userId);
+        if ($before['status'] === 'draft') {
+            q("UPDATE pages SET status = 'draft' WHERE id = ?", [$id]);
         }
     }
 
     public static function restore(int $pageId, array $sections, Context $ctx): void
     {
-        self::put(self::page($pageId), $sections, $ctx->userId);
+        self::put(self::page($pageId), $sections, $ctx);
     }
 
     private static function done(int $id): Result

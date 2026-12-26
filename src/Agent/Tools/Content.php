@@ -30,11 +30,11 @@ final class Content
         $fields = ['type' => 'object', 'description' => 'Field names and values (see content_schema). Dates: YYYY-MM-DD. Date and time: YYYY-MM-DDTHH:MM local time. Ticks: true or false. Prices: "45" or "45.00".'];
         $id = ['type' => 'integer', 'minimum' => 1];
         return [
-            new Tool('content_schema', 'The fields of one content type.', ['type' => $type], ['type'], 'pages_menus', false, self::schema(...)),
-            new Tool('content_list', 'List the items of one type.', ['type' => $type], ['type'], 'pages_menus', false, self::list(...)),
-            new Tool('content_read', 'Read the fields of one item.', ['type' => $type, 'id' => $id], ['type', 'id'], 'pages_menus', false, self::read(...)),
-            new Tool('content_create', 'Create an item. Always send status where the type has one.', ['type' => $type, 'fields' => $fields], ['type', 'fields'], 'content', true, static fn (array $in, Context $c): Result => self::write($c, 'content_create', $in, null)),
-            new Tool('content_update', 'Change an item. Only send the fields that change.', ['type' => $type, 'id' => $id, 'fields' => $fields], ['type', 'id', 'fields'], 'content', true, static fn (array $in, Context $c): Result => self::write($c, 'content_update', $in, $in['id'])),
+            new Tool('content_schema', 'The fields of one content type.', ['type' => $type], ['type'], '', false, self::schema(...)),
+            new Tool('content_list', 'List the items of one type.', ['type' => $type], ['type'], '', false, self::list(...)),
+            new Tool('content_read', 'Read the fields of one item.', ['type' => $type, 'id' => $id], ['type', 'id'], '', false, self::read(...)),
+            new Tool('content_create', 'Create an item. Always send status where the type has one.', ['type' => $type, 'fields' => $fields], ['type', 'fields'], '', true, static fn (array $in, Context $c): Result => self::write($c, 'content_create', $in, null)),
+            new Tool('content_update', 'Change an item. Only send the fields that change.', ['type' => $type, 'id' => $id, 'fields' => $fields], ['type', 'id', 'fields'], '', true, static fn (array $in, Context $c): Result => self::write($c, 'content_update', $in, $in['id'])),
         ];
     }
 
@@ -53,7 +53,7 @@ final class Content
 
     private static function schema(array $in, Context $ctx): Result
     {
-        $type = content_types()[$in['type']];
+        $type = self::allowed($in['type']);
         $out = [];
         foreach (self::fields($type) as $name => $f) {
             $row = ['name' => $name, 'type' => $f['type'], 'label' => $f['label']] + array_intersect_key($f, array_flip(['max', 'min', 'help', 'required']));
@@ -69,6 +69,24 @@ final class Content
     private static function available(string $key): bool
     {
         return feature_path_on('/admin/' . $key);
+    }
+
+    /** Whether the person works with this type, for lists that leave the rest out. */
+    public static function mine(string $key): bool
+    {
+        return user_can(current_user(), content_types()[$key]['permission']);
+    }
+
+    /** The words of an item that a search may show: no private fields. @return array<string,string> */
+    public static function words(string $key, array $row): array
+    {
+        $out = [];
+        foreach (self::fields(content_types()[$key]) as $name => $f) {
+            if (in_array($f['type'], ['text', 'textarea', 'richtext', 'email', 'url'], true) && empty($f['virtual']) && !in_array($name, self::PRIVATE[$key] ?? [], true)) {
+                $out[$name] = (string) ($row[$name] ?? '') . ($f['type'] === 'richtext' ? "\n" . Site::links((string) ($row[$name] ?? '')) : '');
+            }
+        }
+        return array_filter($out, static fn (string $v): bool => trim($v) !== '');
     }
 
     /** The type, if the person may work with it. */
@@ -163,7 +181,7 @@ final class Content
         foreach (array_intersect(self::NAMES[$in['type']] ?? [], array_keys($form)) as $k) {
             Facts::requireName($k, $form[$k]);
         }
-        if (($form['permission'] ?? '') === '1' && !preg_match('/\b(permission|permitted|consent|agreed|happy (for|to)|allowed)\b/i', Facts::quotes())) {
+        if (($form['permission'] ?? '') === '1' && !Facts::settled() && !preg_match('/\b(permission|permitted|consent|agreed|happy (for|to)|allowed)\b/i', Facts::consent())) {
             throw ToolError::fields(['permission' => 'the recorded facts do not say this person agreed to be quoted. Leave the testimonial as a draft and use missing_add']);
         }
         [$id, $url] = self::store($ctx, $tool, $in['type'], $form, $id);
@@ -208,8 +226,8 @@ final class Content
             $then($id);
         }
         $after = self::snapshot($type['item'], $id);
-        if ($before === null && $type['item'] === 'page') {
-            $after['_sections'] = Pages::stored($id); // undoing "create" must not lose later work on them
+        if (($before === null || $then !== null) && $type['item'] === 'page') {
+            $after['_sections'] = Pages::stored($id); // undoing must not lose later work on them; and what goes live is shown
         }
         Changes::record($ctx, $tool, 'content', $type['item'], $id, content_label_lower($type) . ': ' . (string) ($data[$type['title']] ?? ''), $before, $after);
         return [$id, content_public_url($type['item'], content_find($type, $id) ?? [])];
@@ -227,6 +245,9 @@ final class Content
     /** The day and month of a date must be in the facts (written any way), and a time too. */
     private static function dateKnown(string $field, string $value): void
     {
+        if (Facts::settled()) {
+            return;
+        }
         $known = Facts::text();
         $d = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10));
         if ($d === false) {

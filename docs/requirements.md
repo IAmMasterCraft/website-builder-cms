@@ -32,7 +32,7 @@ for you and marks anything missing.
 | `json` | required | settings and the radio's live data |
 | `intl` | recommended | cleaner web addresses from accented titles |
 | `exif` | recommended | turning phone photos the right way up |
-| `curl` | optional | not used by Gather; handy for your own checks |
+| `curl` | optional | only for the [AI assistant](manager-guide/assistant.md), which also needs outgoing HTTPS connections |
 
 You do **not** need `exec()`, `shell_exec()` or other shell functions (Gather
 never uses them), and you do **not** need the `imap` extension. The bounce

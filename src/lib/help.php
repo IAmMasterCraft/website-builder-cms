@@ -39,7 +39,7 @@ function help_manifest(): array
         'manager-guide' => ['file' => 'manager-guide/README.md', 'section' => 'Website manager guide'],
     ];
     foreach ([
-        'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'design', 'header-footer-menus', 'page-builder', 'media-library',
+        'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'assistant', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'certificates', 'volunteering', 'proposals', 'reports', 'expenses', 'partner-tools', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
@@ -540,6 +540,10 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/radio' => 'manager-guide/radio',
         '/admin/design' => 'manager-guide/design',
         '/admin/settings/features' => 'manager-guide/site-kind-features',
+        '/admin/assistant' => 'manager-guide/assistant',
+        '/admin/assistant/changes' => 'manager-guide/assistant#proposed-changes',
+        '/admin/assistant/history' => 'manager-guide/assistant#history-and-undo',
+        '/admin/settings/assistant' => 'manager-guide/assistant#setting-it-up',
         '/admin/settings/demo' => 'manager-guide/getting-started',
         '/admin/settings' => 'manager-guide/settings',
         '/admin/users' => 'manager-guide/users-roles',

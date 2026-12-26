@@ -21,6 +21,13 @@ final class Context
         public readonly string $said = '',
         /** A review also gets no tools that write notes: site text must not become a fact. */
         public readonly bool $review = false,
+        /** The assistant in the admin area of a live site: drafts alone, everything visitors see is proposed (Live). */
+        public readonly bool $live = false,
+        public readonly ?int $taskId = null,
+        /** The model that asked, for the audit log. */
+        public readonly string $model = '',
+        /** A person approved this change after reading it: carry it out as shown. */
+        public readonly bool $approved = false,
     ) {
     }
 
@@ -41,6 +48,12 @@ final class Context
         if ($this->used[$what] > self::LIMITS[$what]) {
             throw new ToolError('The limit of ' . self::LIMITS[$what] . " $what for one run is reached. Stop and report to the user.");
         }
+    }
+
+    /** What this run has used of its limits; set it when a run goes on in another process. @return array<string,int> */
+    public function spent(?array $used = null): array
+    {
+        return $this->used = $used ?? $this->used;
     }
 
     public function brief(): Brief

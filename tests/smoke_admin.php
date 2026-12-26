@@ -31,6 +31,7 @@ function sample_path(string $pattern, array $ids = []): string
             'token' => str_contains($m[2] ?? '', '\.') ? 'YWJj.' . str_repeat('0', 32) : str_repeat('a', 64),
             'slug', 'group' => 'no-such-thing',
             'type' => 'posts',
+            'kind' => 'plan',
             'key' => 'verify_email',
             'name' => str_contains($m[2] ?? '', 'gather-') ? 'gather-20260101-000000-db.sql.gz' : (str_contains($m[2] ?? '', 'webp') ? 'admin-members.webp' : 'file.txt'),
             'number' => 'ORG-26-0001',
@@ -72,6 +73,8 @@ function expected_permission(string $path): ?string
         '#^/admin/expenses(/|\.|$)#' => 'expenses',
         // H7: partner offers, openings and programmes reuse the members permission.
         '#^/admin/(partners|programmes)(/|\.|$)#' => 'members',
+        // The assistant is for super admins unless the owner opens it to all administrators (Agent\Setup::allowed()).
+        '#^/admin/assistant(/|$)#' => 'super_admin',
         '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health)(\b|/|\.)#' => 'super_admin',
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
         '#^/admin/(menus|pages|templates|layout)(/|$)#' => 'pages_menus',
@@ -210,7 +213,7 @@ check('system health page lists the checks', $r['status'] === 200 && str_contain
 // ---- Every admin route: permission matrix (acceptance 11) -----------------------
 // E2's services and bookings are off on this charity site; switch them on so their routes are in the matrix.
 $matrixFeatures = setting_fresh('features');
-setting_set('features', ['services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true, 'partner_tools' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
+setting_set('features', ['agent' => true, 'services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true, 'partner_tools' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
 $routes = app_routes()->routes();
 $adminRoutes = [];
 foreach ($routes as $route) {

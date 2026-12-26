@@ -235,6 +235,14 @@ function feature_registry(): array
             'paths' => ['/account/partner', '/account/offers', '/account/openings', '/programmes', '/admin/partners', '/admin/programmes'],
             'emails' => ['partner_'],
         ],
+        // The assistant (docs/agent.md): off by default for every kind. Its settings page stays open while it is off,
+        // so the owner can finish setting it up first. Who may use it is decided in Agent\Setup::allowed().
+        'agent' => [
+            'label' => 'AI assistant', 'built' => true,
+            'help' => 'Ask for changes in your own words. The assistant prepares drafts, and everything visitors would see waits for your approval. Needs your own account and key with an AI company, set up under System, AI assistant.',
+            'paths' => ['/admin/assistant'],
+            'cron' => ['agent'],
+        ],
     ];
 }
 

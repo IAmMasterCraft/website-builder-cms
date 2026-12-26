@@ -4911,6 +4911,25 @@ Other public pages still have fixed introductions (gallery, downloads, awards,
 jobs, portfolio, programmes, groups, chapters, authors, podcast, issues, book,
 join).
 
+## Site agent, stage 2: the assistant in the admin area (2026-12-26)
+
+Guides: `docs/manager-guide/assistant.md` (managers), `docs/agent.md` (rules).
+Migration 046; feature `agent`, off everywhere until a super admin sets it up.
+
+- `Agent\Live` says what is done alone on a live site; everything else goes to
+  `Agent\Proposals`. `db_rehearse()` runs a tool for real inside a transaction
+  that is always rolled back; `db_rehearsing()` keeps file work out of it. A new
+  tool that touches files or sends anything must check `db_rehearsing()`.
+- `Agent\Worker` (cron job `agent`, `bin/agent work`, and after the response where
+  PHP-FPM allows it) advances `agent_tasks`; `Agent\Runner` can stop and go on
+  between steps.
+- `/admin/assistant` shows the brief, plan and build steps on a local draft site
+  (`Admin\Studio`), and conversations on a live one (`Admin\Assistant`).
+- A proposal cannot be edited in place: reject it and change the item by hand, or
+  tell the assistant what to do differently.
+- **Not proven: any live AI service.** No key was available. The screens were
+  tried in a browser on a copy of a trial site with a scripted stand-in.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

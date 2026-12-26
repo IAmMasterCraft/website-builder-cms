@@ -458,6 +458,7 @@ test('agent runner: stops at the money limit, on unknown prices, on repeats and 
     same(['stopped', 4], [$out['status'], count($http->sent)]);
     [$out] = agent_run('anthropic', [[400, ['error' => ['message' => 'no']]]]);
     same('failed', $out['status']);
+    setting_set('agent.monthly_limit_usd', 25.0);
     // Another run used the month up: this one stops, though its own limit is far away.
     q("INSERT INTO agent_runs (kind, cost_microusd) VALUES ('test', 24990000)");
     $other = (int) q_val('SELECT MAX(id) FROM agent_runs');
@@ -473,7 +474,8 @@ test('agent runner: stops at the money limit, on unknown prices, on repeats and 
         }
     };
     (new Runner($r, $ctx, Provider::make('anthropic', $lost, 'm', 'k', 's', [], 'low', ''), [2, 0.2, 10], 5, static function (string $s): void {}))->run('T');
-    same(160000, (int) q_val('SELECT cost_microusd FROM agent_runs WHERE id = ?', [$ctx->runId]));
+    $cost = (int) q_val('SELECT cost_microusd FROM agent_runs WHERE id = ?', [$ctx->runId]);
+    ok($cost > 160000 && $cost < 200000, "longest answer and what was sent: $cost");
     setting_set('agent.monthly_limit_usd', 0.0);
     [$out, $http] = agent_run('anthropic', [[200, $final]]);
     same(['stopped', 0], [$out['status'], count($http->sent)]);

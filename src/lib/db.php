@@ -95,10 +95,56 @@ function db_update(string $table, int $id, array $data): void
     q('UPDATE ' . db_ident($table) . ' SET ' . implode(', ', $sets) . ' WHERE id = ?', $params);
 }
 
+/**
+ * Run $fn and undo everything it did in the database, whatever happens: to see
+ * what a change would do before a person approves it. Transactions inside it
+ * become savepoints, and code that also writes files looks at db_rehearsing().
+ */
+function db_rehearse(callable $fn): mixed
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    db_rehearsing(true);
+    try {
+        return $fn();
+    } finally {
+        db_rehearsing(false);
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        // Forget what was read while the change was in place.
+        settings_all([]);
+        hours_cache('', null, true);
+        $media = &media_cache();
+        $media = [];
+    }
+}
+
+function db_rehearsing(?bool $set = null): bool
+{
+    static $on = false;
+    return $on = $set ?? $on;
+}
+
 /** Run $fn in a transaction; rolls back and rethrows on any error. */
 function db_tx(callable $fn): mixed
 {
     $pdo = db();
+    if (db_rehearsing()) {
+        static $depth = 0;
+        $name = 'rehearsal_' . ++$depth;
+        $pdo->exec("SAVEPOINT $name");
+        try {
+            return $fn();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->exec("ROLLBACK TO SAVEPOINT $name");
+            }
+            throw $e;
+        } finally {
+            $depth--;
+        }
+    }
     $pdo->beginTransaction();
     try {
         $result = $fn();

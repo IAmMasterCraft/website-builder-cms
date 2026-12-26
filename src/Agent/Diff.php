@@ -1,0 +1,243 @@
+<?php
+declare(strict_types=1);
+
+namespace Agent;
+
+/**
+ * A change in words, for the person who decides on it. Every value that
+ * differs gets a row, also those without a proper label: whoever approves must
+ * be able to see all of it.
+ */
+final class Diff
+{
+    /** Does this put something on the site that visitors could not see? Then all of it has to be read, not only what differs. */
+    public static function appears(string $kind, ?array $before, ?array $after): bool
+    {
+        return $before === null || (in_array($kind, ['content', 'publish'], true) && Proposals::visible($after) && !Proposals::visible($before));
+    }
+
+    /** @return list<array{label:string, before:string, after:string, code:bool}> */
+    public static function rows(string $kind, string $itemType, ?array $before, ?array $after): array
+    {
+        $rows = [];
+        if (self::appears($kind, $before, $after)) {
+            $before = null;
+        }
+        if ($kind === 'publish') {
+            [$bs, $as] = [(string) ($before['status'] ?? ''), (string) ($after['status'] ?? '')];
+            $rows = $bs === $as ? [] : [self::row('Status', self::status($bs), self::status($as))];
+            return array_merge($rows, self::sections($before['sections'] ?? [], $after['sections'] ?? []));
+        }
+        if ($kind === 'sections') {
+            return self::sections($before ?? [], $after ?? []);
+        }
+        $fields = $kind === 'content' ? self::fields($itemType) : [];
+        $skip = $kind === 'content' && $itemType === 'page' && isset($after['_sections']) ? ['_sections'] : [];
+        foreach (array_keys(($before ?? []) + ($after ?? [])) as $k) {
+            if (in_array($k, $skip, true)) {
+                continue;
+            }
+            [$b, $a] = [$before[$k] ?? null, $after[$k] ?? null];
+            if ($b === $a || (self::blank($b) && self::blank($a))) {
+                continue;
+            }
+            $label = match (true) {
+                isset($fields[$k]) => (string) $fields[$k]['label'],
+                $kind === 'settings' => Tools\Site::label((string) $k),
+                default => self::human((string) $k),
+            };
+            if ($k === 'features' && is_array($a)) {
+                foreach (feature_registry() as $f => $info) {
+                    if (($b[$f] ?? null) !== ($a[$f] ?? null)) {
+                        $rows[] = self::row($info['label'], !empty($b[$f]) ? 'On' : 'Off', !empty($a[$f]) ? 'On' : 'Off');
+                    }
+                }
+                continue;
+            }
+            if ($kind === 'settings' && str_ends_with((string) $k, 'media_id')) {
+                $rows[] = self::row($label, $b ? self::picture((int) $b) : '', $a ? self::picture((int) $a) : '');
+                continue;
+            }
+            array_push($rows, ...self::pair($label, self::show($fields[$k] ?? null, $b), self::show($fields[$k] ?? null, $a), $b, $a));
+        }
+        if ($skip !== []) {
+            array_push($rows, ...self::sections($before['_sections'] ?? [], $after['_sections']));
+        }
+        return $rows;
+    }
+
+    /** One side as HTML, with the lines that the other side does not have marked. Nothing is marked when no line is the same. */
+    public static function marked(string $text, string $other): string
+    {
+        $there = explode("\n", $other);
+        $lines = explode("\n", $text);
+        $same = array_filter(array_intersect($lines, $there), static fn (string $l): bool => trim($l) !== '');
+        return implode("\n", array_map(static fn (string $l): string => $same === [] || trim($l) === '' || in_array($l, $there, true) ? e($l) : '<mark>' . e($l) . '</mark>', $lines));
+    }
+
+    /** Pictures the change puts somewhere they were not. @return list<int> */
+    public static function pictures(?array $before, ?array $after): array
+    {
+        $ids = static function (mixed $v) use (&$ids): array {
+            $out = [];
+            foreach (is_array($v) ? $v : [] as $k => $x) {
+                if (is_array($x)) {
+                    $out = array_merge($out, $ids($x));
+                } elseif ((int) $x > 0 && preg_match('/(^|[._])(media_id|media)$/', (string) $k)) {
+                    $out[] = (int) $x;
+                }
+            }
+            return $out;
+        };
+        return array_values(array_unique(array_diff($ids($after), $ids($before))));
+    }
+
+    /** Sections by their id: added, removed, changed, moved. @return list<array> */
+    private static function sections(array $before, array $after): array
+    {
+        $old = array_column($before, null, 'id');
+        $new = array_column($after, null, 'id');
+        $rows = [];
+        $n = 0;
+        foreach ($after as $s) {
+            $n++;
+            $label = "Section $n: " . self::sectionName($s);
+            $was = $old[$s['id'] ?? ''] ?? null;
+            if ($was === $s) {
+                continue;
+            }
+            $text = $was !== null ? self::text($was) : '';
+            if ($was === null || $text !== self::text($s)) {
+                $rows[] = self::row($label . ($was === null ? ' (new)' : ''), $text, self::text($s));
+            }
+            // Everything that is not in the words: links, pictures, layout, raw code.
+            $rest = self::changed($was ?? [], $s);
+            if ($rest[0] !== '' || $rest[1] !== '') {
+                $rows[] = self::row($label . ', settings', $rest[0], $rest[1], true);
+            }
+        }
+        foreach ($before as $s) {
+            if (!isset($new[$s['id'] ?? ''])) {
+                $rows[] = self::row(self::sectionName($s) . ' (removed)', self::text($s) ?: 'A section without words', '');
+            }
+        }
+        $order = static fn (array $list, array $in): array => array_values(array_filter(array_column($list, 'id'), static fn (string $id): bool => isset($in[$id])));
+        if ($order($before, $new) !== $order($after, $old)) {
+            $names = static fn (array $l): string => implode("\n", array_map(static fn (array $s): string => self::sectionName($s), $l));
+            $rows[] = self::row('Order of the sections', $names($before), $names($after));
+        }
+        return $rows;
+    }
+
+    private static function sectionName(array $s): string
+    {
+        $class = builder_section_class((string) ($s['type'] ?? ''));
+        return $class !== null ? $class::LABEL : (string) ($s['type'] ?? 'section');
+    }
+
+    private static function text(array $s): string
+    {
+        return trim((string) preg_replace("/\n{3,}/", "\n\n", self::plain(Sections::text($s))));
+    }
+
+    /** The settings that differ, as "name: value" lines. @return array{0:string, 1:string} */
+    private static function changed(array $before, array $after): array
+    {
+        $b = self::flat(array_diff_key($before, ['id' => 1]));
+        $a = self::flat(array_diff_key($after, ['id' => 1]));
+        $lines = static fn (array $x, array $y): string => implode("\n", array_map(static fn (string $k): string => $k . ': ' . $x[$k], array_keys(array_filter($x, static fn (string $v, string $k): bool => $v !== '' && ($y[$k] ?? '') !== $v, ARRAY_FILTER_USE_BOTH))));
+        return [$lines($b, $a), $lines($a, $b)];
+    }
+
+    /** @return array<string,string> */
+    private static function flat(mixed $v, string $at = ''): array
+    {
+        if (!is_array($v)) {
+            return [$at => is_bool($v) ? ($v ? 'yes' : 'no') : (string) $v];
+        }
+        $out = [];
+        foreach ($v as $k => $x) {
+            $out += self::flat($x, $at === '' || $at === 'settings' ? (string) $k : $at . ' › ' . (is_int($k) ? $k + 1 : $k));
+        }
+        return $out;
+    }
+
+    /** The words, and the code too where the words do not tell everything. @return list<array> */
+    private static function pair(string $label, string $before, string $after, mixed $rawBefore, mixed $rawAfter): array
+    {
+        $rows = $before !== $after ? [self::row($label, $before, $after)] : [];
+        $html = static fn (mixed $v): bool => is_string($v) && preg_match('/<(?!\/?(p|br|strong|em|b|i|ul|ol|li|h[2-4])\s*\/?>)[a-z\/]/i', $v) === 1;
+        if ($before === $after || $html($rawBefore) || $html($rawAfter)) {
+            $code = static fn (mixed $v): string => is_string($v) ? $v : ($v === null ? '' : (string) json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+            $rows[] = self::row($label . ', exact content', $code($rawBefore), $code($rawAfter), true);
+        }
+        return $rows;
+    }
+
+    private static function show(?array $f, mixed $v): string
+    {
+        if (self::blank($v)) {
+            return '';
+        }
+        if (is_array($v)) {
+            $lines = [];
+            foreach (self::flat($v) as $k => $x) {
+                if ($x !== '') {
+                    $lines[] = ($k !== '' ? $k . ': ' : '') . $x;
+                }
+            }
+            return implode("\n", $lines);
+        }
+        $s = is_bool($v) ? ($v ? 'Yes' : 'No') : (string) $v;
+        return match ($f['type'] ?? '') {
+            'checkbox' => $s === '1' || $s === 'Yes' ? 'Yes' : 'No',
+            'datetime' => preg_match('/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d$/', $s) ? (new \DateTimeImmutable($s))->format('D j M Y, H:i') : (fmt_datetime($s) ?: $s),
+            'select' => (string) (field_options($f)[$s] ?? $s),
+            'media' => self::picture((int) $s),
+            default => self::plain($s),
+        };
+    }
+
+    private static function picture(int $id): string
+    {
+        $m = media_find($id);
+        return $m === null ? "Picture $id" : trim(($m['title'] ?: 'Picture') . " (number $id)");
+    }
+
+    /** Words without tags; links keep their address. */
+    private static function plain(string $s): string
+    {
+        $s = (string) preg_replace('#<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>#is', '$2 [$1]', $s);
+        $s = (string) preg_replace('#<(br|/p|/li|/h[1-6])[^>]*>#i', "\n", $s);
+        return trim(html_entity_decode(Facts::untag($s), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
+    /** @return array<string,array> */
+    private static function fields(string $itemType): array
+    {
+        $type = $itemType === 'page' ? content_types()['pages'] ?? null : content_type_by_item($itemType);
+        return $type === null ? [] : array_column($type['fields'], null, 'name');
+    }
+
+    private static function blank(mixed $v): bool
+    {
+        return $v === null || $v === '' || $v === [];
+    }
+
+    private static function status(string $s): string
+    {
+        return PUBLISH_STATUSES[$s] ?? $s;
+    }
+
+    private static function human(string $k): string
+    {
+        return ucfirst(trim((string) preg_replace('/[._]+/', ' ', $k)));
+    }
+
+    /** @return array{label:string, before:string, after:string, code:bool} */
+    private static function row(string $label, string $before, string $after, bool $code = false): array
+    {
+        // Never shortened: whoever approves must be able to read all of it.
+        return ['label' => $label, 'before' => $before, 'after' => $after, 'code' => $code];
+    }
+}

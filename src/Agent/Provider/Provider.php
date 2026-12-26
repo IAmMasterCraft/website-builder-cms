@@ -67,10 +67,34 @@ abstract class Provider
     /** Read an answer and add it to the history. */
     abstract protected function read(\stdClass $r): Reply;
 
+    /** The conversation so far, to continue in another process. */
+    public function export(): string
+    {
+        return self::encode($this->history);
+    }
+
+    /** Continue an exported conversation: decoded as objects, so it is sent again exactly as it was. */
+    public function import(string $history): void
+    {
+        $this->history = json_decode($history, false, 256, JSON_THROW_ON_ERROR);
+    }
+
+    private static function encode(mixed $v): string
+    {
+        return json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+    }
+
     public function send(): Reply
     {
-        $body = json_encode($this->body(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
-        return $this->read($this->http->post($this->url(), $this->headers($this->key), $body));
+        return $this->read($this->http->post($this->url(), $this->headers($this->key), self::encode($this->body())));
+    }
+
+    /** About how many tokens the next request has to read, rather too many than too few. */
+    public function size(): int
+    {
+        // A picture costs by its size on the screen, not by its bytes.
+        $text = (string) preg_replace('~[A-Za-z0-9+/=]{3000,}~', str_repeat('x', 6000), self::encode($this->body()));
+        return (int) ceil(strlen($text) / 3);
     }
 
     /** Arguments as PHP arrays; a JSON text (OpenAI) or an object. Null when it is not JSON. */
