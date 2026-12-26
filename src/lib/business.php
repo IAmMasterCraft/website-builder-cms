@@ -17,6 +17,8 @@ declare(strict_types=1);
  */
 
 const BOOKING_STATUSES = ['new' => 'New', 'replied' => 'Replied', 'confirmed' => 'Confirmed', 'declined' => 'Declined', 'completed' => 'Completed'];
+/** A request in one of these can be answered, confirmed or declined. */
+const BOOKING_OPEN = ['new', 'replied', 'confirmed'];
 const BOOKING_TIMES = ['' => 'Any time', 'morning' => 'Morning', 'afternoon' => 'Afternoon', 'evening' => 'Evening'];
 const BOOKING_ADMIN_EMAIL_MINUTES = 15;
 const WEEKDAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
@@ -635,6 +637,48 @@ function booking_send(array $b, string $action, string $message, array $user, st
     // L8: say what really happens. A temporary failure waits in the queue for a retry; a refused or undeliverable address does not.
     $last = q_one("SELECT status FROM email_queue WHERE to_email = ? AND kind = 'reply' ORDER BY id DESC LIMIT 1", [strtolower((string) $b['email'])]);
     return isset($msg) && $last !== null && $last['status'] === 'queued' ? 'queued' : 'not_sent';
+}
+
+/** Answer a request by email. @return string as booking_send() */
+function booking_reply(array $b, string $subject, string $message, array $user): string
+{
+    $ok = booking_send($b, 'reply', $message, $user, $subject);
+    q("UPDATE bookings SET replied_at = UTC_TIMESTAMP(), status = IF(status = 'new', 'replied', status) WHERE id = ?", [(int) $b['id']]);
+    return $ok;
+}
+
+/** May this request be confirmed for this local time? @return array{0:?string, 1:array<string,string>} the start in UTC, and errors */
+function booking_confirm_check(array $b, string $startIn, string $minutes): array
+{
+    $errors = [];
+    $start = local_to_utc($startIn);
+    if ($start === null || strlen($startIn) < 16) { // a date alone is not enough
+        $errors['start'] = local_time_problem($startIn) ?? 'Enter the date and time of the booking.';
+        $start = null;
+    } elseif ($start < gmdate('Y-m-d H:i:s', time() - 86400)) {
+        $errors['start'] = 'Choose a time from today onwards.';
+    }
+    if (!preg_match('/^\d{1,4}$/', $minutes) || (int) $minutes < 5 || (int) $minutes > 1440) {
+        $errors['minutes'] = 'Enter how long it takes in minutes (5 to 1,440).';
+    }
+    if (!in_array($b['status'], BOOKING_OPEN, true)) {
+        $errors['start'] = 'Reopen the request before confirming it.';
+    }
+    return [$start, $errors];
+}
+
+/** Confirm a request for a time that passed booking_confirm_check(), and email it. @return string as booking_send() */
+function booking_confirm(array $b, string $start, int $minutes, string $message, array $user): string
+{
+    q("UPDATE bookings SET status = 'confirmed', confirmed_start = ?, confirmed_minutes = ?, replied_at = COALESCE(replied_at, UTC_TIMESTAMP()), closed_at = NULL WHERE id = ?", [$start, $minutes, (int) $b['id']]);
+    return booking_send(booking_find((int) $b['id']) ?? $b, 'confirmed', $message, $user);
+}
+
+/** Decline an open request and email it. @return string as booking_send() */
+function booking_decline(array $b, string $message, array $user): string
+{
+    q("UPDATE bookings SET status = 'declined', closed_at = UTC_TIMESTAMP(), replied_at = COALESCE(replied_at, UTC_TIMESTAMP()) WHERE id = ?", [(int) $b['id']]);
+    return booking_send($b, 'declined', $message, $user);
 }
 
 /** Admins who answer bookings (super admins and admins with the permission), optionally only those who want the emails. */

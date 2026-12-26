@@ -346,16 +346,7 @@ final class Radio
             redirect('/admin/radio/playlists/' . $pl['id']);
         }
         try {
-            radio_schedule_lock_row();
-            db_tx(static function () use ($pl, $ids, $name): void {
-                radio_schedule_lock();
-                db_update('radio_playlists', (int) $pl['id'], ['name' => $name, 'description' => mb_substr(input('description', (string) $pl['description']), 0, 500)]);
-                q('DELETE FROM radio_playlist_items WHERE playlist_id = ?', [$pl['id']]);
-                foreach ($ids as $sort => $rid) {
-                    q('INSERT INTO radio_playlist_items (playlist_id, radio_media_id, sort) VALUES (?, ?, ?)', [$pl['id'], $rid, $sort]);
-                }
-                radio_playlist_resync_slots((int) $pl['id']);
-            });
+            radio_playlist_save((int) $pl['id'], $name, input('description', (string) $pl['description']), $ids);
         } catch (\RuntimeException $e) {
             flash($e->getMessage() . ' Nothing was changed.', 'error');
             redirect('/admin/radio/playlists/' . $pl['id']);

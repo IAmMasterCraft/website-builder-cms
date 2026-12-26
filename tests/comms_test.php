@@ -13,6 +13,8 @@ final class RecordingMailer implements Mailer
     /** @var list<Message> */
     public array $sent = [];
     public int $failNext = 0;
+    /** Runs once a message has gone out. */
+    public ?Closure $after = null;
 
     public function send(Message $message): void
     {
@@ -21,6 +23,9 @@ final class RecordingMailer implements Mailer
             throw new RuntimeException('SMTP 451 try again later');
         }
         $this->sent[] = $message;
+        if ($this->after !== null) {
+            ($this->after)();
+        }
     }
 
     /** @return list<string> */

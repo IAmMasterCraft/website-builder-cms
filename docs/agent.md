@@ -13,8 +13,8 @@ It has two places of work:
   approves them. The [manager guide](manager-guide/assistant.md) explains the
   screens. [On a live site](#on-a-live-site) explains the rules.
 
-It cannot send email, take payments, delete anything or see members' details in
-either place.
+It cannot take payments or see who your members are in either place. It deletes
+nothing but files, and an email goes out only when a person approves it.
 
 ## What you need
 
@@ -135,8 +135,8 @@ On a draft site it works as a super admin account that you name, on a live site
 as the person who asked, and it can never do more than that person.
 Every change is written to the audit log. It has a fixed list of tools for
 pages, sections, menus, content, the media library, design and settings. It has
-no tool for the database, the server's files, commands, users, roles, members,
-email or payments. Private files (members' photos, receipts, attachments of
+no tool for the database, the server's files, commands, users, roles, members'
+records or recording payments. Private files (members' photos, receipts, attachments of
 messages) are left out in the query itself, and what is inside a document is
 never read or sent.
 
@@ -159,6 +159,25 @@ database are both on this computer.
   "after", and only then applies it. If anything differs, nothing is applied.
 - **Facts** come from what the person wrote, and from what the site already says.
   A text with `[To confirm: …]` cannot go live.
+- **People** are labels. `src/Agent/Privacy.php` gives each email address a number
+  ("Person 12") through a keyed hash; the address itself is not stored.
+- **What the public wrote** is returned only when the owner switched it on under
+  What is sent. It is masked first, cut to 3,000 characters and marked as
+  material. Masking is pattern matching: it cannot know every name. Switching it
+  off removes the saved state of every conversation, so the words are not sent again.
+- **Answers and decisions** (`reply`, `decision` in `agent_changes`) use the same
+  functions as the admin screens. During the try-out no email can leave:
+  `mail_send_now()` and `mail_queue_message()` keep the message instead, and the
+  approval page shows it. Approving sends back a seal of those emails; if they
+  are no longer the same, nothing is sent. Two people cannot answer the same item at
+  once, and an answer that broke off half-way is never offered again, because it may
+  have gone out. The log keeps no personal details.
+- **Newsletters and notices** are saved as drafts. No tool sends, plans or
+  publishes them, and the assistant changes only drafts it wrote itself.
+- **Admin tools** exist only while their part of the site is on and the person has
+  the permission (`when` in `src/Agent/Tool.php`), never on a draft site.
+- **Regular tasks** (`agent_schedules`) start a conversation from the minute job,
+  once per due time. After a gap they run once, not once for every missed time.
 - **The work** is done by the minute job (`bin/cron`), in steps of up to 50
   seconds. An interrupted step is not repeated: the assistant is told that it may
   or may not have been carried out, and looks. A request to the AI service

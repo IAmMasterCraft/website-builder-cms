@@ -117,8 +117,7 @@ final class Bookings
             remember_input(['subject' => $subject, 'message' => $body], $errors);
             redirect('/admin/bookings/' . $b['id'] . '#reply');
         }
-        $ok = booking_send($b, 'reply', $body, $user, $subject);
-        q("UPDATE bookings SET replied_at = UTC_TIMESTAMP(), status = IF(status = 'new', 'replied', status) WHERE id = ?", [(int) $b['id']]);
+        $ok = booking_reply($b, $subject, $body, $user);
         audit('reply', 'booking', (int) $b['id'], $b['ref']);
         self::sentFlash($ok, 'Reply sent.', (string) $b['email']);
         redirect('/admin/bookings/' . $b['id']);
@@ -132,28 +131,13 @@ final class Bookings
         $startIn = input('start');
         $minutes = input('minutes');
         $body = self::body();
-        $errors = [];
-        $start = local_to_utc($startIn);
-        if ($start === null || strlen($startIn) < 16) { // a date alone is not enough
-            $errors['start'] = local_time_problem($startIn) ?? 'Enter the date and time of the booking.';
-            $start = null;
-        } elseif ($start < gmdate('Y-m-d H:i:s', time() - 86400)) {
-            $errors['start'] = 'Choose a time from today onwards.';
-        }
-        if (!preg_match('/^\d{1,4}$/', $minutes) || (int) $minutes < 5 || (int) $minutes > 1440) {
-            $errors['minutes'] = 'Enter how long it takes in minutes (5 to 1,440).';
-        }
-        if (!in_array($b['status'], ['new', 'replied', 'confirmed'], true)) {
-            $errors['start'] = 'Reopen the request before confirming it.';
-        }
+        [$start, $errors] = booking_confirm_check($b, $startIn, $minutes);
         if ($errors) {
             remember_input(['start' => $startIn, 'minutes' => $minutes, 'confirm_message' => $body], $errors);
             redirect('/admin/bookings/' . $b['id'] . '#confirm');
         }
         $was = (string) $b['status'];
-        q("UPDATE bookings SET status = 'confirmed', confirmed_start = ?, confirmed_minutes = ?, replied_at = COALESCE(replied_at, UTC_TIMESTAMP()), closed_at = NULL WHERE id = ?", [$start, (int) $minutes, (int) $b['id']]);
-        $b = self::find((int) $b['id']);
-        $ok = booking_send($b, 'confirmed', $body, $user);
+        $ok = booking_confirm($b, (string) $start, (int) $minutes, $body, $user);
         audit($was === 'confirmed' ? 'reschedule' : 'confirm', 'booking', (int) $b['id'], $b['ref'] . ', ' . fmt_datetime($start));
         self::sentFlash($ok, $was === 'confirmed' ? 'New time confirmed.' : 'Booking confirmed with a calendar file.', (string) $b['email']);
         redirect('/admin/bookings/' . $b['id']);
@@ -164,12 +148,11 @@ final class Bookings
         csrf_check();
         $user = require_permission('bookings');
         $b = self::find((int) $p['id']);
-        if (!in_array($b['status'], ['new', 'replied', 'confirmed'], true)) {
+        if (!in_array($b['status'], BOOKING_OPEN, true)) {
             flash('This request is already closed.', 'error');
             redirect('/admin/bookings/' . $b['id']);
         }
-        q("UPDATE bookings SET status = 'declined', closed_at = UTC_TIMESTAMP(), replied_at = COALESCE(replied_at, UTC_TIMESTAMP()) WHERE id = ?", [(int) $b['id']]);
-        $ok = booking_send($b, 'declined', self::body(), $user);
+        $ok = booking_decline($b, self::body(), $user);
         audit('decline', 'booking', (int) $b['id'], $b['ref']);
         self::sentFlash($ok, 'Request declined.', (string) $b['email']);
         redirect('/admin/bookings/' . $b['id']);

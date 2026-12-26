@@ -391,6 +391,27 @@ function radio_playlist_resync_slots(int $playlistId): void
     }
 }
 
+/**
+ * Save a playlist with its programmes in this order ($id null: a new one).
+ * Throws RuntimeException, and saves nothing, when a scheduled slot would no longer fit.
+ * @param list<int> $programmes
+ */
+function radio_playlist_save(?int $id, string $name, string $description, array $programmes): int
+{
+    radio_schedule_lock_row();
+    return db_tx(static function () use ($id, $name, $description, $programmes): int {
+        radio_schedule_lock();
+        $row = ['name' => $name, 'description' => mb_substr($description, 0, 500)];
+        $id === null ? $id = db_insert('radio_playlists', $row) : db_update('radio_playlists', $id, $row);
+        q('DELETE FROM radio_playlist_items WHERE playlist_id = ?', [$id]);
+        foreach ($programmes as $sort => $rid) {
+            q('INSERT INTO radio_playlist_items (playlist_id, radio_media_id, sort) VALUES (?, ?, ?)', [$id, $rid, $sort]);
+        }
+        radio_playlist_resync_slots($id);
+        return $id;
+    });
+}
+
 /** Public JSON for a radio item. */
 function radio_media_json(array $r): array
 {

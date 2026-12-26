@@ -5019,6 +5019,36 @@ Plan: `site-agent-files.md` in the study project. Attach and tidy; part 2 is bel
   between `storage/bin` and the library.
 - **Not proven:** a real web host, Google, Anthropic.
 
+
+## Site agent, stage 3: admin work (2026-12-26)
+
+Rules: `docs/agent.md`, "On a live site". Migration 049.
+
+- **Shared functions:** replies to messages (`contact_reply_send()`), answers to
+  bookings (`booking_reply()`, `booking_confirm()`, `booking_decline()`) and playlists
+  (`radio_playlist_save()`) moved out of the page code, so screens and assistant follow
+  the same rules.
+- **No email in a rehearsal:** `mail_send_now()` and `mail_queue_message()` keep the
+  message (`mail_rehearsed()`). A new way to send email must do the same.
+- **`Agent\Privacy`** makes the labels and masks free text. A new tool that reads
+  anybody's record must use `Privacy::person()` and `Privacy::words()`, and belongs in
+  the test "with the switch off no words of the public are returned, by any tool".
+- **Kinds `reply` and `decision`** are final: no undo, a preview of the email, and a
+  seal of it on approval. Their before and after hold a state and a fingerprint of
+  what was judged, never names or words of the person.
+- `Tool` has `when` (only on a live site, feature and permission) and `editable`.
+- **Regular tasks:** `Agent\Schedules`, started by the `agent` minute job.
+- **Fresh review, fixed with tests** (`tests/agent_office_test.php`): an answer that
+  breaks off half-way is not offered again; two proposals for one item run one after
+  the other (`GET_LOCK`); a booking clash that appears later stops the approval;
+  masking of written-out addresses, short years and accents, while dates and times
+  stay readable; a failed email is reported; drafts belong to the person they were
+  written for; switching off the reading of messages ends older conversations.
+- **Tried by hand** on the local test copy with invented people: a reply reworded in
+  the browser, approved, written as an email file; a booking rejected.
+- **Not proven:** the admin tasks with a live AI model (only a scripted stand-in), a
+  real web host and mail server. Masking cannot know every name.
+
 ## Sessions belong to one site (2026-12-26)
 
 Fault, confirmed with two real servers: sites that share PHP's session folder

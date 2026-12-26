@@ -90,6 +90,10 @@ final class Worker
             self::finish($t, 'failed', $why);
             return true;
         }
+        if (Tasks::holdsWords($t)) {
+            self::finish($t, 'failed', (string) Tasks::closed($t));
+            return true;
+        }
         $run = $t['run_id'] !== null ? q_one('SELECT * FROM agent_runs WHERE id = ?', [$t['run_id']]) : null;
         if ($run !== null && $run['status'] !== 'running') {
             self::finish($t, $run['status'] === 'done' ? 'ready' : (string) $run['status'], (string) $run['note']); // ended, but not written down in time
@@ -205,6 +209,9 @@ final class Worker
             $now = new \DateTimeImmutable('now', site_tz());
             $about[] = 'Now: ' . $now->format('l j F Y, H:i') . ' (' . site_tz()->getName() . ').';
             $about[] = 'The person is ' . (user_can($user, 'super_admin') ? 'a super admin and may change everything you can.' : 'an administrator with these permissions: ' . (implode(', ', $user['permissions'] ?? []) ?: 'none') . '.');
+            if ($t['schedule_id'] !== null && $t['state'] === null) {
+                $about[] = 'This is a regular task that starts by itself. Nobody is waiting, so do not ask questions: do what can be done, leave out what cannot, and end with a short summary.';
+            }
             foreach (q_all("SELECT id, summary, status, note FROM agent_proposals WHERE task_id = ? AND told = 0 AND status IN ('approved', 'rejected', 'outdated') ORDER BY id", [$t['id']]) as $p) {
                 $about[] = "Proposal {$p['id']} ({$p['summary']}) was {$p['status']}" . ($p['note'] !== '' ? ': ' . $p['note'] : '.');
             }

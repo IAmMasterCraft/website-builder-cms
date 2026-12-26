@@ -1,8 +1,9 @@
 # The AI assistant
 
 Tell the assistant what you want changed, in your own words. It looks at the
-site, prepares the change and shows it to you. **Nothing that visitors see
-changes until a person approves it.**
+site, prepares the change and shows it to you. It can also help with the office
+work: enquiries, bookings, newsletters and decisions. **Nothing that visitors see
+changes, and no email goes out, until a person approves it.**
 
 It is off until a super admin sets it up. It needs an account with an AI
 company, which charges you for what the assistant uses.
@@ -68,6 +69,72 @@ It can also **delete** and **replace** files, always as a proposal:
 **Undo** under History puts everything back, as long as the files are still in
 the bin. The assistant cannot empty the bin or erase a file for good.
 
+## Office work
+
+The assistant can prepare the daily work of the admin area. It offers only the
+parts your site uses and you may do yourself.
+
+| Ask for | It does | You do |
+|---|---|---|
+| *What needs my attention?* | Counts what waits, is late or failed | Open what it names |
+| *Draft a reply to enquiry 14.* | Writes the reply | Approve and send, or change the words |
+| *Look at the new bookings.* | Checks the opening hours and other bookings, and suggests an answer | Confirm or decline |
+| *Write a newsletter from our latest posts.* | Saves a draft and says how many people would get it | Send it from **Campaigns** |
+| *Write a notice about the change of venue.* | Saves a draft | Publish it from **Notices** |
+| *Which volunteer applications miss something?* | Sorts them and suggests a decision, with a reason | Decide each one |
+| *Put the harvest interview on air on Friday at 6pm.* | Prepares the playlist or the time | Approve |
+| *How are payments this month?* | Gives totals | |
+
+Decisions work the same way for volunteers, project proposals, partner offers,
+membership levels, reports, the jobs board and reported comments.
+
+**Ask the assistant** on a message or booking request opens the assistant with
+that one filled in.
+
+### Answers and decisions
+
+An answer or a decision waits under **Proposed changes**, each one by itself.
+The page shows who the email goes to and every word of it. Read the message or
+request it answers first; there is a link. A newer answer to the same person takes
+the place of the one that waits.
+
+- **Approve and send** sends it at once. This cannot be undone.
+- You can change the subject and the words before you approve.
+- If the message, the request or the email changed after you opened the page,
+  nothing is sent.
+- If the email could not be sent, the assistant and **History** say so.
+
+The assistant does not give a price, date or promise that you or the site did
+not give.
+
+### People are numbers
+
+The assistant never gets names, email addresses or telephone numbers from your
+records. It sees **Person 12**, and calls people that when it talks to you. Open
+the address it gives, such as `/admin/inbox/14`, to see who it is. Gather puts
+the real name and address in the email.
+
+At first it also does not see **what people wrote**, only that a message is there,
+which service somebody asked for, or what is missing in an application. Its
+replies are then general, unless you tell it what to say.
+
+A super admin can let it read the words, under **System → AI assistant → What is
+sent**. Names the site knows, email addresses, telephone numbers, links and
+postcodes are taken out before the words go to the AI company. Other names and
+private details that somebody writes in a message cannot always be recognised.
+Tell people in your privacy notice before you switch this on. If you switch it off
+again, earlier conversations cannot go on: start a new one.
+
+## Regular tasks
+
+**Assistant → Regular tasks** starts work by itself, for example *Summarise what
+needs my attention* every Monday at 08:00. Each run is a conversation under
+**Assistant**. It reads and prepares; it sends and decides nothing.
+
+A regular task belongs to you and works with your permissions. It stops when you
+may no longer use the assistant. You can have ten. Every run costs money, within
+the spending limits.
+
 ## Proposed changes
 
 New pages, posts, events and other items are saved as hidden drafts, and changes
@@ -89,19 +156,21 @@ You can only approve what you may also change by hand.
 
 ## History and undo
 
-**Assistant → History** lists everything the assistant changed, drafts
+**Assistant → History** lists everything the assistant changed or sent, drafts
 included, with the person it worked for and the model it used. **Undo** puts
 back what was there before. It refuses if the same thing was changed again
-since, so that newer work is not lost.
+since, so that newer work is not lost. An answer or decision that went out has no
+undo: write again, or decide again on its own screen.
 
 The same actions are in the [audit log](audit-log.md).
 
 ## What it cannot do
 
-It cannot see or change members, bookings, messages from forms, payments,
-users, email, backups or its own settings, and it cannot delete anything, files
-included. It
-never sends email. If somebody has an unpublished draft of a page open, it
+It has no way to see confidential concerns, private messages, bank details,
+receipts, notes about bookings or members, or passwords. It cannot change members,
+payments, claims, users, backups, the email server or its own settings. It cannot
+send or plan a newsletter or notice, and it deletes nothing but files, which wait
+in the bin. If somebody has an unpublished draft of a page open, it
 leaves that page alone.
 
 It can make mistakes. Read what you approve as you would read a colleague's

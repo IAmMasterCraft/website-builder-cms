@@ -17,16 +17,21 @@ final class Tasks
         'media_update' => 'Changed titles, descriptions or folders of files', 'picture_view' => 'Looked at a picture of the brief', 'brief_read' => 'Read the brief', 'facts_record' => 'Noted facts', 'facts_list' => 'Read the facts',
         'missing_add' => 'Noted something missing', 'missing_list' => 'Listed what is missing', 'plan_submit' => 'Submitted the plan', 'plan_read' => 'Read the plan', 'site_check' => 'Checked every page', 'page_preview' => 'Looked at a page',
         'changes_list' => 'Looked at earlier changes', 'change_undo' => 'Undid a change',
+        'attention_list' => 'Looked at what is waiting', 'health_read' => 'Read the system warnings', 'registrations_read' => 'Counted event registrations', 'member_numbers' => 'Counted members', 'payment_numbers' => 'Added up payments', 'expense_numbers' => 'Added up expense claims',
+        'enquiry_list' => 'Looked at the inbox', 'enquiry_read' => 'Looked at a message', 'enquiry_reply' => 'Drafted a reply', 'booking_list' => 'Looked at the bookings', 'booking_read' => 'Checked a booking request', 'booking_reply' => 'Drafted a reply to a booking request',
+        'booking_confirm' => 'Suggested confirming a booking', 'booking_decline' => 'Suggested declining a booking', 'request_list' => 'Looked at what waits for a decision', 'request_read' => 'Looked at a request', 'request_decide' => 'Suggested a decision',
+        'audience_list' => 'Counted who a message can go to', 'newsletter_list' => 'Looked at the newsletters', 'newsletter_read' => 'Read a newsletter', 'newsletter_save' => 'Wrote a newsletter draft', 'notice_save' => 'Wrote a notice draft',
+        'radio_read' => 'Looked at the radio schedule', 'playlist_save' => 'Prepared a playlist', 'slot_save' => 'Prepared a time on the radio schedule',
     ];
     /** Beyond this many tokens a conversation costs too much to go on. */
     public const LONG = 150_000;
 
     /** Start a conversation. It waits for the worker. @param list<int> $files media ids the person attached */
-    public static function start(int $userId, string $kind, string $text, ?string $title = null, int $round = 0, ?int $budget = null, array $files = []): int
+    public static function start(int $userId, string $kind, string $text, ?string $title = null, int $round = 0, ?int $budget = null, array $files = [], ?int $schedule = null): int
     {
         $s = Setup::get();
-        return db_tx(static function () use ($userId, $kind, $text, $title, $round, $budget, $files, $s): int {
-            $id = db_insert('agent_tasks', ['user_id' => $userId, 'kind' => $kind, 'title' => self::title($title ?? $text), 'provider' => $s['service'], 'model' => $s['model'],
+        return db_tx(static function () use ($userId, $kind, $text, $title, $round, $budget, $files, $schedule, $s): int {
+            $id = db_insert('agent_tasks', ['user_id' => $userId, 'kind' => $kind, 'schedule_id' => $schedule, 'title' => self::title($title ?? $text), 'provider' => $s['service'], 'model' => $s['model'],
                 'base' => $s['base'], 'effort' => $s['effort'], 'round' => $round, 'budget_microusd' => $budget ?? (int) round((float) $s['task_limit'] * 1e6)]);
             self::say($id, $title === null ? 'person' : 'note', $title ?? $text, $files);
             return $id;
@@ -64,9 +69,18 @@ final class Tasks
         if ($task['provider'] !== $s['service'] || $task['base'] !== $s['base']) {
             return 'This conversation was with another AI service. Start a new one.';
         }
+        if (self::holdsWords($task)) {
+            return 'This conversation began when the assistant could read what people write. That was switched off since. Start a new one.';
+        }
         $last = q_one('SELECT input_tokens, cached_tokens, cache_write_tokens, steps FROM agent_runs WHERE id = (SELECT MAX(id) FROM agent_runs WHERE task_id = ?)', [$task['id']]);
         return $task['state'] !== null && $last !== null && (int) $last['steps'] > 0 && ((int) $last['input_tokens'] + (int) $last['cached_tokens'] + (int) $last['cache_write_tokens']) / (int) $last['steps'] > self::LONG
             ? 'This conversation has become long, which makes every step dear. Start a new one.' : null;
+    }
+
+    /** Reading what people write was switched off after this conversation began, so it may hold such words. */
+    public static function holdsWords(array $task): bool
+    {
+        return $task['created_at'] <= (string) setting('agent.words_off_at', '');
     }
 
     public static function say(int $taskId, string $role, string $body, array $files = []): void

@@ -3,6 +3,19 @@
 
 const WHO = { person: 'You', agent: 'Assistant', note: 'Note' };
 
+// Addresses of admin screens become links, as in Admin\Assistant::linked().
+function linked(el, text) {
+  let at = 0;
+  for (const m of text.matchAll(/(?<![\w/.:])\/admin(?:\/[a-z0-9-]+)+(?![\w/])/g)) {
+    const a = document.createElement('a');
+    a.href = m[0];
+    a.textContent = m[0];
+    el.append(text.slice(at, m.index), a);
+    at = m.index + m[0].length;
+  }
+  el.append(text.slice(at));
+}
+
 function line(m) {
   const li = document.createElement('li');
   li.className = `assist-line is-${['person', 'agent', 'note', 'step'].includes(m.role) ? m.role : 'note'}`;
@@ -14,7 +27,7 @@ function line(m) {
   }
   const text = document.createElement('div');
   text.className = 'assist-text';
-  text.textContent = m.text;
+  if (m.role === 'agent') linked(text, m.text); else text.textContent = m.text;
   li.append(text);
   if (m.files?.length) {
     const files = document.createElement('ul');

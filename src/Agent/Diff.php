@@ -64,6 +64,26 @@ final class Diff
             }
             return $rows;
         }
+        if (Changes::final($kind)) {
+            $state = static fn (?string $s): string => $itemType === 'booking' ? (BOOKING_STATUSES[$s] ?? (string) $s) : ucfirst(str_replace('_', ' ', (string) $s));
+            $when = static fn (array $v): string => isset($v['start']) ? fmt_datetime($v['start']) . ', ' . (int) $v['minutes'] . ' minutes' : 'No time set';
+            foreach (['status' => ['State', $state], 'start' => ['Time', null]] as $k => [$label, $words]) {
+                [$b, $a] = $words !== null ? [$words($before[$k] ?? ''), $words($after[$k] ?? '')] : [$when($before), $when($after)];
+                if ($b !== $a) {
+                    $rows[] = self::row($label, $b, $a);
+                }
+            }
+            return $rows; // the words are in the email itself, which the page shows
+        }
+        if ($kind === 'radio') {
+            [$b, $a] = [Tools\Station::words($itemType, $before), Tools\Station::words($itemType, $after)];
+            foreach ($b + $a as $label => $x) {
+                if (($b[$label] ?? '') !== ($a[$label] ?? '')) {
+                    $rows[] = self::row($label, $b[$label] ?? '', $a[$label] ?? '');
+                }
+            }
+            return $rows;
+        }
         $fields = $kind === 'content' ? self::fields($itemType) : [];
         $skip = $kind === 'content' && $itemType === 'page' && isset($after['_sections']) ? ['_sections'] : [];
         foreach (array_keys(($before ?? []) + ($after ?? [])) as $k) {

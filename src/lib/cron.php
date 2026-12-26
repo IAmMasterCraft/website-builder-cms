@@ -54,6 +54,7 @@ function cron_jobs_all(): array
 function cron_agent(): string
 {
     \Agent\Tasks::prune();
+    \Agent\Schedules::start();
     return \Agent\Worker::work(50);
 }
 

@@ -138,6 +138,7 @@ function admin_nav(?array $user): array
         ['assistant', 'Assistant', 'sparkles', [
             ['/admin/assistant', 'Assistant', 'message', 'assistant'],
             ['/admin/assistant/changes', 'Proposed changes', 'inbox', 'assistant'],
+            ['/admin/assistant/regular', 'Regular tasks', 'clock', 'assistant'],
             ['/admin/assistant/history', 'History', 'history', 'assistant'],
         ]],
         ['content', 'Content', 'layers', [

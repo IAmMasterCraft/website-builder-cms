@@ -44,6 +44,10 @@ function mail_retry_delay(int $attempt): int
 /** Put a ready message in the queue. Returns false when $dedupe was already queued. */
 function mail_queue_message(Message $m, string $kind = 'transactional', ?string $dedupe = null, int $attempts = 0, string $error = '', ?int $now = null): bool
 {
+    if (db_rehearsing()) {
+        mail_rehearsed($m);
+        return true;
+    }
     $at = gmdate('Y-m-d H:i:s', ($now ?? time()) + ($attempts > 0 ? mail_retry_delay($attempts) : 0));
     $st = q(
         'INSERT IGNORE INTO email_queue (kind, dedupe_key, to_email, to_name, subject, text_body, html_body, headers, attachments, reply_to, attempts, last_error, next_attempt_at)

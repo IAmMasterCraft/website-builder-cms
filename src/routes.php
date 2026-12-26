@@ -263,6 +263,10 @@ function app_routes(): Router
     $r->get('/admin/assistant/changes/{id:\d+}', [Admin\Assistant::class, 'change']);
     $r->post('/admin/assistant/changes/{id:\d+}/approve', [Admin\Assistant::class, 'approve']);
     $r->post('/admin/assistant/changes/{id:\d+}/reject', [Admin\Assistant::class, 'reject']);
+    $r->get('/admin/assistant/regular', [Admin\Assistant::class, 'regular']);
+    $r->post('/admin/assistant/regular', [Admin\Assistant::class, 'addRegular']);
+    $r->post('/admin/assistant/regular/{id:\d+}/turn', [Admin\Assistant::class, 'turnRegular']);
+    $r->post('/admin/assistant/regular/{id:\d+}/remove', [Admin\Assistant::class, 'removeRegular']);
     $r->get('/admin/assistant/history', [Admin\Assistant::class, 'history']);
     $r->post('/admin/assistant/history/{id:\d+}/undo', [Admin\Assistant::class, 'undo']);
     $r->get('/admin/assistant/{id:\d+}', [Admin\Assistant::class, 'show']);

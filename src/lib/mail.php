@@ -160,6 +160,10 @@ function secret_upgrade_smtp_password(): bool
  */
 function mail_send_now(Message $m, string $kind = 'transactional', bool $queueOnFailure = true): bool
 {
+    if (db_rehearsing()) { // a change is only being tried out: nothing leaves this server
+        mail_rehearsed($m);
+        return true;
+    }
     if ($kind === 'test') {
         try {
             mailer()->send($m->withEnvelope(verp_return_path(null), []));
@@ -235,6 +239,22 @@ function send_template_mail(string $toEmail, string $toName, string $template, a
         return false;
     }
     return mail_send_now($message, 'transactional');
+}
+
+/**
+ * The emails a rehearsed change would have sent (db_rehearse). With a message:
+ * keep it. Without: hand over what was kept, and start afresh.
+ * @return list<Message>
+ */
+function mail_rehearsed(?Message $m = null): array
+{
+    static $kept = [];
+    if ($m !== null) {
+        $kept[] = $m;
+        return [];
+    }
+    [$out, $kept] = [$kept, []];
+    return $out;
 }
 
 /** E2: a message's attachments for the email_queue.attachments column (null when none). */

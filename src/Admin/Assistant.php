@@ -7,6 +7,7 @@ use Agent\Changes;
 use Agent\Context;
 use Agent\Diff;
 use Agent\Proposals;
+use Agent\Schedules;
 use Agent\Setup;
 use Agent\Tasks;
 use Agent\ToolError;
@@ -47,7 +48,25 @@ final class Assistant
             Studio::index($p);
             return;
         }
-        render('admin/assistant', self::common($user) + ['title' => 'Assistant', 'text' => '', 'error' => null], 'admin');
+        $id = (int) query_param('id');
+        $text = $id < 1 ? '' : match (query_param('about')) {
+            'enquiry' => "Look at message $id in the inbox and draft a reply. I want to say: ",
+            'booking' => "Look at booking request $id, check the opening hours, and suggest an answer.",
+            default => '',
+        };
+        render('admin/assistant', self::common($user) + ['title' => 'Assistant', 'text' => $text, 'error' => null], 'admin');
+    }
+
+    /** Offer the assistant on another screen? */
+    public static function offered(): bool
+    {
+        return self::live() && Setup::allowed(current_user());
+    }
+
+    /** The assistant's words, with addresses of admin screens as links. */
+    public static function linked(string $text): string
+    {
+        return (string) preg_replace('~(?<![\w/.:])/admin(?:/[a-z0-9-]+)+(?![\w/])~', '<a href="$0">$0</a>', e($text));
     }
 
     public static function start(array $p): void
@@ -235,15 +254,23 @@ final class Assistant
     public static function change(array $p): void
     {
         [$user, $x] = self::proposal($p);
+        self::changePage($user, $x);
+    }
+
+    /** @param array<string,string> $typed the person's own wording, when it could not be sent */
+    private static function changePage(array $user, array $x, array $typed = [], ?string $error = null): void
+    {
         $decode = static fn (?string $j): ?array => $j === null ? null : (array) json_decode($j, true);
         [$before, $after] = [$decode($x['before_json']), $decode($x['after_json'])];
+        $final = Changes::final((string) $x['kind']);
         render('admin/assistant_change', [
+            'final' => $final, 'look' => $x['status'] === 'waiting' ? Proposals::look($x, $user) : null, 'words' => $final ? (array) $after : [], 'typed' => $typed, 'error' => $error,
             'title' => ucfirst((string) $x['summary']), 'x' => $x, 'rows' => Diff::rows((string) $x['kind'], (string) $x['item_type'], $before, $after), 'new' => $new = Diff::appears((string) $x['kind'], $before, $after),
             'about' => $about = $x['kind'] === 'media', 'pictures' => array_values(array_filter(array_map(media_find(...), $about ? [(int) $x['item_id']] : Diff::pictures($new ? null : $before, $after)), static fn (?array $m): bool => $m !== null && $m['kind'] === 'image')),
             'task' => $x['task_id'] !== null ? Tasks::find((int) $x['task_id'], (int) $user['id']) : null, 'edit' => self::editor($x), 'undone' => $x['change_id'] !== null && q_val('SELECT undone_at FROM agent_changes WHERE id = ?', [$x['change_id']]) !== null,
             'usage' => $x['kind'] === 'swap' ? media_usage((int) $x['item_id']) : null,
             'preview' => $x['kind'] === 'publish' || ($x['kind'] === 'content' && $x['item_type'] === 'page' && $x['item_id'] !== null) ? '/admin/pages/' . (int) $x['item_id'] . '/preview' : null,
-        ], 'admin');
+        ], 'admin', $error !== null ? 422 : 200);
     }
 
     /** The screen where the same thing is changed by hand. */
@@ -254,6 +281,9 @@ final class Assistant
         return match (true) {
             $x['kind'] === 'publish' => "/admin/pages/$id/builder",
             $type !== null && $id > 0 => '/admin/' . array_search($type, content_types(), true) . "/$id/edit",
+            $x['kind'] === 'reply' => ($x['item_type'] === 'booking' ? '/admin/bookings/' : '/admin/inbox/') . $id,
+            $x['kind'] === 'decision' => \Agent\Tools\Decisions::screen((string) $x['item_type'], $id),
+            $x['kind'] === 'radio' => $x['item_type'] === 'radio_slot' ? '/admin/radio/schedule' : '/admin/radio/playlists',
             $x['kind'] === 'menu' => '/admin/menus',
             $x['kind'] === 'hours' => '/admin/hours',
             $x['kind'] === 'media' => "/admin/media/$id",
@@ -269,11 +299,29 @@ final class Assistant
     public static function approve(array $p): void
     {
         csrf_check();
-        [, $x] = self::proposal($p);
+        [$user, $x] = self::proposal($p);
+        $final = Changes::final((string) $x['kind']);
+        $typed = [];
+        foreach ($final ? ['subject', 'message', 'note'] : [] as $k) {
+            if (is_string($_POST["edit_$k"] ?? null)) {
+                $typed[$k] = trim(str_replace("\r\n", "\n", $_POST["edit_$k"]));
+            }
+        }
         try {
-            Proposals::approve((int) $x['id']);
-            flash('Done: ' . $x['summary'] . '. You can undo it under History.');
+            Proposals::approve((int) $x['id'], $typed, input('seen'));
+            $how = $final ? q_val("SELECT JSON_UNQUOTE(JSON_EXTRACT(c.after_json, '$.delivery')) FROM agent_changes c JOIN agent_proposals p ON p.change_id = c.id WHERE p.id = ?", [$x['id']]) : null;
+            flash('Done: ' . $x['summary'] . '.' . match (true) {
+                !$final => ' You can undo it under History.',
+                $how === 'queued' => ' The email could not be sent right away. It is tried again, unless the address was refused.',
+                $how === 'not_sent' => ' The email could not be sent: this address cannot receive email.',
+                default => '',
+            }, in_array($how, ['queued', 'not_sent'], true) ? 'info' : 'success');
         } catch (ToolError $e) {
+            $x = Proposals::find((int) $x['id']);
+            if ($final && $x['status'] === 'waiting') { // keep what the person typed
+                self::changePage($user, $x, $typed, $e->getMessage());
+                return;
+            }
             flash($e->getMessage(), 'error');
             redirect('/admin/assistant/changes/' . $x['id']);
         }
@@ -293,12 +341,71 @@ final class Assistant
         redirect('/admin/assistant/changes');
     }
 
+    // ---- Regular tasks --------------------------------------------------------
+
+    public static function regular(array $p): void
+    {
+        $user = self::guard();
+        self::regularPage($user, ['rule' => 'weekly', 'weekday' => '1', 'monthday' => '1', 'at' => '08:00'], []);
+    }
+
+    private static function regularPage(array $user, array $values, array $errors): void
+    {
+        if (!self::live()) {
+            abort(404); // a local draft site has nothing to look after
+        }
+        render('admin/assistant_regular', ['title' => 'Regular tasks', 'tasks' => Schedules::of((int) $user['id']), 'values' => $values, 'errors' => $errors, 'problem' => Setup::problem(), 'owner' => user_can($user, 'super_admin'),
+            'cron' => health_cron_running(), 'limit' => (float) Setup::get()['task_limit']], 'admin', $errors ? 422 : 200);
+    }
+
+    public static function addRegular(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $in = ['ask' => input('ask'), 'rule' => input('rule'), 'weekday' => input('weekday'), 'monthday' => input('monthday'), 'at' => input('at')];
+        $dayField = $in['rule'] === 'monthly' ? 'monthday' : 'weekday';
+        $errors = self::live() ? Schedules::add((int) $user['id'], ['day' => $in[$dayField]] + $in) : [];
+        if (isset($errors['day'])) {
+            $errors[$dayField] = $errors['day'];
+            unset($errors['day']);
+        }
+        if ($errors || !self::live()) {
+            self::regularPage($user, $in, $errors);
+            return;
+        }
+        audit('create', 'agent_schedule', null, $in['ask']);
+        flash('Added. The result of each run is a conversation under Assistant.');
+        redirect('/admin/assistant/regular');
+    }
+
+    public static function turnRegular(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $s = Schedules::find((int) $p['id'], (int) $user['id']) ?? abort(404);
+        Schedules::turn($s, input('on') === '1');
+        audit('update', 'agent_schedule', (int) $s['id'], input('on') === '1' ? 'switched on' : 'switched off');
+        flash(input('on') === '1' ? 'Switched on.' : 'Switched off.');
+        redirect('/admin/assistant/regular');
+    }
+
+    public static function removeRegular(array $p): void
+    {
+        csrf_check();
+        $user = self::guard();
+        $s = Schedules::find((int) $p['id'], (int) $user['id']) ?? abort(404);
+        Schedules::remove($s);
+        audit('delete', 'agent_schedule', (int) $s['id'], (string) $s['ask']);
+        flash('Removed.');
+        redirect('/admin/assistant/regular');
+    }
+
     // ---- History --------------------------------------------------------------
 
     public static function history(array $p): void
     {
         $user = self::guard();
-        $rows = q_all('SELECT c.id, c.kind, c.item_type, c.item_id, c.summary, c.undone_at, c.created_at, u.display_name AS person, r.model FROM agent_changes c LEFT JOIN users u ON u.id = c.user_id LEFT JOIN agent_runs r ON r.id = c.run_id ORDER BY c.id DESC LIMIT 200');
+        $rows = q_all('SELECT c.id, c.kind, c.item_type, c.item_id, c.summary, c.undone_at, c.created_at, JSON_UNQUOTE(JSON_EXTRACT(c.after_json, "$.delivery")) AS delivery, u.display_name AS person, r.model FROM agent_changes c LEFT JOIN users u ON u.id = c.user_id LEFT JOIN agent_runs r ON r.id = c.run_id ORDER BY c.id DESC LIMIT 200');
         render('admin/assistant_history', ['title' => 'History', 'changes' => array_values(array_filter($rows, static fn (array $c): bool => user_can($user, Changes::permission((string) $c['kind'], (string) $c['item_type']))))], 'admin');
     }
 

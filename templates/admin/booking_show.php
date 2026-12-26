@@ -9,6 +9,7 @@ $eventText = ['received' => 'Request received', 'reply' => 'Reply sent', 'confir
   <div><p class="crumbs"><a href="/admin/bookings">Bookings</a></p><h1><?= e($what) ?> from <?= e($b['name']) ?></h1>
     <p><span class="badge <?= e($badge[$b['status']]) ?>"><?= e(BOOKING_STATUSES[$b['status']]) ?></span> <span class="tabular muted"><?= e($b['ref']) ?></span></p></div>
   <div class="actions">
+    <?php if ($open && Admin\Assistant::offered()): ?><a class="btn ghost" href="/admin/assistant?about=booking&amp;id=<?= (int) $b['id'] ?>"><?= icon('sparkles') ?> Ask the assistant</a><?php endif ?>
     <?php if ($b['status'] === 'confirmed' || $b['status'] === 'replied'): ?>
       <form method="post" action="/admin/bookings/<?= (int) $b['id'] ?>/complete"><?= csrf_field() ?><button class="btn ghost" type="submit"><?= icon('check') ?> Mark completed</button></form>
     <?php elseif (!$open): ?>

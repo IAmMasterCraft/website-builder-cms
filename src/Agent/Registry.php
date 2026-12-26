@@ -15,7 +15,8 @@ final class Registry
 
     public function __construct(private readonly Context $ctx)
     {
-        foreach ([Tools\Notes::class, Tools\Site::class, Tools\Pages::class, Tools\Content::class, Tools\Media::class, Tools\Check::class, Tools\Find::class] as $c) {
+        foreach ([Tools\Notes::class, Tools\Site::class, Tools\Pages::class, Tools\Content::class, Tools\Media::class, Tools\Check::class, Tools\Find::class,
+            Tools\Office::class, Tools\Enquiries::class, Tools\Decisions::class, Tools\Letters::class, Tools\Station::class] as $c) {
             foreach ($c::tools() as $t) {
                 $this->tools[$t->name] = $t;
             }
@@ -30,7 +31,8 @@ final class Registry
 
     private function hidden(Tool $t): bool
     {
-        return ($this->ctx->live && in_array($t->name, Live::NOT_HERE, true)) || ($this->ctx->readOnly && $t->writes) || ($this->ctx->review && ($t->writes || $t->notes));
+        return ($this->ctx->live && in_array($t->name, Live::NOT_HERE, true)) || ($this->ctx->readOnly && $t->writes) || ($this->ctx->review && ($t->writes || $t->notes))
+            || ($t->when !== null && (!$this->ctx->live || !($t->when)()));
     }
 
     /** Run a tool. Refusals are ToolError; anything else unexpected is logged and hidden. */
@@ -101,7 +103,11 @@ final class Registry
     /** A tool by name, for carrying out an approved proposal. */
     public function tool(string $name): Tool
     {
-        return $this->tools[$name] ?? throw new ToolError('This step does not exist any more.');
+        $t = $this->tools[$name] ?? throw new ToolError('This step does not exist any more.');
+        if ($t->when !== null && !($t->when)()) {
+            throw new ToolError('This part of the site is switched off, or you may not decide on it.');
+        }
+        return $t;
     }
 
     /** Facts come from the right place while $fn runs, and unexpected errors stay hidden. */

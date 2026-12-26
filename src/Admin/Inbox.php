@@ -79,29 +79,12 @@ final class Inbox
         }
         $subject = input('subject');
         $body = trim(str_replace("\r\n", "\n", is_string($_POST['body'] ?? null) ? $_POST['body'] : ''));
-        $errors = [];
-        if ($subject === '' || mb_strlen($subject) > 200 || preg_match('/[\r\n]/', $subject)) {
-            $errors['subject'] = 'Enter a subject (one line, up to 200 characters).';
-        }
-        if ($body === '' || mb_strlen($body) > 10000) {
-            $errors['body'] = 'Write your reply (up to 10,000 characters).';
-        }
+        $errors = reply_errors($subject, $body);
         if ($errors) {
             remember_input(['subject' => $subject, 'body' => $body], $errors);
             redirect('/admin/inbox/' . $m['id'] . '#reply');
         }
-        $orgEmail = (string) setting('contact.email', '');
-        $parts = email_template_render('contact_reply', [
-            'first_name' => $m['name'], 'reply' => $body, 'original' => $m['body'], 'sender' => (string) $user['display_name'], 'subject' => preg_replace('/^(Re:\s*)+/i', '', $subject),
-        ]);
-        try {
-            $msg = new \Core\Mail\Message((string) $m['email'], (string) $m['name'], $subject, $parts['text'], $parts['html'], filter_var($orgEmail, FILTER_VALIDATE_EMAIL) ? $orgEmail : null);
-            $ok = mail_send_now($msg, 'reply');
-        } catch (\InvalidArgumentException) {
-            $ok = false;
-        }
-        db_insert('contact_replies', ['message_id' => $m['id'], 'user_id' => $user['id'], 'subject' => $subject, 'body' => $body, 'sent_ok' => $ok ? 1 : 0]);
-        q('UPDATE contact_messages SET replied_at = UTC_TIMESTAMP(), read_at = COALESCE(read_at, UTC_TIMESTAMP()) WHERE id = ?', [$m['id']]);
+        $ok = contact_reply_send($m, $subject, $body, $user);
         audit('reply', 'contact_message', (int) $m['id'], (string) $m['email']);
         flash($ok ? 'Reply sent to ' . $m['email'] . '.' : 'The reply is saved but could not be sent right away; it will be retried automatically.', $ok ? 'success' : 'info');
         redirect('/admin/inbox/' . $m['id']);

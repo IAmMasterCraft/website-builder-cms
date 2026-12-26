@@ -12,7 +12,7 @@ $state = ['waiting' => ['Waiting for you', 'warn'], 'approved' => ['Approved', '
   <div class="assist-talk">
     <ol class="assist-lines" id="assist-lines" data-assist data-src="/admin/assistant/<?= $id ?>/messages" data-last="<?= $last ?>" data-busy="<?= $busy ? '1' : '0' ?>" aria-live="polite" aria-label="Conversation">
       <?php foreach ($messages as $m): ?>
-        <li class="assist-line is-<?= e($m['role']) ?>"><?php if ($who[$m['role']] !== ''): ?><strong class="assist-who"><?= e($who[$m['role']]) ?></strong><?php endif ?><div class="assist-text"><?= e($m['body']) ?></div><?php if ($at = Agent\Tasks::files($m['files'])): ?>
+        <li class="assist-line is-<?= e($m['role']) ?>"><?php if ($who[$m['role']] !== ''): ?><strong class="assist-who"><?= e($who[$m['role']]) ?></strong><?php endif ?><div class="assist-text"><?= $m['role'] === 'agent' ? Admin\Assistant::linked($m['body']) : e($m['body']) ?></div><?php if ($at = Agent\Tasks::files($m['files'])): ?>
           <ul class="assist-files" aria-label="Attached files"><?php foreach ($at as $f): ?><li><?php if ($f['kind'] === 'image'): ?><img src="<?= e(media_url($f['media'], 400)) ?>" alt="" loading="lazy"><?php endif ?><span><?= e($f['name']) ?></span></li><?php endforeach ?></ul><?php endif ?></li>
       <?php endforeach ?>
     </ol>

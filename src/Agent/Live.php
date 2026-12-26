@@ -44,8 +44,13 @@ final class Live
             $in['fields']['status'] = 'draft';
             return [false, $in, $wanted === 'draft' ? '' : self::DRAFTED . 'Ask for it to go live with content_update, status published.'];
         }
+        if (in_array($tool->name, ['newsletter_save', 'notice_save'], true)) {
+            return [false, $in, '']; // drafts that nobody receives; no tool sends them
+        }
         if ($tool->name === 'change_undo') {
-            return [Changes::find($in['id'])['kind'] !== 'sections', $in, ''];
+            $c = Changes::find($in['id']);
+            $alone = $c['kind'] === 'sections' || ($c['kind'] === 'letter' && (int) $c['user_id'] === (int) (current_user()['id'] ?? 0));
+            return [!$alone, $in, ''];
         }
         return [true, $in, ''];
     }

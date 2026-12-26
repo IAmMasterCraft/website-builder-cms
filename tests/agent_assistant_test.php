@@ -153,7 +153,7 @@ test('assistant: every other tool that writes makes a proposal and saves nothing
     }
     same('Oakfield', setting('site.name'));
     // Any tool that writes and is not known to be a draft falls under the rule.
-    $alone = ['sections_replace', 'section_add', 'section_update', 'section_move', 'section_remove', 'page_create', 'page_update', 'content_create', 'content_update', 'change_undo'];
+    $alone = ['sections_replace', 'section_add', 'section_update', 'section_move', 'section_remove', 'page_create', 'page_update', 'content_create', 'content_update', 'change_undo', 'newsletter_save', 'notice_save'];
     foreach ($r->available() as $t) {
         if ($t->writes && !in_array($t->name, $alone, true)) {
             same(true, Live::decide($t, [])[0], $t->name);

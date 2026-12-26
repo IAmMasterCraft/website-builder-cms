@@ -42,7 +42,7 @@ final class AssistantSettings
         $user = require_permission('super_admin');
         $old = Setup::get();
         $in = ['on' => input('on'), 'agreed' => input('agreed'), 'service' => input('service'), 'model' => trim(input('model')), 'base' => rtrim(trim(input('base')), '/'), 'effort' => input('effort'), 'task_limit' => input('task_limit'),
-            'who' => input('who'), 'month_limit' => input('month_limit'), 'price_in' => input('price_in'), 'price_cached' => input('price_cached'), 'price_out' => input('price_out')];
+            'who' => input('who'), 'free_text' => input('free_text') === '1', 'month_limit' => input('month_limit'), 'price_in' => input('price_in'), 'price_cached' => input('price_cached'), 'price_out' => input('price_out')];
         $errors = [];
         if (!isset(Models::SERVICES[$in['service']])) {
             $errors['service'] = 'Choose a company.';
@@ -118,11 +118,16 @@ final class AssistantSettings
         if ($to !== Setup::destination($old)) {
             Models::saveKey('compatible', ''); // a key belongs to the address it was given for
         }
+        if ($old['free_text'] && !$next['free_text']) { // earlier conversations hold such words: they are not sent again
+            setting_set('agent.words_off_at', utc_now());
+            q('UPDATE agent_tasks SET state = NULL, progress = NULL');
+        }
         setting_set('agent.setup', $next);
         setting_set('agent.prices', $prices);
         setting_set('agent.monthly_limit_usd', $month);
         setting_set('features', ['agent' => $in['on'] === '1'] + feature_switches());
-        audit('update', 'settings', null, 'AI assistant: ' . ($in['on'] === '1' ? 'on' : 'off') . ', ' . $to . ', ' . $next['model'] . ', used by ' . ($next['who'] === 'staff' ? 'all administrators' : 'super admins') . ", $$task per task, $$month per month" . ($next['consent'] !== $old['consent'] ? ($next['consent'] !== '' ? ', sending agreed' : ', sending no longer agreed') : ''));
+        audit('update', 'settings', null, 'AI assistant: ' . ($in['on'] === '1' ? 'on' : 'off') . ', ' . $to . ', ' . $next['model'] . ', used by ' . ($next['who'] === 'staff' ? 'all administrators' : 'super admins') . ", $$task per task, $$month per month" . ($next['consent'] !== $old['consent'] ? ($next['consent'] !== '' ? ', sending agreed' : ', sending no longer agreed') : '')
+            . ($next['free_text'] !== $old['free_text'] ? ($next['free_text'] ? ', may read what people write' : ', may no longer read what people write') : ''));
         $problem = Setup::problem();
         flash('Saved.' . ($problem !== null ? ' Next: ' . $problem : ''));
         redirect('/admin/settings/assistant');

@@ -21,8 +21,9 @@ final class Proposals
         if ($gaps = self::gaps($c)) {
             throw new ToolError('On a live site nothing with a [To confirm: …] marker can go live. Ask the person for: ' . implode('; ', array_slice($gaps, 0, 10)) . '.');
         }
-        // A newer proposal for the same thing in this conversation takes the older one's place.
-        foreach (q_all("SELECT id, item_id, input_json, before_json FROM agent_proposals WHERE status = 'waiting' AND task_id <=> ? AND tool = ? AND kind = ? AND item_type = ? AND item_id <=> ?", [$ctx->taskId, $tool->name, $c['kind'], $c['item_type'], $c['item_id']]) as $old) {
+        // A newer proposal for the same thing in this conversation takes the older one's place;
+        // an answer or decision also in the person's other conversations, such as those of a regular task.
+        foreach (q_all("SELECT id, item_id, input_json, before_json FROM agent_proposals WHERE status = 'waiting' AND ((task_id <=> ? AND tool = ?) OR (user_id = ? AND kind IN ('reply', 'decision'))) AND kind = ? AND item_type = ? AND item_id <=> ?", [$ctx->taskId, $tool->name, $ctx->userId, $c['kind'], $c['item_type'], $c['item_id']]) as $old) {
             if ($old['item_id'] !== null || $c['kind'] === 'menu' || $old['input_json'] === self::json($input) || (in_array($c['kind'], ['settings', 'files', 'bin'], true) && self::keys($old['before_json']) === self::keys($c['before_json']))) {
                 q("UPDATE agent_proposals SET status = 'replaced' WHERE id = ?", [$old['id']]);
             }
@@ -37,7 +38,8 @@ final class Proposals
     /** What the tool would change, without changing it. @return array{kind:string, item_type:string, item_id:?int, summary:string, before_json:?string, after_json:?string} */
     private static function rehearse(Tool $tool, array $input, Context $ctx): array
     {
-        return db_rehearse(static function () use ($tool, $input, $ctx): array {
+        mail_rehearsed();
+        $c = db_rehearse(static function () use ($tool, $input, $ctx): array {
             $last = (int) q_val('SELECT COALESCE(MAX(id), 0) FROM agent_changes');
             $undo = $tool->name === 'change_undo' ? Changes::find($input['id']) : null;
             ($tool->handler)($input, $ctx);
@@ -51,6 +53,7 @@ final class Proposals
             // An item made in the rehearsal has no lasting id.
             return ['item_id' => $c['before_json'] === null || $c['item_id'] === null ? null : (int) $c['item_id']] + $c;
         });
+        return ['mails' => mail_rehearsed()] + $c;
     }
 
     /** @return list<int|string> which settings a change is about */
@@ -125,11 +128,65 @@ final class Proposals
         return $n;
     }
 
+    /** What the person must have seen before it is sent: who gets it, and every word. @param list<\Core\Mail\Message> $mails */
+    private static function seal(array $mails): string
+    {
+        return $mails === [] ? '' : app_sign('agent-mails:' . self::json(array_map(static fn (\Core\Mail\Message $m): array => [$m->toEmail, $m->toName, $m->subject, $m->text, array_column($m->attachments, 'name')], $mails)));
+    }
+
+    /** A booking that clashes with another one, or falls outside opening hours, only since it was proposed. */
+    private static function moved(array $p, array $now): bool
+    {
+        return $p['item_type'] === 'booking' && $p['kind'] === 'reply' && $now['summary'] !== $p['summary'];
+    }
+
+    /** Does an answer or decision on this item already wait for a person? */
+    public static function waits(string $itemType, int $itemId): bool
+    {
+        return q_val("SELECT 1 FROM agent_proposals WHERE status = 'waiting' AND kind IN ('reply', 'decision') AND item_type = ? AND item_id = ? LIMIT 1", [$itemType, $itemId]) !== null;
+    }
+
+    /** The person who decides, with the tools they may use. */
+    private static function decider(array $user, array $p): Context
+    {
+        return new Context((int) $user['id'], null, $p['run_id'] === null ? null : (int) $p['run_id'], live: true, model: (string) q_val('SELECT model FROM agent_runs WHERE id = ?', [$p['run_id']]), approved: true);
+    }
+
     /**
-     * Carry out a proposal for the logged-in person, exactly as it was shown.
+     * A waiting answer or decision as it would go out if this person approved it now.
+     * @return array{mails:list<\Core\Mail\Message>, seen:string, edit:array<string,array{label:string, value:string}>, why:?string} why: it cannot be approved
+     */
+    public static function look(array $p, array $user): array
+    {
+        $registry = new Registry($ctx = self::decider($user, $p));
+        try {
+            return $registry->guarded((string) $p['tool'], static function () use ($registry, $p, $ctx): array {
+                $tool = $registry->tool((string) $p['tool']);
+                $input = json_decode((string) $p['input_json'], true, 64, JSON_THROW_ON_ERROR);
+                $now = self::rehearse($tool, $input, $ctx);
+                $mails = $now['mails'];
+                $edit = [];
+                foreach ($tool->editable as $k => $label) {
+                    if ($k !== 'note' || !in_array([$p['item_type'], $input['decision'] ?? ''], [['comment', 'keep'], ['comment', 'hide'], ['job', 'approved']], true)) { // nobody would get it
+                        $edit[$k] = ['label' => $label, 'value' => (string) ($input[$k] ?? '')];
+                    }
+                }
+                return ['mails' => $mails, 'seen' => self::seal($mails), 'edit' => $edit, 'why' => self::moved($p, $now) ? "It would now be: {$now['summary']}. That is not what was proposed. Ask the assistant to look again."
+                    : (Changes::final((string) $p['kind']) && self::same($now['after_json']) !== self::same($p['after_json']) ? 'This item has changed since the proposal was made. Ask the assistant to look again.' : null)];
+            });
+        } catch (ToolError $e) {
+            return ['mails' => [], 'seen' => '', 'edit' => [], 'why' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Carry out a proposal for the logged-in person, exactly as it was shown. The
+     * words of an email may be theirs: $edits, by the tool's editable arguments.
+     * @param array<string,string> $edits
+     * @param string $seen the seal of the emails they saw (look())
      * @return int the change, for undo
      */
-    public static function approve(int $id): int
+    public static function approve(int $id, array $edits = [], string $seen = ''): int
     {
         $user = current_user(true);
         $p = self::find($id) ?? throw new ToolError('There is no such proposal.');
@@ -140,14 +197,18 @@ final class Proposals
         if (q("UPDATE agent_proposals SET status = 'approved', decided_by = ?, decided_at = UTC_TIMESTAMP(), note = '' WHERE id = ? AND status = 'waiting'", [(int) $user['id'], $id])->rowCount() !== 1) {
             throw new ToolError('This proposal has already been decided.');
         }
-        $ctx = new Context((int) $user['id'], null, $p['run_id'] === null ? null : (int) $p['run_id'], live: true, model: (string) q_val('SELECT model FROM agent_runs WHERE id = ?', [$p['run_id']]), approved: true);
-        $registry = new Registry($ctx);
-        $stale = false;
+        $registry = new Registry($ctx = self::decider($user, $p));
+        $stale = $unsure = false;
+        // Two proposals may answer the same person: one at a time, so that the second sees what the first did.
+        $lock = Changes::final((string) $p['kind']) ? 'agent.' . md5(q_val('SELECT DATABASE()') . "/{$p['item_type']}/{$p['item_id']}") : null;
         try {
+            if ($lock !== null && (int) q_val('SELECT GET_LOCK(?, 30)', [$lock]) !== 1) {
+                throw new ToolError('Somebody else is deciding on the same item right now. Try again in a minute.');
+            }
             if (Context::mode() !== 'managed') {
                 throw new ToolError('This is a local draft site.');
             }
-            return $registry->guarded($p['tool'], static function () use ($registry, $p, $ctx, $id, &$stale): int {
+            return $registry->guarded($p['tool'], static function () use ($registry, $p, $ctx, $id, $edits, $seen, &$stale, &$unsure): int {
                 $tool = $registry->tool((string) $p['tool']);
                 $input = json_decode((string) $p['input_json'], true, 64, JSON_THROW_ON_ERROR);
                 $before = $p['before_json'] === null ? null : json_decode((string) $p['before_json'], true, 64, JSON_THROW_ON_ERROR);
@@ -159,14 +220,36 @@ final class Proposals
                     }
                 };
                 $unmoved();
-                if (self::same(self::rehearse($tool, $input, $ctx)['after_json']) !== self::same($p['after_json'])) {
+                $now = self::rehearse($tool, $input, $ctx);
+                if (self::moved($p, $now) || self::same($now['after_json']) !== self::same($p['after_json'])) {
                     throw new ToolError('Applying this now would not give what was shown, so it was not applied. Ask the assistant to look again.');
                 }
+                if (!hash_equals(self::seal($now['mails']), $seen)) {
+                    $stale = false;
+                    throw new ToolError('The email is not the one you were shown. Read it again, then decide.');
+                }
+                $edits = array_filter(array_intersect_key($edits, $tool->editable), static fn (string $v, string $k): bool => $v !== (string) ($input[$k] ?? ''), ARRAY_FILTER_USE_BOTH);
+                if ($edits !== []) {
+                    $stale = false;
+                    $input = $edits + $input;
+                    if ($errors = Schema::errors($tool->schema(), $input)) {
+                        throw ToolError::fields($errors);
+                    }
+                    q('UPDATE agent_proposals SET input_json = ?, after_json = ?, note = ? WHERE id = ?', [self::json($input), self::rehearse($tool, $input, $ctx)['after_json'], 'Reworded before it was approved.', $id]);
+                    $stale = true;
+                }
                 $last = (int) q_val('SELECT COALESCE(MAX(id), 0) FROM agent_changes');
-                $run = static function () use ($unmoved, $tool, $input, $ctx, &$stale): void {
+                $run = static function () use ($unmoved, $tool, $input, $ctx, $p, &$stale, &$unsure): void {
                     $unmoved(); // the rehearsal took a moment: look once more, right before
                     $stale = false;
-                    ($tool->handler)($input, $ctx);
+                    try {
+                        ($tool->handler)($input, $ctx);
+                    } catch (\DomainException | ToolError $e) { // refused before anything happened
+                        throw $e;
+                    } catch (\Throwable $e) {
+                        $unsure = Changes::final((string) $p['kind']);
+                        throw $e;
+                    }
                 };
                 in_array($p['kind'], ['bin', 'swap'], true) ? media_tx($run, Changes::fileIds($p)) : $run();
                 $change = $p['tool'] === 'change_undo' ? (int) $input['id'] : (int) q_val('SELECT MIN(id) FROM agent_changes WHERE id > ? AND user_id = ?', [$last, $ctx->userId]);
@@ -175,12 +258,19 @@ final class Proposals
                 return $change;
             });
         } catch (ToolError $e) {
-            if ($stale) {
+            if ($unsure) { // never offer it again: a second approval could send it twice
+                $e = new ToolError('Something failed while this was carried out. It may have been sent. Look at the item itself before you do anything else.');
+            }
+            if ($stale || $unsure) {
                 q("UPDATE agent_proposals SET status = 'outdated', note = ? WHERE id = ?", [mb_substr($e->getMessage(), 0, 500), $id]);
             } else {
                 q("UPDATE agent_proposals SET status = 'waiting', decided_by = NULL, decided_at = NULL WHERE id = ?", [$id]);
             }
             throw $e;
+        } finally {
+            if ($lock !== null) {
+                q('DO RELEASE_LOCK(?)', [$lock]);
+            }
         }
     }
 

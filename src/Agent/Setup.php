@@ -8,7 +8,7 @@ use Agent\Provider\Provider;
 /** The owner's choices for the assistant, and whether it is ready to use. No tool reads or changes them. */
 final class Setup
 {
-    public const DEFAULTS = ['service' => 'anthropic', 'model' => '', 'base' => '', 'effort' => 'medium', 'task_limit' => 2.0, 'who' => 'super_admin', 'consent' => '', 'consent_at' => '', 'consent_by' => 0];
+    public const DEFAULTS = ['service' => 'anthropic', 'model' => '', 'base' => '', 'effort' => 'medium', 'task_limit' => 2.0, 'free_text' => false, 'who' => 'super_admin', 'consent' => '', 'consent_at' => '', 'consent_by' => 0];
     /** What each company does with what it receives, as its own pages said on 2026-12-23. */
     public const PRIVACY = [
         'anthropic' => 'Anthropic keeps what is sent for up to 30 days; Claude Opus 5.6 cannot be used without that. It does not train on it by default.',

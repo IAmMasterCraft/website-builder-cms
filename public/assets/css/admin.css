@@ -999,4 +999,9 @@ tr.is-today td { background: var(--accent-soft); }
 .assist-files li { display: flex; align-items: center; gap: 0.5rem; max-width: 100%; padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel); color: var(--ink); font-size: 0.88rem; }
 .assist-files li span { min-width: 0; overflow-wrap: anywhere; }
 .assist-files img { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: var(--r-s); flex: none; }
+.assist-when { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: start; }
+.assist-regular > li { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .assist-regular > li { grid-template-columns: minmax(0, 1fr) auto; } }
+.assist-regular p { margin: 0 0 0.35rem; }
+.assist-row .booking-facts { margin-bottom: 0.75rem; }
 .assist-row.is-code .assist-text { font: 0.82rem/1.5 var(--font-mono); }

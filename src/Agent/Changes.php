@@ -37,6 +37,10 @@ final class Changes
             'files' => Tools\Media::filesSnapshot(array_keys((array) $like)),
             'bin' => Tools\Media::binSnapshot(array_keys((array) $like)),
             'swap' => Tools\Media::swapSnapshot((int) $itemId, (array) $like),
+            'reply' => Tools\Enquiries::snapshot($itemType, (int) $itemId),
+            'decision' => Tools\Decisions::snapshot($itemType, (int) $itemId),
+            'letter' => Tools\Letters::snapshot($itemType, (int) $itemId),
+            'radio' => Tools\Station::snapshot($itemType, (int) $itemId),
             default => throw new \LogicException('unknown change kind ' . $kind),
         };
     }
@@ -56,6 +60,10 @@ final class Changes
             'settings' => isset(list_intro_defaults()[$itemType]) ? (string) content_types()[$itemType]['permission'] : 'super_admin',
             'hours' => 'content',
             'media', 'files', 'bin', 'swap' => 'gallery_media',
+            'reply' => $itemType === 'booking' ? 'bookings' : 'communications',
+            'decision' => Tools\Decisions::permission($itemType),
+            'letter' => 'communications',
+            'radio' => 'radio',
             default => 'super_admin',
         };
     }
@@ -65,9 +73,18 @@ final class Changes
         return q_one('SELECT * FROM agent_changes WHERE id = ?', [$id]) ?? throw new ToolError('There is no such change.');
     }
 
+    /** An answer or a decision that reached somebody: it cannot be taken back. */
+    public static function final(string $kind): bool
+    {
+        return in_array($kind, ['reply', 'decision'], true);
+    }
+
     public static function undo(int $id, Context $ctx): string
     {
         $c = self::find($id);
+        if (self::final((string) $c['kind'])) {
+            throw new ToolError('An answer or decision that was given cannot be undone. A person can write again, or decide again on its own screen.');
+        }
         if (!user_can(current_user(), self::permission((string) $c['kind'], (string) $c['item_type']))) {
             throw new ToolError('This needs a permission the person does not have.');
         }
@@ -104,6 +121,8 @@ final class Changes
             'hours' => Tools\Site::restoreHours((int) $itemId, $before),
             'media' => Tools\Media::restore((int) $itemId, $before, $ctx),
             'files' => Tools\Media::restoreFiles((array) $before),
+            'letter' => Tools\Letters::restore((string) $c['item_type'], (int) $itemId, $before),
+            'radio' => Tools\Station::restore((string) $c['item_type'], (int) $itemId, $before),
         };
         $undone();
         if ($c['kind'] === 'publish') {
