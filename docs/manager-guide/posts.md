@@ -12,6 +12,13 @@ on the site:
 | Blog | `/blog` |
 | Projects | `/projects` |
 
+### The lists and the sitemap
+
+Gather makes the sitemap (`/sitemap.xml`), a list of your public pages for
+search engines, by itself. A list is in it only while it has at least one
+published, public post: with no blog posts, `/blog` is left out, and it comes
+back with your first one.
+
 ## Categories
 
 **Admin → Categories** → **New category**:

@@ -52,6 +52,12 @@ skipped automatically.
 - **Show the site name as a large outlined word at the very bottom**: a
   decorative touch.
 
+### Footer links
+
+- **Show the "Sitemap" link in the bottom line of the footer**: untick it to
+  hide the link from visitors. The [sitemap](posts.md#the-lists-and-the-sitemap)
+  itself stays at `/sitemap.xml`, where search engines find it.
+
 ## Menus
 
 **Admin → Menus** lists your menus and where each appears. A **location**

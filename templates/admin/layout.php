@@ -31,6 +31,10 @@
         <?= field_html('footer_cta_text', 'Text', 'textarea', $header['footer_cta_text'], $errors['footer_cta_text'] ?? null, ['max' => 300, 'rows' => 2, 'prefix' => 'fc', 'hint' => 'The strip has your header button (or the standard button, while that is switched on) and, when set up in Site settings, your first donation link.']) ?>
         <label class="check"><input type="checkbox" name="footer_word" value="1"<?= $header['footer_word'] ? ' checked' : '' ?>> Show the site name as a large outlined word at the very bottom</label>
       </div></section>
+      <section class="panel"><div class="panel-head"><h2>Footer links</h2></div><div class="panel-body fields">
+        <label class="check"><input type="checkbox" name="sitemap_link" value="1"<?= $header['sitemap_link'] ? ' checked' : '' ?> aria-describedby="sitemap-link-hint"> Show the “Sitemap” link in the bottom line of the footer</label>
+        <p class="hint" id="sitemap-link-hint">The sitemap is a list of your pages for search engines. Unticking this only hides the link: search engines still find the sitemap.</p>
+      </div></section>
     </div>
     <div class="side">
       <section class="panel"><div class="panel-head"><h2>Header</h2></div><div class="panel-body fields">

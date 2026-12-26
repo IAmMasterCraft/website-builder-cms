@@ -24,6 +24,7 @@ function settings_defaults(): array
         'header.cta_label'     => '',
         'header.cta_url'       => '',
         'header.sticky'        => true,
+        'footer.sitemap_link'  => true,
         'home.page_id'         => null,
         'cron.last_run'        => null,
     ];

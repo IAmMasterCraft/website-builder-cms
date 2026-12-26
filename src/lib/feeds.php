@@ -126,12 +126,16 @@ function rss_feed(array $posts, string $title, string $description, string $self
 function sitemap_urls(): array
 {
     $urls = [['loc' => '/', 'lastmod' => null]];
-    foreach (['/news', '/blog', '/projects', '/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/chapters', '/groups', '/services', '/book'] as $p) {
+    foreach (['/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/chapters', '/groups', '/services', '/book'] as $p) {
         $urls[] = ['loc' => $p, 'lastmod' => null];
     }
     $pub = published_sql();
     foreach (q_all("SELECT id, slug, updated_at FROM pages WHERE $pub AND visibility = 'public'") as $r) {
         $urls[] = ['loc' => content_public_url('page', $r), 'lastmod' => $r['updated_at']];
+    }
+    // News, blog and projects: each list is in the sitemap only while it has a public post.
+    foreach (q_all("SELECT DISTINCT c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public' ORDER BY c.base") as $r) {
+        $urls[] = ['loc' => '/' . $r['base'], 'lastmod' => null];
     }
     foreach (q_all("SELECT p.slug, p.updated_at, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public'") as $r) {
         $urls[] = ['loc' => post_url($r), 'lastmod' => $r['updated_at']];

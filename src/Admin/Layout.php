@@ -13,6 +13,7 @@ final class Layout
             'topbar' => (bool) setting('header.topbar', true), 'show_auth' => (bool) setting('header.show_auth', true),
             'sticky' => (bool) setting('header.sticky', true), 'listen_live' => (bool) setting('header.listen_live', true),
             'cta_label' => (string) setting('header.cta_label', ''), 'cta_url' => (string) setting('header.cta_url', ''),
+            'sitemap_link' => (bool) setting('footer.sitemap_link', true),
         ] + footer_cta_settings(), []);
     }
 
@@ -32,7 +33,7 @@ final class Layout
         csrf_check();
         require_permission('pages_menus');
         $header = [];
-        foreach (['topbar', 'show_auth', 'sticky', 'listen_live', 'footer_cta', 'footer_word'] as $k) {
+        foreach (['topbar', 'show_auth', 'sticky', 'listen_live', 'footer_cta', 'footer_word', 'sitemap_link'] as $k) {
             $header[$k] = input($k) === '1';
         }
         $header['cta_label'] = input('cta_label');
@@ -90,6 +91,7 @@ final class Layout
         setting_set('header.cta_url', $header['cta_url']);
         setting_set('footer.cta', $header['footer_cta']);
         setting_set('footer.wordmark', $header['footer_word']);
+        setting_set('footer.sitemap_link', $header['sitemap_link']);
         setting_set('footer.cta_heading', $header['footer_cta_heading']);
         setting_set('footer.cta_text', $header['footer_cta_text']);
         setting_set('footer.columns', $columns);
