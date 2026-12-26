@@ -22,6 +22,7 @@ final class Assistant
     private const MAX_MESSAGE = 8000;
     /** Conversations started and messages sent per person and hour. */
     private const PER_HOUR = 60;
+    public const MAX_FILES = 5;
 
     /** Who may use the assistant is the owner's choice, not a permission of its own. */
     public static function guard(): array
@@ -54,7 +55,8 @@ final class Assistant
         csrf_check();
         $user = self::guard();
         $text = input('message');
-        $error = self::refused($user, $text);
+        $files = [];
+        $error = self::refused($user, $text) ?? self::attach($user, $files);
         if ($error !== null) {
             if (!self::live()) {
                 flash($error, 'error');
@@ -63,7 +65,7 @@ final class Assistant
             render('admin/assistant', self::common($user) + ['title' => 'Assistant', 'text' => $text, 'error' => $error], 'admin', 422);
             return;
         }
-        $id = Tasks::start((int) $user['id'], 'ask', $text);
+        $id = Tasks::start((int) $user['id'], 'ask', $text, files: $files);
         audit('create', 'agent_task', $id, 'asked the assistant');
         Worker::soon();
         redirect('/admin/assistant/' . $id);
@@ -81,7 +83,7 @@ final class Assistant
         render('admin/assistant_talk', [
             'title' => $task['title'], 'task' => $task, 'messages' => Tasks::messages((int) $task['id']), 'proposals' => self::proposals((int) $task['id']),
             'cost' => (int) q_val('SELECT COALESCE(SUM(cost_microusd), 0) FROM agent_runs WHERE task_id = ?', [$task['id']]), 'closed' => Tasks::closed($task), 'problem' => Setup::problem(),
-            'text' => $text, 'error' => $error, 'slow' => self::slow($task), 'live' => self::live(), 'owner' => user_can($user, 'super_admin'),
+            'text' => $text, 'error' => $error, 'files' => self::attaches($user), 'slow' => self::slow($task), 'live' => self::live(), 'owner' => user_can($user, 'super_admin'),
         ], 'admin', $error !== null ? 422 : 200);
     }
 
@@ -100,7 +102,7 @@ final class Assistant
             json_out(['error' => 'Not found.'], 404);
         }
         json_out(['status' => $task['status'], 'stopping' => (bool) $task['stop_requested'], 'slow' => self::slow($task),
-            'messages' => array_map(static fn (array $m): array => ['id' => (int) $m['id'], 'role' => $m['role'], 'text' => $m['body']], Tasks::messages((int) $task['id'], max(0, (int) query_param('after', '0'))))]);
+            'messages' => array_map(static fn (array $m): array => ['id' => (int) $m['id'], 'role' => $m['role'], 'text' => $m['body'], 'files' => array_column(Tasks::files($m['files']), 'name')], Tasks::messages((int) $task['id'], max(0, (int) query_param('after', '0'))))]);
     }
 
     public static function reply(array $p): void
@@ -109,10 +111,11 @@ final class Assistant
         $user = self::guard();
         $task = Tasks::find((int) $p['id'], (int) $user['id']) ?? abort(404);
         $text = input('message');
-        $error = $task['kind'] !== 'ask' ? 'This one cannot be answered. Start a new conversation.' : self::refused($user, $text);
+        $files = [];
+        $error = $task['kind'] !== 'ask' ? 'This one cannot be answered. Start a new conversation.' : (self::refused($user, $text) ?? Tasks::refuses($task) ?? self::attach($user, $files));
         if ($error === null) {
             try {
-                Tasks::reply($task, $text);
+                Tasks::reply($task, $text, $files);
             } catch (\DomainException $e) {
                 $error = $e->getMessage();
             }
@@ -137,6 +140,49 @@ final class Assistant
         redirect('/admin/assistant/' . $task['id']);
     }
 
+    /** May this person attach files? The same rule as uploading on the Media screen. */
+    private static function attaches(array $user): bool
+    {
+        return self::live() && user_can($user, 'gallery_media');
+    }
+
+    /**
+     * Put the attached files in the media library, under this person's name: the same as
+     * uploading them there. All or none. @param list<int> $ids gets their numbers
+     * @return ?string why not
+     */
+    private static function attach(array $user, array &$ids): ?string
+    {
+        $files = media_files_list($_FILES['files'] ?? []);
+        if ($files === []) {
+            return null;
+        }
+        if (!self::attaches($user)) {
+            throw new \Core\HttpException(403);
+        }
+        if (count($files) > self::MAX_FILES) {
+            return 'Attach at most ' . self::MAX_FILES . ' files to one message. Nothing was sent.';
+        }
+        $wrong = $ready = [];
+        foreach ($files as $f) {
+            try {
+                $u = media_upload_from_files($f);
+                media_validate($u['tmp'], $u['name'], $u['size']);
+                $ready[] = $u;
+            } catch (\Core\UploadException $e) {
+                $wrong[] = basename((string) $f['name']) . ': ' . $e->getMessage();
+            }
+        }
+        if ($wrong !== []) {
+            return implode(' ', $wrong) . ' Nothing was sent. Choose the files again.';
+        }
+        foreach ($ready as $u) {
+            $ids[] = $id = media_store($u['tmp'], $u['name'], $u['size'], (int) $user['id']);
+            audit('upload', 'media', $id, $u['name']);
+        }
+        return null;
+    }
+
     /** Why a message cannot be sent, or null. */
     private static function refused(array $user, string $text): ?string
     {
@@ -153,7 +199,7 @@ final class Assistant
 
     private static function common(array $user): array
     {
-        return ['problem' => Setup::problem(), 'recent' => Tasks::recent((int) $user['id'], 20), 'waiting' => Proposals::waiting($user), 'owner' => user_can($user, 'super_admin'),
+        return ['files' => self::attaches($user), 'problem' => Setup::problem(), 'recent' => Tasks::recent((int) $user['id'], 20), 'waiting' => Proposals::waiting($user), 'owner' => user_can($user, 'super_admin'),
             'company' => Setup::company(Setup::get()), 'cron' => health_cron_running() || function_exists('fastcgi_finish_request')];
     }
 
@@ -193,7 +239,7 @@ final class Assistant
         [$before, $after] = [$decode($x['before_json']), $decode($x['after_json'])];
         render('admin/assistant_change', [
             'title' => ucfirst((string) $x['summary']), 'x' => $x, 'rows' => Diff::rows((string) $x['kind'], (string) $x['item_type'], $before, $after), 'new' => $new = Diff::appears((string) $x['kind'], $before, $after),
-            'pictures' => array_values(array_filter(array_map(media_find(...), Diff::pictures($new ? null : $before, $after)), static fn (?array $m): bool => $m !== null && $m['kind'] === 'image')),
+            'about' => $about = $x['kind'] === 'media', 'pictures' => array_values(array_filter(array_map(media_find(...), $about ? [(int) $x['item_id']] : Diff::pictures($new ? null : $before, $after)), static fn (?array $m): bool => $m !== null && $m['kind'] === 'image')),
             'task' => $x['task_id'] !== null ? Tasks::find((int) $x['task_id'], (int) $user['id']) : null, 'edit' => self::editor($x), 'undone' => $x['change_id'] !== null && q_val('SELECT undone_at FROM agent_changes WHERE id = ?', [$x['change_id']]) !== null,
             'preview' => $x['kind'] === 'publish' || ($x['kind'] === 'content' && $x['item_type'] === 'page' && $x['item_id'] !== null) ? '/admin/pages/' . (int) $x['item_id'] . '/preview' : null,
         ], 'admin');
@@ -210,6 +256,7 @@ final class Assistant
             $x['kind'] === 'menu' => '/admin/menus',
             $x['kind'] === 'hours' => '/admin/hours',
             $x['kind'] === 'media' => "/admin/media/$id",
+            $x['kind'] === 'files' => '/admin/media',
             $x['kind'] === 'settings' && $x['item_type'] === 'settings' => match ($x['tool']) {
                 'features_set', 'site_kind_set' => '/admin/settings/features', 'design_set' => '/admin/design', default => '/admin/settings',
             },

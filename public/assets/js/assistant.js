@@ -16,10 +16,36 @@ function line(m) {
   text.className = 'assist-text';
   text.textContent = m.text;
   li.append(text);
+  if (m.files?.length) {
+    const files = document.createElement('ul');
+    files.className = 'assist-files';
+    files.setAttribute('aria-label', 'Attached files');
+    m.files.forEach((name) => { const f = document.createElement('li'); f.textContent = name; files.append(f); });
+    li.append(files);
+  }
   return li;
 }
 
+// Too many or too large files are refused by the server too, but only after the upload.
+function initFiles(input) {
+  const problem = document.getElementById('as-files-problem');
+  const check = () => {
+    const files = [...input.files];
+    const bytes = files.reduce((n, f) => n + f.size, 0);
+    const most = Number(input.dataset.most);
+    const room = Number(input.dataset.bytes);
+    problem.textContent = files.length > most ? `Choose at most ${most} files.`
+      : (room > 0 && bytes > room * 0.95 ? `Together these files are larger than this server accepts at once (${Math.floor(room / 1048576)} MB). Send fewer at a time.` : '');
+    problem.hidden = problem.textContent === '';
+    if (problem.hidden) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', 'true');
+    return problem.hidden;
+  };
+  input.addEventListener('change', check);
+  input.form.addEventListener('submit', (e) => { if (!check()) { e.preventDefault(); input.focus(); } });
+}
+
 export function initAssistant() {
+  document.querySelectorAll('[data-assist-files]').forEach(initFiles);
   const list = document.querySelector('[data-assist][data-busy="1"]');
   if (!list) return;
   const status = document.querySelector('[data-assist-status]');

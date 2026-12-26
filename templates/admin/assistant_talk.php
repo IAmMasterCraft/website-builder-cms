@@ -1,4 +1,4 @@
-<?php /** @var array $task @var list<array> $messages @var list<array> $proposals @var int $cost @var ?string $closed @var ?string $problem @var string $text @var ?string $error @var bool $slow @var bool $live @var bool $owner */
+<?php /** @var array $task @var list<array> $messages @var list<array> $proposals @var int $cost @var ?string $closed @var ?string $problem @var string $text @var ?string $error @var bool $slow @var bool $live @var bool $owner @var bool $files */
 $id = (int) $task['id'];
 $busy = in_array($task['status'], ['queued', 'working'], true);
 $who = ['person' => 'You', 'agent' => 'Assistant', 'note' => 'Note', 'step' => ''];
@@ -12,7 +12,8 @@ $state = ['waiting' => ['Waiting for you', 'warn'], 'approved' => ['Approved', '
   <div class="assist-talk">
     <ol class="assist-lines" id="assist-lines" data-assist data-src="/admin/assistant/<?= $id ?>/messages" data-last="<?= $last ?>" data-busy="<?= $busy ? '1' : '0' ?>" aria-live="polite" aria-label="Conversation">
       <?php foreach ($messages as $m): ?>
-        <li class="assist-line is-<?= e($m['role']) ?>"><?php if ($who[$m['role']] !== ''): ?><strong class="assist-who"><?= e($who[$m['role']]) ?></strong><?php endif ?><div class="assist-text"><?= e($m['body']) ?></div></li>
+        <li class="assist-line is-<?= e($m['role']) ?>"><?php if ($who[$m['role']] !== ''): ?><strong class="assist-who"><?= e($who[$m['role']]) ?></strong><?php endif ?><div class="assist-text"><?= e($m['body']) ?></div><?php if ($at = Agent\Tasks::files($m['files'])): ?>
+          <ul class="assist-files" aria-label="Attached files"><?php foreach ($at as $f): ?><li><?php if ($f['kind'] === 'image'): ?><img src="<?= e(media_url($f['media'], 400)) ?>" alt="" loading="lazy"><?php endif ?><span><?= e($f['name']) ?></span></li><?php endforeach ?></ul><?php endif ?></li>
       <?php endforeach ?>
     </ol>
     <div id="end">
@@ -27,9 +28,10 @@ $state = ['waiting' => ['Waiting for you', 'warn'], 'approved' => ['Approved', '
       <p class="notice-box"><?= e($closed ?? $problem) ?></p>
       <p><a class="btn accent" href="/admin/assistant">New conversation</a></p>
     <?php else: ?>
-      <form class="assist-reply" method="post" action="/admin/assistant/<?= $id ?>" novalidate>
+      <form class="assist-reply" method="post" action="/admin/assistant/<?= $id ?>"<?= $files ? ' enctype="multipart/form-data"' : '' ?> novalidate>
         <?= csrf_field() ?>
         <?= field_html('message', 'Your answer', 'textarea', $text, $error, ['rows' => 3, 'max' => 8000]) ?>
+        <?= $files ? view('admin/_assistant_files') : '' ?>
         <div class="btn-row"><button class="btn accent" type="submit"><?= icon('send') ?> Send</button><a class="btn ghost" href="/admin/assistant">New conversation</a></div>
       </form>
     <?php endif ?>

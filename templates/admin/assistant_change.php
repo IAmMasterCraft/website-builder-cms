@@ -1,4 +1,4 @@
-<?php /** @var array $x @var list<array> $rows @var ?array $task @var ?string $edit @var ?string $preview @var bool $undone @var bool $new @var list<array> $pictures */
+<?php /** @var array $x @var list<array> $rows @var ?array $task @var ?string $edit @var ?string $preview @var bool $undone @var bool $new @var list<array> $pictures @var bool $about */
 $id = (int) $x['id'];
 ?>
 <div class="page-head">
@@ -18,9 +18,9 @@ $id = (int) $x['id'];
       <?php $pair = ob_get_clean(); if ($r['code']): ?>
         <details class="assist-row mod-details is-code" open><summary><?= e($r['label']) ?></summary><?= $pair ?></details>
       <?php else: ?>
-        <div class="assist-row"><h3><?= e($r['label']) ?></h3><?= $pair ?></div>
+        <div class="assist-row<?= !empty($r['picture']) ? ' has-pic' : '' ?>"><?php if (!empty($r['picture'])): ?><img src="<?= e(media_url($r['picture'], 400)) ?>" alt="The picture" loading="lazy"><?php endif ?><div><h3><?= e($r['label']) ?></h3><?= $pair ?></div></div>
       <?php endif; endforeach ?>
-      <?php if ($pictures): ?><div class="assist-row"><h3>Pictures that will appear</h3><ul class="assist-pics"><?php foreach ($pictures as $m): ?><li><img src="<?= e(media_url($m, 400)) ?>" alt="<?= e((string) $m['alt']) ?>" loading="lazy"><span><?= e($m['title'] ?: 'Picture') ?> (number <?= (int) $m['id'] ?>)</span></li><?php endforeach ?></ul></div><?php endif ?>
+      <?php if ($pictures): ?><div class="assist-row"><h3><?= $about ? 'The picture' : 'Pictures that will appear' ?></h3><ul class="assist-pics"><?php foreach ($pictures as $m): ?><li><img src="<?= e(media_url($m, 400)) ?>" alt="<?= e((string) $m['alt']) ?>" loading="lazy"><span><?= e($m['title'] ?: 'Picture') ?> (number <?= (int) $m['id'] ?>)</span></li><?php endforeach ?></ul></div><?php endif ?>
     </div>
   </section>
   <div class="booking-actions">

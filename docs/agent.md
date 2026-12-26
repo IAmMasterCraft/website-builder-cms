@@ -134,8 +134,11 @@ price to `config.php` under `agent.prices`.
 On a draft site it works as a super admin account that you name, on a live site
 as the person who asked, and it can never do more than that person.
 Every change is written to the audit log. It has a fixed list of tools for
-pages, sections, menus, content, pictures, design and settings. It has no tool
-for the database, files, commands, users, roles, members, email or payments.
+pages, sections, menus, content, the media library, design and settings. It has
+no tool for the database, the server's files, commands, users, roles, members,
+email or payments. Private files (members' photos, receipts, attachments of
+messages) are left out in the query itself, and what is inside a document is
+never read or sent.
 
 The draft site counts as local when its address and its database are both on
 this computer. Do not run it over a tunnel to a database on a real server: Gather

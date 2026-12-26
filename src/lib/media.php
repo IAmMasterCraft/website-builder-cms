@@ -523,22 +523,84 @@ function media_ids_in_json(?string $json): array
 }
 
 /**
+ * Files a text points to: pictures placed by the name of a public copy (uploads/…/<name>-800.webp), and links by
+ * number (/media/12/…). In JSON the slashes may be escaped.
+ * @param array<string,int> $names file name (32 hex digits) => media id
+ * @return array{0:list<int>, 1:list<int>} placed by name, linked by number
+ */
+function media_ids_in_text(string $text, array $names): array
+{
+    preg_match_all('/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/', $text, $n);
+    preg_match_all('~media\\\\?/(\d{1,10})\\\\?/~', $text, $l);
+    return [array_values(array_unique(array_values(array_intersect_key($names, array_flip($n[0]))))), array_values(array_unique(array_map('intval', $l[1])))];
+}
+
+/** Texts written by people in which a file can be placed or linked: [table, columns, title column, label, admin url]. */
+function media_text_places(): array
+{
+    $out = [];
+    foreach (content_types() as $key => $t) {
+        $cols = [];
+        foreach ($t['fields'] as $f) {
+            if (in_array($f['type'], ['richtext', 'textarea', 'text', 'url'], true) && empty($f['virtual'])) {
+                $cols[] = $f['name'];
+            }
+        }
+        if ($cols !== []) {
+            $out[] = [$t['table'], $cols, $t['title'], $t['label'], '/admin/' . $key . '/%d/edit'];
+        }
+    }
+    return array_merge($out, [
+        ['menu_items', ['url'], 'label', 'Menu', '/admin/menus'],
+        ['notices', ['body'], 'title', 'Notice', '/admin/notices/%d'],
+        ['jobs', ['description', 'apply_url'], 'title', 'Job', '/admin/jobs'],
+        ['partner_offers', ['description', 'link'], 'name', 'Partner offer', '/admin/partners/%d'],
+        ['radio_media', ['description'], 'title', 'Radio programme', '/admin/radio/media/%d'],
+    ]);
+}
+
+/** Rows in small batches, so that long texts are not all in memory at once. $sql ends with a WHERE clause; its first column is the id, called rid. */
+function media_text_rows(string $sql, string $idCol, array $params): Generator
+{
+    $last = 0;
+    do {
+        $rows = q_all("$sql AND $idCol > ? ORDER BY $idCol LIMIT 200", array_merge($params, [$last]));
+        foreach ($rows as $r) {
+            $last = (int) $r['rid'];
+            yield $r;
+        }
+    } while (count($rows) === 200);
+}
+
+/**
  * Every place a media item is used. 'needs' is the visibility that place
  * requires: 'public' (shown to everyone, or the builder/emails need a public
- * file), 'members' (members-only item or card artwork), or 'pin' (embedded
- * in rich text by file URL: moving the file would break the link, so its
- * visibility is left alone).
- * @return list<array{label:string,title:string,url:string,needs:string}>
+ * file), 'members' (members-only item or card artwork), 'pin' (a picture placed
+ * in a text by file name: moving the file would break it, so its visibility
+ * is left alone), or 'link' (linked by number, or placed in something visitors
+ * do not see: in use, but no reason to make or keep a file public).
+ * @return list<array{label:string,title:string,url:string,needs:string,table:string,row:int}>
  */
 function media_references(int $id): array
 {
-    $m = media_find($id);
+    return media_reference_map($id)[$id] ?? [];
+}
+
+/**
+ * The same for the whole library in one pass, or for one file.
+ * @return array<int,list<array{label:string,title:string,url:string,needs:string,table:string,row:int}>> by media id; files that are not used are missing
+ */
+function media_reference_map(?int $only = null): array
+{
     $out = [];
     // table/row name the referencing record (E5: demo removal keeps media the owner's own content uses).
-    $add = static function (string $label, string $title, string $url, string $needs, string $table = '', int $row = 0) use (&$out): void {
-        $out[] = ['label' => $label, 'title' => $title, 'url' => $url, 'needs' => $needs, 'table' => $table, 'row' => $row];
+    $add = static function (int $id, string $label, string $title, string $url, string $needs, string $table = '', int $row = 0) use (&$out, $only): void {
+        if ($id > 0 && ($only === null || $only === $id)) {
+            $out[$id][] = ['label' => $label, 'title' => $title, 'url' => $url, 'needs' => $needs, 'table' => $table, 'row' => $row];
+        }
     };
     $vis = static fn (array $r): string => ($r['vis'] ?? 'public') === 'public' ? 'public' : 'members';
+    $is = static fn (string $col): string => $only === null ? "$col IS NOT NULL" : "$col = " . $only;
     // [table, column, title column, label, admin url, has a visibility column]
     $refs = [
         ['posts', 'cover_media_id', 'title', 'Post', '/admin/posts/%d/edit', true],
@@ -565,71 +627,81 @@ function media_references(int $id): array
         ['podcast_episodes', 'audio_media_id', 'title', 'Podcast episode audio', '/admin/episodes/%d/edit', false],
         ['podcast_episodes', 'cover_media_id', 'title', 'Podcast episode', '/admin/episodes/%d/edit', false],
     ];
-    foreach (q_all('SELECT p.id, p.title FROM portfolio_items i JOIN portfolio_projects p ON p.id = i.project_id WHERE i.media_id = ? GROUP BY p.id, p.title', [$id]) as $r) {
-        $add('Portfolio gallery', (string) $r['title'], '/admin/portfolio/' . $r['id'] . '/gallery', 'public', 'portfolio_projects', (int) $r['id']);
+    foreach (q_all('SELECT i.media_id AS mid, p.id, p.title FROM portfolio_items i JOIN portfolio_projects p ON p.id = i.project_id WHERE ' . $is('i.media_id') . ' GROUP BY i.media_id, p.id, p.title') as $r) {
+        $add((int) $r['mid'], 'Portfolio gallery', (string) $r['title'], '/admin/portfolio/' . $r['id'] . '/gallery', 'public', 'portfolio_projects', (int) $r['id']);
     }
     foreach ($refs as [$table, $col, $titleCol, $label, $url, $hasVis]) {
-        $sql = 'SELECT id, ' . db_ident($titleCol) . ' AS t' . ($hasVis ? ', visibility AS vis' : '') . ' FROM ' . db_ident($table) . ' WHERE ' . db_ident($col) . ' = ?';
-        foreach (q_all($sql, [$id]) as $r) {
-            $add($label, (string) $r['t'], sprintf($url, $r['id']), $hasVis ? $vis($r) : 'public', $table, (int) $r['id']);
+        $sql = 'SELECT ' . db_ident($col) . ' AS mid, id, ' . db_ident($titleCol) . ' AS t' . ($hasVis ? ', visibility AS vis' : '') . ' FROM ' . db_ident($table) . ' WHERE ' . $is(db_ident($col));
+        foreach (q_all($sql) as $r) {
+            $add((int) $r['mid'], $label, (string) $r['t'], sprintf($url, $r['id']), $hasVis ? $vis($r) : 'public', $table, (int) $r['id']);
         }
     }
     // H7 (review of stage 5, M3): a partner item's image; public once the item is approved (shown on the group's page).
-    foreach (q_all('SELECT id, name, status FROM partner_offers WHERE image_media_id = ?', [$id]) as $r) {
-        $add('Partner offer', (string) $r['name'], '/admin/partners/' . $r['id'], $r['status'] === 'approved' ? 'public' : 'pin', 'partner_offers', (int) $r['id']);
+    foreach (q_all('SELECT image_media_id AS mid, id, name, status FROM partner_offers WHERE ' . $is('image_media_id')) as $r) {
+        $add((int) $r['mid'], 'Partner offer', (string) $r['name'], '/admin/partners/' . $r['id'], $r['status'] === 'approved' ? 'public' : 'pin', 'partner_offers', (int) $r['id']);
     }
-    foreach (q_all('SELECT a.id, a.title, a.visibility AS vis FROM album_photos p JOIN albums a ON a.id = p.album_id WHERE p.media_id = ? GROUP BY a.id, a.title, a.visibility', [$id]) as $r) {
-        $add('Album photo', (string) $r['title'], '/admin/albums/' . $r['id'] . '/photos', $vis($r), 'albums', (int) $r['id']);
+    foreach (q_all('SELECT p.media_id AS mid, a.id, a.title, a.visibility AS vis FROM album_photos p JOIN albums a ON a.id = p.album_id WHERE ' . $is('p.media_id') . ' GROUP BY p.media_id, a.id, a.title, a.visibility') as $r) {
+        $add((int) $r['mid'], 'Album photo', (string) $r['title'], '/admin/albums/' . $r['id'] . '/photos', $vis($r), 'albums', (int) $r['id']);
     }
-    if ((int) setting('site.logo_media_id', 0) === $id) {
-        $add('Site logo', 'Settings', '/admin/settings', 'public', 'settings:site.logo_media_id');
-    }
-    if ((int) setting('site.favicon_media_id', 0) === $id) {
-        $add('Site icon (favicon)', 'Settings', '/admin/settings', 'public', 'settings:site.favicon_media_id');
-    }
-    if ((int) setting('site.share_image_media_id', 0) === $id) {
-        $add('Sharing picture', 'Settings', '/admin/settings', 'public', 'settings:site.share_image_media_id');
+    foreach (['site.logo_media_id' => 'Site logo', 'site.favicon_media_id' => 'Site icon (favicon)', 'site.share_image_media_id' => 'Sharing picture'] as $key => $label) {
+        $add((int) setting($key, 0), $label, 'Settings', '/admin/settings', 'public', 'settings:' . $key);
     }
     foreach (['card.background_media_id' => 'Member card background', 'card.signature_media_id' => 'Member card signature'] as $key => $label) {
-        if ((int) setting($key, 0) === $id) {
-            $add($label, 'Membership settings', '/admin/settings/membership', 'members', 'settings:' . $key);
-        }
+        $add((int) setting($key, 0), $label, 'Membership settings', '/admin/settings/membership', 'members', 'settings:' . $key);
     }
     // H4 (review of stage 3): the certificate seal and signature images are in use while Certificate settings name them.
     $cert = setting('certificates');
     foreach (['seal_media_id' => 'Certificate seal', 'sig1_media_id' => 'Certificate signature', 'sig2_media_id' => 'Certificate signature'] as $key => $label) {
-        if (is_array($cert) && (int) ($cert[$key] ?? 0) === $id) {
-            $add($label, 'Certificate settings', '/admin/settings/certificates', $key === 'seal_media_id' ? 'public' : 'pin', 'settings:certificates');
-        }
+        $add(is_array($cert) ? (int) ($cert[$key] ?? 0) : 0, $label, 'Certificate settings', '/admin/settings/certificates', $key === 'seal_media_id' ? 'public' : 'pin', 'settings:certificates');
     }
+
+    // Everything below is found by reading: JSON of the builder and of newsletters, and texts.
+    $names = [];
+    foreach (q_all('SELECT id, path FROM media' . ($only !== null ? ' WHERE id = ' . $only : '')) as $r) {
+        $names[pathinfo((string) $r['path'], PATHINFO_FILENAME)] = (int) $r['id'];
+    }
+    // Which rows are worth reading. "_/" stands for "\/", as JSON may write it.
+    $like = $only === null ? ['%media%', '%uploads%'] : array_merge(["%media/$only/%", "%media_/{$only}_/%"], array_map(static fn (string $n): string => "%$n%", array_map('strval', array_keys($names))));
+    $has = static fn (string $expr, bool $json = false): string => '(' . implode(' OR ', array_fill(0, count($like) + ($json && $only !== null ? 1 : 0), "$expr LIKE ?")) . ')';
+    $jsonLike = $only === null ? $like : array_merge($like, ["%$only%"]);
     // Builder sections (live pages, revisions, saved templates) and campaign blocks: these need public images.
-    $like = '%' . $id . '%';
-    foreach (q_all("SELECT id, title, sections FROM pages WHERE sections LIKE ?", [$like]) as $r) {
-        if (in_array($id, media_ids_in_json($r['sections']), true)) {
-            $add('Page section', (string) $r['title'], '/admin/pages/' . $r['id'] . '/builder', 'public', 'pages', (int) $r['id']);
+    $json = [
+        ["SELECT id AS rid, id AS page, title, sections AS j, '' AS x FROM pages WHERE " . $has('sections', true), 'id', 'Page section', '/admin/pages/%d/builder', 'pages', 'pin'],
+        ["SELECT r.id AS rid, r.page_id AS page, p.title, r.sections AS j, COALESCE(r.body, '') AS x FROM page_revisions r JOIN pages p ON p.id = r.page_id WHERE " . $has("CONCAT_WS(' ', r.sections, r.body)", true), 'r.id', 'Page revision', '/admin/pages/%d/builder', 'pages', 'link'],
+        ["SELECT id AS rid, id AS page, name AS title, sections AS j, '' AS x FROM section_templates WHERE " . $has('sections', true), 'id', 'Saved template', '/admin/templates', 'section_templates', 'link'],
+        ["SELECT id AS rid, id AS page, subject AS title, blocks AS j, COALESCE(html_snapshot, '') AS x FROM campaigns WHERE " . $has("CONCAT_WS(' ', blocks, html_snapshot)", true), 'id', 'Campaign', '/admin/campaigns/%d', 'campaigns', 'link'],
+    ];
+    foreach ($json as [$sql, $idCol, $label, $url, $table, $placedNeeds]) {
+        foreach (media_text_rows($sql, $idCol, $jsonLike) as $r) {
+            $ids = media_ids_in_json($r['j']);
+            [$placed, $linked] = media_ids_in_text($r['j'] . ' ' . $r['x'], $names);
+            foreach ([['public', $ids], [$placedNeeds, $placed], ['link', array_diff($linked, $ids, $placed)]] as [$needs, $list]) {
+                foreach ($list as $id) {
+                    $add($id, $label, (string) $r['title'], sprintf($url, $r['page']), $needs, $table, (int) $r['page']);
+                }
+            }
         }
     }
-    foreach (q_all("SELECT r.page_id, p.title, r.sections FROM page_revisions r JOIN pages p ON p.id = r.page_id WHERE r.sections LIKE ?", [$like]) as $r) {
-        if (in_array($id, media_ids_in_json($r['sections']), true)) {
-            $add('Page revision', (string) $r['title'], '/admin/pages/' . $r['page_id'] . '/builder', 'public', 'pages', (int) $r['page_id']);
+    foreach (media_text_places() as [$table, $cols, $titleCol, $label, $url]) {
+        $text = "CONCAT_WS(' ', " . implode(', ', array_map(db_ident(...), $cols)) . ')';
+        foreach (media_text_rows('SELECT id AS rid, ' . db_ident($titleCol) . " AS t, $text AS x FROM " . db_ident($table) . ' WHERE ' . $has($text), 'id', $like) as $r) {
+            [$placed, $linked] = media_ids_in_text((string) $r['x'], $names);
+            foreach ($placed as $id) {
+                $add($id, 'Embedded in', (string) $r['t'], sprintf($url, $r['rid']), 'pin', $table, (int) $r['rid']);
+            }
+            foreach (array_diff($linked, $placed) as $id) {
+                $add($id, 'Linked in', $label . ': ' . $r['t'], sprintf($url, $r['rid']), 'link', $table, (int) $r['rid']);
+            }
         }
     }
-    foreach (q_all("SELECT id, name, sections FROM section_templates WHERE sections LIKE ?", [$like]) as $r) {
-        if (in_array($id, media_ids_in_json($r['sections']), true)) {
-            $add('Saved template', (string) $r['name'], '/admin/templates', 'public', 'section_templates', (int) $r['id']);
-        }
-    }
-    foreach (q_all("SELECT id, subject, blocks FROM campaigns WHERE blocks LIKE ?", [$like]) as $r) {
-        if (in_array($id, media_ids_in_json($r['blocks']), true)) {
-            $add('Campaign', (string) $r['subject'], '/admin/campaigns/' . $r['id'], 'public', 'campaigns', (int) $r['id']);
-        }
-    }
-    // Images embedded in rich text are referenced by their variant file name.
-    if ($m !== null && $m['variants'] !== []) {
-        $needle = '%' . pathinfo((string) $m['path'], PATHINFO_FILENAME) . '%';
-        foreach (['posts' => '/admin/posts/%d/edit', 'events' => '/admin/events/%d/edit', 'pages' => '/admin/pages/%d/edit'] as $table => $url) {
-            foreach (q_all('SELECT id, title FROM ' . db_ident($table) . ' WHERE body LIKE ?', [$needle]) as $r) {
-                $add('Embedded in', (string) $r['title'], sprintf($url, $r['id']), 'pin', $table, (int) $r['id']);
+    // Two places whose rows have a name instead of a number.
+    foreach ([['SELECT `key` AS k, `value` AS x FROM settings WHERE ' . $has('`value`'), 'Settings', '/admin/settings', 'settings:%s'],
+        ['SELECT template_key AS k, body AS x FROM email_templates WHERE ' . $has('body'), 'Email template', '/admin/email-templates/%s', 'email_templates']] as [$sql, $title, $url, $table]) {
+        foreach (q_all($sql, $like) as $r) {
+            [$placed, $linked] = media_ids_in_text((string) $r['x'], $names);
+            foreach (array_unique(array_merge($placed, $linked)) as $id) {
+                $in = in_array($id, $placed, true);
+                $add($id, $in ? 'Embedded in' : 'Linked in', $title, sprintf($url, $r['k']), $in ? 'pin' : 'link', sprintf($table, $r['k']));
             }
         }
     }
@@ -647,7 +719,7 @@ function media_usage(int $id): array
 
 /**
  * The visibility a media item should have for where it is used, or null to
- * leave it as it is (unused, private, or pinned by an embedded link).
+ * leave it as it is (unused, only linked, private, or pinned by an embedded picture).
  */
 function media_required_visibility(int $id): ?string
 {
@@ -655,7 +727,7 @@ function media_required_visibility(int $id): ?string
     if (!media_attachable($m)) {
         return null;
     }
-    $needs = array_column(media_references($id), 'needs');
+    $needs = array_diff(array_column(media_references($id), 'needs'), ['link']);
     if ($needs === [] || in_array('pin', $needs, true)) {
         return null;
     }

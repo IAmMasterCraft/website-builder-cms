@@ -185,7 +185,8 @@ final class Worker
     /** What the model is asked in this turn. */
     private static function task(array $t, bool $live): string
     {
-        $words = (string) q_val("SELECT body FROM agent_messages WHERE task_id = ? AND role = 'person' ORDER BY id DESC LIMIT 1", [$t['id']]);
+        $last = q_one("SELECT body, files FROM agent_messages WHERE task_id = ? AND role = 'person' ORDER BY id DESC LIMIT 1", [$t['id']]);
+        $words = (string) ($last['body'] ?? '');
         if ($t['state'] === null) {
             $first = match ($t['kind']) {
                 'plan' => Prompts::plan(),
@@ -206,6 +207,10 @@ final class Worker
             $about[] = 'The person is ' . (user_can($user, 'super_admin') ? 'a super admin and may change everything you can.' : 'an administrator with these permissions: ' . (implode(', ', $user['permissions'] ?? []) ?: 'none') . '.');
             foreach (q_all("SELECT id, summary, status, note FROM agent_proposals WHERE task_id = ? AND told = 0 AND status IN ('approved', 'rejected', 'outdated') ORDER BY id", [$t['id']]) as $p) {
                 $about[] = "Proposal {$p['id']} ({$p['summary']}) was {$p['status']}" . ($p['note'] !== '' ? ': ' . $p['note'] : '.');
+            }
+            foreach (Tasks::files((string) ($last['files'] ?? '')) as $f) {
+                $size = $f['kind'] === 'image' ? ", {$f['media']['width']} x {$f['media']['height']}" : '';
+                $about[] = "The person attached a file to this message; it is in the media library. id {$f['id']}, {$f['kind']}, {$f['size']}$size, file name " . json_encode(trim((string) preg_replace('/[\p{C}<>]+/u', ' ', $f['name'])), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             }
         }
         return ($about ? "<state>\n" . implode("\n", $about) . "\n</state>\n\n" : '') . $words;

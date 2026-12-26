@@ -16,7 +16,7 @@ final class Diff
         return $before === null || (in_array($kind, ['content', 'publish'], true) && Proposals::visible($after) && !Proposals::visible($before));
     }
 
-    /** @return list<array{label:string, before:string, after:string, code:bool}> */
+    /** @return list<array{label:string, before:string, after:string, code:bool, picture?:?array}> */
     public static function rows(string $kind, string $itemType, ?array $before, ?array $after): array
     {
         $rows = [];
@@ -30,6 +30,17 @@ final class Diff
         }
         if ($kind === 'sections') {
             return self::sections($before ?? [], $after ?? []);
+        }
+        if ($kind === 'files') {
+            // One block per file, with its picture, so that a description can be compared with what it describes.
+            foreach ($after ?? [] as $id => $new) {
+                $m = media_find((int) $id);
+                $old = $before[$id] ?? [];
+                $lines = static fn (array $v): string => implode("\n", array_map(static fn (string $k, string $label): string => $label . ': ' . (($v[$k] ?? '') !== '' ? $v[$k] : ($k === 'folder' ? 'no folder' : 'none')),
+                    array_keys($show = array_filter(['title' => 'Title', 'alt' => 'Description', 'folder' => 'Folder'], static fn (string $k): bool => ($old[$k] ?? '') !== $new[$k], ARRAY_FILTER_USE_KEY)), $show));
+                $rows[] = ['picture' => $m !== null && $m['kind'] === 'image' && media_attachable($m) ? $m : null] + self::row(($m['original_name'] ?? 'A file that is no longer there') . " (number $id)", $lines($old), $lines($new));
+            }
+            return $rows;
         }
         $fields = $kind === 'content' ? self::fields($itemType) : [];
         $skip = $kind === 'content' && $itemType === 'page' && isset($after['_sections']) ? ['_sections'] : [];
@@ -218,7 +229,7 @@ final class Diff
             'checkbox' => $s === '1' || $s === 'Yes' ? 'Yes' : 'No',
             'datetime' => preg_match('/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d$/', $s) ? (new \DateTimeImmutable($s))->format('D j M Y, H:i') : (fmt_datetime($s) ?: $s),
             'select' => (string) (field_options($f)[$s] ?? $s),
-            'media' => self::picture((int) $s),
+            'media', 'file' => self::picture((int) $s),
             default => self::plain($s),
         };
     }
@@ -226,7 +237,7 @@ final class Diff
     private static function picture(int $id): string
     {
         $m = media_find($id);
-        return $m === null ? "Picture $id" : trim(($m['title'] ?: 'Picture') . " (number $id)");
+        return $m === null ? "File $id" : trim(($m['title'] ?: ($m['kind'] === 'image' ? 'Picture' : 'File')) . " (number $id" . ($m['kind'] === 'image' ? '' : ', ' . $m['original_name']) . ')');
     }
 
     /** Words without tags; links keep their address. */

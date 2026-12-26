@@ -25,7 +25,7 @@ $kinds = ['ask' => 'Conversation', 'test' => 'Connection test', 'plan' => 'Plan'
       <?= field_html('effort', 'Thinking', 'select', $v('effort'), null, ['options' => ['low' => 'Low: quicker and cheaper', 'medium' => 'Medium', 'high' => 'High: slower and dearer']]) ?>
     </div></section>
     <section class="panel" aria-labelledby="ai-privacy"><div class="panel-head"><h2 id="ai-privacy">What is sent</h2></div><div class="panel-body fields">
-      <p>What you write to the assistant, and the site texts, drafts, settings and pictures it reads to do the work, go to the company you choose. That includes pages and posts for members only. Members, bookings, form messages, payments, email addresses of accounts and passwords do not.</p>
+      <p>What you write to the assistant, and the site texts, drafts, settings and pictures it reads to do the work, go to the company you choose. That includes pages and posts for members only, and the names, titles, sizes and folders of files in the media library, also of those you attach. Pictures go as a reduced copy, and only when it has to look at them. What is inside a document is not sent. Members and their photos, bookings, form messages and their attachments, payments, receipts, email addresses of accounts and passwords do not.</p>
       <ul><?php foreach (Setup::PRIVACY as $k => $line): ?><li><?= e($line) ?></li><?php endforeach ?></ul>
       <p class="muted">This is what the companies said on 23 December 2026; their terms decide. Your privacy notice may need to mention it.</p>
       <?= field_html('agreed', 'I agree that this is sent to the company chosen above', 'checkbox', $v('agreed'), $err('agreed'), ['hint' => 'You are asked again if you change the company.']) ?>

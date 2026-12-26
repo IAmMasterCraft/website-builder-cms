@@ -30,6 +30,33 @@ can also read pages and posts that only members see, so keep such details out of
 those too. It leaves alone what looks like a password or a hidden list of people,
 but it cannot recognise every kind.
 
+## Files
+
+If you may upload files, you can **attach up to five** to a message, of the same
+types and sizes as in the [media library](media-library.md). For example:
+
+- *Put this photo on the page about hall hire.* (with a photo)
+- *Add this price list to Downloads, for everyone.* (with a PDF)
+- *Which pictures have no description? Suggest some.*
+- *Which files does the site not use?*
+
+An attached file goes into the media library **at once**, as if you had uploaded
+it there, and anyone who has its address can open it. Do not attach anything
+private. Using the file on the site still waits for your approval.
+
+The assistant can list the files of the media library, find exact copies, large
+files, files the site does not use and pictures without a description. A report
+changes nothing. It can suggest titles, descriptions and folders, for up to 20
+files in one proposal.
+
+It sees the name, type and size of a document, **not what is inside**. It looks
+at a picture only when it has to, and never at pictures for members only.
+Members' photos, receipts and files from messages are out of its reach.
+
+*Unused* means unused on this site. Other websites, printed codes and emails you
+have already sent may still link to a file. To delete one, use the media
+library.
+
 ## Proposed changes
 
 New pages, posts, events and other items are saved as hidden drafts, and changes
@@ -61,7 +88,8 @@ The same actions are in the [audit log](audit-log.md).
 ## What it cannot do
 
 It cannot see or change members, bookings, messages from forms, payments,
-users, email, backups or its own settings, and it cannot delete anything. It
+users, email, backups or its own settings, and it cannot delete anything, files
+included. It
 never sends email. If somebody has an unpublished draft of a page open, it
 leaves that page alone.
 

@@ -339,6 +339,30 @@ $r = $admin->post('/admin/media/upload', ['_csrf' => $admin->csrf('/admin/media'
 check('a real 900px image uploads and gets WebP variants 400/800/900', (int) q_val('SELECT COUNT(*) FROM media') === $mediaBefore + 1
     && array_keys(json_decode((string) q_val('SELECT variants FROM media ORDER BY id DESC LIMIT 1'), true)) === [400, 800, 900]);
 
+// Files attached to a message to the assistant go into the library, all or none. No AI service is called here.
+$agentWas = [setting('features'), setting('agent.setup'), setting('agent.tested')];
+setting_set('features', ['agent' => true] + (array) setting('features'));
+setting_set('agent.setup', ['service' => 'anthropic', 'model' => 'claude-opus-5-6', 'consent' => 'anthropic']);
+setting_set('agent.tested', 'anthropic|claude-opus-5-6');
+Agent\Models::saveKey('anthropic', 'sk-test-not-a-key-000');
+$pdf = $tmp . '/Price list.pdf';
+file_put_contents($pdf, "%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n");
+$counts = static fn (): array => [(int) q_val('SELECT COUNT(*) FROM media'), (int) q_val('SELECT COUNT(*) FROM agent_tasks')];
+[$mediaNow, $tasksNow] = $counts();
+check('the assistant offers to attach files', str_contains($admin->get('/admin/assistant')['body'], 'name="files[]"'));
+$r = $admin->post('/admin/assistant', ['_csrf' => $admin->csrf('/admin/assistant'), 'message' => 'Use these.', 'files[0]' => new CURLFile($pdf, 'application/pdf', 'Price list.pdf'), 'files[1]' => new CURLFile($phpFile, 'image/jpeg', 'shell.jpg')]);
+check('one bad attachment: nothing is stored or sent, and the words are kept', $r['status'] === 422 && $counts() === [$mediaNow, $tasksNow] && str_contains($r['body'], 'shell.jpg: This type of file is not allowed') && str_contains($r['body'], 'Use these.'));
+$r = $admin->post('/admin/assistant', ['_csrf' => $admin->csrf('/admin/assistant'), 'message' => 'Use these.', 'files[0]' => new CURLFile($pdf, 'application/pdf', 'Price list.pdf'), 'files[1]' => new CURLFile($jpg, 'image/jpeg', 'hall.jpg')]);
+check('attachments are uploaded with the message', $r['status'] === 303 && $counts() === [$mediaNow + 2, $tasksNow + 1]);
+$talk = $admin->get($r['location'])['body'];
+check('the conversation shows what was attached', str_contains($talk, 'Price list.pdf') && str_contains($talk, 'hall.jpg'));
+check('uploads through the assistant are in the audit log', (int) q_val("SELECT COUNT(*) FROM audit_log WHERE action = 'upload' AND item_type = 'media' AND summary IN ('Price list.pdf', 'hall.jpg')") === 2);
+q('DELETE FROM agent_tasks ORDER BY id DESC LIMIT 1');
+Agent\Models::saveKey('anthropic', '');
+foreach (['features', 'agent.setup', 'agent.tested'] as $i => $k) {
+    setting_set($k, $agentWas[$i]);
+}
+
 // Menu: deleting a linked page flags the item.
 $aboutId = (int) q_val("SELECT id FROM pages WHERE slug = 'about-us'");
 $r = $admin->submit("/admin/pages/$aboutId/edit", "/admin/pages/$aboutId/delete", []);

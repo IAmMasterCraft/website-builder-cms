@@ -58,7 +58,9 @@ On the right:
 
 - **Details**: file type, size, dimensions, who can see it, when it was
   uploaded, and the sizes made.
-- **Used on**: every place that uses this file (posts, pages, albums…).
+- **Used on**: every place that uses this file: posts, pages, albums and other
+  items, links and pictures inside texts, drafts and older versions of pages,
+  saved templates, menus, newsletters and settings.
 - **Replace file**: upload a new version (the same kind of file).
   Everything that uses it updates at once, which is handy for a new logo or
   an updated document.

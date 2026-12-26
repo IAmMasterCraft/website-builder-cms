@@ -13,22 +13,22 @@ final class Tasks
         'page_create' => 'Prepared a new page', 'page_update' => 'Changed a page\'s details', 'page_publish' => 'Asked to publish a page', 'sections_replace' => 'Rewrote a page', 'section_add' => 'Added a section',
         'section_update' => 'Changed a section', 'section_move' => 'Moved a section', 'section_remove' => 'Removed a section', 'menu_read' => 'Read the menus', 'menu_set' => 'Changed a menu', 'hours_set' => 'Changed the opening hours',
         'settings_update' => 'Changed settings', 'features_set' => 'Switched features', 'site_kind_set' => 'Set the kind of site', 'themes_find' => 'Looked for themes', 'design_options' => 'Looked at the design choices',
-        'design_set' => 'Changed the design', 'list_intro_set' => 'Changed a list\'s introduction', 'media_list' => 'Looked at the pictures', 'media_view' => 'Looked at a picture', 'media_add' => 'Added a picture',
-        'media_update' => 'Changed a picture\'s description', 'picture_view' => 'Looked at a picture of the brief', 'brief_read' => 'Read the brief', 'facts_record' => 'Noted facts', 'facts_list' => 'Read the facts',
+        'design_set' => 'Changed the design', 'list_intro_set' => 'Changed a list\'s introduction', 'media_list' => 'Looked at the files', 'media_report' => 'Went through the files', 'media_view' => 'Looked at a picture', 'media_add' => 'Added a picture',
+        'media_update' => 'Changed titles, descriptions or folders of files', 'picture_view' => 'Looked at a picture of the brief', 'brief_read' => 'Read the brief', 'facts_record' => 'Noted facts', 'facts_list' => 'Read the facts',
         'missing_add' => 'Noted something missing', 'missing_list' => 'Listed what is missing', 'plan_submit' => 'Submitted the plan', 'plan_read' => 'Read the plan', 'site_check' => 'Checked every page', 'page_preview' => 'Looked at a page',
         'changes_list' => 'Looked at earlier changes', 'change_undo' => 'Undid a change',
     ];
     /** Beyond this many tokens a conversation costs too much to go on. */
     public const LONG = 150_000;
 
-    /** Start a conversation. It waits for the worker. */
-    public static function start(int $userId, string $kind, string $text, ?string $title = null, int $round = 0, ?int $budget = null): int
+    /** Start a conversation. It waits for the worker. @param list<int> $files media ids the person attached */
+    public static function start(int $userId, string $kind, string $text, ?string $title = null, int $round = 0, ?int $budget = null, array $files = []): int
     {
         $s = Setup::get();
-        return db_tx(static function () use ($userId, $kind, $text, $title, $round, $budget, $s): int {
+        return db_tx(static function () use ($userId, $kind, $text, $title, $round, $budget, $files, $s): int {
             $id = db_insert('agent_tasks', ['user_id' => $userId, 'kind' => $kind, 'title' => self::title($title ?? $text), 'provider' => $s['service'], 'model' => $s['model'],
                 'base' => $s['base'], 'effort' => $s['effort'], 'round' => $round, 'budget_microusd' => $budget ?? (int) round((float) $s['task_limit'] * 1e6)]);
-            self::say($id, $title === null ? 'person' : 'note', $title ?? $text);
+            self::say($id, $title === null ? 'person' : 'note', $title ?? $text, $files);
             return $id;
         });
     }
@@ -40,16 +40,19 @@ final class Tasks
         return mb_strlen($text) <= 70 ? $text : preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, 70)) . '…';
     }
 
-    /** Continue a conversation with new words of the person. */
-    public static function reply(array $task, string $text): void
+    /** Why this conversation cannot take a message now, or null. */
+    public static function refuses(array $task): ?string
     {
-        if (in_array($task['status'], ['queued', 'working'], true)) {
-            throw new \DomainException('The assistant is still working on your last message.');
-        }
-        if ($why = self::closed($task)) {
+        return in_array($task['status'], ['queued', 'working'], true) ? 'The assistant is still working on your last message.' : self::closed($task);
+    }
+
+    /** Continue a conversation with new words of the person. @param list<int> $files media ids the person attached */
+    public static function reply(array $task, string $text, array $files = []): void
+    {
+        if ($why = self::refuses($task)) {
             throw new \DomainException($why);
         }
-        self::say((int) $task['id'], 'person', $text);
+        self::say((int) $task['id'], 'person', $text, $files);
         // Only from a finished state, so that two clicks do not start two turns.
         q("UPDATE agent_tasks SET status = 'queued', run_id = NULL, progress = NULL, stop_requested = 0, tries = 0, budget_microusd = ? WHERE id = ? AND status IN ('ready', 'stopped', 'failed')", [(int) round((float) Setup::get()['task_limit'] * 1e6), $task['id']]);
     }
@@ -66,9 +69,28 @@ final class Tasks
             ? 'This conversation has become long, which makes every step dear. Start a new one.' : null;
     }
 
-    public static function say(int $taskId, string $role, string $body): void
+    public static function say(int $taskId, string $role, string $body, array $files = []): void
     {
-        db_insert('agent_messages', ['task_id' => $taskId, 'role' => $role, 'body' => mb_strcut($body, 0, 200_000)]);
+        db_insert('agent_messages', ['task_id' => $taskId, 'role' => $role, 'body' => mb_strcut($body, 0, 200_000), 'files' => implode(',', array_map('intval', $files))]);
+    }
+
+    /** The files of one message, as they are now. @return list<array{id:int, name:string, kind:string, size:string, media:array}> */
+    public static function files(string $ids): array
+    {
+        $out = [];
+        foreach (array_filter(array_map('intval', explode(',', $ids))) as $id) {
+            $m = media_find($id);
+            if ($m !== null && media_attachable($m)) { // one that was deleted or became private is not shown or sent
+                $out[] = ['id' => $id, 'name' => (string) $m['original_name'], 'kind' => (string) $m['kind'], 'size' => Tools\Media::size((int) $m['size']), 'media' => $m];
+            }
+        }
+        return $out;
+    }
+
+    /** Every file attached in a conversation. @return list<array> as files() */
+    public static function attached(int $taskId): array
+    {
+        return self::files(implode(',', array_column(q_all("SELECT files FROM agent_messages WHERE task_id = ? AND files <> '' ORDER BY id", [$taskId]), 'files')));
     }
 
     public static function step(string $tool): string
@@ -90,7 +112,7 @@ final class Tasks
     /** @return list<array> */
     public static function messages(int $taskId, int $after = 0): array
     {
-        return q_all('SELECT id, role, body, created_at FROM agent_messages WHERE task_id = ? AND id > ? ORDER BY id', [$taskId, $after]);
+        return q_all('SELECT id, role, body, files, created_at FROM agent_messages WHERE task_id = ? AND id > ? ORDER BY id', [$taskId, $after]);
     }
 
     /** @return list<array> newest first */

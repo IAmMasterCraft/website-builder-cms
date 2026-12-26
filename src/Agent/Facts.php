@@ -31,6 +31,7 @@ final class Facts
     private static function live(): string
     {
         return self::$ctx->said . "\n" . self::days(self::$ctx->said) . "\n" . implode("\n", Tools\Check::siteTexts())
+            . (self::$ctx->taskId !== null ? "\n" . implode("\n", array_map(static fn (array $f): string => $f['name'], Tasks::attached(self::$ctx->taskId))) : '')
             . "\n" . implode("\n", array_map(static fn (array $l): string => implode("\n", array_map('strval', $l)), q_all('SELECT name, address, phone, email FROM business_locations')))
             . "\n" . implode("\n", array_map(static fn (array $h): string => substr((string) $h['opens'], 0, 5) . ' to ' . substr((string) $h['closes'], 0, 5), q_all('SELECT DISTINCT opens, closes FROM opening_hours')));
     }
@@ -231,13 +232,13 @@ final class Facts
         return $out;
     }
 
-    /** Refuse texts that say things the facts do not. @param array<string,string> $texts by place */
-    public static function require(array $texts): void
+    /** Refuse texts that say things the facts do not. @param array<string,string> $texts by place @param string $also what else is known here */
+    public static function require(array $texts, string $also = ''): void
     {
         if (self::$ctx?->approved) {
             return; // a person read exactly this
         }
-        $known = self::text();
+        $known = self::text() . "\n" . $also;
         $errors = [];
         foreach ($texts as $place => $text) {
             $p = trim($text) === '' ? [] : self::problems($text, $known);

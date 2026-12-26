@@ -56,7 +56,7 @@ final class Content
         $type = self::allowed($in['type']);
         $out = [];
         foreach (self::fields($type) as $name => $f) {
-            $row = ['name' => $name, 'type' => $f['type'], 'label' => $f['label']] + array_intersect_key($f, array_flip(['max', 'min', 'help', 'required']));
+            $row = ['name' => $name, 'type' => $f['type'], 'label' => $f['label']] + array_intersect_key($f, array_flip(['max', 'min', 'help', 'required', 'kinds']));
             if (in_array($f['type'], ['select', 'checklist'], true)) {
                 $o = field_options($f);
                 $row['options'] = count($o) <= 40 ? $o : 'a valid ' . $f['label'];

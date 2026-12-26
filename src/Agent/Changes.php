@@ -34,6 +34,7 @@ final class Changes
             'menu' => Tools\Site::menuSnapshot($itemType),
             'hours' => Tools\Site::hoursSnapshot((int) $itemId),
             'media' => Tools\Media::snapshot((int) $itemId),
+            'files' => Tools\Media::filesSnapshot(array_keys((array) $like)),
             default => throw new \LogicException('unknown change kind ' . $kind),
         };
     }
@@ -52,7 +53,7 @@ final class Changes
             'content' => $itemType === 'page' ? 'pages_menus' : (string) (content_type_by_item($itemType)['permission'] ?? 'super_admin'),
             'settings' => isset(list_intro_defaults()[$itemType]) ? (string) content_types()[$itemType]['permission'] : 'super_admin',
             'hours' => 'content',
-            'media' => 'gallery_media',
+            'media', 'files' => 'gallery_media',
             default => 'super_admin',
         };
     }
@@ -86,6 +87,7 @@ final class Changes
             'menu' => Tools\Site::restoreMenu((string) $c['item_type'], $before),
             'hours' => Tools\Site::restoreHours((int) $itemId, $before),
             'media' => Tools\Media::restore((int) $itemId, $before, $ctx),
+            'files' => Tools\Media::restoreFiles((array) $before),
         };
         q('UPDATE agent_changes SET undone_at = UTC_TIMESTAMP() WHERE id = ?', [$id]);
         if ($c['kind'] === 'publish') {

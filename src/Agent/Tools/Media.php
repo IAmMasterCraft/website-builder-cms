@@ -10,10 +10,21 @@ use Agent\Result;
 use Agent\Tool;
 use Agent\ToolError;
 
-/** Pictures: only the ones the client supplied in the brief folder. */
+/**
+ * Files. On a draft site: the pictures the client supplied in the brief folder.
+ * On a live site: the media library, never private files (members' photos,
+ * receipts, message attachments) and never what is inside a document.
+ */
 final class Media
 {
     private const VIEW_WIDTH = 900;
+    /** Private files are left out in the query itself, so nothing after it can let one through. */
+    private const LIBRARY = "visibility IN ('public', 'members') AND folder NOT IN ('member-photos', 'messages', 'receipts', 'attachments', 'certificates')";
+    private const PER_PAGE = 100;
+    private const REPORT_ROWS = 60;
+    /** The most a duplicates report reads from the disk. */
+    private const HASH_BYTES = 1_000_000_000;
+    public const REPORTS = ['missing_descriptions', 'duplicates', 'largest', 'unused'];
 
     /** @return list<Tool> */
     public static function tools(): array
@@ -22,10 +33,18 @@ final class Media
         $alt = ['type' => 'string', 'maxLength' => 300, 'description' => 'What the picture shows, for people who cannot see it. Only what is visible or in the brief'];
         return [
             new Tool('picture_view', 'Look at a picture of the brief before using it.', ['file' => $file], ['file'], 'pages_menus', false, self::view(...)),
-            new Tool('media_list', 'The pictures in the media library, with where each is used.', [], [], '', false, self::list(...)),
+            new Tool('media_list', 'The files in the media library, newest first: pictures, documents, audio and video, with where each is used. Only name, type, size and use: what is inside a document cannot be read.', [
+                'kind' => ['type' => 'string', 'enum' => ['image', 'document', 'audio', 'video']], 'folder' => ['type' => 'string', 'maxLength' => 80], 'search' => ['type' => 'string', 'maxLength' => 100, 'description' => 'Words of the title, file name or description'],
+                'page' => ['type' => 'integer', 'minimum' => 1, 'description' => self::PER_PAGE . ' files a page'],
+            ], [], '', false, self::list(...)),
+            new Tool('media_report', 'Look through the whole media library for one thing. Changes nothing. missing_descriptions: pictures without a description. duplicates: files with exactly the same content. largest: what takes the most space. unused: files nothing on this site uses.',
+                ['report' => ['type' => 'string', 'enum' => self::REPORTS]], ['report'], 'gallery_media', false, self::report(...)),
             new Tool('media_view', 'Look at a picture of the media library.', ['id' => ['type' => 'integer', 'minimum' => 1]], ['id'], '', false, self::viewStored(...)),
             new Tool('media_add', 'Add a picture from the brief to the media library. Returns the media id that pages and settings use.', ['file' => $file, 'alt' => $alt, 'title' => ['type' => 'string', 'maxLength' => 200]], ['file', 'alt'], 'gallery_media', true, self::add(...)),
-            new Tool('media_update', 'Change the description or title of a picture.', ['id' => ['type' => 'integer', 'minimum' => 1], 'alt' => $alt, 'title' => ['type' => 'string', 'maxLength' => 200]], ['id'], 'gallery_media', true, self::update(...)),
+            new Tool('media_update', 'Change the title, the folder or, for pictures, the description of files. Put all files of one job in one call, at most 20. Look at a picture with media_view before you describe it.', ['files' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 20, 'items' => [
+                'type' => 'object', 'additionalProperties' => false, 'required' => ['id'],
+                'properties' => ['id' => ['type' => 'integer', 'minimum' => 1], 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200], 'alt' => $alt, 'folder' => ['type' => 'string', 'maxLength' => 80, 'description' => 'Small letters, digits and hyphens. Empty takes the file out of its folder']],
+            ]]], ['files'], 'gallery_media', true, self::update(...)),
         ];
     }
 
@@ -36,9 +55,12 @@ final class Media
 
     private static function viewStored(array $in, Context $ctx): Result
     {
-        $m = media_find($in['id']);
-        if ($m === null || $m['kind'] !== 'image' || $m['visibility'] !== 'public' || !is_file(BASE . '/storage/originals/' . $m['path'])) {
+        $m = q_one("SELECT * FROM media WHERE id = ? AND kind = 'image' AND " . self::LIBRARY, [$in['id']]);
+        if ($m === null || !is_file(BASE . '/storage/originals/' . $m['path'])) {
             throw new ToolError('There is no such picture (see media_list).');
+        }
+        if ($m['visibility'] !== 'public') {
+            throw new ToolError('This picture is for members only, so it is not sent to you. The person can describe it on the Media screen.');
         }
         return self::picture(BASE . '/storage/originals/' . $m['path'], ['media_id' => $in['id'], 'alt' => $m['alt']]);
     }
@@ -58,8 +80,93 @@ final class Media
 
     private static function list(array $in, Context $ctx): Result
     {
-        $rows = q_all("SELECT id, title, alt, original_name, width, height FROM media WHERE kind = 'image' AND visibility = 'public' ORDER BY id DESC LIMIT 200");
-        return new Result(['pictures' => array_map(static fn (array $r): array => $r + ['used_in' => array_map(static fn (array $u): string => $u[0] . ': ' . $u[1], media_usage((int) $r['id']))], $rows)]);
+        [$where, $params] = [self::LIBRARY, []];
+        if (isset($in['kind'])) {
+            $where .= ' AND kind = ?';
+            $params[] = $in['kind'];
+        }
+        if (isset($in['folder'])) {
+            $where .= ' AND folder = ?';
+            $params[] = slugify($in['folder'], 80);
+        }
+        if (trim($in['search'] ?? '') !== '') {
+            $where .= ' AND (title LIKE ? OR original_name LIKE ? OR alt LIKE ?)';
+            array_push($params, ...array_fill(0, 3, '%' . addcslashes(trim($in['search']), '%_\\') . '%'));
+        }
+        $total = (int) q_val("SELECT COUNT(*) FROM media WHERE $where", $params);
+        $page = $in['page'] ?? 1;
+        $rows = q_all("SELECT * FROM media WHERE $where ORDER BY id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . ($page - 1) * self::PER_PAGE, $params);
+        return new Result(['total' => $total, 'page' => $page, 'pages' => max(1, (int) ceil($total / self::PER_PAGE)), 'files' => self::describe($rows, $rows === [] ? [] : media_reference_map()),
+            'folders' => array_column(q_all('SELECT DISTINCT folder FROM media WHERE ' . self::LIBRARY . " AND folder <> '' ORDER BY folder"), 'folder')]);
+    }
+
+    /** What the assistant may know of files. @return list<array> */
+    private static function describe(array $rows, array $uses): array
+    {
+        return array_map(static fn (array $m): array => [
+            'id' => (int) $m['id'], 'kind' => $m['kind'], 'title' => $m['title'], 'file_name' => $m['original_name'], 'folder' => $m['folder'], 'size' => self::size((int) $m['size']), 'added' => substr((string) $m['created_at'], 0, 10),
+        ] + ($m['kind'] === 'image' ? ['alt' => $m['alt'], 'width' => (int) $m['width'], 'height' => (int) $m['height']] : [])
+          + ($m['visibility'] === 'members' ? ['only_for' => 'members'] : [])
+          + ['used_in' => self::uses($uses[(int) $m['id']] ?? [])], $rows);
+    }
+
+    /** Where a file is used. Titles only of what this person works with: a newsletter or a job is named, not quoted. @return list<string> */
+    private static function uses(array $refs): array
+    {
+        $types = array_column(content_types(), 'permission', 'table') + ['section_templates' => 'pages_menus', 'menu_items' => 'pages_menus'];
+        $out = [];
+        foreach ($refs as $r) {
+            $open = str_starts_with($r['table'], 'settings:') || (isset($types[$r['table']]) && user_can(current_user(), $types[$r['table']]));
+            $out[] = $r['label'] . ($open ? ': ' . $r['title'] : '');
+        }
+        $out = array_values(array_unique($out));
+        return count($out) > 8 ? array_merge(array_slice($out, 0, 8), ['and ' . (count($out) - 8) . ' more places']) : $out;
+    }
+
+    public static function size(int $bytes): string
+    {
+        return $bytes >= 1_000_000 ? round($bytes / 1_000_000, 1) . ' MB' : max(1, (int) round($bytes / 1000)) . ' KB';
+    }
+
+    private static function report(array $in, Context $ctx): Result
+    {
+        $uses = media_reference_map();
+        $all = 'SELECT * FROM media WHERE ' . self::LIBRARY;
+        if ($in['report'] === 'duplicates') {
+            return self::duplicates($uses);
+        }
+        $rows = match ($in['report']) {
+            'missing_descriptions' => q_all("$all AND kind = 'image' AND TRIM(alt) = '' ORDER BY id DESC"),
+            'largest' => q_all("$all ORDER BY size DESC, id LIMIT 20"),
+            'unused' => array_values(array_filter(q_all("$all ORDER BY size DESC, id"), static fn (array $m): bool => !isset($uses[(int) $m['id']]))),
+        };
+        if ($in['report'] === 'missing_descriptions') {
+            usort($rows, static fn (array $a, array $b): int => isset($uses[(int) $b['id']]) <=> isset($uses[(int) $a['id']])); // those on the site first
+        }
+        return new Result(['report' => $in['report'], 'count' => count($rows), 'together' => self::size((int) array_sum(array_column($rows, 'size'))), 'files' => self::describe(array_slice($rows, 0, self::REPORT_ROWS), $uses)]
+            + (count($rows) > self::REPORT_ROWS ? ['shown' => self::REPORT_ROWS] : [])
+            + ($in['report'] === 'unused' ? ['tell_the_person' => 'Unused means that nothing on this site uses the file. Other websites, printed codes and emails already sent may still link to it, and Gather cannot see that.'] : []));
+    }
+
+    /** Same content, found by a checksum of the files that have the same size. */
+    private static function duplicates(array $uses): Result
+    {
+        $by = [];
+        $left = self::HASH_BYTES;
+        $unread = 0;
+        $rows = q_all('SELECT m.* FROM media m JOIN (SELECT size, kind FROM media WHERE ' . self::LIBRARY . ' GROUP BY size, kind HAVING COUNT(*) > 1) s ON s.size = m.size AND s.kind = m.kind WHERE ' . str_replace(['visibility', 'folder'], ['m.visibility', 'm.folder'], self::LIBRARY) . ' ORDER BY m.size, m.id');
+        foreach ($rows as $m) {
+            $path = media_file_path(['variants' => []] + $m);
+            if ($path === null || ($left -= (int) $m['size']) < 0) {
+                $unread++;
+                continue;
+            }
+            $by[(string) hash_file('sha256', $path)][] = $m;
+        }
+        $groups = array_values(array_filter($by, static fn (array $g): bool => count($g) > 1));
+        $extra = array_sum(array_map(static fn (array $g): int => (int) $g[0]['size'] * (count($g) - 1), $groups));
+        return new Result(['report' => 'duplicates', 'count' => count($groups), 'space_in_the_copies' => $extra > 0 ? self::size((int) $extra) : 'none', 'groups' => array_map(static fn (array $g): array => self::describe(array_slice($g, 0, 10), $uses), array_slice($groups, 0, 30))]
+            + (count($groups) > 30 ? ['shown' => 30] : []) + ($unread > 0 ? ['not_compared' => $unread] : []));
     }
 
     private static function add(array $in, Context $ctx): Result
@@ -85,12 +192,71 @@ final class Media
 
     private static function update(array $in, Context $ctx): Result
     {
-        $before = self::snapshot($in['id']) ?? throw new ToolError('There is no such picture.');
-        $new = array_intersect_key($in, ['alt' => 1, 'title' => 1]);
-        Facts::require($new);
-        self::restore($in['id'], $new + $before, $ctx);
-        Changes::record($ctx, 'media_update', 'media', 'media', $in['id'], 'picture details', $before, self::snapshot($in['id']));
-        return new Result(['ok' => true]);
+        $before = $after = $texts = $own = [];
+        foreach ($in['files'] ?? [$in] as $f) { // one file without a list: proposals from before there were lists
+            $id = $f['id'];
+            $m = q_one('SELECT * FROM media WHERE id = ? AND ' . self::LIBRARY, [$id]) ?? throw new ToolError("There is no file $id in the media library (see media_list).");
+            if (isset($before[$id])) {
+                throw new ToolError("File $id is in the list twice.");
+            }
+            $new = array_intersect_key($f, ['title' => 1, 'alt' => 1, 'folder' => 1]);
+            if (isset($new['alt']) && $m['kind'] !== 'image') {
+                throw new ToolError("File $id is not a picture, so it has no description. Give it a clear title.");
+            }
+            if (isset($new['title']) && trim($new['title']) === '') {
+                throw new ToolError("File $id needs a title.");
+            }
+            if (isset($new['folder'])) {
+                $new['folder'] = slugify($new['folder'], 80);
+                if ($new['folder'] === 'member-photos' || media_folder_reserved($new['folder'])) {
+                    throw new ToolError("Gather keeps the folder {$new['folder']} for private files. Choose another name.");
+                }
+            }
+            $old = ['title' => $m['title'], 'alt' => $m['alt'], 'folder' => $m['folder']];
+            $before[$id] = $old;
+            $after[$id] = array_merge($old, $new);
+            // The file's own name is a source: "Accounts 2025.pdf" may be called "Accounts 2025".
+            $own[] = $m['original_name'] . "\n" . $m['title'] . "\n" . $m['alt'];
+            foreach (['title', 'alt'] as $k) {
+                if (isset($new[$k]) && $new[$k] !== $old[$k]) {
+                    $texts["file $id, $k"] = [$new[$k], end($own)];
+                }
+            }
+        }
+        foreach ($texts as $place => [$text, $known]) {
+            Facts::require([$place => $text], $known);
+        }
+        $before = array_filter($before, static fn (array $v, int $id): bool => $v !== $after[$id], ARRAY_FILTER_USE_BOTH);
+        if ($before === []) {
+            throw new ToolError('The files are already like that, so there is nothing to change.');
+        }
+        $after = array_intersect_key($after, $before);
+        self::restoreFiles($after);
+        $first = $before[array_key_first($before)]['title'];
+        Changes::record($ctx, 'media_update', 'files', 'media', null, count($before) === 1 ? 'details of the file “' . $first . '”' : 'details of ' . count($before) . ' files', $before, self::filesSnapshot(array_keys($before)));
+        return new Result(['ok' => true, 'files' => count($before)]);
+    }
+
+    /** Title, description and folder of several files, by id. One that is gone or became private is missing. @param list<int> $ids */
+    public static function filesSnapshot(array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $m = q_one('SELECT title, alt, folder FROM media WHERE id = ? AND ' . self::LIBRARY, [$id]);
+            if ($m !== null) {
+                $out[$id] = $m;
+            }
+        }
+        return $out;
+    }
+
+    /** @param array<int,array{title:string, alt:string, folder:string}> $files */
+    public static function restoreFiles(array $files): void
+    {
+        foreach ($files as $id => $v) {
+            db_update('media', (int) $id, array_intersect_key($v, ['title' => 1, 'alt' => 1, 'folder' => 1]));
+            media_forget((int) $id);
+        }
     }
 
     public static function snapshot(int $id): ?array

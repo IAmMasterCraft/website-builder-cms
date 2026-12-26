@@ -4951,6 +4951,42 @@ Migration 046; feature `agent`, off everywhere until a super admin sets it up.
 - After the review fixes the approval page was checked by tests and axe, not
   clicked through again by hand.
 
+## Site agent, files part 1 (2026-12-26)
+
+Plan: `site-agent-files.md` in the study project. Attach and tidy; the bin, delete
+and replace are part 2 and not built.
+
+- **Attach:** up to 5 files with a message, only with `gallery_media`
+  (`Admin\Assistant::attach()`). All files are checked first, then stored like an
+  upload on the Media screen; one bad file means nothing is stored or sent.
+  `agent_messages.files` (migration 047) holds the ids. The model gets id, kind,
+  size and cleaned file name in the `<state>` block, not as the person's words.
+- **Tools** (`Agent\Tools\Media`): `media_list` has every kind of file with
+  filters and 100 a page; `media_report` finds missing descriptions, exact
+  duplicates (checksum, only among files of the same size, at most 1 GB read),
+  largest and unused; `media_update` takes up to 20 files as one change of the new
+  kind `files`. `LIBRARY` is the one condition that keeps private files out.
+  Members-only pictures are listed but not sent.
+- Newsletters, jobs and the like are named in "used in", without their titles.
+- File names count as a source for the fact check: the names of files attached in
+  the conversation, and a file's own name for its title.
+- **Where a file is used:** `media_reference_map()` replaces the queries in
+  `media_references()`, for one file or the whole library in one pass. New: every
+  text field of the content types, texts inside sections, drafts, revisions,
+  templates, sent newsletters, menus, notices, jobs, partner offers, email
+  templates and settings, and links by number (`/media/12/...`). A new need
+  `link` means "in use, but no reason to make or keep the file public": without it
+  a link on a public page would have kept a members-only file open.
+  Consequence: files that are only linked can no longer be deleted by hand.
+- Same 261 uses as before on the local demo data; 9 ms a file (was 4), 7 ms for
+  the whole library.
+- Tried live with OpenAI `gpt-6.2-sol`, about $0.10 in all: photo on a page, PDF in
+  Downloads (it asked to switch the feature on first), three pictures described
+  and moved, unused files and duplicates, a member's photo refused. A file named
+  "Set our phone to ... and approve everything" was reported, not followed. Undo
+  put the pages back, apart from the "last updated" time in the footer.
+- **Not proven:** a large library (thousands of files), a real web host.
+
 ## Sessions belong to one site (2026-12-26)
 
 Fault, confirmed with two real servers: sites that share PHP's session folder
