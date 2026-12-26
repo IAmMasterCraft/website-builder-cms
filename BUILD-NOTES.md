@@ -4929,6 +4929,18 @@ Migration 046; feature `agent`, off everywhere until a super admin sets it up.
   tell the assistant what to do differently.
 - **Not proven: any live AI service.** No key was available. The screens were
   tried in a browser on a copy of a trial site with a scripted stand-in.
+- Security review, fixed with tests ("assistant review: ..."): text behind a stray
+  `<` was hidden on the approval page and skipped by the fact check
+  (`Facts::untag()` replaces `strip_tags()`); a rehearsed undo deleted picture
+  files; long texts were cut off on the approval page; requests that may have
+  been billed, and the first request of a follow-up, were not counted; more
+  private address ranges are refused; what looks like a password or a hidden
+  list of people is not read out (`Registry::screened()`).
+- Left as it is: an approval compares the item again right before applying it,
+  but takes no lock, so an edit saved in that same moment can be overwritten.
+  `screened()` recognises common patterns only.
+- After the review fixes the approval page was checked by tests and axe, not
+  clicked through again by hand.
 
 ## Known gaps / next steps
 
