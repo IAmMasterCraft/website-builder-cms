@@ -199,6 +199,7 @@ test('unsubscribing turns newsletters off and suppresses the address; opting in 
 
 test('audience resolution: segments, preferences, suppression and dedupe', function (): void {
     reset_comms();
+    fixture_admin(); // the "admins" audience needs one, whichever test ran before
     q("DELETE FROM users WHERE role IN ('member','group')");
     $a = fixture_full_member(['type' => 'Life', 'region' => 'Wales', 'birth_month' => 3]);
     $b = fixture_full_member(['type' => 'Standard', 'region' => 'Wales', 'birth_month' => 7]);
@@ -376,6 +377,7 @@ test('notices reach their audience, track reads and queue one email copy', funct
 
 test('birthday job: greets once per year, digest once a day, honours the greeting preference', function (): void {
     reset_comms();
+    fixture_admin(); // someone to get the digest
     q("DELETE FROM users WHERE role IN ('member','group')");
     $tz = site_tz();
     $today = new DateTimeImmutable('2026-06-15 08:00', $tz);
