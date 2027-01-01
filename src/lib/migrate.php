@@ -68,7 +68,7 @@ function migrate(PDO $pdo, ?callable $log = null): array
  * place: pending migrations, then upkeep that is safe to run every time.
  * @return list<string> migrations applied
  */
-function migrate_all(?callable $log = null): array
+function migrate_all(?callable $log = null, bool $media = true): array
 {
     $log ??= static function (string $m): void {
     };
@@ -81,7 +81,7 @@ function migrate_all(?callable $log = null): array
         $log('Stored SMTP password re-encrypted with the new storage key.');
     }
     // Files of members-only items become members-only (and vice versa).
-    if (($moved = media_sync_all()) > 0) {
+    if ($media && ($moved = media_sync_all()) > 0) {
         $log("$moved media file(s) moved to match the visibility of the items that use them.");
     }
     return $applied;

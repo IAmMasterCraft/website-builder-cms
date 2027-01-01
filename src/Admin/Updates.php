@@ -107,6 +107,11 @@ final class Updates
             $fn();
         } catch (\DomainException $e) {
             flash($e->getMessage(), 'error');
+        } catch (\Core\Redirect $r) {
+            throw $r;
+        } catch (\Throwable $e) { // a full disk or a folder that cannot be written to, mostly
+            error_log('updates: ' . $e);
+            flash('That did not work, and nothing was changed: ' . mb_substr(str_replace(BASE . '/', '', $e->getMessage()), 0, 250), 'error');
         }
         redirect('/admin/updates');
     }

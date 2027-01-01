@@ -51,7 +51,7 @@ class Http
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_PROTOCOLS_STR => 'https,http', CURLOPT_RESOLVE => ["$host:$port:$ip"], CURLOPT_PROXY => '',
+            CURLOPT_RESOLVE => ["$host:$port:$ip"], CURLOPT_PROXY => '',
             CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json', 'User-Agent: Gather-agent'], array_map(static fn (string $k, string $v): string => "$k: $v", array_keys($headers), $headers)),
             CURLOPT_HEADERFUNCTION => static function ($ch, string $h) use (&$wait): int {
                 if (preg_match('/^retry-after:\s*(\d+)\s*$/i', $h, $m)) {
@@ -63,7 +63,7 @@ class Http
                 $reply .= $chunk;
                 return strlen($reply) > self::MAX_REPLY ? 0 : strlen($chunk);
             },
-        ]);
+        ] + \Core\Outbound::protocols());
         curl_exec($ch);
         $errno = curl_errno($ch);
         if ($errno !== 0 && !in_array($errno, [CURLE_COULDNT_CONNECT, CURLE_COULDNT_RESOLVE_HOST], true)) {

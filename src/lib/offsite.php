@@ -27,7 +27,7 @@ function offsite_settings(): array
     return [
         'enabled' => (bool) ($s['enabled'] ?? false),
         'endpoint' => (string) ($s['endpoint'] ?? ''), 'region' => (string) ($s['region'] ?? ''), 'bucket' => (string) ($s['bucket'] ?? ''),
-        'prefix' => (string) ($s['prefix'] ?? ''), 'key_id' => (string) ($s['key_id'] ?? ''),
+        'prefix' => (string) ($s['prefix'] ?? preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) parse_url(base_url(), PHP_URL_HOST)) . '/'), 'key_id' => (string) ($s['key_id'] ?? ''),
         'secret' => (string) ($s['secret'] ?? ''), 'passphrase' => (string) ($s['passphrase'] ?? ''),
         'keep' => max(1, min(365, (int) ($s['keep'] ?? 30))), 'since' => (int) ($s['since'] ?? 0),
     ];
@@ -229,6 +229,7 @@ function cron_offsite(): string
         return 'already sending';
     }
     try {
+        q('SET SESSION wait_timeout = 9000'); // the connection is quiet during an upload, which may take two hours
         foreach (glob(backup_dir() . '/.offsite-*.part') ?: [] as $stale) {
             unlink($stale);
         }
@@ -323,10 +324,19 @@ function offsite_prune(array $s): int
 /** The state for the screens and alerts: [newest copy or null, last problem or '']. @return array{last:?string,problem:string,count:int} */
 function offsite_state(): array
 {
-    $t = offsite_target_id(offsite_settings());
+    $s = offsite_settings();
+    $t = offsite_target_id($s);
+    $none = ['last' => null, 'problem' => '', 'count' => 0];
+    if (!offsite_ready($s)) {
+        return $none; // also true while the table is still to be made
+    }
+    // Only what is still to be sent can be a problem.
+    $waiting = array_column(array_filter(backup_list(), static fn (array $b): bool => $b['time'] >= $s['since']), 'name');
+    $errors = array_column(q_all("SELECT name, error FROM offsite_copies WHERE target = ? AND sent_at IS NULL AND error <> '' ORDER BY id", [$t]), 'error', 'name');
+    $errors = array_intersect_key($errors, array_flip($waiting));
     return [
         'last' => q_val('SELECT MAX(sent_at) FROM offsite_copies WHERE target = ?', [$t]),
-        'problem' => (string) q_val("SELECT error FROM offsite_copies WHERE target = ? AND sent_at IS NULL AND error <> '' ORDER BY id DESC LIMIT 1", [$t]),
+        'problem' => (string) (end($errors) ?: ''),
         'count' => (int) q_val("SELECT COUNT(*) FROM offsite_copies WHERE target = ? AND sent_at IS NOT NULL AND object_key <> ''", [$t]),
     ];
 }
@@ -386,7 +396,8 @@ function offsite_validate(array $in, array $was): array
         $errors['passphrase'] = 'Choose a passphrase.';
     }
     // From when copies are made: backups from before it was switched on stay here.
-    if ($s['enabled'] && (!$was['enabled'] || $s['since'] === 0)) {
+    // A mended key or a pause keeps the day, so what was waiting is still sent.
+    if ($s['enabled'] && ($s['since'] === 0 || offsite_target_id($s) !== offsite_target_id($was))) {
         $s['since'] = time();
     }
     return [$s, $errors];

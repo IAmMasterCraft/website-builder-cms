@@ -23,7 +23,9 @@ area. The screen lists who has not done it yet.
 ## Logging in
 
 After your password, type the code from the app. Each code works once and
-changes every 30 seconds. After 10 wrong codes, wait 15 minutes.
+changes every 30 seconds. After 10 wrong codes, wait 15 minutes;
+after 50 in a day, wait until the next day. You get an email when that happens,
+because whoever is typing codes knows your password.
 
 Without your phone, type one of your recovery codes instead. Each works once.
 

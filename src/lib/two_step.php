@@ -107,6 +107,12 @@ function two_step_locked(int $userId): bool
     return rate_limited('two-step:' . $userId, TWO_STEP_TRIES, TWO_STEP_WINDOW) || rate_limited('two-step-day:' . $userId, TWO_STEP_DAY_TRIES, 86400);
 }
 
+/** How long a locked account has to wait, for messages. */
+function two_step_wait(int $userId): string
+{
+    return rate_limited('two-step-day:' . $userId, TWO_STEP_DAY_TRIES, 86400) ? 'until tomorrow' : '15 minutes';
+}
+
 /**
  * Count a try before the code is looked at, so that many requests at once get
  * no extra guesses. Give the result to rate_release() when the code was right.
@@ -178,7 +184,7 @@ function confirm_identity(array $user, string $password, string $code): ?string
         return 'That is not your current password (after 10 wrong tries, wait an hour).';
     }
     if (two_step_on() && !two_step_check((int) $user['id'], $code)) {
-        return 'That code is not right, or was already used. Wait for the next one (after 10 wrong tries, wait 15 minutes).';
+        return two_step_locked((int) $user['id']) ? 'Too many wrong codes. Please wait ' . two_step_wait((int) $user['id']) . '.' : 'That code is not right, or was already used. Wait for the next one.';
     }
     return null;
 }

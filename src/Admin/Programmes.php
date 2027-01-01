@@ -76,6 +76,13 @@ final class Programmes
         }
         db_update('programmes', (int) $row['id'], $data);
         programme_groups_set((int) $row['id'], $groups);
+        if ($data['published']) {
+            try {
+                redirect_moved('programme', $row['published'] ? '/programmes/' . $row['slug'] : '', '/programmes/' . ($data['slug'] ?? $row['slug']), (int) $row['id'], (int) (current_user()['id'] ?? 0) ?: null);
+            } catch (\Throwable $e) {
+                error_log('redirects: ' . $e->getMessage());
+            }
+        }
         audit('update', 'programme', (int) $row['id'], mb_substr($data['name'] . ', ' . pluralise(count($groups), 'group') . ($data['published'] ? ', published' : ', not published'), 0, 250));
         flash('Programme saved.');
         redirect('/admin/programmes/' . $row['id']);

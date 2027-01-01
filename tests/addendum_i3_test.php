@@ -222,3 +222,43 @@ test('I4 what counts as a problem', function (): void {
     setting_set('backups', []);
     same([], array_diff_key(alerts_find(), ['mail_failed' => 1, 'disk' => 1]));
 });
+
+test('I3 a mended key keeps what was waiting; only what can still be sent is a problem', function (): void {
+    $in = ['enabled' => '1', 'endpoint' => 'https://8.8.8.8', 'region' => 'auto', 'bucket' => 'b-1', 'prefix' => 'site', 'key_id' => 'KEY1', 'keep' => '30',
+        'secret' => 's3cret', 'passphrase' => 'long enough words', 'passphrase_confirm' => 'long enough words'];
+    $was = offsite_validate($in, offsite_settings())[0];
+    $was['since'] = 1000;
+    $was['enabled'] = false; // a mistyped key switched it off
+    same(1000, offsite_validate($in, $was)[0]['since']);
+    ok(offsite_validate(['bucket' => 'b-2'] + $in, $was)[0]['since'] > 1000, 'other storage starts afresh');
+    ok(offsite_settings()['prefix'] !== '', 'each site has its own folder from the start');
+    try {
+        setting_set('backups.offsite', $was);
+        q("INSERT INTO offsite_copies (name, object_key, target, error) VALUES ('gather-20200101-030000-db.sql.gz', 'x', ?, 'boom')", [offsite_target_id($was)]);
+        same('', offsite_state()['problem'], 'that backup is gone');
+    } finally {
+        q('DELETE FROM offsite_copies');
+        setting_set('backups.offsite', []);
+    }
+});
+
+test('I4 no false alarms: a moved backup time, a switched-off job, a backup that is still running', function (): void {
+    $tz = site_tz();
+    $at = static fn (string $t): int => (new DateTimeImmutable($t, $tz))->getTimestamp();
+    try {
+        setting_set('backups', ['enabled' => true, 'time' => '20:00', 'keep' => 7]);
+        setting_set('cron.jobs', ['backups' => $at('2027-03-01 03:00')]);
+        ok(!isset(alerts_find($at('2027-03-01 23:00'))['backup']), 'today\'s was made before the time moved');
+        ok(!isset(alerts_find($at('2027-03-02 20:30'))['backup']), 'just due');
+        ok(isset(alerts_find($at('2027-03-02 22:30'))['backup']), 'missed');
+        setting_set('cron.failed', ['no_such_job_any_more' => time()]);
+        ok(!isset(alerts_find()['jobs']));
+        $r = cron_run(null, true, ['backups' => ['daily_at' => '00:00', 'run' => static fn () => throw new Core\Busy('running'), 'own_lock' => true]]);
+        contains('later', $r['backups']);
+        ok(!isset(((array) setting('cron.failed', []))['backups']));
+    } finally {
+        foreach (['backups', 'cron.jobs', 'cron.failed'] as $k) {
+            setting_set($k, []);
+        }
+    }
+});

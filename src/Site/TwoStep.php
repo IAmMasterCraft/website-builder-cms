@@ -28,7 +28,7 @@ final class TwoStep
         $id = (int) $u['id'];
         if (!two_step_check($id, input('code'))) {
             audit_as($id, null, 'two_step_failed', 'user', $id, 'wrong code at login');
-            remember_input([], ['code' => two_step_locked($id) ? 'Too many wrong codes. Please wait 15 minutes.' : 'That code is not right, or was already used. Try the next one your app shows.']);
+            remember_input([], ['code' => two_step_locked($id) ? 'Too many wrong codes. Please wait ' . two_step_wait($id) . '.' : 'That code is not right, or was already used. Try the next one your app shows.']);
             redirect(self::to('/login/code', false));
         }
         $next = self::next(false);
@@ -65,7 +65,7 @@ final class TwoStep
         }
         $codes = two_step_setup_finish($u, input('code'));
         if ($codes === null) {
-            remember_input([], ['code' => two_step_locked($id) ? 'Too many wrong codes. Please wait 15 minutes.' : 'That code is not right. Check that your phone’s clock is set automatically, then try the next code.']);
+            remember_input([], ['code' => two_step_locked($id) ? 'Too many wrong codes. Please wait ' . two_step_wait($id) . '.' : 'That code is not right. Check that your phone’s clock is set automatically, then try the next code.']);
             redirect(self::to('/login/two-step', false));
         }
         $next = self::next(false);

@@ -56,7 +56,7 @@ $confirm = static function (string $button) use ($errors, $two_step): string {
         <?php if ($latest['zip'] === null): ?><p class="notice-box">This release has no package attached yet.</p>
         <?php else: ?><form method="post" action="/admin/updates/download"><?= csrf_field() ?><button class="btn accent" type="submit"><?= icon('download') ?> Download it (<?= e(human_bytes((int) $latest['size'])) ?>)</button></form><?php endif ?>
       <?php else: ?><p>Gather asks GitHub only when you press the button. Nothing about your site is sent.</p><?php endif ?>
-      <form method="post" action="/admin/updates/check"><?= csrf_field() ?><button class="btn<?= $latest !== null ? ' ghost small' : '' ?>" type="submit">Check for updates</button></form>
+      <form method="post" action="/admin/updates/check"><?= csrf_field() ?><button class="btn<?= $latest !== null ? ' ghost small' : ' accent' ?>" type="submit">Check for updates</button></form>
     <?php endif ?>
     </div></section>
   <form class="panel side" method="post" action="/admin/updates/upload" enctype="multipart/form-data" novalidate>
@@ -64,7 +64,7 @@ $confirm = static function (string $button) use ($errors, $two_step): string {
     <div class="panel-head"><h2>Upload a package</h2></div>
     <div class="panel-body fields"><div class="field"><label for="up-package">The release’s .zip file</label><input type="file" id="up-package" name="package" accept=".zip,application/zip" required aria-describedby="up-package-hint">
       <p class="hint" id="up-package-hint">Named gather-….zip. Up to <?= e(human_bytes($max_upload)) ?> on this server.</p></div>
-      <button class="btn" type="submit"><?= icon('upload') ?> Upload and check</button></div>
+      <button class="btn accent" type="submit"><?= icon('upload') ?> Upload and check</button></div>
   </form>
 </div>
 <?php endif ?>

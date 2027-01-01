@@ -129,11 +129,31 @@ function update_unsuitable(array $m): ?string
 /** Why packages cannot be installed here at all, or null. */
 function updates_blocked(): ?string
 {
+    $stuckCache = filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOL) && ini_get('opcache.restrict_api') !== '' && !filter_var(ini_get('opcache.validate_timestamps'), FILTER_VALIDATE_BOOL);
     return match (true) {
+        $stuckCache => 'PHP on this server keeps running old files after they are replaced (opcache.validate_timestamps is off, and Gather may not clear the cache). Ask your host to change that, or update by hand and restart PHP.',
         file_exists(BASE . '/.git') => 'This copy of Gather came from Git. Update it with git pull (or your control panel’s Git screen), then finish the update here.',
         !class_exists('ZipArchive') => 'The PHP extension zip is missing. Ask your host to switch it on.',
         default => null,
     };
+}
+
+/** For screens whose tables come with an update: says so instead of failing while the database step is still to run. */
+function update_finished_or_abort(string $migration): void
+{
+    if (in_array($migration, health_pending_migrations(), true)) {
+        throw new Core\HttpException(503, 'This screen works once the update is finished. Open System, Updates, and choose “Finish the update”.');
+    }
+}
+
+/** Is there room for an update of this size, its copies and the database backup? Throws DomainException. */
+function update_space_check(int $bytes): void
+{
+    $db = (int) q_val('SELECT COALESCE(SUM(data_length), 0) FROM information_schema.TABLES WHERE table_schema = DATABASE()');
+    $free = function_exists('disk_free_space') ? disk_free_space(BASE) : false;
+    if ($free !== false && $free < $bytes * 3 + $db + 50 * 1048576) {
+        throw new DomainException('There is not enough free disk space for this update.');
+    }
 }
 
 /** Check a .zip and unpack it into storage/updates. Returns the staged update. Throws DomainException. */
@@ -167,10 +187,10 @@ function update_stage(string $zipPath): array
             }
             $total += (int) $stat['size'];
         }
-        $free = disk_free_space(BASE);
-        if ($total > UPDATE_MAX_UNPACKED || ($free !== false && $free < $total * 3 + 50 * 1048576)) {
-            throw new DomainException('There is not enough free disk space for this update.');
+        if ($total > UPDATE_MAX_UNPACKED) {
+            throw new DomainException('The package is too large.');
         }
+        update_space_check($total);
         foreach ($m['files'] as $p => $hash) {
             update_zip_extract($zip, $top . $p, $dir . '/new/' . $p, $hash);
         }
@@ -324,6 +344,14 @@ function update_start(?array $staged, int $userId): string
     if (($plan['unwritable'] ?? []) !== []) {
         throw new DomainException('PHP may not write to: ' . implode(', ', array_slice($plan['unwritable'], 0, 5)) . '. Ask your host to give the site’s files to the user PHP runs as, or update by hand.');
     }
+    if (!upd_jobs_done(BASE)) { // asked before visitors are sent away
+        throw new DomainException('A backup, an off-site copy or other scheduled work is running. Try again in a few minutes.');
+    }
+    $bytes = 0;
+    foreach (array_keys($plan['replace']) as $p) {
+        $bytes += (int) filesize($plan['from'] . '/' . $p);
+    }
+    update_space_check($bytes);
     $active = updates_dir() . '/active';
     $lock = fopen(updates_dir() . '/apply.lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB) || is_file(updates_dir() . '/active.json')) {
@@ -333,6 +361,8 @@ function update_start(?array $staged, int $userId): string
     if (!mkdir($active, 0750) || !copy(BASE . '/src/updater/apply.php', $active . '/apply.php')) {
         throw new DomainException('The folder storage/updates cannot be written to.');
     }
+    upd_forget($active . '/apply.php'); // the last update's copy had the same name
+    upd_write($active . '/reserve', str_repeat('0', UPD_RESERVE_BYTES)); // given back when the disk is full, so that undoing has room
     upd_write($active . '/plan.json', json_encode($plan, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
     $token = bin2hex(random_bytes(24));
     upd_save_state(BASE, ['token' => $token, 'phase' => 'wait', 'i' => 0, 'started' => time(), 'tries' => [], 'user_id' => $userId, 'from' => updates_installed()['version'], 'to' => (string) ($staged['version'] ?? '')]);

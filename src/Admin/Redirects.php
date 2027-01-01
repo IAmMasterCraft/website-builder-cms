@@ -11,6 +11,7 @@ final class Redirects
     public static function index(array $p): void
     {
         require_permission('pages_menus');
+        update_finished_or_abort('050_site_protection.sql');
         $q = mb_substr(query_param('q'), 0, 200);
         $where = $q !== '' ? 'WHERE from_path LIKE ? OR to_path LIKE ?' : '';
         $like = '%' . addcslashes($q, '%_\\') . '%';

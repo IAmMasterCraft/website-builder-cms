@@ -131,37 +131,55 @@ function redirect_was_public(array $row): bool
     return empty($row['publish_at']) || $row['publish_at'] <= utc_now();
 }
 
+/** An item's own page. A group is shown on /groups, but a listed one has a page too. */
+function redirect_item_url(string $item, array $row): string
+{
+    return $item === 'group' ? '/groups/' . $row['slug'] : content_public_url($item, $row);
+}
+
 /**
  * After an item was saved: when its public address changed, send the old one to
- * the new one. Addresses inside a shared page (/faq#faq-3) have none of their own.
+ * the new one, and forget a redirect that starts where the item is now. The
+ * item is saved already, so a problem here is logged and never shown.
  */
-function redirect_after_rename(array $type, ?array $before, int $id, ?int $userId): void
+function redirect_after_save(array $type, ?array $before, int $id, ?int $userId): void
 {
-    if ($before === null || !isset($before['slug']) || !redirect_was_public($before)) {
-        return;
-    }
-    $after = q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
-    if ($after === null || !redirect_was_public($after)) { // a draft's new address is nobody's business yet
-        return;
-    }
-    $old = (string) ($before['_url'] ?? '');
-    $new = content_public_url((string) $type['item'], $after);
-    if ($old === '' || $old === $new || strpbrk($old . $new, '#?') !== false || $old === '/' || $new === '/') {
-        return;
-    }
-    redirect_save($old, $new, 301, true, $userId);
-    // Pages below it moved too: a podcast show's episodes, a leader group's people.
-    if ($type['item'] === 'podcast_show') {
-        foreach (q_all('SELECT slug FROM podcast_episodes WHERE show_id = ?', [$id]) as $c) {
-            redirect_save($old . '/' . $c['slug'], $new . '/' . $c['slug'], 301, true, $userId);
+    try {
+        $after = q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
+        if ($after === null || !isset($after['slug']) || !redirect_was_public($after)) { // a draft's new address is nobody's business yet
+            return;
         }
-    } elseif ($type['item'] === 'leader_group') {
-        foreach (q_all('SELECT slug FROM leaders WHERE group_id = ?', [$id]) as $c) {
-            redirect_save($old . '/' . $c['slug'], $new . '/' . $c['slug'], 301, true, $userId);
-        }
+        $old = $before !== null && redirect_was_public($before) ? (string) ($before['_url'] ?? '') : '';
+        redirect_moved((string) $type['item'], $old, redirect_item_url((string) $type['item'], $after), $id, $userId);
+    } catch (Throwable $e) {
+        error_log('redirects: ' . $e->getMessage());
     }
 }
 
+/** Something public is at $new now, and was at $old ('' when nobody could see it). */
+function redirect_moved(string $item, string $old, string $new, int $id, ?int $userId): void
+{
+    // Addresses inside a shared page (/faq#faq-3) have no page of their own.
+    if (strpbrk($old . $new, '#?') !== false || $new === '/') {
+        return;
+    }
+    q('DELETE FROM redirects WHERE from_hash = ?', [hash('sha256', $new)]);
+    if ($old === '' || $old === $new || $old === '/') {
+        return;
+    }
+    redirect_save($old, $new, 301, true, $userId);
+    // What hangs on the address moved too: feeds, calendar files, a podcast show's episodes, a leader group's people.
+    $below = match ($item) {
+        'podcast_show' => ['/feed.xml', ...array_map(static fn (array $c): string => '/' . $c['slug'], q_all('SELECT slug FROM podcast_episodes WHERE show_id = ?', [$id]))],
+        'leader_group' => array_map(static fn (array $c): string => '/' . $c['slug'], q_all('SELECT slug FROM leaders WHERE group_id = ?', [$id])),
+        'author' => ['/feed.xml'],
+        'event' => ['.ics'],
+        default => [],
+    };
+    foreach ($below as $tail) {
+        redirect_save($old . $tail, $new . $tail, 301, true, $userId);
+    }
+}
 /**
  * Many at once: "old new" per line, separated by spaces, a tab, a comma or "->".
  * @return array{saved:int, problems:list<string>}

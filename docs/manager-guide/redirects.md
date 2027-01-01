@@ -10,6 +10,8 @@ links, bookmarks and search results keep working.
 When you change the address of something published (a page, a post, an
 event…), Gather adds a redirect from the old address to the new one. These are
 marked **automatic**. Drafts get none, because nobody has seen them.
+Feeds and calendar files move along. Something you unpublish, rename and then
+publish again gets none either: add that one yourself.
 
 ## Adding one
 

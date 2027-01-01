@@ -342,7 +342,7 @@ function health_checks(?int $now = null): array
     } else {
         $st[] = health_item('Disk space', 'warn', 'not available on this host');
     }
-    foreach (['storage/logs', 'storage/cache', 'storage/originals', 'storage/variants', 'storage/bin', 'storage/mail', 'storage/backups', 'public/uploads'] as $dir) {
+    foreach (['storage/logs', 'storage/cache', 'storage/originals', 'storage/variants', 'storage/bin', 'storage/mail', 'storage/backups', 'storage/updates', 'public/uploads'] as $dir) {
         $path = BASE . '/' . $dir;
         $w = is_dir($path) && is_writable($path);
         $st[] = health_item('Writable ' . $dir, $w ? 'ok' : 'bad', $w ? 'writable' : (is_dir($path) ? 'not writable by the web server user' : 'missing'));

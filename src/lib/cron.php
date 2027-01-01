@@ -201,6 +201,8 @@ function cron_run_job(string $name, array $job, int $now): string
 {
     try {
         $result = ($job['run'])();
+    } catch (Core\Busy $e) {
+        return 'later: ' . $e->getMessage(); // still due, so the next run tries again
     } catch (Throwable $e) {
         error_log('cron ' . $name . ': ' . $e->getMessage());
         if (isset($job['daily_at'])) {

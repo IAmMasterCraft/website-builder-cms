@@ -351,7 +351,7 @@ function backup_run(bool $withUploads, ?int $now = null, bool $manual = false): 
     }
     $lock = fopen(BASE . '/storage/cache/backup.lock', 'c');
     if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
-        throw new RuntimeException('Another backup is running; try again when it has finished.');
+        throw new Core\Busy('Another backup is running; try again when it has finished.');
     }
     try {
         // Holding the lock means no backup is in progress: any .part file is from a run that died.

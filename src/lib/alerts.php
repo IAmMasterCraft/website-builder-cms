@@ -24,13 +24,17 @@ function alerts_find(?int $now = null): array
 {
     $now ??= time();
     $out = [];
-    $failed = (array) setting('cron.failed', []);
+    $failed = array_intersect_key((array) setting('cron.failed', []), cron_jobs()); // a job that was switched off needs nobody
     $b = backup_settings();
     if (isset($failed['backups'])) {
         $out['backup'] = 'The daily backup failed. It is tried again every 15 minutes.';
     } elseif ($b['enabled']) {
         $last = (int) (((array) setting('cron.jobs', []))['backups'] ?? 0);
-        if ($last > 0 && $now - $last > 26 * 3600) {
+        $tz = site_tz();
+        $due = new DateTimeImmutable('@' . ($now - 2 * 3600));
+        $due = $due->setTimezone($tz);
+        $due = $due->format('H:i') >= $b['time'] ? $due : $due->modify('-1 day'); // the last day whose backup should be there by now
+        if ($last > 0 && (new DateTimeImmutable('@' . $last))->setTimezone($tz)->format('Y-m-d') < $due->format('Y-m-d')) {
             $out['backup'] = 'There has been no daily backup since ' . fmt_datetime(gmdate('Y-m-d H:i:s', $last)) . '.';
         }
     }

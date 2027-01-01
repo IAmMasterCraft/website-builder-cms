@@ -16,6 +16,7 @@ final class TwoStep
     public static function index(array $p): void
     {
         $me = require_staff();
+        update_finished_or_abort('050_site_protection.sql');
         $old = take_old_input();
         $id = (int) $me['id'];
         $on = two_step_on();

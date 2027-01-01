@@ -10,10 +10,10 @@ declare(strict_types=1);
  * exists. The admin's page (?run=token) does the work in short slices; if that
  * page is closed, any visit more than 30 seconds later carries on.
  *
- *   wait -> backup* -> save -> replace -> remove -> settle -> migrate* -> finish
+ *   wait -> backup* -> save -> replace -> remove -> settle -> migrate* -> media* -> finish
  *   a failure before "replace": finish, nothing was changed
  *   a failure after it:        undo -> undo_settle -> undo_db* -> finish
- *   a failure while undoing:   stuck (the page says what to do)
+ *   a failure while undoing:   tried again, then stuck (the page says what to do), and tried again every 10 minutes
  *
  * Phases with * load Gather itself (the version whose files are in place at that
  * moment), so each of them, and "settle", ends the request.
@@ -22,8 +22,10 @@ declare(strict_types=1);
 const UPD_SLICE_SECONDS = 4;
 const UPD_IDLE_SECONDS = 30;
 const UPD_WAIT_LIMIT = 900;
+const UPD_STUCK_SECONDS = 600;
+const UPD_RESERVE_BYTES = 4194304;
 /** Starts of one phase without progress before it counts as failed (a killed request never reports back). */
-const UPD_TRIES = ['wait' => 5000, 'backup' => 3, 'save' => 5, 'replace' => 5, 'remove' => 5, 'settle' => 5, 'migrate' => 1, 'undo' => 20, 'undo_settle' => 20, 'undo_db' => 5];
+const UPD_TRIES = ['wait' => 5000, 'backup' => 3, 'save' => 5, 'replace' => 5, 'remove' => 5, 'settle' => 5, 'migrate' => 1, 'media' => 10, 'undo' => 20, 'undo_settle' => 20, 'undo_db' => 8];
 
 function upd_dir(string $base): string
 {
@@ -53,7 +55,22 @@ function upd_write(string $file, string $data): void
 function upd_save_state(string $base, array $s): void
 {
     $s['touched'] = time();
-    upd_write(upd_dir($base) . '/active.json', json_encode($s, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    $json = json_encode($s, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+    try {
+        upd_write(upd_dir($base) . '/active.json', $json);
+    } catch (Throwable $e) {
+        if (!upd_use_reserve($base)) {
+            throw $e;
+        }
+        upd_write(upd_dir($base) . '/active.json', $json);
+    }
+}
+
+/** The disk is full: give back the room set aside at the start. False when that was done before. */
+function upd_use_reserve(string $base): bool
+{
+    $f = upd_dir($base) . '/active/reserve';
+    return is_file($f) && unlink($f);
 }
 
 /** Copy a file into place under a temporary name, check it, then swap it in. */
@@ -127,6 +144,18 @@ function upd_load_app(string $base): void
     require_once $base . '/src/load.php';
 }
 
+/** Undoing can be repeated safely, so a short problem (no connection, no room) is waited out first. */
+function upd_again(array $s, string $why): ?array
+{
+    $tries = (int) ($s['tries'][$s['phase']] ?? 0);
+    if (!in_array($s['phase'], ['undo', 'undo_settle', 'undo_db'], true) || $tries >= UPD_TRIES[$s['phase']]) {
+        return null;
+    }
+    error_log('Gather update, phase ' . $s['phase'] . ', try ' . $tries . ': ' . $why);
+    $s['not_before'] = time() + min(60, 2 * $tries);
+    return $s;
+}
+
 /** What happens after a failure in each phase. */
 function upd_failed(array $s, string $why): array
 {
@@ -157,11 +186,19 @@ function upd_slice(string $base, array $s): ?array
     $replace = (array) ($plan['replace'] ?? []); // path => sha256
     $remove = (array) ($plan['remove'] ?? []);
     $new = (string) ($plan['from'] ?? '');
+    $stop = false;
     do {
-        $phase = (string) $s['phase'];
-        if ($phase === 'stuck') {
+        if ($s['phase'] === 'stuck') {
+            if (time() - (int) ($s['touched'] ?? time()) < UPD_STUCK_SECONDS) {
+                return $s;
+            }
+            $s['phase'] = $s['stuck_in']; // perhaps the cause is gone by now
+            $s['tries'] = [];
+        }
+        if (($s['not_before'] ?? 0) > time()) {
             return $s;
         }
+        $phase = (string) $s['phase'];
         // Counted before the work: a request that is killed half way has still used up a try.
         $s['tries'][$phase] = (int) ($s['tries'][$phase] ?? 0) + 1;
         if ($phase !== 'finish' && $s['tries'][$phase] > UPD_TRIES[$phase]) { // finishing is tried for ever: it only lets visitors in again
@@ -170,7 +207,6 @@ function upd_slice(string $base, array $s): ?array
             continue;
         }
         upd_save_state($base, $s);
-        $stop = false;
         try {
             switch ($phase) {
                 case 'wait': // pages and jobs that were running get a moment to end
@@ -222,6 +258,13 @@ function upd_slice(string $base, array $s): ?array
                 case 'undo_settle':
                     if (function_exists('opcache_reset') && ini_get('opcache.restrict_api') === '') {
                         opcache_reset();
+                    } elseif (function_exists('opcache_reset')) { // the cache looks at the files again by itself, a little later
+                        $s['settled'][$phase] ??= time() + (int) ini_get('opcache.revalidate_freq') + 1;
+                        if ($s['settled'][$phase] > time()) {
+                            $s['tries'][$phase] = 0;
+                            $stop = true;
+                            break;
+                        }
                     }
                     $s['phase'] = $phase === 'settle' ? 'migrate' : (empty($s['db_changed']) ? 'finish' : 'undo_db');
                     $stop = true;
@@ -230,13 +273,22 @@ function upd_slice(string $base, array $s): ?array
                     $s['db_changed'] = true;
                     upd_save_state($base, $s);
                     upd_load_app($base);
-                    $s['migrations'] = count(migrate_all());
+                    $s['migrations'] = count(migrate_all(null, false)); // called by the version before it: keep these parameters
                     audit_as((int) $s['user_id'], null, 'update', 'site', null, $s['to'] !== '' ? 'Gather updated to ' . $s['to'] : 'database update finished');
                     $s['ok'] = true;
+                    $s['phase'] = 'media';
+                    $stop = true;
+                    break;
+                case 'media': // may take several requests on a big library; each goes on where the last one was
+                    upd_load_app($base);
+                    if (app_key_problem() === null) {
+                        media_sync_all();
+                    }
                     $s['phase'] = 'finish';
                     $stop = true;
                     break;
                 case 'undo':
+                    $s['undone'] = true;
                     $paths = array_merge(array_keys($replace), $remove);
                     while ($s['i'] < count($paths) && microtime(true) < $until) {
                         $p = (string) $paths[$s['i']];
@@ -267,7 +319,7 @@ function upd_slice(string $base, array $s): ?array
                 case 'finish':
                     try {
                         upd_write(upd_dir($base) . '/last.json', json_encode(['ok' => !empty($s['ok']), 'from' => $s['from'], 'to' => $s['to'], 'error' => $s['error'] ?? '', 'backup' => $s['backup'] ?? '',
-                        'migrations' => $s['migrations'] ?? 0, 'kept' => $plan['kept'] ?? [], 'undone' => empty($s['ok']) && !empty($s['tries']['undo_settle']), 'at' => time()], JSON_THROW_ON_ERROR));
+                        'migrations' => $s['migrations'] ?? 0, 'kept' => $plan['kept'] ?? [], 'undone' => empty($s['ok']) && !empty($s['undone']), 'at' => time()], JSON_THROW_ON_ERROR));
                     } catch (Throwable $e) { // the report is lost, the site is not
                         error_log('Gather update: ' . $e->getMessage());
                     }
@@ -282,7 +334,8 @@ function upd_slice(string $base, array $s): ?array
                     return null;
             }
         } catch (Throwable $e) {
-            $s = upd_failed($s, $e->getMessage());
+            upd_use_reserve($base);
+            $s = upd_again($s, $e->getMessage()) ?? upd_failed($s, $e->getMessage());
             $stop = true;
         }
         upd_save_state($base, $s);
@@ -308,18 +361,25 @@ function upd_web(string $base): bool
         ini_set('display_errors', '0');
         ini_set('log_errors', '1');
         ini_set('error_log', $base . '/storage/logs/php-error.log');
-        if (!$mine) { // a visitor sees the page at once; the work goes on behind it
-            upd_page($s, false);
-            if (function_exists('fastcgi_finish_request')) {
-                fastcgi_finish_request();
-            } elseif (function_exists('litespeed_finish_request')) {
-                litespeed_finish_request();
+        // Where the server can, the page is sent first and the work goes on behind it, so that
+        // closing the browser cannot cut it off. Visitors never wait for it.
+        $finish = function_exists('fastcgi_finish_request') ? 'fastcgi_finish_request' : (function_exists('litespeed_finish_request') ? 'litespeed_finish_request' : null);
+        $sent = !$mine || $finish !== null;
+        if ($sent) {
+            upd_page($s, $mine);
+            if ($finish !== null) {
+                $finish();
             }
         }
         $s = upd_state($base);
-        $s = $s !== null ? upd_slice($base, $s) : null;
+        try {
+            $s = $s !== null ? upd_slice($base, $s) : null;
+        } catch (Throwable $e) { // not even the state could be written: the next request tries again
+            error_log('Gather update: ' . $e->getMessage());
+            $s = upd_state($base);
+        }
         flock($lock, LOCK_UN);
-        if (!$mine) {
+        if ($sent) {
             return true;
         }
         if ($s === null) {
@@ -334,7 +394,7 @@ function upd_web(string $base): bool
 function upd_page(array $s, bool $mine): void
 {
     $steps = ['wait' => 'Waiting for running jobs to end', 'backup' => 'Backing up the database', 'save' => 'Keeping a copy of the old files', 'replace' => 'Replacing files', 'remove' => 'Removing old files',
-        'settle' => 'Starting the new version', 'migrate' => 'Updating the database', 'finish' => 'Finishing', 'undo' => 'Something failed: putting the old files back', 'undo_settle' => 'Starting the old version again', 'undo_db' => 'Restoring the database'];
+        'settle' => 'Starting the new version', 'migrate' => 'Updating the database', 'media' => 'Checking who may see which file', 'finish' => 'Finishing', 'undo' => 'Something failed: putting the old files back', 'undo_settle' => 'Starting the old version again', 'undo_db' => 'Restoring the database'];
     $h = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     http_response_code(503);
     header('Retry-After: 60');
@@ -347,7 +407,7 @@ function upd_page(array $s, bool $mine): void
     if ($mine && $stuck) {
         $body = '<h1>The update needs a person</h1><p>The update failed, and putting everything back failed too. Visitors see a short “being updated” page.</p>'
             . '<p>First problem: ' . $h((string) $s['error']) . '<br>Then: ' . $h((string) ($s['stuck_why'] ?? '')) . '</p>'
-            . '<p>Your technical person can finish this on the server: the old files are in <code>storage/updates/active/old</code> and the database backup is <code>storage/backups/' . $h((string) ($s['backup'] ?? '')) . '</code>. '
+            . '<p>Gather tries again every 10 minutes, in case the cause was a full disk or a database that did not answer. Otherwise your technical person can finish this on the server: the old files are in <code>storage/updates/active/old</code> and the database backup is <code>storage/backups/' . $h((string) ($s['backup'] ?? '')) . '</code>. '
             . 'Copy the old files back, run <code>GATHER_IGNORE_UPDATE=1 php bin/restore</code> with that backup, then delete <code>storage/updates/active.json</code>.</p>';
     } elseif ($mine) {
         $body = '<h1>Updating Gather</h1><p role="status">' . $h($steps[$s['phase']] ?? '') . '…</p><p>This page moves on by itself and takes you back to the admin area. Visitors see a short “being updated” page. If you close it, the update still finishes.</p>';

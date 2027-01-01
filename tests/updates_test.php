@@ -147,3 +147,65 @@ test('I5 a damaged file stops the update and undoes it; a killed step is retried
         upd_remove_tree($b);
     }
 });
+
+test('I5 undoing waits out a short problem; a stuck update is tried again later', function (): void {
+    [$b, $s] = u_site(['d/a.php' => 'old a'], ['d/a.php' => 'new a']);
+    try {
+        $s = upd_slice($b, $s);
+        $s = upd_failed($s, 'first problem');
+        rename("$b/d", "$b/d-away"); // the folder cannot be used for a moment
+        file_put_contents("$b/d", '');
+        $s = upd_slice($b, $s);
+        same('undo', $s['phase'], 'not given up at once');
+        same('undo', upd_slice($b, $s)['phase'], 'and it waits before the next try');
+        for ($i = 0; $i < 30 && $s['phase'] === 'undo'; $i++) {
+            $s = upd_slice($b, ['not_before' => 0] + $s);
+        }
+        same(['stuck', 'undo', 'first problem'], [$s['phase'], $s['stuck_in'], $s['error']]);
+        unlink("$b/d");
+        rename("$b/d-away", "$b/d");
+        same('stuck', upd_slice($b, ['touched' => time() - 60] + $s)['phase']);
+        $s = upd_slice($b, ['touched' => time() - 700, 'not_before' => 0] + $s);
+        same('old a', file_get_contents("$b/d/a.php"), 'put back once the cause was gone');
+        same('finish', $s['phase']);
+        upd_slice($b, $s);
+        same(true, json_decode((string) file_get_contents("$b/storage/updates/last.json"), true)['undone']);
+    } finally {
+        upd_remove_tree($b);
+    }
+});
+
+test('I5 the room set aside is used once; lost reports do not keep the site closed', function (): void {
+    [$b, $s] = u_site([], ['a.php' => 'x']);
+    try {
+        file_put_contents("$b/storage/updates/active/reserve", 'room');
+        ok(upd_use_reserve($b));
+        ok(!upd_use_reserve($b));
+        mkdir("$b/storage/updates/last.json"); // cannot be written
+        same(null, upd_slice($b, ['phase' => 'finish', 'tries' => ['finish' => 99]] + $s));
+        same(null, upd_state($b));
+    } finally {
+        upd_remove_tree($b);
+    }
+});
+
+test('I5 a form larger than PHP accepts says so, not "session expired"', function (): void {
+    request('POST', '/admin/updates/upload');
+    $_SERVER['CONTENT_LENGTH'] = (string) (ini_bytes((string) ini_get('post_max_size')) + 1);
+    try {
+        same(413, throws(Core\HttpException::class, static fn () => csrf_check())->status);
+        $_SERVER['CONTENT_LENGTH'] = '10';
+        same(419, throws(Core\HttpException::class, static fn () => csrf_check())->status);
+    } finally {
+        unset($_SERVER['CONTENT_LENGTH']);
+    }
+});
+
+test('I5 requests work on PHP 8.2 and with an old libcurl', function (): void {
+    // CURLOPT_PROTOCOLS_STR is missing there, so only the one place that checks may name it.
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(BASE . '/src', FilesystemIterator::SKIP_DOTS)) as $f) {
+        ok(basename((string) $f) === 'Outbound.php' || !str_contains((string) file_get_contents((string) $f), 'CURLOPT_PROTOCOLS_STR'), (string) $f);
+    }
+    $src = (string) file_get_contents(BASE . '/src/Core/Outbound.php');
+    same(0, preg_match_all('/(?<![\'"])CURLOPT_PROTOCOLS_STR/', $src), 'never as a bare constant');
+});

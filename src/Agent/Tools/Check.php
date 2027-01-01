@@ -56,7 +56,7 @@ final class Check
             throw new ToolError('Give an address on this site, such as /about.');
         }
         $ch = curl_init(base_url($path));
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_PROTOCOLS_STR => 'http,https', CURLOPT_USERAGENT => 'Gather site check']);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_USERAGENT => 'Gather site check'] + \Core\Outbound::protocols());
         $body = curl_exec($ch);
         if (!is_string($body)) {
             throw new ToolError('The local site does not answer at ' . base_url() . '. The person has to start it.');

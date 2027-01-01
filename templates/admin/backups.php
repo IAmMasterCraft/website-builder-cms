@@ -51,7 +51,7 @@
         <?= field_html('endpoint', 'Endpoint', 'url', (string) $offsite['endpoint'], $errors['endpoint'] ?? null, ['prefix' => 'o', 'max' => 200, 'hint' => 'For example https://s3.eu-west-2.amazonaws.com, without the bucket name.']) ?>
         <?= field_html('region', 'Region', 'text', (string) $offsite['region'], $errors['region'] ?? null, ['prefix' => 'o', 'max' => 40, 'hint' => 'For example eu-west-2. Cloudflare R2 uses auto.']) ?>
         <?= field_html('bucket', 'Bucket', 'text', (string) $offsite['bucket'], $errors['bucket'] ?? null, ['prefix' => 'o', 'max' => 63, 'hint' => 'A private bucket. Use a key that can reach only this bucket.']) ?>
-        <?= field_html('prefix', 'Folder (optional)', 'text', (string) $offsite['prefix'], $errors['prefix'] ?? null, ['prefix' => 'o', 'max' => 150]) ?>
+        <?= field_html('prefix', 'Folder', 'text', (string) $offsite['prefix'], $errors['prefix'] ?? null, ['prefix' => 'o', 'max' => 150, 'hint' => 'Give every site that shares the bucket a folder of its own.']) ?>
         <?= field_html('key_id', 'Access key ID', 'text', (string) $offsite['key_id'], $errors['key_id'] ?? null, ['prefix' => 'o', 'max' => 200, 'autocomplete' => 'off']) ?>
         <?= field_html('secret', 'Secret access key', 'password', '', $errors['secret'] ?? null, ['prefix' => 'o', 'autocomplete' => 'new-password', 'hint' => $offsite['secret'] !== '' ? 'Saved. Leave empty to keep it.' : '']) ?>
         <?= field_html('passphrase', 'Encryption passphrase', 'password', '', $errors['passphrase'] ?? null, ['prefix' => 'o', 'autocomplete' => 'new-password', 'hint' => $offsite['passphrase'] !== '' ? 'Saved. Leave empty to keep it. Copies already sent need the passphrase they were made with.' : 'At least 12 characters.']) ?>

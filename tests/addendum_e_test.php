@@ -206,7 +206,7 @@ test('E1 a user keeps permissions of a switched-off feature when an admin saves 
     act_as(fixture_admin());
     $u = fixture_admin('admin', ['events', 'content']);
     setting_set('features', ['events' => false] + kind_default_features('charity'));
-    request('POST', '/admin/users/' . $u, ['_csrf' => csrf_token(), 'display_name' => 'Kept Perms', 'email' => 'kept-' . $u . '@example.test', 'role' => 'admin', 'status' => 'active', 'permissions' => ['content', 'radio']]);
+    request('POST', '/admin/users/' . $u, ['_csrf' => csrf_token(), 'display_name' => 'Kept Perms', 'email' => (string) q_val('SELECT email FROM users WHERE id = ?', [$u]), 'role' => 'admin', 'status' => 'active', 'permissions' => ['content', 'radio']]);
     try {
         \Admin\Users::update(['id' => (string) $u]);
     } catch (Redirect) {

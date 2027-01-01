@@ -61,6 +61,12 @@ final class Outbound
         return true;
     }
 
+    /** HTTP and HTTPS only. PHP 8.2, and newer PHP with an old libcurl, know just the numeric option. */
+    public static function protocols(): array
+    {
+        return defined('CURLOPT_PROTOCOLS_STR') ? [constant('CURLOPT_PROTOCOLS_STR') => 'https,http'] : [CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP];
+    }
+
     /**
      * One request. With $file the body is streamed from disk.
      * @param list<string> $headers
@@ -74,13 +80,13 @@ final class Outbound
         $ipForCurl = str_contains($ip, ':') ? "[$ip]" : $ip;
         $opt = [
             CURLOPT_CUSTOMREQUEST => $method, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => $timeout,
-            CURLOPT_PROTOCOLS_STR => 'https,http', CURLOPT_RESOLVE => ["$host:$port:$ipForCurl"], CURLOPT_PROXY => '',
+            CURLOPT_RESOLVE => ["$host:$port:$ipForCurl"], CURLOPT_PROXY => '',
             CURLOPT_HTTPHEADER => array_merge(['User-Agent: Gather', 'Expect:'], $headers),
             CURLOPT_WRITEFUNCTION => static function ($ch, string $chunk) use (&$reply, $max): int {
                 $reply .= strlen($reply) < $max ? $chunk : '';
                 return strlen($chunk);
             },
-        ];
+        ] + self::protocols();
         $fh = null;
         if ($file !== null) {
             $fh = fopen($file, 'rb') ?: throw new \RuntimeException('Cannot read ' . basename($file));
@@ -114,13 +120,13 @@ final class Outbound
             $n = 0;
             $ch = curl_init($url);
             curl_setopt_array($ch, [
-                CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 570, CURLOPT_PROTOCOLS_STR => 'https,http', CURLOPT_PROXY => '',
+                CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 570, CURLOPT_PROXY => '',
                 CURLOPT_RESOLVE => ["$host:$port:" . (str_contains($ip, ':') ? "[$ip]" : $ip)], CURLOPT_HTTPHEADER => ['User-Agent: Gather'],
                 CURLOPT_WRITEFUNCTION => static function ($ch, string $chunk) use ($out, $max, &$n): int {
                     $n += strlen($chunk);
                     return $n > $max ? 0 : (int) fwrite($out, $chunk);
                 },
-            ]);
+            ] + self::protocols());
             curl_exec($ch);
             $errno = curl_errno($ch);
             $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);

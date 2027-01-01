@@ -1058,11 +1058,11 @@ function content_save(array $type, array $data, array $input, ?int $id = null, ?
     // I2: where the item was, so that a changed address keeps working.
     $was = $id !== null ? q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]) : null;
     if ($was !== null && isset($was['slug'])) {
-        $was['_url'] = content_public_url((string) $type['item'], $was);
+        $was['_url'] = redirect_item_url((string) $type['item'], $was);
     }
     $id = content_save_row($type, $data, $input, $id, $userId);
-    redirect_after_rename($type, $was, $id, $userId);
     media_sync_visibility(array_merge($before, content_media_ids($type, $id)));
+    redirect_after_save($type, $was, $id, $userId);
     return $id;
 }
 

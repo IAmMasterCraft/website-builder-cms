@@ -18,6 +18,7 @@ final class HttpException extends \RuntimeException
             403 => 'You do not have access to this page',
             404 => 'Page not found',
             405 => 'Method not allowed',
+            413 => 'The file is larger than this server accepts',
             419 => 'Your session expired. Go back, reload the page and try again.',
             422 => 'Please check the form',
             429 => 'Too many attempts. Please wait a few minutes and try again.',

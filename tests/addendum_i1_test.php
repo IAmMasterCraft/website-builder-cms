@@ -255,3 +255,39 @@ test('I1 a borrowed session cannot make itself an account or take one over', fun
     $post(static fn () => Admin\Backups::offsite([]), ['endpoint' => 'https://8.8.8.8', 'region' => 'auto', 'bucket' => 'b-1', 'key_id' => 'KEY1', 'keep' => '30', 'secret' => 's3cret', 'passphrase' => 'long enough words', 'passphrase_confirm' => 'long enough words']);
     same('', offsite_settings()['endpoint'], 'nor where backups go');
 });
+test('I2 an address in use again forgets its redirect; group pages and calendar files move along', function (): void {
+    q('DELETE FROM redirects');
+    $type = content_types()['events'];
+    $base = ['start_at' => '2030-01-01 10:00:00', 'timezone' => 'Europe/London', 'publish_at' => '2020-01-01 00:00:00', 'status' => 'published'];
+    $a = content_save($type, $base + ['title' => 'A', 'slug' => 'addr-a'], []);
+    content_save($type, ['slug' => 'addr-b'], [], $a);
+    same('/events/addr-b.ics', redirect_for_request('/events/addr-a.ics')[0]);
+    content_save($type, $base + ['title' => 'C', 'slug' => 'addr-a'], []);
+    same(null, redirect_find('/events/addr-a'), 'C lives there now');
+    same(null, redirect_save('/old-c', '/events/addr-a'));
+    same('/events/addr-a', redirect_for_request('/old-c')[0], 'not sent on to A');
+    redirect_moved('group', '/groups/one', '/groups/two', 1, null);
+    same('/groups/two', redirect_for_request('/groups/one')[0]);
+    same('/groups/x', redirect_item_url('group', ['slug' => 'x']));
+});
+
+test('I2 new files with the old database: saving still works and the screens explain', function (): void {
+    $type = content_types()['events'];
+    $id = content_save($type, ['title' => 'M', 'slug' => 'half-updated', 'start_at' => '2030-01-01 10:00:00', 'timezone' => 'Europe/London', 'publish_at' => '2020-01-01 00:00:00', 'status' => 'published'], []);
+    $u = i_admin();
+    act_as($u['id']);
+    q('RENAME TABLE redirects TO redirects_away, offsite_copies TO offsite_copies_away');
+    q("DELETE FROM schema_migrations WHERE version = '050_site_protection.sql'");
+    try {
+        content_save($type, ['slug' => 'half-updated-2'], [], $id);
+        same('half-updated-2', q_val('SELECT slug FROM events WHERE id = ?', [$id]));
+        same(null, redirect_for_request('/events/half-updated'));
+        request('GET', '/admin/backups');
+        same('', i_run(static fn () => Admin\Backups::index([])));
+        contains('Finish the update', throws(Core\HttpException::class, static fn () => Admin\Redirects::index([]))->getMessage());
+        throws(Core\HttpException::class, static fn () => Admin\TwoStep::index([]));
+    } finally {
+        q('RENAME TABLE redirects_away TO redirects, offsite_copies_away TO offsite_copies');
+        q("INSERT INTO schema_migrations (version) VALUES ('050_site_protection.sql')");
+    }
+});
