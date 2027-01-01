@@ -34,6 +34,7 @@ test('RSS feed lists public published posts as valid XML', function (): void {
 test('sitemap includes public pages and content, excludes members-only and hidden', function (): void {
     fixture_content('pages', ['title' => 'Members area page', 'status' => 'published', 'visibility' => 'members']);
     fixture_content('pages', ['title' => 'Public info page', 'status' => 'published', 'visibility' => 'public']);
+    fixture_content('events', ['title' => 'Sitemap event', 'start_at' => '2026-05-01T10:00', 'status' => 'published', 'visibility' => 'public']);
     $locs = array_column(sitemap_urls(), 'loc');
     ok(in_array('/public-info-page', $locs, true));
     ok(!in_array('/members-area-page', $locs, true));

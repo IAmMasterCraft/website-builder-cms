@@ -118,10 +118,15 @@ strong, b { font-weight: 650; }
 .btn.glass:hover { background: rgb(var(--scrim-rgb) / 0.7); }
 .btn.small { min-height: 40px; padding: 0.45rem 1rem; font-size: var(--step--1); }
 .btn.large { min-height: 52px; padding: 0.8rem 1.8rem; font-size: var(--step-1); }
-.btn.block { width: 100%; }
+.btn.block { width: 100%; white-space: normal; text-align: center; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn.danger { --btn-bg: var(--c-danger); --btn-ink: var(--c-light); }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+/* Phones: a label wider than its column wraps instead of leaving the screen. Beside a field it keeps its one line while that fits. */
+@media (max-width: 47.99rem) {
+  .btn { max-width: 100%; white-space: normal; text-align: center; }
+  .btn > .icon { flex: none; }
+}
 
 /* Animated underline: grows from the left on hover and focus. */
 .link-u, .site-footer .footer-grid a, .link-arrow { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-2) var(--ease-out), color var(--dur-1) ease-out; }
@@ -838,12 +843,14 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .blk-hero.bg-brand, .hero { background: var(--c-brand); color: var(--c-brand-ink); }
 .blk-hero.bg-brand::before, .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(56rem 34rem at 88% -10%, color-mix(in srgb, var(--c-accent) 48%, transparent), transparent 62%), radial-gradient(40rem 26rem at -8% 110%, color-mix(in srgb, var(--c-highlight) 20%, transparent), transparent 60%); pointer-events: none; }
 .hero-grid { display: grid; gap: var(--s-7); align-items: center; }
+.hero-grid > * { min-width: 0; }
 @media (min-width: 56rem) { .hero-grid.has-media { grid-template-columns: 1.08fr 1fr; } }
 .hero-title { font-size: var(--step-6); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: var(--display-leading); max-width: 15ch; margin-bottom: var(--s-5); }
 .blk-hero .lede { max-width: 36rem; }
 .blk-hero:is(.bg-brand, .bg-dark, .bg-image) .lede, .hero .lede { color: color-mix(in srgb, var(--c-light) 86%, transparent); }
 .blk-hero.bg-brand .hero-title { color: var(--c-brand-ink); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+.hero-actions > .btn { max-width: 100%; white-space: normal; text-align: center; }
 .blk-hero.bg-none .btn.on-dark, .blk-hero.bg-soft .btn.on-dark { --btn-ink: var(--c-ink); --btn-line: color-mix(in srgb, var(--c-ink) 22%, transparent); }
 .blk-hero.bg-none .btn.on-dark:hover, .blk-hero.bg-soft .btn.on-dark:hover { background: var(--c-ink); color: var(--c-surface); }
 .hero-media { position: relative; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-4); }

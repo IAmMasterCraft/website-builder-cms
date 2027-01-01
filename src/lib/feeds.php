@@ -122,11 +122,32 @@ function rss_feed(array $posts, string $title, string $description, string $self
 
 // ---- Sitemap ----------------------------------------------------------------
 
+/**
+ * List pages that show a visitor at least one item now. An empty list still
+ * opens, but search engines are not sent to it.
+ * @return list<string>
+ */
+function sitemap_lists(): array
+{
+    $pub = published_sql();
+    $open = "$pub AND visibility = 'public'";
+    $lists = [
+        '/events' => "events WHERE $open", '/events/calendar' => "events WHERE $open", '/gallery' => "albums WHERE $open",
+        '/downloads' => 'downloads WHERE ' . $pub, // members-only files are listed for everyone, with a lock
+        '/leaders' => "leaders WHERE $pub", '/awards' => "awards WHERE $pub", '/faq' => "faqs WHERE $open", '/chapters' => "branches WHERE $pub",
+        '/groups' => "groups_orgs WHERE status = 'active'", '/services' => "services WHERE status = 'published'",
+        '/portfolio' => "portfolio_projects WHERE status = 'published'", '/authors' => "authors WHERE status = 'published'",
+        '/issues' => "issues WHERE status = 'published'", '/podcast' => "podcast_shows WHERE status = 'published'",
+    ];
+    return array_keys(array_filter($lists, static fn (string $from): bool => q_val("SELECT 1 FROM $from LIMIT 1") !== null));
+}
+
 /** @return list<array{loc:string, lastmod:?string}> public URLs only */
 function sitemap_urls(): array
 {
     $urls = [['loc' => '/', 'lastmod' => null]];
-    foreach (['/events', '/events/calendar', '/gallery', '/downloads', '/leaders', '/awards', '/faq', '/chapters', '/groups', '/services', '/book'] as $p) {
+    // The booking and newsletter pages are forms: they have something to show from the start.
+    foreach ([...sitemap_lists(), '/book', '/newsletter'] as $p) {
         $urls[] = ['loc' => $p, 'lastmod' => null];
     }
     $pub = published_sql();
@@ -146,7 +167,7 @@ function sitemap_urls(): array
     foreach (q_all("SELECT slug, updated_at FROM albums WHERE $pub AND visibility = 'public'") as $r) {
         $urls[] = ['loc' => '/gallery/' . $r['slug'], 'lastmod' => $r['updated_at']];
     }
-    foreach (q_all('SELECT slug FROM leader_groups') as $r) {
+    foreach (q_all('SELECT g.slug FROM leader_groups g WHERE EXISTS (SELECT 1 FROM leaders l WHERE l.group_id = g.id AND ' . published_sql('l') . ')') as $r) {
         $urls[] = ['loc' => '/leaders/' . $r['slug'], 'lastmod' => null];
     }
     foreach (q_all("SELECT l.slug, l.updated_at, g.slug AS gslug FROM leaders l JOIN leader_groups g ON g.id = l.group_id WHERE " . published_sql('l')) as $r) {
@@ -160,9 +181,6 @@ function sitemap_urls(): array
         $urls[] = ['loc' => chapter_url($r), 'lastmod' => $r['updated_at']];
     }
     // E3: portfolio, authors, series, issues and podcast pages.
-    foreach (['/portfolio', '/authors', '/issues', '/podcast', '/newsletter'] as $p) {
-        $urls[] = ['loc' => $p, 'lastmod' => null];
-    }
     foreach (q_all("SELECT slug, updated_at FROM portfolio_projects WHERE status = 'published'") as $r) {
         $urls[] = ['loc' => portfolio_url($r), 'lastmod' => $r['updated_at']];
     }

@@ -5199,6 +5199,25 @@ Three features (`enquiries`, `listings`, `case_studies`), all off for every kind
   HTTPS need the real host. There is no approval step before publishing other
   content (decision D12).
 
+### After Addendum K: long buttons and empty lists (2027-01-01)
+
+- `.btn` never wrapped, so a long label ran off a phone screen and pulled the
+  hero column wider with it. Below 48rem a label wider than its column now
+  wraps; hero and full-width (`.block`) buttons do so at every width. The
+  header button keeps its one line.
+- Measured with the old and the new rules in all 55 themes at 320, 360, 390,
+  768 and 1024 pixels (21 pages, about 31,000 buttons): no long label leaves
+  the screen on phones. Short labels keep their size and place, except three
+  that were already wider than their column at 320 pixels and now wrap.
+- Gap: from 48rem up, the other buttons still keep one line. A very long
+  form or listing button can still be too wide there in a theme with wide
+  letters (seen in Terminal).
+- The sitemap leaves out every empty list page, not only `/faq`
+  (`sitemap_lists()`), and leader groups without people. The pages still answer
+  200. `/book` and `/newsletter` are forms and stay listed.
+- Checks: 868 tests in normal order, 1234 checks (smoke) and 30 whole-site
+  update checks.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

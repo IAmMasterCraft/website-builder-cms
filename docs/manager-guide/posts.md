@@ -17,7 +17,9 @@ on the site:
 Gather makes the sitemap (`/sitemap.xml`), a list of your public pages for
 search engines, by itself. A list is in it only while it has at least one
 published, public post: with no blog posts, `/blog` is left out, and it comes
-back with your first one.
+back with your first one. The same goes for events, gallery, downloads,
+leaders, awards, FAQ and the other list pages. An empty list still opens for
+anyone who has its address.
 
 ## Categories
 
