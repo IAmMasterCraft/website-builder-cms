@@ -58,6 +58,7 @@
         <?= field_html('passphrase_confirm', 'Passphrase again', 'password', '', $errors['passphrase_confirm'] ?? null, ['prefix' => 'o', 'autocomplete' => 'new-password']) ?>
         <p class="notice-box"><strong>Write the passphrase down somewhere other than this server.</strong> Without it nobody can open the copies, including you.</p>
         <?= field_html('keep', 'Keep the newest', 'number', (string) $offsite['keep'], $errors['off_keep'] ?? null, ['prefix' => 'o', 'min' => 1, 'max' => 365, 'hint' => 'Of the database and of the uploads. Only files this site sent are deleted.']) ?>
+        <?= confirm_fields_html($errors, 'o', 'Needed only when the storage, a key or the passphrase changes.', false) ?>
         <div class="form-actions"><button class="btn accent" type="submit"><?= icon('check') ?> Save</button><button class="btn ghost" type="submit" name="test" value="1">Save and test</button></div>
       </div>
     </form>

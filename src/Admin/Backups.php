@@ -86,9 +86,16 @@ final class Backups
     public static function offsite(array $p): void
     {
         csrf_check();
-        require_permission('super_admin');
+        $me = require_permission('super_admin');
         $was = offsite_settings();
         [$s, $errors] = offsite_validate($_POST, $was);
+        // Where the members' data goes, and who can read it: only for somebody who knows the password.
+        foreach (['endpoint', 'region', 'bucket', 'prefix', 'key_id', 'secret', 'passphrase'] as $k) {
+            if (!$errors && $s[$k] !== $was[$k]) {
+                $errors = confirm_posted($me);
+                break;
+            }
+        }
         if ($errors) {
             remember_input(array_diff_key($s, ['secret' => 1, 'passphrase' => 1]), $errors);
             flash('Please check the off-site copies.', 'error');

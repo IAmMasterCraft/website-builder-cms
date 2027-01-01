@@ -101,7 +101,10 @@ $superEmail = 'sam@example.test';
 status_is($admin, '/admin/users', 200, 'Users and roles');
 status_is($admin, '/admin/users/new', 200, 'Admins may manage');
 $mailBefore = count(mail_files());
-$r = $admin->submit('/admin/users/new', '/admin/users', ['display_name' => 'Ines Invite', 'email' => 'ines@example.test', 'role' => 'admin', 'permissions[0]' => 'radio', 'permissions[1]' => 'events', 'password_mode' => 'invite']);
+$new = ['display_name' => 'Ines Invite', 'email' => 'ines@example.test', 'role' => 'admin', 'permissions[0]' => 'radio', 'permissions[1]' => 'events', 'password_mode' => 'invite'];
+$r = $admin->submit('/admin/users/new', '/admin/users', $new);
+check('creating an admin needs your own password', (int) q_val("SELECT COUNT(*) FROM users WHERE email = 'ines@example.test'") === 0 && str_contains($admin->get('/admin/users/new')['body'], 'not your current password'));
+$r = $admin->submit('/admin/users/new', '/admin/users', $new + ['confirm_password' => 'smoke-test-password']);
 $ines = (int) q_val("SELECT id FROM users WHERE email = 'ines@example.test'");
 check('super admin creates an admin with two permissions', $r['status'] === 303 && $ines > 0 && q_val('SELECT role FROM users WHERE id = ?', [$ines]) === 'admin');
 $invite = newest_mail_to('ines@example.test', $mailBefore);
@@ -127,13 +130,13 @@ $admin->submit('/admin/users/' . $samId, '/admin/users/' . $samId, ['display_nam
 check('own role and status are ignored on the edit form', q_val('SELECT role FROM users WHERE id = ?', [$samId]) === 'super_admin' && q_val('SELECT status FROM users WHERE id = ?', [$samId]) === 'active');
 check('edit page explains the last-super-admin rule', str_contains($admin->get('/admin/users/' . $samId)['body'], 'cannot change your own role'));
 // A second super admin can demote the first, after which the second is the last one.
-$admin->submit('/admin/users/new', '/admin/users', ['display_name' => 'Sue Super', 'email' => 'sue@example.test', 'role' => 'super_admin', 'password_mode' => 'set', 'password' => 'sue-super-password']);
+$admin->submit('/admin/users/new', '/admin/users', ['display_name' => 'Sue Super', 'email' => 'sue@example.test', 'role' => 'super_admin', 'password_mode' => 'set', 'password' => 'sue-super-password', 'confirm_password' => 'smoke-test-password']);
 $sueId = (int) q_val("SELECT id FROM users WHERE email = 'sue@example.test'");
 $sue = login_as($base, 'sue@example.test', 'sue-super-password');
 $r = $sue->submit('/admin/users/' . $samId, '/admin/users/' . $samId, ['display_name' => 'Sam Smoke', 'email' => $superEmail, 'role' => 'admin', 'status' => 'active', 'permissions[0]' => 'content']);
 check('another super admin can demote a super admin', q_val('SELECT role FROM users WHERE id = ?', [$samId]) === 'admin');
 check('the remaining super admin is marked as the last one', str_contains($sue->get('/admin/users')['body'], 'Users and roles') && !str_contains($sue->get('/admin/users')['body'], 'action="/admin/users/' . $sueId . '/status"'));
-$sue->submit('/admin/users/' . $samId, '/admin/users/' . $samId, ['display_name' => 'Sam Smoke', 'email' => $superEmail, 'role' => 'super_admin', 'status' => 'active']);
+$sue->submit('/admin/users/' . $samId, '/admin/users/' . $samId, ['display_name' => 'Sam Smoke', 'email' => $superEmail, 'role' => 'super_admin', 'status' => 'active', 'confirm_password' => 'sue-super-password']);
 check('and promote them back', q_val('SELECT role FROM users WHERE id = ?', [$samId]) === 'super_admin');
 $sue->submit('/admin/users', '/admin/users/' . $sueId . '/status', ['status' => 'suspended']);
 $admin->submit('/admin/users', '/admin/users/' . $sueId . '/status', ['status' => 'suspended']);

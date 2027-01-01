@@ -57,8 +57,9 @@ final class Users
     public static function store(array $p): void
     {
         csrf_check();
-        require_permission('super_admin');
+        $me = require_permission('super_admin');
         [$data, $errors] = staff_validate($_POST + ['permissions' => $_POST['permissions'] ?? [], 'chapters' => $_POST['chapters'] ?? []], null);
+        $errors = $errors ?: confirm_posted($me); // a borrowed session must not make itself an account
         if ($errors) {
             remember_input($_POST, $errors);
             redirect('/admin/users/new');
@@ -89,6 +90,9 @@ final class Users
             $in['status'] = $u['status'];
         }
         [$data, $errors] = staff_validate($in, $u);
+        if (!$errors && (strtolower($data['email']) !== strtolower((string) $u['email']) || ($data['role'] === 'super_admin' && $u['role'] !== 'super_admin'))) {
+            $errors = confirm_posted($me); // both hand over an account
+        }
         if ($errors) {
             remember_input($_POST, $errors);
             redirect('/admin/users/' . $u['id']);

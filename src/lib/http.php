@@ -132,7 +132,7 @@ function flash(?string $message = null, string $type = 'success'): ?array
 /** Keep submitted values for re-showing a form after a redirect. */
 function remember_input(array $values, array $errors): void
 {
-    unset($values['_csrf'], $values['password'], $values['password_confirm']);
+    unset($values['_csrf'], $values['password'], $values['password_confirm'], $values['confirm_password'], $values['confirm_code']);
     $_SESSION['old'] = ['values' => $values, 'errors' => $errors];
 }
 

@@ -220,7 +220,7 @@ function impersonation_end(string $reason, bool $restore = true): string
     $labels = [
         'returned' => 'returned to admin', 'expired' => 'ended automatically after 30 minutes', 'logout' => 'logged out',
         'admin_session_ended' => 'the admin session had ended', 'permission_removed' => 'the permission was removed',
-        'member_unavailable' => 'the account changed or was removed',
+        'member_unavailable' => 'the account changed or was removed', 'two_step' => 'two-step login was switched on',
     ];
     $summary = 'Stopped viewing as ' . $imp['name'] . ($imp['number'] !== '' ? ' (' . $imp['number'] . ')' : '') . ' after ' . $minutes . ' min: ' . ($labels[$reason] ?? $reason);
     audit_as($imp['admin_id'], null, 'impersonate_end', (string) ($imp['item_type'] ?? 'account'), (int) ($imp['item_id'] ?? $imp['member_id']), $summary);
@@ -294,6 +294,11 @@ function impersonation_guard(string $method, string $path): void
         $to = impersonation_end('permission_removed');
         flash('Viewing as a member ended: your account no longer has that permission.', 'info');
         redirect($to); // impersonation_end() already falls back to /admin for pages the admin cannot open
+    }
+    if (two_step_on() && !two_step_passed((int) $imp['admin_id'])) { // I1: switched on while this view was open
+        $to = impersonation_end('two_step');
+        flash('Viewing as a member ended: two-step login was switched on.', 'info');
+        redirect($to);
     }
     $current = current_user();
     if ($current === null || $current['id'] !== $imp['member_id'] || !in_array($current['role'], ['member', 'group'], true)) {

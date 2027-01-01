@@ -22,13 +22,18 @@ final class Worker
         if ((int) q_val('SELECT GET_LOCK(' . self::LOCK . ', 0)') !== 1) {
             return 'already working';
         }
+        // An update waits for this lock (src/updater/apply.php), and no new turn starts while one runs.
+        $file = fopen(BASE . '/storage/cache/agent.lock', 'c');
+        if ($file !== false) {
+            flock($file, LOCK_EX | LOCK_NB);
+        }
         $until = microtime(true) + $seconds;
         $session = $_SESSION ?? [];
         $n = 0;
         try {
             // A model can take minutes to answer; some servers cut quiet connections sooner.
             q('SET SESSION wait_timeout = 1800');
-            while (microtime(true) < $until && ($t = q_one("SELECT * FROM agent_tasks WHERE status IN ('working', 'queued') ORDER BY status = 'working' DESC, id LIMIT 1")) !== null) {
+            while (microtime(true) < $until && !is_file(BASE . '/storage/updates/active.json') && ($t = q_one("SELECT * FROM agent_tasks WHERE status IN ('working', 'queued') ORDER BY status = 'working' DESC, id LIMIT 1")) !== null) {
                 $n++;
                 try {
                     if (!self::turn($t, $until, $http)) {
@@ -43,6 +48,9 @@ final class Worker
             $_SESSION = $session;
             current_user(true);
             q('DO RELEASE_LOCK(' . self::LOCK . ')');
+            if ($file !== false) {
+                fclose($file);
+            }
         }
         return $n . ' conversation(s) worked on';
     }

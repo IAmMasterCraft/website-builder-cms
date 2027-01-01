@@ -15,6 +15,7 @@ declare(strict_types=1);
 const TWO_STEP_SECONDS = 30;
 const TWO_STEP_DIGITS = 6;
 const TWO_STEP_TRIES = 10;
+const TWO_STEP_DAY_TRIES = 50;
 const TWO_STEP_WINDOW = 900;
 const TWO_STEP_RECOVERY_CODES = 10;
 /** A new secret waits in the session this long for its first code. */
@@ -103,7 +104,39 @@ function two_step_uri(string $secret, string $email): string
 
 function two_step_locked(int $userId): bool
 {
-    return rate_limited('two-step:' . $userId, TWO_STEP_TRIES, TWO_STEP_WINDOW);
+    return rate_limited('two-step:' . $userId, TWO_STEP_TRIES, TWO_STEP_WINDOW) || rate_limited('two-step-day:' . $userId, TWO_STEP_DAY_TRIES, 86400);
+}
+
+/**
+ * Count a try before the code is looked at, so that many requests at once get
+ * no extra guesses. Give the result to rate_release() when the code was right.
+ * @return ?list<int> null while locked
+ */
+function two_step_take(int $userId): ?array
+{
+    $now = rate_take('two-step:' . $userId, TWO_STEP_TRIES, TWO_STEP_WINDOW);
+    if ($now === null) {
+        return null;
+    }
+    $day = rate_take('two-step-day:' . $userId, TWO_STEP_DAY_TRIES, 86400);
+    if ($day === null) {
+        rate_release($now);
+        return null;
+    }
+    return [...$now, ...$day];
+}
+
+/** After a wrong code: when it was the last try, tell the owner, because whoever is typing knows the password. */
+function two_step_wrong(int $userId): void
+{
+    if (!two_step_locked($userId) || rate_take('two-step-notice:' . $userId, 1, 86400) === null) {
+        return;
+    }
+    $u = q_one('SELECT email, display_name FROM users WHERE id = ?', [$userId]);
+    audit_as($userId, null, 'two_step_locked', 'user', $userId, 'too many wrong codes');
+    if ($u !== null) {
+        two_step_notify($u, 'Somebody typed your password correctly and then too many wrong codes. If it was not you, change your password now.');
+    }
 }
 
 /**
@@ -112,7 +145,8 @@ function two_step_locked(int $userId): bool
  */
 function two_step_check(int $userId, string $typed): bool
 {
-    if (two_step_locked($userId)) {
+    $try = two_step_take($userId);
+    if ($try === null) {
         return false;
     }
     $row = q_one('SELECT secret, last_step FROM two_step WHERE user_id = ?', [$userId]);
@@ -120,15 +154,17 @@ function two_step_check(int $userId, string $typed): bool
         $secret = secret_open((string) $row['secret']);
         $step = $secret !== '' ? totp_match($secret, $typed, (int) $row['last_step']) : null;
         if ($step !== null && q('UPDATE two_step SET last_step = ? WHERE user_id = ? AND last_step < ?', [$step, $userId, $step])->rowCount() === 1) {
+            rate_release($try);
             return true;
         }
         $plain = two_step_recovery_plain($typed);
         if ($plain !== '' && q('UPDATE two_step_recovery SET used_at = UTC_TIMESTAMP() WHERE user_id = ? AND code_hash = ? AND used_at IS NULL LIMIT 1', [$userId, two_step_recovery_hash($userId, $plain)])->rowCount() === 1) {
             audit_as($userId, null, 'two_step_recovery', 'user', $userId, 'logged in with a recovery code; ' . two_step_recovery_left($userId) . ' left');
+            rate_release($try);
             return true;
         }
     }
-    rate_hit('two-step:' . $userId);
+    two_step_wrong($userId);
     return false;
 }
 
@@ -145,6 +181,20 @@ function confirm_identity(array $user, string $password, string $code): ?string
         return 'That code is not right, or was already used. Wait for the next one (after 10 wrong tries, wait 15 minutes).';
     }
     return null;
+}
+
+/** The fields confirm_identity() reads, for a form that changes something important. */
+function confirm_fields_html(array $errors, string $prefix, string $hint = '', bool $required = true): string
+{
+    return field_html('confirm_password', 'Your own password', 'password', '', $errors['confirm_password'] ?? null, ['required' => $required, 'prefix' => $prefix, 'autocomplete' => 'current-password', 'hint' => $hint])
+        . (two_step_on() ? field_html('confirm_code', 'Code from your app', 'text', '', $errors['confirm_code'] ?? null, ['required' => $required, 'max' => 20, 'prefix' => $prefix, 'autocomplete' => 'one-time-code']) : '');
+}
+
+/** Check them. @return array<string,string> errors for the form, [] when right */
+function confirm_posted(array $user): array
+{
+    $problem = confirm_identity($user, is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '', input('confirm_code'));
+    return $problem === null ? [] : [str_contains($problem, 'password') ? 'confirm_password' : 'confirm_code' => $problem];
 }
 
 // ---- Recovery codes ----------------------------------------------------------
@@ -200,15 +250,16 @@ function two_step_setup_secret(int $userId): string
 function two_step_setup_finish(array $user, string $code): ?array
 {
     $id = (int) $user['id'];
-    if (two_step_locked($id)) {
+    $try = two_step_take($id);
+    if ($try === null) {
         return null;
     }
     $secret = two_step_setup_secret($id);
     $step = totp_match($secret, $code);
     if ($step === null) {
-        rate_hit('two-step:' . $id);
         return null;
     }
+    rate_release($try);
     $replaced = two_step_enrolled($id);
     q('REPLACE INTO two_step (user_id, secret, last_step) VALUES (?, ?, ?)', [$id, secret_seal($secret), $step]);
     $codes = two_step_recovery_new($id);

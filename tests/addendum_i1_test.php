@@ -164,6 +164,9 @@ test('I2 no chains, no loops, query first', function (): void {
     same(null, redirect_save('/p.php?id=3', '/three', 302));
     same(['/three', 302], redirect_for_request('/p.php?id=3'));
     same(['/all', 301], redirect_for_request('/p.php?id=4'));
+    ok(redirect_save('/q', '/q?ref=1') !== null, 'a query does not make it another page');
+    same(null, redirect_save('/r', '/s?x=1'));
+    ok(redirect_save('/s', '/r?x=1') !== null, 'nor in a round trip');
     $r = redirect_import("/x1 /y1\n/x2, /y2\n/x3 -> /y3\nnonsense\n\n/admin /y", 301, null);
     same(3, $r['saved']);
     same(2, count($r['problems']));
@@ -184,4 +187,71 @@ test('I2 a changed address redirects by itself; a draft does not; changing back 
     $d = content_save($type, $base + ['slug' => 'draft-i2', 'status' => 'draft'], []);
     content_save($type, ['slug' => 'draft-i2-b'], [], $d);
     same(null, redirect_for_request('/events/draft-i2'), 'nobody saw a draft');
+    $p = content_save($type, $base + ['slug' => 'public-i2', 'status' => 'published'], []);
+    content_save($type, ['slug' => 'secret-plan-i2', 'status' => 'draft'], [], $p);
+    same(null, redirect_for_request('/events/public-i2'), 'the new address of a hidden item is not shown');
+});
+
+test('I1 tries are counted before the code is looked at, capped per day, and the owner is told', function (): void {
+    $u = i_admin();
+    $secret = i_enrol($u);
+    $n = static fn (string $b): int => (int) q_val('SELECT COUNT(*) FROM rate_hits WHERE bucket = ?', [$b . ':' . $u['id']]);
+    same(0, $n('two-step'), 'a right code costs nothing');
+    $mails = static fn (): int => (int) q_val('SELECT COUNT(*) FROM audit_log WHERE action = ? AND item_id = ?', ['two_step_locked', $u['id']]);
+    for ($i = 0; $i < 10; $i++) {
+        ok(!two_step_check($u['id'], '000000'));
+    }
+    same([10, 1], [$n('two-step'), $mails()]);
+    ok(!two_step_check($u['id'], '000000'));
+    same([10, 1], [$n('two-step'), $mails()], 'told once');
+    q('DELETE FROM rate_hits WHERE bucket = ?', ['two-step:' . $u['id']]);
+    for ($i = 0; $i < 40; $i++) {
+        rate_hit('two-step-day:' . $u['id']);
+    }
+    ok(!two_step_check($u['id'], totp_code($secret, intdiv(time(), 30) + 1)), 'the day\'s limit');
+});
+
+test('I1 a member view that was open before the switch ends', function (): void {
+    $u = i_admin();
+    i_enrol($u);
+    $m = create_user('i-seen-' . bin2hex(random_bytes(3)) . '@example.org', 'correct horse battery', 'group', 'Seen Group');
+    act_as($u['id']);
+    unset($_SESSION['ts_ok']);
+    impersonation_start((array) current_user(), $m, '', false, true);
+    same('', i_run(static fn () => impersonation_guard('GET', '/account')));
+    setting_set('security.two_step', true);
+    try {
+        ok(i_run(static fn () => impersonation_guard('GET', '/account')) !== '', 'sent away');
+        ok(!is_impersonating());
+        same(null, current_user());
+    } finally {
+        setting_set('security.two_step', false);
+        $_SESSION = [];
+        current_user(true);
+    }
+});
+
+test('I1 a borrowed session cannot make itself an account or take one over', function (): void {
+    $u = i_admin();
+    $v = i_admin('admin');
+    act_as($u['id']);
+    $post = static function (callable $fn, array $in): void {
+        request('POST', '/admin/users', $in + ['_csrf' => csrf_token()]);
+        i_run($fn);
+    };
+    $new = ['display_name' => 'Mallory', 'email' => 'mallory-i1@example.org', 'role' => 'super_admin', 'status' => 'active', 'password_mode' => 'set', 'password' => 'correct horse battery'];
+    $made = static fn (): int => (int) q_val("SELECT COUNT(*) FROM users WHERE email = 'mallory-i1@example.org'");
+    $post(static fn () => Admin\Users::store([]), $new);
+    same(0, $made());
+    ok(!isset($_SESSION['old']['values']['confirm_password']));
+    $post(static fn () => Admin\Users::store([]), $new + ['confirm_password' => 'correct horse battery']);
+    same(1, $made());
+    $edit = ['display_name' => 'Ida', 'role' => 'admin', 'status' => 'active', 'permissions' => ['content']];
+    $email = static fn (): string => (string) q_val('SELECT email FROM users WHERE id = ?', [$v['id']]);
+    $post(static fn () => Admin\Users::update(['id' => (string) $v['id']]), ['email' => 'taken-i1@example.org'] + $edit);
+    same($v['email'], $email(), 'a new email needs the password');
+    $post(static fn () => Admin\Users::update(['id' => (string) $v['id']]), ['email' => $v['email']] + $edit);
+    same('Ida', q_val('SELECT display_name FROM users WHERE id = ?', [$v['id']]), 'other changes do not');
+    $post(static fn () => Admin\Backups::offsite([]), ['endpoint' => 'https://8.8.8.8', 'region' => 'auto', 'bucket' => 'b-1', 'key_id' => 'KEY1', 'keep' => '30', 'secret' => 's3cret', 'passphrase' => 'long enough words', 'passphrase_confirm' => 'long enough words']);
+    same('', offsite_settings()['endpoint'], 'nor where backups go');
 });

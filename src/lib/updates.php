@@ -293,8 +293,9 @@ function update_plan(array $staged): array
         }
         $add($p, $hash);
     }
+    $names = array_change_key_case($m['files']); // on a disk that ignores case, Foo.php and foo.php are one file
     foreach ($was as $p => $hash) {
-        if (!isset($m['files'][$p]) && update_path_kind((string) $p) === 'replace' && is_file(BASE . '/' . $p)) {
+        if (!isset($names[strtolower((string) $p)]) && update_path_kind((string) $p) === 'replace' && is_file(BASE . '/' . $p)) {
             $out['remove'][] = (string) $p;
             $out['modes'][$p] = fileperms(BASE . '/' . $p) & 0777;
             $folders[dirname((string) $p)] = true;

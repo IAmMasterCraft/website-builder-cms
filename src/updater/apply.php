@@ -23,7 +23,7 @@ const UPD_SLICE_SECONDS = 4;
 const UPD_IDLE_SECONDS = 30;
 const UPD_WAIT_LIMIT = 900;
 /** Starts of one phase without progress before it counts as failed (a killed request never reports back). */
-const UPD_TRIES = ['wait' => 5000, 'backup' => 3, 'save' => 5, 'replace' => 5, 'remove' => 5, 'settle' => 5, 'migrate' => 1, 'finish' => 20, 'undo' => 20, 'undo_settle' => 20, 'undo_db' => 5];
+const UPD_TRIES = ['wait' => 5000, 'backup' => 3, 'save' => 5, 'replace' => 5, 'remove' => 5, 'settle' => 5, 'migrate' => 1, 'undo' => 20, 'undo_settle' => 20, 'undo_db' => 5];
 
 function upd_dir(string $base): string
 {
@@ -100,10 +100,10 @@ function upd_remove_tree(string $dir): void
     rmdir($dir);
 }
 
-/** Are the jobs that started before the update (cron, a backup, an off-site upload) finished? */
+/** Are the jobs that started before the update (cron, a backup, an off-site upload, the assistant) finished? */
 function upd_jobs_done(string $base): bool
 {
-    foreach (['cron', 'backup', 'offsite'] as $name) {
+    foreach (['cron', 'backup', 'offsite', 'agent'] as $name) {
         $f = $base . '/storage/cache/' . $name . '.lock';
         if (!is_file($f)) {
             continue;
@@ -164,7 +164,7 @@ function upd_slice(string $base, array $s): ?array
         }
         // Counted before the work: a request that is killed half way has still used up a try.
         $s['tries'][$phase] = (int) ($s['tries'][$phase] ?? 0) + 1;
-        if ($s['tries'][$phase] > UPD_TRIES[$phase]) {
+        if ($phase !== 'finish' && $s['tries'][$phase] > UPD_TRIES[$phase]) { // finishing is tried for ever: it only lets visitors in again
             $s = upd_failed($s, 'The server stopped this step before it was done (a time or memory limit).');
             upd_save_state($base, $s);
             continue;
@@ -265,8 +265,12 @@ function upd_slice(string $base, array $s): ?array
                     $stop = true;
                     break;
                 case 'finish':
-                    upd_write(upd_dir($base) . '/last.json', json_encode(['ok' => !empty($s['ok']), 'from' => $s['from'], 'to' => $s['to'], 'error' => $s['error'] ?? '', 'backup' => $s['backup'] ?? '',
+                    try {
+                        upd_write(upd_dir($base) . '/last.json', json_encode(['ok' => !empty($s['ok']), 'from' => $s['from'], 'to' => $s['to'], 'error' => $s['error'] ?? '', 'backup' => $s['backup'] ?? '',
                         'migrations' => $s['migrations'] ?? 0, 'kept' => $plan['kept'] ?? [], 'undone' => empty($s['ok']) && !empty($s['tries']['undo_settle']), 'at' => time()], JSON_THROW_ON_ERROR));
+                    } catch (Throwable $e) { // the report is lost, the site is not
+                        error_log('Gather update: ' . $e->getMessage());
+                    }
                     unlink(upd_dir($base) . '/active.json');
                     upd_remove_tree($active);
                     if (!empty($s['ok']) && $new !== '' && str_starts_with($new, upd_dir($base) . '/')) {

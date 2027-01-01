@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 const OFFSITE_MAGIC = 'GATHERB1';
 const OFFSITE_BLOCK = 1048576;
+const OFFSITE_KEY_ROUNDS = 6; // passes over 64 MB: slow to guess, and small enough for shared hosting
 /** One PUT holds at most 5 GiB on every S3-compatible service. */
 const OFFSITE_MAX_BYTES = 5_000_000_000;
 const OFFSITE_ALLOW_KEY = 'backups.allow_private_hosts';
@@ -49,7 +50,7 @@ function offsite_target_id(array $s): string
 function offsite_key(string $passphrase, string $salt): string
 {
     return sodium_crypto_pwhash(SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES, $passphrase, $salt,
-        SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE, SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13);
+        OFFSITE_KEY_ROUNDS, SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13);
 }
 
 function offsite_encrypt(string $from, string $to, string $passphrase): void

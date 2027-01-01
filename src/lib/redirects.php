@@ -75,11 +75,12 @@ function redirect_save(string $from, string $to, int $code = 301, bool $auto = f
     }
     // Follow where the target already leads, so a visitor is sent once.
     $local = redirect_from_normalise($t);
-    if ($local !== null && !$auto && ($onward = redirect_find($local)) !== null) {
+    if ($local !== null && !$auto && ($onward = redirect_find($local) ?? redirect_find((string) strtok($local, '?'))) !== null) {
         $t = (string) $onward['to_path'];
         $local = redirect_from_normalise($t);
     }
-    if ($local === $f) {
+    // A query is ignored when nothing matches it exactly, so /old -> /old?x would go round and round.
+    if ($local !== null && strtok($local, '?') === strtok($f, '?') && ($local === $f || !str_contains($f, '?'))) {
         return 'The old and the new address are the same, or lead back to each other.';
     }
     db_tx(static function () use ($f, $t, $local, $code, $auto, $userId): void {
@@ -111,6 +112,9 @@ function redirect_for_request(string $uri): ?array
             return null; // new files, but the database is not updated yet: an ordinary 404
         }
         if ($r !== null) {
+            if (redirect_from_normalise((string) $r['to_path']) === ($tries[0] ?? null)) {
+                return null; // it leads back to this very address
+            }
             q('UPDATE redirects SET hits = hits + 1, last_hit_at = UTC_TIMESTAMP() WHERE id = ?', [$r['id']]);
             return [(string) $r['to_path'], (int) $r['code']];
         }
@@ -137,7 +141,7 @@ function redirect_after_rename(array $type, ?array $before, int $id, ?int $userI
         return;
     }
     $after = q_one('SELECT * FROM ' . db_ident($type['table']) . ' WHERE id = ?', [$id]);
-    if ($after === null) {
+    if ($after === null || !redirect_was_public($after)) { // a draft's new address is nobody's business yet
         return;
     }
     $old = (string) ($before['_url'] ?? '');

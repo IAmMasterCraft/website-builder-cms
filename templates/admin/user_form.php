@@ -65,6 +65,7 @@ $lockRole = $is_me || $last_super;
         <?= field_html('password', 'Password (at least 10 characters)', 'password', '', $errors['password'] ?? null, ['prefix' => 'u', 'autocomplete' => 'new-password']) ?>
       </fieldset>
       <?php endif ?>
+      <?= confirm_fields_html($errors, 'u', $user ? 'Needed only to change the email, or to make someone a super admin.' : 'To show that it is really you.', $user === null) ?>
       <div class="form-actions"><button class="btn accent" type="submit"><?= icon('check') ?> <?= $user ? 'Save' : 'Create admin' ?></button><a class="btn ghost" href="/admin/users">Cancel</a></div>
     </div>
   </form>
