@@ -96,6 +96,7 @@ for example **Radio** for Library, Playlists and Schedule).
 | …deal with a reported message? | Admin → **Messages** → **Reported messages**. See [Reported messages](messages.md#reported-messages) |
 | …stop members messaging each other? | Admin → **Messages** → **Message settings** *(super admin)*. See [Message settings](messages.md#message-settings) |
 | …answer a message from the contact form? | Admin → **Inbox** → the message → **Reply by email**. See [Inbox](inbox.md) |
+| …make a form with my own questions? | Admin → **Forms** → **New form**. See [Forms](forms.md) |
 | …change the wording of the welcome email? | Admin → **Email templates** → **Welcome (with member number)**. See [Email templates](email-templates.md) |
 | …see whether emails were delivered? | Admin → **Delivery log**, or the campaign's **Delivery log** |
 | …find out why someone does not get our emails? | Admin → **Suppression list**. See [Email settings](email-settings.md#suppression-list) |

@@ -19,6 +19,8 @@ function settings_defaults(): array
         'safeguarding.email'   => '',
         'site.share_image_media_id' => null,
         'social'               => ['facebook' => '', 'x' => '', 'instagram' => '', 'youtube' => '', 'linkedin' => ''],
+        'site.hide_from_search' => false,
+        'audit.retention_months' => 0,
         'header.topbar'        => true,
         'header.show_auth'     => true,
         'header.cta_label'     => '',

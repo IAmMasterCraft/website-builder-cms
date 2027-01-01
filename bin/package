@@ -64,7 +64,9 @@ printf 'size: %s KB unpacked (fonts %s KB, theme pictures %s KB); budget %s KB\n
 if [ "$unpacked" -gt "$budget_kb" ]; then echo "warning: the package is over its size budget" >&2; fi
 
 cd "$stage"
-COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --exclude='._*' --exclude='.DS_Store' -czf "$ROOT/dist/$name.tar.gz" gather
+mac=() # an option that only the Mac's own tar knows
+if tar --version | grep -q bsdtar; then mac=(--no-mac-metadata); fi
+COPYFILE_DISABLE=1 tar --no-xattrs ${mac[@]+"${mac[@]}"} --exclude='._*' --exclude='.DS_Store' -czf "$ROOT/dist/$name.tar.gz" gather
 
 if [ "$zip" = 1 ]; then
   rm -f "$ROOT/dist/$zipname"

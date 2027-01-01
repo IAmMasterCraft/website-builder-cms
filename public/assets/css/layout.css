@@ -364,8 +364,8 @@
   .blk-hours.v-split .hours-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .blk-embed.v-split .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s-7); align-items: center; max-width: var(--container-content); }
   .blk-embed.v-split .blk-head { margin: 0; }
-  .blk-certificate-check.v-split .container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7); align-items: start; max-width: var(--container-content); }
-  .blk-certificate-check.v-split .blk-head { margin: 0; }
+  :is(.blk-certificate-check, .blk-form).v-split .container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7); align-items: start; max-width: var(--container-content); }
+  :is(.blk-certificate-check, .blk-form).v-split .blk-head { margin: 0; }
 }
 
 /* -- Figures: large numbers set on rules. -- */

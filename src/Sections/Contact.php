@@ -30,7 +30,7 @@ final class Contact extends Section
             ['key' => 'show_role', 'type' => 'checkbox', 'label' => 'Ask for a role or job title (optional for the sender)', 'default' => false, 'show_if' => ['purpose', ['message']]],
             ['key' => 'role_label', 'type' => 'text', 'label' => 'Role field label', 'max' => 60, 'default' => 'Your role', 'show_if' => ['show_role', [true]]],
             ['key' => 'questions', 'type' => 'repeater', 'label' => 'Dropdown questions', 'max' => self::MAX_QUESTIONS, 'item_label' => 'label', 'add_label' => 'Add a dropdown', 'default' => [], 'show_if' => ['purpose', ['message']],
-                'help' => 'One choice per line. To pick a choice from a link, add “= ” and short codes after it, for example “Employer training = employer”; a link to this page ending ?interest=employer then opens with that choice selected.',
+                'help' => 'For other kinds of question, or file uploads, make a form under Communications → Forms and use the Form section. One choice per line. To pick a choice from a link, add “= ” and short codes after it, for example “Employer training = employer”; a link to this page ending ?interest=employer then opens with that choice selected.',
                 'fields' => [
                     ['key' => 'label', 'type' => 'text', 'label' => 'Question', 'max' => 80, 'required' => true],
                     ['key' => 'options', 'type' => 'textarea', 'label' => 'Choices, one per line', 'max' => 2000, 'required' => true],

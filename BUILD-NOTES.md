@@ -5119,6 +5119,36 @@ Spec: `website-builder-re/specs/site-protection.md`. Migration 050.
   uploads are not in the backup an update makes; update uploads need
   `post_max_size` above the package (about 30 MB).
 
+## Addendum J: forms, search engines, log limit, GitHub tests (2027-01-01)
+
+Spec: `website-builder-re/specs/forms-and-search.md`. Migration 051.
+
+- **J1 forms** (`src/lib/form_builder.php`, feature `forms`, on for every kind;
+  permission `communications`, not for chapter admins). Questions are JSON in
+  `forms.fields`; an answer stores the wording it was asked with. Files are
+  attachments of type `form_entry`. Changing a form's address leaves a redirect.
+  `/forms` is not a reserved word, so an older page called `forms` keeps working.
+- **J2 hidden from search engines**: `search_hidden()`; header on every PHP
+  response, robots meta, no sitemap. robots.txt still allows crawling, because a
+  blocked page is never read and so never dropped. Files that Apache serves
+  itself do not get the header.
+- **J3 details** (`src/lib/seo.php`): only what is public and known. An online
+  event says that it is online, never its joining link.
+- **J4**: `bin/check [static|unit|smoke|updates]` and `.github/workflows/tests.yml`.
+- **J5**: `audit.retention_months` (0 = for ever, the default), nightly.
+- Tests: `addendum_j_test.php`, `smoke_addendum_j.php`.
+- Limits on answers, tries and files use `rate_take()`, so parallel requests
+  cannot slip past. An address typed by a visitor goes into a link only through
+  `mailto_url()`.
+- Reviewed by security and correctness reviewers: 2 high, 4 medium and 7 low
+  findings. Fixed, except as listed under gaps.
+- Checks at the end: 831 tests, 1189 checks (smoke) and 30 whole-site update checks, in normal order.
+- Not tried: the GitHub run itself (it starts with the first push), and so
+  PHP 8.2, MariaDB 10.6 and MySQL 8.
+- Gaps: the title and introduction of a closed or members-only form are public;
+  stored answers have a limit per network address but none for the whole site;
+  image attachments still get resized variants that nobody sees.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

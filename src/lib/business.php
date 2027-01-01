@@ -388,7 +388,7 @@ function business_jsonld_html(): string
     if (!business_jsonld_request() || !feature_on('services') || ($data = business_jsonld()) === null) {
         return '';
     }
-    return '<script type="application/ld+json">' . json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . '</script>';
+    return jsonld_html($data);
 }
 
 /**

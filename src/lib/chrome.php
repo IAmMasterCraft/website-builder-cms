@@ -223,6 +223,7 @@ function admin_nav(?array $user): array
             ['/admin/newsletter-topics', 'Newsletter topics', 'tag', 'communications'],
             ['/admin/notices', 'Notices', 'bell', 'communications'],
             ['/admin/inbox', 'Inbox', 'inbox', 'communications'],
+            ['/admin/forms', 'Forms', 'text-input', 'communications'],
             ['/admin/email-templates', 'Email templates', 'file', 'communications'],
             ['/admin/email-log', 'Delivery log', 'activity', 'communications'],
             ['/admin/email-suppressions', 'Suppression list', 'mail-x', 'communications'],
@@ -266,6 +267,7 @@ function admin_nav(?array $user): array
                     '/admin/proposals' => proposal_new_count($user), '/admin/reports' => report_new_count($user), // H2, H3
                     '/admin/expenses' => expense_waiting_count($user), // H6
                     '/admin/partners' => partner_offer_pending_count($user), // H7
+                    '/admin/forms' => form_unread_count($user), // J1
                     '/admin/assistant/changes' => Agent\Proposals::waiting($user),
                     default => 0,
                 };
@@ -335,7 +337,7 @@ function admin_chrome(): array
     $expenses = expense_waiting_count($user);
     // H7: partner products and services waiting for approval (admins of the whole site with the members permission).
     $partnerOffers = partner_offer_pending_count($user);
-    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports, 'expenses' => $expenses, 'partner_offers' => $partnerOffers];
+    $detail = ['unread' => $unread, 'comments' => $pendingComments, 'jobs' => $pendingJobs, 'message_reports' => $messageReports, 'birthdays' => $birthdays, 'payments' => $payments, 'bookings' => $bookings, 'volunteers' => $volunteers, 'tier_requests' => $tiers, 'proposals' => $proposals, 'reports' => $reports, 'expenses' => $expenses, 'partner_offers' => $partnerOffers, 'form_entries' => form_unread_count($user)];
     return [
         'site_name' => (string) setting('site.name', 'Gather'),
         'tile_url' => favicon_tile_url(), // C2: the site's icon tile next to its name
@@ -371,6 +373,7 @@ function admin_notification_label(array $d): string
         ($d['reports'] ?? 0) > 0 ? pluralise((int) $d['reports'], 'report') . ' to acknowledge' : '',
         ($d['expenses'] ?? 0) > 0 ? pluralise((int) $d['expenses'], 'expense claim') . ' to handle' : '',
         ($d['partner_offers'] ?? 0) > 0 ? pluralise((int) $d['partner_offers'], 'partner item') . ' to approve' : '',
+        ($d['form_entries'] ?? 0) > 0 ? pluralise((int) $d['form_entries'], 'unread form answer') : '',
     ]);
     $total = (int) array_sum($d);
     return $total === 0 ? 'Nothing needs attention' : pluralise($total, 'item') . ' need' . ($total === 1 ? 's' : '') . ' attention: ' . implode(', ', $parts);

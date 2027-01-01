@@ -82,7 +82,7 @@ function expected_permission(string $path): ?string
         '#^/admin/(menus|pages|templates|layout|redirects)(/|$)#' => 'pages_menus',
         '#^/admin/events(/|$)#' => 'events',
         '#^/admin/(members|groups)(/|\.|$)#' => 'members',
-        '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|inbox|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',
+        '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|inbox|forms|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',
         '#^/admin/jobs(/|$)#' => 'jobs',
         '#^/admin/(comments|posts|downloads|leaders|leader-groups|awards|faqs|branches|categories|services|testimonials|hours|portfolio|disciplines|authors|series|issues|podcast-shows|episodes)(/|$)#' => 'content',
         '#^/admin/radio(/|$)#' => 'radio',

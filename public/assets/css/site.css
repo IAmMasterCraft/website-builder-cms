@@ -768,6 +768,11 @@ input[type="file"]::file-selector-button { margin-right: var(--s-3); padding: 0.
 .check-line input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--c-accent); }
 .form-card { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); border: 1px solid var(--c-line); border-radius: var(--radius-xl); background: var(--c-surface); box-shadow: var(--shadow-3); color: var(--c-ink); }
 .form-card .flash { margin: 0 0 var(--s-4); }
+.form-choices { margin: 0; padding: 0; border: 0; min-width: 0; }
+.form-choices legend { padding: 0; margin-bottom: var(--s-2); }
+.form-info { padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
+.form-info :is(h2, h3) { margin: 0 0 var(--s-1); font-size: var(--step-1); }
+.form-info p { margin: 0; color: var(--c-ink-soft); }
 
 /* Auth pages: a split screen with a photo panel on wide screens. */
 .auth-wrap { display: grid; min-height: min(56rem, calc(100dvh - var(--header-h))); }

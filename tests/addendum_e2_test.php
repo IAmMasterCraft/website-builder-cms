@@ -93,8 +93,8 @@ test('E2 services and bookings are built, on for a business, off for a charity (
     ok($biz['services'] && $biz['bookings'], 'business defaults');
     $charity = kind_default_features('charity');
     ok(!$charity['services'] && !$charity['bookings'], 'charity keeps them off');
-    same(['awards', 'birthdays', 'branches', 'campaigns', 'comments', 'donations', 'downloads', 'events', 'gallery', 'jobs', 'membership', 'messages', 'payments', 'radio', 'team'],
-        (static function (array $c): array { $on = array_keys(array_filter($c)); sort($on); return $on; })($charity), 'charity defaults are the pre-E features');
+    same(['awards', 'birthdays', 'branches', 'campaigns', 'comments', 'donations', 'downloads', 'events', 'forms', 'gallery', 'jobs', 'membership', 'messages', 'payments', 'radio', 'team'],
+        (static function (array $c): array { $on = array_keys(array_filter($c)); sort($on); return $on; })($charity), 'charity defaults are the pre-E features and forms (J1)');
     e_reset();
     foreach (['/services', '/services/x', '/book', '/admin/bookings', '/admin/hours', '/admin/services', '/admin/settings/bookings', '/admin/bookings.csv'] as $p) {
         throws(HttpException::class, fn () => feature_guard($p));

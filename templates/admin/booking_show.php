@@ -23,7 +23,7 @@ $eventText = ['received' => 'Request received', 'reply' => 'Reply sent', 'confir
     <section class="panel" aria-labelledby="bk-details"><div class="panel-head"><h2 id="bk-details">Request</h2></div><div class="panel-body">
       <dl class="booking-facts">
         <dt>Name</dt><dd><?= e($b['name']) ?></dd>
-        <dt>Email</dt><dd><a href="mailto:<?= e($b['email']) ?>"><?= e($b['email']) ?></a></dd>
+        <dt>Email</dt><dd><a href="<?= e(mailto_url((string) $b['email'])) ?>"><?= e($b['email']) ?></a></dd>
         <?php if ($b['phone'] !== ''): ?><dt>Phone</dt><dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string) $b['phone'])) ?>"><?= e($b['phone']) ?></a></dd><?php endif ?>
         <dt>Service</dt><dd><?= $b['service_name'] !== '' ? e($b['service_name']) . ($service !== null ? ' <span class="muted">(' . e(implode(', ', array_filter([service_price_label($service), service_duration_label($service['duration_minutes'] !== null ? (int) $service['duration_minutes'] : null)]))) . ')</span>' : '') : '<span class="muted">Not chosen</span>' ?></dd>
         <dt>Days that suit</dt><dd><?= e(booking_preferred_text($b['preferred']) ?: 'None given') ?></dd>

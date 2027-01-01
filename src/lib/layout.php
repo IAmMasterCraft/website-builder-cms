@@ -405,6 +405,10 @@ function layout_variant_table(): array
             'form' => $v('Details beside the form', 'form'),
             'rows' => $v('Details in rows, the form beneath', 'rows'),
         ],
+        'form' => [
+            'form' => $v('The heading over the form', 'form'),
+            'split' => $v('Heading beside the form', 'split'),
+        ],
         'embed' => [
             'showcase' => $v('Showcase: across the page', 'showcase'),
             'split' => $v('Heading beside the embed', 'split'),
@@ -478,7 +482,7 @@ function layout_classic_comp(string $type, array $settings): string
     return match ($type) {
         'hero' => 'hero', 'rich_text' => 'prose', 'spacer' => 'spacer', 'text_image', 'split_metrics', 'latest_issue', 'donate', 'radio_player' => 'split',
         'about_band', 'embed' => 'showcase', 'points' => 'rows', 'showcase' => 'pinned', 'tiers' => 'offer', 'event_calendar', 'hours' => 'schedule',
-        'downloads' => 'table', 'price_list' => 'table', 'latest_episodes' => 'index', 'subscribe', 'contact' => 'form', 'cta' => 'band',
+        'downloads' => 'table', 'price_list' => 'table', 'latest_episodes' => 'index', 'subscribe', 'contact', 'form' => 'form', 'cta' => 'band',
         'upcoming_events', 'directory' => 'index', 'chapter_feed' => 'split', 'faq' => 'rows', 'process' => 'rows',
         default => 'grid',
     };

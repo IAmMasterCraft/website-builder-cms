@@ -30,6 +30,9 @@ final class Feeds
 
     public static function sitemap(array $p): void
     {
+        if (search_hidden()) {
+            abort(404); // J2
+        }
         header('Content-Type: application/xml; charset=utf-8');
         header('Cache-Control: public, max-age=3600');
         echo sitemap_xml(sitemap_urls());
@@ -38,7 +41,10 @@ final class Feeds
     public static function robots(array $p): void
     {
         header('Content-Type: text/plain; charset=utf-8');
-        echo "User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /login\nDisallow: /search\nDisallow: /media/\n\nSitemap: " . base_url('/sitemap.xml') . "\n";
+        echo "User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /login\nDisallow: /search\nDisallow: /media/\n";
+        if (!search_hidden()) { // J2: while hidden, pages stay open to crawlers, which must read them to see “noindex”
+            echo "\nSitemap: " . base_url('/sitemap.xml') . "\n";
+        }
     }
 
     public static function themeCss(array $p): void

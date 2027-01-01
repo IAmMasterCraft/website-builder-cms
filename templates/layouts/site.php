@@ -18,11 +18,12 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <meta property="og:title" content="<?= e(($title ?? '') !== '' ? $title : $c['site_name']) ?>">
 <meta property="og:site_name" content="<?= e($c['site_name']) ?>">
 <meta property="og:description" content="<?= e(excerpt((string) $description, 300)) ?>">
-<meta property="og:type" content="website">
+<meta property="og:type" content="<?= isset($og_article) ? 'article' : 'website' ?>">
+<?php if (isset($og_article)): ?><meta property="article:published_time" content="<?= e($og_article['published']) ?>"><meta property="article:modified_time" content="<?= e($og_article['modified']) ?>"><?php endif ?>
 <?php if (!empty($canonical)): ?><meta property="og:url" content="<?= e(base_url($canonical)) ?>"><?php endif ?>
 <?php $shareImage = !empty($og_image) ? (string) $og_image : share_image_default_url(); ?>
 <?php if ($shareImage !== null): ?><meta property="og:image" content="<?= e(base_url($shareImage)) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif ?>
-<?php if (!empty($noindex)): ?><meta name="robots" content="noindex"><?php endif ?>
+<?php if (search_hidden()): ?><meta name="robots" content="noindex, nofollow"><?php elseif (!empty($noindex)): ?><meta name="robots" content="noindex"><?php endif ?>
 <meta name="theme-color" content="<?= e(design_effective()['brand']) ?>">
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <?= favicon_head_tags() ?>
@@ -40,7 +41,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php if ($c['analytics'] !== null): ?><script type="module" src="<?= e(asset('assets/js/analytics.js')) ?>"></script>
 <meta name="analytics" content="<?= e(json_attr(['provider' => $c['analytics']['provider'], 'id' => $c['analytics']['id'], 'script' => $c['analytics']['script'], 'consent' => $c['analytics']['cookies']])) ?>">
 <?php endif ?>
-<?= business_jsonld_html() ?>
+<?= business_jsonld_html() ?><?= jsonld_html($jsonld ?? null) ?>
 </head>
 <?php $hs = $c['header_style']; $overlay = (bool) page_flag('overlay_header') && !$c['flash'] && in_array($hs, ['edge', 'masthead', 'search', 'pill'], true); $bodyClasses = trim(($body_class ?? '') . ($c['topbar'] ? ' has-topbar' : '') . ($overlay ? ' has-overlay-header' : '') . ($hs === 'rail' ? ' hdr-rail-on' : '') . (is_impersonating() ? ' is-impersonating' : '')); ?>
 <body class="<?= e($bodyClasses) ?>">

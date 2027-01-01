@@ -111,6 +111,21 @@ Browsers keep icons for a long time; each new icon gets a new address, so
 visitors see it on their next visit (a few browsers need a refresh of the
 tab first).
 
+## Search engines
+
+**Hide this site from search engines** is for test and preview sites. Every page
+then asks Google and the others not to list it, and the sitemap is not offered.
+The overview and [System health](system-health.md) remind you while it is on, so
+a live site is not left hidden.
+
+- Pages that are already listed can take some weeks to disappear.
+- It is not a lock: anyone who has the address can still open the site.
+- Files opened by their own address (photos and downloads in `/uploads`) do not
+  carry the request on most servers.
+- Whoever manages the server can force it with `'hide_from_search' => true` in
+  `config.php`. That is the safe choice for a test copy, because copying the live
+  database over it does not switch it off.
+
 ## More settings
 
 The **More settings** box links to related screens:

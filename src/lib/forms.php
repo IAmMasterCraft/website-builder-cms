@@ -30,11 +30,12 @@ function app_sign_legacy(string $data): string
 }
 
 /** Hidden fields printed inside every guarded form. */
-function form_guard_fields(string $form, ?int $now = null): string
+function form_guard_fields(string $form, ?int $now = null, string $id = ''): string
 {
+    $id = 'hp-' . ($id !== '' ? $id : $form); // $id: for a form that a page shows more than once
     $ts = (string) ($now ?? time());
-    return '<div class="hp" aria-hidden="true"><label for="hp-' . e($form) . '">Leave this empty</label>'
-        . '<input type="text" id="hp-' . e($form) . '" name="' . FORM_HONEYPOT . '" value="" tabindex="-1" autocomplete="off"></div>'
+    return '<div class="hp" aria-hidden="true"><label for="' . e($id) . '">Leave this empty</label>'
+        . '<input type="text" id="' . e($id) . '" name="' . FORM_HONEYPOT . '" value="" tabindex="-1" autocomplete="off"></div>'
         . '<input type="hidden" name="form_ts" value="' . e($ts . '.' . substr(app_sign($form . '|' . $ts), 0, 32)) . '">';
 }
 

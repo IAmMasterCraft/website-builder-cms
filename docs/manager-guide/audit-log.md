@@ -41,7 +41,8 @@ the log shows:
   ended because the admin's session or permission was removed).
 
 Filter **Action** by *impersonate_start* to see every such visit. These
-records stay complete even after the member's account is removed.
+records stay complete even after the member's account is removed, until they
+are older than the limit below.
 
 ## What it is for
 
@@ -50,4 +51,14 @@ records stay complete even after the member's account is removed.
   example, who exported the member list and when).
 - Spotting mistakes or misuse early.
 
-The log cannot be edited or deleted from the admin area.
+## How long entries are kept
+
+At the bottom of the page, **Keep the log** sets a limit: for ever (the
+standard), or from 6 months to 10 years. Older entries are removed every night
+and cannot be brought back; export them first if you may need them. Changing the
+limit is noted in the log, and so is each removal.
+
+The entries hold names and network addresses, which are personal data. Choose a
+time that fits your privacy policy.
+
+Apart from this limit, the log cannot be edited or deleted from the admin area.

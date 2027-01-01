@@ -82,6 +82,8 @@ function app_routes(): Router
     $r->post('/account/privacy/delete', [Account\Account::class, 'deletionRequest']);
 
     $r->post('/contact', [Site\Contact::class, 'send']);
+    $r->get('/forms/{slug:[a-z0-9][a-z0-9-]*}', [Site\Forms::class, 'show']);
+    $r->post('/forms/{slug:[a-z0-9][a-z0-9-]*}', [Site\Forms::class, 'send']);
 
     // D2: payments, member side, and the public receipt check
     $r->get('/account/payments', [Account\Payments::class, 'index']);
@@ -461,6 +463,18 @@ function app_routes(): Router
     $r->post('/admin/inbox/{id:\d+}/read', [Admin\Inbox::class, 'read']);
     $r->post('/admin/inbox/{id:\d+}/reply', [Admin\Inbox::class, 'reply']);
     $r->post('/admin/inbox/{id:\d+}/delete', [Admin\Inbox::class, 'delete']);
+    // J1: forms and their answers
+    $r->get('/admin/forms', [Admin\Forms::class, 'index']);
+    $r->get('/admin/forms/new', [Admin\Forms::class, 'create']);
+    $r->post('/admin/forms', [Admin\Forms::class, 'store']);
+    $r->get('/admin/forms/{id:\d+}', [Admin\Forms::class, 'edit']);
+    $r->post('/admin/forms/{id:\d+}', [Admin\Forms::class, 'update']);
+    $r->post('/admin/forms/{id:\d+}/delete', [Admin\Forms::class, 'delete']);
+    $r->get('/admin/forms/{id:\d+}/answers', [Admin\Forms::class, 'answers']);
+    $r->get('/admin/forms/{id:\d+}/answers.csv', [Admin\Forms::class, 'csv']);
+    $r->get('/admin/forms/{id:\d+}/answers/{item:\d+}', [Admin\Forms::class, 'answer']);
+    $r->post('/admin/forms/{id:\d+}/answers/{item:\d+}/read', [Admin\Forms::class, 'read']);
+    $r->post('/admin/forms/{id:\d+}/answers/{item:\d+}/delete', [Admin\Forms::class, 'deleteAnswer']);
 
     // Jobs moderation and comment reports
     $r->get('/admin/jobs', [Admin\Jobs::class, 'index']);
@@ -505,6 +519,7 @@ function app_routes(): Router
     $r->post('/admin/users/{id:\d+}/two-step', [Admin\Users::class, 'twoStepReset']);
     $r->get('/admin/audit', [Admin\Audit::class, 'index']);
     $r->get('/admin/audit.csv', [Admin\Audit::class, 'csv']);
+    $r->post('/admin/audit/retention', [Admin\Audit::class, 'retention']);
     $backup = '{name:gather-\d{8}-\d{6}-(?:manual-)?(?:db\.sql\.gz|db\.sql|uploads\.zip)}';
     $r->get('/admin/backups', [Admin\Backups::class, 'index']);
     $r->post('/admin/backups/database', [Admin\Backups::class, 'downloadDb']);

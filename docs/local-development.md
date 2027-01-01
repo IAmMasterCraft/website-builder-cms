@@ -84,12 +84,17 @@ Permission keys for `--perm`: `content`, `pages_menus`, `members`,
 ```bash
 cp tests/config.test.example.php tests/config.test.php   # point it at an EMPTY throwaway database
 bin/check                     # everything (set PHP=/path/to/php to choose the binary)
+bin/check static              # one part: static (lint, secrets), unit, smoke or updates
 php tests/run.php [filter]    # unit and database tests only
 php tests/smoke.php           # end-to-end through php -S
 ```
 
 The tests drop and recreate every table in the test database. **Never**
 point `tests/config.test.php` at a database you care about.
+
+GitHub runs the same parts on every push to `main` and every pull request
+(`.github/workflows/tests.yml`): PHP 8.2 with MariaDB 10.6, and PHP 8.5 with
+MySQL 8.0. The results are on the repository's **Actions** tab.
 
 ## Developer tools (never deployed)
 

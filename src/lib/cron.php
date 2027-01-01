@@ -44,6 +44,10 @@ function cron_jobs_all(): array
         'expense_privacy' => ['daily_at' => '04:05', 'run' => 'cron_expense_privacy'],
         // Deleted and replaced files of the media library are erased after 30 days.
         'media_bin' => ['daily_at' => '03:55', 'run' => 'cron_media_bin'],
+        // J5: old entries of the audit log, when a limit is set.
+        'audit_retention' => ['daily_at' => '03:45', 'run' => 'cron_audit_retention'],
+        // J1: answers past their form's limit (runs even with the feature off).
+        'form_retention' => ['daily_at' => '03:40', 'run' => 'cron_form_retention'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
         // I3: new backups copied to off-site storage; a big upload holds up nothing else.

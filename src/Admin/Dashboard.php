@@ -34,6 +34,7 @@ final class Dashboard
             'reports_new' => report_new_count($user ?? current_user()),
             'expenses_waiting' => expense_waiting_count($user ?? current_user()),
             'partner_offers' => partner_offer_pending_count($user ?? current_user()), // H7
+            'form_entries' => form_unread_count($user ?? current_user()), // J1
         ];
     }
 

@@ -191,6 +191,12 @@ function rate_release(?array $ids): void
     }
 }
 
+/** A mailto: link that holds only the address: one typed by a visitor may contain “?bcc=…”. */
+function mailto_url(string $email): string
+{
+    return 'mailto:' . str_replace('%40', '@', rawurlencode($email));
+}
+
 /** A response header, skipped once output has started (CLI tests render several responses in one process). */
 function response_header(string $header): void
 {

@@ -15,7 +15,7 @@ $words = ['pending' => 'Applied', 'approved' => 'Approved', 'declined' => 'Decli
     <section class="panel" aria-labelledby="vol-details"><div class="panel-head"><h2 id="vol-details">Application</h2></div><div class="panel-body">
       <dl class="booking-facts">
         <dt>Member</dt><dd><?= e(member_full_name($x)) ?><?= $x['member_number'] ? ' <span class="tabular muted">' . e($x['member_number']) . '</span>' : '' ?></dd>
-        <dt>Email</dt><dd><a href="mailto:<?= e($x['email']) ?>"><?= e($x['email']) ?></a></dd>
+        <dt>Email</dt><dd><a href="<?= e(mailto_url((string) $x['email'])) ?>"><?= e($x['email']) ?></a></dd>
         <?php if (feature_on('branches')): ?><dt><?= e(chapter_word(false)) ?></dt><dd><?= e($x['chapter_name'] ?? 'None') ?></dd><?php endif ?>
         <dt>Area</dt><dd><?= e($x['area_name']) ?></dd>
         <dt>Sent</dt><dd><time datetime="<?= e(iso_date((string) $x['created_at'])) ?>"><?= e(fmt_datetime((string) $x['created_at'])) ?></time></dd>

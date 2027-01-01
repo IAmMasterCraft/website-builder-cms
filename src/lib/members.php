@@ -704,6 +704,8 @@ function account_delete(int $userId, bool $onlyIfUnverified = false): bool
         // H6: paid expense claims stay as accounting records (their history no longer cascades with the
         // account: owner_user_id NULL, the claimant's words removed); every other claim goes, receipts too.
         $attachmentMedia = array_merge($attachmentMedia, expenses_account_purge($userId));
+        // J1: what they sent with forms while logged in, files included.
+        $attachmentMedia = array_merge($attachmentMedia, form_account_purge($userId));
         q('DELETE FROM users WHERE id = ?', [$userId]);
         return true;
     });
@@ -773,6 +775,8 @@ function member_export(int $userId): array
         'expense_claims' => expense_export($userId),
         // H7: interest in partner openings (members), or a group's products, services and openings.
         'partner_tools' => partner_export($userId),
+        // J1: answers they sent with forms while logged in.
+        'form_answers' => form_entries_export($userId),
     ];
 }
 

@@ -158,6 +158,14 @@ function email_template_defs(): array
             'button' => ['label' => 'Open in the inbox', 'url' => 'inbox_url'],
             'reply_to' => 'email',
         ],
+        'form_answer' => [
+            'label' => 'New answer to a form', 'group' => 'Admin',
+            'description' => 'Sent when someone answers one of your own forms (Admin, Forms). It never includes the answers.',
+            'placeholders' => ['form_title' => 'Title of the form', 'entry_url' => 'The answer in the admin area'],
+            'subject' => 'New answer: {form_title}',
+            'body' => "Someone answered the form “{form_title}” on your website.\n\nThe answer is in the admin area.",
+            'button' => ['label' => 'Read the answer', 'url' => 'entry_url'],
+        ],
         'concern_received' => [
             'label' => 'Confidential concern received (to safeguarding)', 'group' => 'Admin',
             'description' => 'Sent to the safeguarding address (Site settings) when someone uses a concerns form. It never includes what the concern says.',

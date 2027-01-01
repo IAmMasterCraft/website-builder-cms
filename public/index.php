@@ -68,6 +68,10 @@ try {
                 header('Content-Security-Policy: ' . csp_header_value($analytics));
             }
         }
+        // J2: a site hidden from search engines says so on every answer (pages, files, feeds).
+        if (search_hidden()) {
+            header('X-Robots-Tag: noindex, nofollow');
+        }
         // B2: the one central check while an admin views the site as a member
         // (expiry, revoked admin session, restricted actions).
         impersonation_guard($method, $path);

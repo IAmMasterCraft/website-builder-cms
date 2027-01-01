@@ -36,6 +36,7 @@ function attachment_record_types(): array
         'proposal' => ['proposals', 'proposal_can_view_id'],
         'report' => ['reports', 'report_can_view_id'],
         'expense_claim' => ['expenses', 'expense_can_view_id'], // H6 receipts
+        'form_entry' => ['forms', 'form_entry_can_view_id'], // J1 files sent with a form
     ];
 }
 
@@ -90,7 +91,7 @@ function attachments_validate(array $files, int $keeping = 0, bool $isUpload = t
  * @param list<array{tmp:string,name:string,size:int}> $uploads
  * @return list<int>
  */
-function attachments_store_media(array $uploads, int $userId, bool $isUpload = true): array
+function attachments_store_media(array $uploads, ?int $userId, bool $isUpload = true): array
 {
     $ids = [];
     try {

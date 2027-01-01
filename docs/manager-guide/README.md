@@ -90,6 +90,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Newsletter subscribers](newsletter.md)
 - [Email templates](email-templates.md)
 - [Inbox](inbox.md)
+- [Forms](forms.md): your own questions, with file uploads
 - [Email settings, delivery log and suppression list](email-settings.md)
 
 **Radio**

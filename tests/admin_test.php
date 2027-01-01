@@ -162,6 +162,7 @@ test('every admin POST route writes an audit entry (static check of the handlers
     // Handlers that deliberately do not log, and why.
     $exempt = [
         'Admin\\Builder::save' => 'autosave every few seconds; builder_save_draft() logs one entry per editing session',
+        'Admin\\Forms::read' => 'marking an answer read is not a change to site data (like the inbox)',
         'Admin\\Inbox::read' => 'marking a message read is not a change to site data',
         'Site\\Messages::read' => 'marking a conversation read is not a change to site data (like the inbox)',
         'Admin\\Messages::teamRead' => 'marking a Team inbox thread read is not a change to site data',

@@ -15,7 +15,7 @@ $moveLabels = ['under_review' => 'Under review', 'more_info' => 'Ask for more in
     <section class="panel" aria-labelledby="pr-details"><div class="panel-head"><h2 id="pr-details">Proposal</h2></div><div class="panel-body">
       <dl class="booking-facts">
         <dt>From</dt><dd><?= e(proposal_proposer($x)) ?> <span class="muted">(<?= $x['proposer_role'] === 'group' ? 'group account' : 'member' ?><?= ($x['member_number'] ?? $x['group_number'] ?? null) !== null ? ', ' . e((string) ($x['member_number'] ?? $x['group_number'])) : '' ?>)</span></dd>
-        <dt>Email</dt><dd><a href="mailto:<?= e($x['email']) ?>"><?= e($x['email']) ?></a></dd>
+        <dt>Email</dt><dd><a href="<?= e(mailto_url((string) $x['email'])) ?>"><?= e($x['email']) ?></a></dd>
         <?php if (feature_on('branches')): ?><dt><?= e(chapter_word(false)) ?></dt><dd><?= e($x['chapter_name'] ?? 'None (reviewed by the whole organisation’s admins)') ?></dd><?php endif ?>
         <dt>Where</dt><dd><?= e(proposal_place($x)) ?: '—' ?></dd>
         <dt>People affected</dt><dd><?= e($x['people_affected']) ?></dd>

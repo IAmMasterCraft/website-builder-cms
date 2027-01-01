@@ -355,7 +355,11 @@ this section.
 **Contact**: the contact form, a map, and your address, phone and email (from
 Site settings). Each part can be switched off. **Map location**: an address
 or place name (empty = the address from Site settings). Messages go to the
-[Inbox](inbox.md).
+[Inbox](inbox.md). It can ask up to three dropdown questions; for anything more,
+make a form of your own.
+
+**Form**: one of your own [forms](forms.md), with any questions you like and file
+uploads. Choose the **Form**, and a **Heading** and text if you want them.
 
 **Embed**: a **YouTube** or **Vimeo** video, a **Google Maps** map, a
 **Facebook** page timeline, or a link card for an **X** profile. Paste the

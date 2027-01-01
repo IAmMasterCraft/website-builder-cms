@@ -1,0 +1,70 @@
+# Runs bin/check on every push to main and on every pull request: on the oldest
+# PHP and database Gather supports, and on newer ones. No secrets; the database
+# exists only for the run.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    name: Lint and secrets (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.5']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: bin/check static
+  tests:
+    name: ${{ matrix.part }} (PHP ${{ matrix.php }}, ${{ matrix.db }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unit, smoke, updates]
+        db: ['mariadb:10.6', 'mysql:8.0']
+        include:
+          - db: 'mariadb:10.6'
+            php: '8.2'
+          - db: 'mysql:8.0'
+            php: '8.5'
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_DATABASE: gather_test
+          MYSQL_USER: gather
+          MYSQL_PASSWORD: only-for-this-run
+          MYSQL_ROOT_PASSWORD: only-for-this-run
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ugather -ponly-for-this-run"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, gd, fileinfo, mbstring, sodium, openssl, zlib, zip, intl, exif, curl
+          coverage: none
+      - name: Test settings
+        run: sed "s/'pass' => ''/'pass' => 'only-for-this-run'/" tests/config.test.example.php > tests/config.test.php
+      - run: bin/check ${{ matrix.part }}

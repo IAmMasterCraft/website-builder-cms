@@ -68,7 +68,7 @@ php tests/run.php [filter]    # unit and database tests only
 php tests/smoke.php           # end-to-end: installs through /install, then exercises the site
 ```
 
-The tests drop and recreate every table in the test database.
+The tests drop and recreate every table in the test database. GitHub runs them too, on every push to `main` and every pull request (`.github/workflows/tests.yml`).
 
 ## Command line
 

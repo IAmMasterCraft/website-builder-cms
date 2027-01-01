@@ -11,7 +11,7 @@
     <?php foreach ($rows as $r): ?>
       <tr>
         <td class="title-cell"><?= e($r['name']) ?><?= $r['user_id'] ? ' <span class="badge members">member</span>' : '' ?></td>
-        <td><a href="mailto:<?= e($r['email']) ?>"><?= e($r['email']) ?></a><?= $r['phone'] !== '' ? '<br><span class="muted">' . e($r['phone']) . '</span>' : '' ?></td>
+        <td><a href="<?= e(mailto_url((string) $r['email'])) ?>"><?= e($r['email']) ?></a><?= $r['phone'] !== '' ? '<br><span class="muted">' . e($r['phone']) . '</span>' : '' ?></td>
         <td><?= e($r['ticket_name'] ?? '—') ?></td>
         <td class="tabular"><?= (int) $r['quantity'] ?></td>
         <td><span class="badge <?= e($r['status']) ?>" data-status-badge><?= e($r['status']) ?></span></td>

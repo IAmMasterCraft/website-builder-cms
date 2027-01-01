@@ -168,8 +168,12 @@ function readers_cleanup(?int $now = null): int
 /** A reader closes their account: their comments stay as "[deleted]" placeholders only where replies need them. */
 function reader_delete_account(int $userId): void
 {
-    db_tx(static function () use ($userId): void {
+    $media = db_tx(static function () use ($userId): array {
+        $reader = q_val("SELECT id FROM users WHERE id = ? AND role = 'reader' FOR UPDATE", [$userId]) !== null;
+        $media = $reader ? form_account_purge($userId) : []; // J1: the answers they sent, files included
         q("UPDATE comments SET deleted_at = COALESCE(deleted_at, UTC_TIMESTAMP()), body = '' WHERE user_id = ?", [$userId]);
         q("DELETE FROM users WHERE id = ? AND role = 'reader'", [$userId]);
+        return $media;
     });
+    attachments_purge_media($media);
 }

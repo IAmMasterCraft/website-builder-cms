@@ -188,6 +188,7 @@ final class Events
             'share_url' => base_url(event_url($event)),
             'canonical' => event_url($event),
             'og_image' => media_share_url($cover),
+            'jsonld' => event_jsonld($event, media_share_url($cover)),
         ]);
     }
 

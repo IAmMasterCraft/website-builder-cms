@@ -382,6 +382,8 @@ function health_checks(?int $now = null): array
     $m[] = health_item('Failed emails (7 days)', $failed === 0 ? 'ok' : 'warn', (string) $failed);
     $base = (string) config('base_url', '');
     $m[] = health_item('Site address', str_starts_with($base, 'https://') ? 'ok' : 'warn', ($base !== '' ? $base : 'not set') . (str_starts_with($base, 'https://') ? '' : ': use https:// on a live site'));
+    $m[] = health_item('Search engines', search_hidden() ? 'warn' : 'ok', search_hidden()
+        ? 'hidden: every page asks not to be listed (' . (search_hidden_forced() ? 'hide_from_search in config.php' : 'Site settings') . '). Right for a test site, not for a live one' : 'may list the site');
     $b = backup_settings();
     $latest = backup_list()[0] ?? null;
     $m[] = health_item('Scheduled backups', $b['enabled'] ? ($latest && $latest['time'] > $now - 26 * 3600 ? 'ok' : 'warn') : 'warn',

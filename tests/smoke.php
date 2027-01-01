@@ -399,10 +399,10 @@ check('demo home page is a builder page', $homeId > 0 && q_val('SELECT sections 
 $r = $visitor->get('/');
 check('home renders builder sections (hero h1, stats, events)', str_contains($r['body'], 'class="hero-title fit ') && str_contains($r['body'], 'blk-stats') && str_contains($r['body'], 'blk-upcoming-events'));
 $r = $admin->get("/admin/pages/$homeId/builder");
-check('builder editor loads with its config and picker', $r['status'] === 200 && str_contains($r['body'], 'id="builder-config"') && substr_count($r['body'], 'data-add-type=') === 33); // E3: Subscribe joins the picker with campaigns on; G2: Chapters and Chapter news and events; the certificate check
+check('builder editor loads with its config and picker', $r['status'] === 200 && str_contains($r['body'], 'id="builder-config"') && substr_count($r['body'], 'data-add-type=') === 34); // E3: Subscribe joins the picker with campaigns on; G2: Chapters and Chapter news and events; the certificate check
 $token = preg_match('/name="_csrf" value="([a-f0-9]{64})"/', $r['body'], $m) ? $m[1] : '';
 $cfg = preg_match('#<script type="application/json" id="builder-config">(.*?)</script>#s', $r['body'], $m) ? json_decode($m[1], true) : null;
-check('builder config lists 39 section types with schemas (E2 and E3 added three each, E5 one, G2 two, the certificate check one; the picker hides switched-off ones)', is_array($cfg) && count($cfg['types']) === 39 && isset($cfg['types']['hero']['schema']));
+check('builder config lists 40 section types with schemas (E2 and E3 added three each, E5 one, G2 two, the certificate check one; the picker hides switched-off ones)', is_array($cfg) && count($cfg['types']) === 40 && isset($cfg['types']['hero']['schema']));
 $sections = $cfg['sections'];
 $sections[0]['settings']['heading'] = 'Smoke draft heading';
 $json = ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $token];
@@ -731,6 +731,9 @@ require __DIR__ . '/smoke_addendum_h2_review.php';
 
 // Addendum G stage 4: choose your country, the public member check, demo chapters.
 require __DIR__ . '/smoke_addendum_g8.php';
+
+// Addendum J: forms, hidden from search engines, the audit log's limit.
+require __DIR__ . '/smoke_addendum_j.php';
 
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';

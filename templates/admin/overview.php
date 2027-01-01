@@ -24,12 +24,14 @@ $attention = [
     ['Expense claims to handle', $counts['expenses_waiting'] ?? 0, 'ticket', user_can($user, 'expenses') ? '/admin/expenses' : null, 'expenses'],
     // H7: partner products and services waiting for approval (site-wide; not for chapter admins).
     ['Partner offers to approve', $counts['partner_offers'] ?? 0, 'handshake', user_can($user, 'members') ? '/admin/partners' : null, 'partner_tools'],
+    // J1: answers to your own forms (site-wide; not for chapter admins).
+    ['Unread form answers', $counts['form_entries'] ?? 0, 'text-input', user_can($user, 'communications') ? '/admin/forms' : null, 'forms'],
 ];
 // E1: cards of switched-off features are left out.
 $featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
 $cards = array_filter($cards, $featureOn);
 $attention = array_filter($attention, $featureOn);
-$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle', 'Partner offers to approve'], true) || $c[3] !== null);
+$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle', 'Partner offers to approve', 'Unread form answers'], true) || $c[3] !== null);
 // G5: a chapter admin's overview counts their chapters only; the site-wide queues are left out.
 $scoped = !empty($counts['scoped']);
 if ($scoped) {
@@ -45,6 +47,9 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
 
 <?php if ($alerts ?? []): ?>
 <section class="flash error" aria-label="Problems"><?= icon('alert') ?><div><?php foreach ($alerts as $a): ?><p><?= e($a) ?></p><?php endforeach ?><p><a href="/admin/health">Open System health</a></p></div></section>
+<?php endif ?>
+<?php if (!$scoped && search_hidden()): ?>
+<div class="flash info" role="note"><?= icon('search') ?><p>This site is hidden from search engines. <?php if ($user['role'] === 'super_admin' && !search_hidden_forced()): ?>When it is ready for visitors, switch that off in <a href="/admin/settings#search-engines">Site settings</a>.<?php elseif (search_hidden_forced()): ?>That is set in <code>config.php</code> on the server.<?php else: ?>A super admin can change that in Site settings.<?php endif ?></p></div>
 <?php endif ?>
 <div class="stat-grid">
   <?php foreach ($cards as [$label, $value, $ic, $href]): ?>

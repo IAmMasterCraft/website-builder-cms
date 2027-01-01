@@ -57,6 +57,10 @@ test('E1 migration 025: an existing install is a charity with every pre-E featur
     // E2 built services and bookings; an existing charity keeps them off until switched on.
     $preE = ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments'];
     foreach (feature_registry() as $key => $f) {
+        if ($key === 'forms') {
+            ok(feature_on('forms'), 'J1: forms are on everywhere, and show nothing until one is made');
+            continue;
+        }
         $want = in_array($key, $preE, true);
         same($want, $stored[$key] ?? false, "$key stored as " . ($want ? 'on' : 'off')); // keys added after 025 (H) are missing: the kind's default, off
         same($want, feature_on($key), "$key effective");
@@ -67,7 +71,7 @@ test('E1 migration 025: an existing install is a charity with every pre-E featur
 
 test('E1 registry: twenty-two features, all built (services and bookings in E2; portfolio, publishing and podcast in E3; volunteering and tier changes in H), dependencies on membership', function (): void {
     $reg = feature_registry();
-    same(28, count($reg)); // H2 proposals and H3 reports added two, H4 certificates one, H6 expenses one, H7 partner tools one, the AI assistant one
+    same(29, count($reg)); // J1 forms one; H2 proposals and H3 reports added two, H4 certificates one, H6 expenses one, H7 partner tools one, the AI assistant one
     same([], array_keys(array_filter($reg, static fn (array $f): bool => !$f['built'])));
     setting_set('features', ['portfolio' => true, 'podcast' => true] + kind_default_features('charity'));
     ok(feature_on('portfolio') && feature_on('podcast') && !feature_on('publishing'), 'the E3 features follow their switches on a charity site');
@@ -82,8 +86,8 @@ test('E1 registry: twenty-two features, all built (services and bookings in E2; 
 test('E1 kind defaults: charity = today, business and creator = the spec lists; kind change keeps content', function (): void {
     $on = static fn (string $kind): array => array_keys(array_filter(kind_default_features($kind)));
     same(array_keys(array_filter(feature_registry(), static fn (array $f, string $k): bool => $f['built'] && !in_array($k, ['services', 'bookings', 'portfolio', 'publishing', 'podcast', 'volunteering', 'tier_changes', 'proposals', 'reports', 'certificates', 'expenses', 'partner_tools', 'agent'], true), ARRAY_FILTER_USE_BOTH)), $on('charity'), 'charity: every pre-E feature (E2, E3 and H features stay off)');
-    same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings'], $on('business'));
-    same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast'], $on('creator'));
+    same(['gallery', 'downloads', 'team', 'campaigns', 'services', 'bookings', 'forms'], $on('business'));
+    same(['gallery', 'campaigns', 'comments', 'portfolio', 'publishing', 'podcast', 'forms'], $on('creator'));
     $eventId = fixture_content('events', ['title' => 'Kept while hidden', 'start_at' => local_in('+3 days'), 'status' => 'published']);
     site_kind_apply('business', true);
     same('business', site_kind());

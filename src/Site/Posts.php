@@ -129,6 +129,8 @@ final class Posts
             'share_url' => base_url(post_url($row)),
             'canonical' => post_url($row),
             'og_image' => media_share_url($cover),
+            'jsonld' => post_jsonld($row, $authors, media_share_url($cover)),
+            'og_article' => item_is_public($row) ? post_seo_dates($row) : null,
             'is_preview' => $row['status'] !== 'published' && !($row['status'] === 'scheduled' && $row['publish_at'] <= utc_now()),
             'base_label' => self::label($base),
         ]);

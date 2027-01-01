@@ -235,6 +235,15 @@ function feature_registry(): array
             'paths' => ['/account/partner', '/account/offers', '/account/openings', '/programmes', '/admin/partners', '/admin/programmes'],
             'emails' => ['partner_'],
         ],
+        // Addendum J1: on for every kind. /forms is not listed under paths: a page may already have that address, and
+        // Site\Forms checks the switch itself. form_retention runs even while this is off.
+        'forms' => [
+            'label' => 'Forms', 'built' => true,
+            'help' => 'Build your own forms with text, choice, date and file questions; show them on a page or share their address, and read or export the answers.',
+            'paths' => ['/admin/forms'],
+            'sections' => ['form'],
+            'emails' => ['form_'],
+        ],
         // The assistant (docs/agent.md): off by default for every kind. Its settings page stays open while it is off,
         // so the owner can finish setting it up first. Who may use it is decided in Agent\Setup::allowed().
         'agent' => [
@@ -252,12 +261,12 @@ function kind_default_features(string $kind): array
     $on = match ($kind) {
         // Business: services, bookings, team, gallery, campaigns, downloads (FAQ and
         // testimonials are always available); events and every membership-type feature off.
-        'business' => ['services', 'bookings', 'team', 'gallery', 'campaigns', 'downloads'],
+        'business' => ['services', 'bookings', 'team', 'gallery', 'campaigns', 'downloads', 'forms'],
         // Creator: portfolio, publishing, podcast, newsletter, gallery, comments.
-        'creator' => ['portfolio', 'publishing', 'podcast', 'campaigns', 'gallery', 'comments'],
+        'creator' => ['portfolio', 'publishing', 'podcast', 'campaigns', 'gallery', 'comments', 'forms'],
         // Charity or association: everything Gather did before Addendum E (later
         // features such as services and bookings stay off until switched on).
-        default => ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments'],
+        default => ['membership', 'payments', 'birthdays', 'messages', 'jobs', 'radio', 'events', 'gallery', 'downloads', 'team', 'awards', 'branches', 'donations', 'campaigns', 'comments', 'forms'],
     };
     $out = [];
     foreach (array_keys(feature_registry()) as $k) {

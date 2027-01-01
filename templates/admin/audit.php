@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $total @var array $filters @var int $page @var int $per @var array $people @var array $actions @var array $items */
+<?php /** @var array $rows @var int $total @var array $filters @var int $page @var int $per @var array $people @var array $actions @var array $items @var int $retention */
 $query = array_filter($filters, static fn ($v) => $v !== '');
 $pages = (int) ceil($total / $per);
 ?>
@@ -39,3 +39,12 @@ $pages = (int) ceil($total / $per);
     <?php if ($page < $pages): ?><a class="btn small ghost" href="<?= e(url_with('/admin/audit', $query, ['page' => $page + 1])) ?>">Next</a><?php endif ?>
   </span></div>
 </div>
+<section class="panel" id="retention" aria-labelledby="ret-title">
+  <div class="panel-head"><h2 id="ret-title">How long entries are kept</h2></div>
+  <form class="panel-body fields" method="post" action="/admin/audit/retention">
+    <?= csrf_field() ?>
+    <div class="field"><label for="ret-months">Keep the log</label><select id="ret-months" name="months" aria-describedby="ret-hint"><?php foreach (AUDIT_RETENTION_CHOICES as $m => $label): ?><option value="<?= $m ?>"<?= $retention === $m ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select>
+      <p class="hint" id="ret-hint">Older entries are removed every night and cannot be brought back. Entries hold names and network addresses, so keep them only as long as your privacy policy says.</p></div>
+    <div><button class="btn" type="submit">Save</button></div>
+  </form>
+</section>

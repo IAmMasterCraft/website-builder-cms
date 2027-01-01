@@ -28,6 +28,7 @@ final class Settings
             'contact_email' => setting('contact.email'), 'contact_phone' => setting('contact.phone'), 'contact_address' => setting('contact.address'),
             'charity_number' => setting('org.charity_number'), 'registration_label' => setting('org.registration_label', 'Registered charity'),
             'safeguarding_email' => setting('safeguarding.email', ''),
+            'hide_from_search' => search_hidden() ? '1' : '',
         ];
         foreach (array_values((array) setting('donate.links', [])) as $i => $l) {
             $current['donate_label_' . ($i + 1)] = $l['label'] ?? '';
@@ -106,7 +107,7 @@ final class Settings
         $siteId = input('analytics_id');
         $banner = input('cookie_banner');
         $v += ['analytics_provider' => $provider, 'analytics_id' => $siteId, 'cookie_banner' => $banner];
-        $v += ['help_member_guide' => input('help_member_guide'), 'impersonation_notify' => input('impersonation_notify')];
+        $v += ['help_member_guide' => input('help_member_guide'), 'impersonation_notify' => input('impersonation_notify'), 'hide_from_search' => search_hidden_forced() || input('hide_from_search') === '1' ? '1' : ''];
         if ($provider !== '') {
             $def = analytics_providers()[$provider] ?? null;
             if ($def === null) {
@@ -199,6 +200,14 @@ final class Settings
             }
             setting_set('help.member_guide', $guide);
             setting_set('impersonation.notify', $notify);
+        }
+        // J2 (only when the form had the panel, and not while config.php decides)
+        if (input('search_panel') === '1' && !search_hidden_forced()) {
+            $hide = input('hide_from_search') === '1';
+            if ($hide !== search_hidden()) {
+                $supportChanges[] = 'hidden from search engines: ' . ($hide ? 'on' : 'off');
+            }
+            setting_set('site.hide_from_search', $hide);
         }
         if ($logoId !== null) {
             setting_set('site.logo_media_id', $logoId);

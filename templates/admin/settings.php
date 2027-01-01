@@ -41,6 +41,11 @@ $f = static function (string $k, string $label, string $type = 'text', string $h
         <?= $f('analytics_id', 'Site ID', 'text', 'Plausible: your domain (example.org). Fathom: the site ID (ABCDEFGH). Google Analytics 4: the measurement ID (G-…).') ?>
         <?= $f('cookie_banner', 'Cookie banner text', 'textarea', 'Shown with “Accept analytics” and “No thanks” buttons when the provider sets cookies. Leave empty for the default wording.') ?>
       </div></section>
+      <section class="panel" id="search-engines"><div class="panel-head"><h2>Search engines</h2></div><div class="panel-body fields">
+        <input type="hidden" name="search_panel" value="1">
+        <div class="field"><label class="check"><input type="checkbox" name="hide_from_search" value="1"<?= $v('hide_from_search') === '1' ? ' checked' : '' ?><?= search_hidden_forced() ? ' disabled' : '' ?> aria-describedby="s-hide_from_search-hint"> Hide this site from search engines</label>
+          <p class="hint" id="s-hide_from_search-hint"><?php if (search_hidden_forced()): ?>Switched on in <code>config.php</code> on the server (<code>hide_from_search</code>), so it cannot be changed here. <?php endif ?>For test and preview sites: every page asks Google and the others not to list it, and the sitemap is not offered. Pages already listed can take some weeks to go. It is not a lock: anyone with the address can still open the site.</p></div>
+      </div></section>
       <section class="panel"><div class="panel-head"><h2>Help and member support</h2></div><div class="panel-body fields">
         <input type="hidden" name="support_panel" value="1">
         <div class="field"><label for="s-help_member_guide">Member guide at /help</label><select id="s-help_member_guide" name="help_member_guide" aria-describedby="s-help_member_guide-hint"><option value="public"<?= $v('help_member_guide') !== 'members' ? ' selected' : '' ?>>Everyone (public)</option><option value="members"<?= $v('help_member_guide') === 'members' ? ' selected' : '' ?>>Logged-in members only</option></select>

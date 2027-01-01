@@ -1016,3 +1016,19 @@ tr.is-today td { background: var(--accent-soft); }
 .recovery-codes { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
 .recovery-codes code { font-size: 1rem; }
 td.wrap-any { overflow-wrap: anywhere; min-width: 9rem; }
+
+/* J1: the form editor and one answer. */
+.form-q-list { display: grid; gap: 1rem; }
+.form-q { position: relative; }
+.form-q-tools { position: absolute; top: 0; right: 0.6rem; display: flex; gap: 0.15rem; }
+.form-q-tools[hidden], .form-q [hidden] { display: none; }
+.form-q-main { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: start; }
+.form-q-tools:not([hidden]) ~ .form-q-main { padding-top: 1.6rem; }
+.form-q-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.form-q-pos { grid-template-columns: auto 5rem; align-items: center; }
+.form-q-add { padding-top: 0; }
+.form-q textarea[rows="1"] { min-height: 2.9rem; }
+.form-answers { margin: 0; display: grid; gap: 1rem; }
+.form-answers dt { font-weight: 600; font-size: 0.88rem; }
+.form-answers dd { margin: 0.2rem 0 0; overflow-wrap: anywhere; }
+.form-answers ul { margin: 0; padding-left: 1.1rem; }

@@ -5,7 +5,7 @@ $subject = $values['subject'] ?? ('Re: ' . preg_replace('/^(Re:\s*)+/i', '', (st
 <div class="page-head">
   <div><p class="crumbs"><a href="/admin/inbox">Inbox</a></p><h1><?= e($m['subject']) ?></h1>
     <?php if ($m['kind'] === 'concern'): ?><p><span class="badge warn">Confidential concern</span> Only super admins can see this. Share it only with the people who need to act on it.</p><?php endif ?>
-    <?= meta_html([($m['name'] !== '' ? 'From <strong>' . e($m['name']) . '</strong>' : 'From <strong>someone who did not give a name</strong>') . ($m['email'] !== '' ? ' &lt;<a href="mailto:' . e($m['email']) . '">' . e($m['email']) . '</a>&gt;' : ' (no email given)'), $m['phone'] !== '' ? e($m['phone']) : '', '<time datetime="' . e(iso_date($m['created_at'])) . '">' . e(fmt_datetime($m['created_at'])) . '</time>'], 'meta-row', 'p') ?></div>
+    <?= meta_html([($m['name'] !== '' ? 'From <strong>' . e($m['name']) . '</strong>' : 'From <strong>someone who did not give a name</strong>') . ($m['email'] !== '' ? ' &lt;<a href="' . e(mailto_url((string) $m['email'])) . '">' . e($m['email']) . '</a>&gt;' : ' (no email given)'), $m['phone'] !== '' ? e($m['phone']) : '', '<time datetime="' . e(iso_date($m['created_at'])) . '">' . e(fmt_datetime($m['created_at'])) . '</time>'], 'meta-row', 'p') ?></div>
   <div class="actions">
     <?php if ($m['kind'] === 'message' && $m['email'] !== '' && Admin\Assistant::offered()): ?><a class="btn ghost" href="/admin/assistant?about=enquiry&amp;id=<?= (int) $m['id'] ?>"><?= icon('sparkles') ?> Ask the assistant</a><?php endif ?>
     <?php if ($m['read_at'] === null): ?>
