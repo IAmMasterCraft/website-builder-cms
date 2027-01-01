@@ -5112,6 +5112,7 @@ Spec: `website-builder-re/specs/site-protection.md`. Migration 050.
   site over HTTP, good and failing.
 - Reviewed by security and correctness reviewers; 1 high, 14 medium and 17 low
   findings, all fixed or documented.
+- Checks at the end: 813 tests, 1,163 smoke checks and 30 whole-site update checks, in normal order.
 - Not tried: a real S3 provider, a real GitHub release with a package, PHP 8.2
   itself, PHP-FPM and LiteSpeed (finishing in the background there), MySQL 8.
 - Gaps: something unpublished, renamed and published again gets no redirect;
