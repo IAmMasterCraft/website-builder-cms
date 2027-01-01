@@ -19,7 +19,7 @@ $pages = (int) ceil($total / $per);
     <?php foreach ($filter_options as $fk => $opts): ?>
       <label for="f-<?= e($fk) ?>" class="sr-only">Filter by <?= e(str_replace('_id', '', $fk)) ?></label>
       <select id="f-<?= e($fk) ?>" name="<?= e($fk) ?>">
-        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years', 'show_id' => 'shows', 'level' => 'levels'][$fk] ?? $fk) ?></option>
+        <option value="">All <?= e(['status' => 'statuses', 'category_id' => 'categories', 'category' => 'categories', 'when' => 'dates', 'visibility' => 'visibilities', 'group_id' => 'groups', 'year' => 'years', 'show_id' => 'shows', 'level' => 'levels', 'waiting' => 'websites'][$fk] ?? $fk) ?></option>
         <?php foreach ($opts as $v => $l): ?><option value="<?= e((string) $v) ?>"<?= ($filters[$fk] ?? '') === (string) $v ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach ?>
       </select>
     <?php endforeach ?>

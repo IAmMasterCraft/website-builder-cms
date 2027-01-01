@@ -46,7 +46,7 @@ final class Features
         require_permission('super_admin');
         $built = array_keys(array_filter(feature_registry(), static fn (array $f): bool => $f['built']));
         if (input('reset') === '1') {
-            setting_set('features', kind_default_features(site_kind()));
+            features_store(kind_default_features(site_kind()));
             audit('update', 'settings', null, 'features reset to the ' . site_kind() . ' defaults');
             flash('Features reset to the defaults for this kind of site.');
             redirect('/admin/settings/features');
@@ -57,7 +57,7 @@ final class Features
             $next[$k] = in_array($k, $chosen, true);
         }
         $before = feature_switches();
-        setting_set('features', $next);
+        features_store($next);
         $on = array_keys(array_filter($next, static fn (bool $v, string $k): bool => $v && !$before[$k], ARRAY_FILTER_USE_BOTH));
         $off = array_keys(array_filter($next, static fn (bool $v, string $k): bool => !$v && $before[$k], ARRAY_FILTER_USE_BOTH));
         audit('update', 'settings', null, 'features' . ($on ? ' on: ' . implode(', ', $on) : '') . ($off ? ' off: ' . implode(', ', $off) : '') . (!$on && !$off ? ' unchanged' : ''));

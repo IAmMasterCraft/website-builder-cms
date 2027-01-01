@@ -92,6 +92,13 @@ need **Membership** (see [Project proposals](proposals.md) and
 [Expense claims](expenses.md)). Bank details of paid claims are still
 removed on time while it is off.
 
+**Enquiry pipeline**, **Businesses and products** and **Case studies** are
+off for every kind too. The first adds stages, a responsible person, reminders
+and an export to the [Inbox](inbox.md#following-up-enquiries). The second adds
+[businesses and products](businesses-products.md). The third adds fields to the
+[Portfolio](portfolio.md#case-study-details) and needs it. A limit on how long
+enquiries are kept still works while Enquiry pipeline is off.
+
 **Partner tools** is off for every kind too, and needs **Membership** and
 **Chapters (branches) and groups** (see [Partner tools](partner-tools.md)).
 It adds products and services, openings, programmes and referral links for

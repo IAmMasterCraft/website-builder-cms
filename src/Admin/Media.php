@@ -135,7 +135,13 @@ final class Media
         $m = self::find($p);
         $title = input('title');
         $alt = input('alt');
+        $extra = ['caption' => input('caption'), 'permission_note' => input('permission_note')]; // K5
         $errors = [];
+        foreach (['caption' => 300, 'permission_note' => 500] as $k => $max) {
+            if (mb_strlen($extra[$k]) > $max) {
+                $errors[$k] = "Keep this under $max characters.";
+            }
+        }
         if ($title === '' || mb_strlen($title) > 200) {
             $errors['title'] = 'Enter a title (up to 200 characters).';
         }
@@ -161,10 +167,10 @@ final class Media
                 : '“' . $folder . '” is a folder Gather keeps for private files. Choose another folder name.';
         }
         if ($errors) {
-            render('admin/media_edit', ['title' => 'Edit media', 'm' => array_merge($m, ['title' => $title, 'alt' => $alt], $focal), 'usage' => media_usage((int) $m['id']), 'errors' => $errors], 'admin', 422);
+            render('admin/media_edit', ['title' => 'Edit media', 'm' => array_merge($m, ['title' => $title, 'alt' => $alt], $extra, $focal), 'usage' => media_usage((int) $m['id']), 'errors' => $errors], 'admin', 422);
             return;
         }
-        db_update('media', (int) $m['id'], ['title' => $title, 'alt' => $alt, 'folder' => $folder] + $focal);
+        db_update('media', (int) $m['id'], ['title' => $title, 'alt' => $alt, 'folder' => $folder] + ($m['kind'] === 'image' ? $extra : []) + $focal);
         audit('update', 'media', (int) $m['id'], $title);
         flash('Media details saved.');
         redirect('/admin/media/' . $m['id']);

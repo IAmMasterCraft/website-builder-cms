@@ -50,6 +50,7 @@ function menu_item_types(): array
         'leader_group' => ['leader_groups', 'name'],
         'leader' => ['leaders', 'name'],
         'download' => ['downloads', 'title'],
+        'listing' => ['listings', 'name'],
     ];
 }
 
@@ -80,7 +81,7 @@ function menu_item_href(array $item): ?string
     }
     switch ($item['target_type']) {
         case 'url':
-            $u = safe_url((string) $item['url']);
+            $u = safe_url(listing_resolve_link((string) $item['url'])); // K2
             return $u === '' ? null : $u;
         case 'list':
             return menu_list_targets()[$item['target_ref']][1] ?? null;
@@ -94,6 +95,10 @@ function menu_item_href(array $item): ?string
             $type = menu_item_types()[$item['target_ref']] ?? null;
             if ($type === null) {
                 return null;
+            }
+            if ($type[0] === 'listings') { // K2: straight to the approved website, or to the enquiry form
+                $l = listing_public((string) q_val('SELECT slug FROM listings WHERE id = ?', [$item['target_id']]));
+                return $l === null ? null : (listing_href($l) ?: null);
             }
             $hasStatus = !in_array($type[0], ['leader_groups'], true);
             $row = q_one('SELECT * FROM ' . db_ident($type[0]) . ' WHERE id = ?' . ($hasStatus ? ' AND ' . published_sql() : ''), [$item['target_id']]);
@@ -287,6 +292,9 @@ function menu_item_choices(): array
 {
     $out = [];
     foreach (menu_item_types() as $key => [$table, $titleCol]) {
+        if ($key === 'listing' && !feature_on('listings')) {
+            continue;
+        }
         $order = in_array($table, ['events'], true) ? 'start_at DESC' : 'id DESC';
         foreach (q_all('SELECT id, ' . db_ident($titleCol) . ' AS t FROM ' . db_ident($table) . ' ORDER BY ' . $order . ' LIMIT 200') as $r) {
             $out[$key][$key . ':' . $r['id']] = (string) $r['t'];

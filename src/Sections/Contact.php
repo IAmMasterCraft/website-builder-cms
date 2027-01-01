@@ -36,7 +36,10 @@ final class Contact extends Section
                     ['key' => 'options', 'type' => 'textarea', 'label' => 'Choices, one per line', 'max' => 2000, 'required' => true],
                     ['key' => 'required', 'type' => 'checkbox', 'label' => 'An answer is required', 'default' => false],
                 ]],
+            ['key' => 'ask_listing', 'type' => 'checkbox', 'label' => 'Ask which business or product it is about (optional for the sender)', 'default' => false, 'show_if' => ['purpose', ['message']], 'help' => 'A list of your published businesses and products. It works while that feature is on.'],
+            ['key' => 'listing_label', 'type' => 'text', 'label' => 'Business or product field label', 'max' => 60, 'default' => 'Business or product', 'show_if' => ['ask_listing', [true]]],
             ['key' => 'message_label', 'type' => 'text', 'label' => 'Message field label', 'max' => 80, 'default' => 'Message', 'show_if' => ['purpose', ['message']]],
+            ['key' => 'message_hint', 'type' => 'textarea', 'label' => 'Hint under the message field', 'max' => 300, 'default' => '', 'show_if' => ['purpose', ['message']], 'help' => 'For example what people should not send you through this form.'],
             ['key' => 'submit_label', 'type' => 'text', 'label' => 'Button text', 'max' => 40, 'default' => 'Send message', 'show_if' => ['purpose', ['message']]],
             ['key' => 'subject_prefix', 'type' => 'text', 'label' => 'Subject of the email you receive', 'max' => 80, 'default' => '', 'show_if' => ['purpose', ['message']],
                 'help' => 'For example “Demonstration request”. The first dropdown’s answer is added after it. Empty: the sender’s subject, or “Message from the website”.'],
@@ -45,6 +48,9 @@ final class Contact extends Section
             ['key' => 'privacy_url', 'type' => 'url', 'label' => 'Link for those words', 'default' => '', 'show_if' => ['purpose', ['message']]],
             ['key' => 'success_message', 'type' => 'textarea', 'label' => 'Message after sending', 'max' => 300, 'default' => 'Thank you, your message has been sent. We will reply by email.', 'show_if' => ['purpose', ['message']]],
             ['key' => 'error_message', 'type' => 'textarea', 'label' => 'Message when something needs fixing', 'max' => 300, 'default' => '', 'show_if' => ['purpose', ['message']], 'help' => 'Shown above the form, beside the notes on each field. Empty: only the notes on each field.'],
+            ['key' => 'required_text', 'type' => 'text', 'label' => 'Note on a field left empty', 'max' => 160, 'default' => '', 'show_if' => ['purpose', ['message']], 'help' => 'For example “Please complete this field.” Empty: a note that fits each field.'],
+            ['key' => 'email_error_text', 'type' => 'text', 'label' => 'Note on a wrong email address', 'max' => 160, 'default' => '', 'show_if' => ['purpose', ['message']]],
+            ['key' => 'failed_text', 'type' => 'textarea', 'label' => 'Message when sending failed', 'max' => 300, 'default' => '', 'show_if' => ['purpose', ['message']]],
             ['key' => 'show_copy', 'type' => 'checkbox', 'label' => 'Offer the sender an email confirmation', 'default' => true, 'show_if' => ['purpose', ['message']]],
             ['key' => 'show_details', 'type' => 'checkbox', 'label' => 'Show address, phone and email (from Site settings)', 'default' => true],
             ['key' => 'show_map', 'type' => 'checkbox', 'label' => 'Show a map', 'default' => true],
@@ -71,7 +77,10 @@ final class Contact extends Section
             'errors' => $errors,
             'old' => $old,
             'questions' => self::questions($settings),
-            'interest' => self::interest(query_param('interest')),
+            // K2: ?about=<record> names a business or product; any other word works like ?interest=.
+            'about' => listing_public((string) ($old['about'] ?? query_param('about'))),
+            'listings' => !empty($settings['ask_listing']) ? listings_public() : [],
+            'interest' => self::interest(query_param('interest') !== '' ? query_param('interest') : query_param('about')),
         ];
     }
 

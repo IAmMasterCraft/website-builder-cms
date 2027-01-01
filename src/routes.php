@@ -82,6 +82,7 @@ function app_routes(): Router
     $r->post('/account/privacy/delete', [Account\Account::class, 'deletionRequest']);
 
     $r->post('/contact', [Site\Contact::class, 'send']);
+    $r->get('/go/{slug:[a-z0-9][a-z0-9-]*}', [Site\Go::class, 'show']); // K2
     $r->get('/forms/{slug:[a-z0-9][a-z0-9-]*}', [Site\Forms::class, 'show']);
     $r->post('/forms/{slug:[a-z0-9][a-z0-9-]*}', [Site\Forms::class, 'send']);
 
@@ -459,7 +460,16 @@ function app_routes(): Router
     $r->post('/admin/subscribers/{id:\d+}/unsubscribe', [Admin\Subscribers::class, 'unsubscribe']);
     $r->post('/admin/subscribers/{id:\d+}/delete', [Admin\Subscribers::class, 'delete']);
     $r->get('/admin/inbox', [Admin\Inbox::class, 'index']);
+    // K2: a business's or product's website
+    $r->post('/admin/listings/{id:\d+}/approve', [Admin\Listings::class, 'approve']);
+    $r->post('/admin/listings/{id:\d+}/withdraw', [Admin\Listings::class, 'withdraw']);
+    $r->get('/admin/inbox.csv', [Admin\Inbox::class, 'csv']);
+    $r->post('/admin/inbox/preferences', [Admin\Inbox::class, 'preferences']);
     $r->get('/admin/inbox/{id:\d+}', [Admin\Inbox::class, 'show']);
+    $r->post('/admin/inbox/{id:\d+}/work', [Admin\Inbox::class, 'work']);
+    $r->post('/admin/inbox/{id:\d+}/note', [Admin\Inbox::class, 'note']);
+    $r->get('/admin/settings/enquiries', [Admin\Enquiries::class, 'settings']);
+    $r->post('/admin/settings/enquiries', [Admin\Enquiries::class, 'saveSettings']);
     $r->post('/admin/inbox/{id:\d+}/read', [Admin\Inbox::class, 'read']);
     $r->post('/admin/inbox/{id:\d+}/reply', [Admin\Inbox::class, 'reply']);
     $r->post('/admin/inbox/{id:\d+}/delete', [Admin\Inbox::class, 'delete']);

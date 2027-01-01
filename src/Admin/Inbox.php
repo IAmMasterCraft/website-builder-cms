@@ -23,41 +23,122 @@ final class Inbox
 
     public static function index(array $p): void
     {
-        require_permission('communications');
-        $filter = query_param('show');
-        $filter = in_array($filter, ['unread', 'replied'], true) ? $filter : '';
-        // G5: a chapter admin sees only messages sent to their chapters.
-        [$scopeCond, $scopeParams] = scope_sql('chapter_id');
-        $scopeCond .= ' AND ' . inbox_kind_sql(current_user());
-        $where = 'WHERE ' . $scopeCond . match ($filter) { 'unread' => ' AND read_at IS NULL', 'replied' => ' AND replied_at IS NOT NULL', default => '' };
-        $q = mb_substr(query_param('q'), 0, 100);
-        $params = $scopeParams;
-        if ($q !== '') {
-            $like = '%' . addcslashes($q, '%_\\') . '%';
-            $where .= ' AND (name LIKE ? OR email LIKE ? OR subject LIKE ? OR body LIKE ?)';
-            array_push($params, $like, $like, $like, $like);
-        }
+        $user = require_permission('enquiries');
+        $f = enquiry_filters();
+        // G5: a chapter admin sees only messages sent to their chapters (enquiry_where() and $seen).
+        [$where, $params] = enquiry_where($f, $user);
         $pg = paging(30);
-        $rows = q_all("SELECT * FROM contact_messages $where ORDER BY created_at DESC, id DESC LIMIT {$pg['per']} OFFSET {$pg['offset']}", $params);
-        $total = (int) q_val("SELECT COUNT(*) FROM contact_messages $where", $params);
-        $counts = q_one("SELECT COUNT(*) AS total, SUM(read_at IS NULL) AS unread, SUM(replied_at IS NOT NULL) AS replied FROM contact_messages WHERE $scopeCond", $scopeParams);
-        render('admin/inbox_index', ['title' => 'Inbox', 'rows' => $rows, 'filter' => $filter, 'q' => $q, 'total' => $total, 'counts' => $counts, 'page' => $pg['page'], 'per' => $pg['per']], 'admin');
+        $rows = q_all("SELECT * FROM contact_messages WHERE $where ORDER BY created_at DESC, id DESC LIMIT {$pg['per']} OFFSET {$pg['offset']}", $params);
+        $total = (int) q_val("SELECT COUNT(*) FROM contact_messages WHERE $where", $params);
+        [$seen, $seenParams] = enquiry_where([], $user);
+        $counts = q_one("SELECT COUNT(*) AS total, SUM(read_at IS NULL) AS unread, SUM(replied_at IS NOT NULL) AS replied FROM contact_messages WHERE $seen", $seenParams);
+        $data = ['title' => 'Inbox', 'rows' => $rows, 'f' => $f, 'total' => $total, 'counts' => $counts, 'page' => $pg['page'], 'per' => $pg['per'], 'pipeline' => feature_on('enquiries')];
+        if ($data['pipeline']) {
+            $staff = enquiry_staff(null);
+            foreach ($rows as $m) { // chapter admins are responsible only within their chapters
+                $staff += $m['owner_id'] !== null ? enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null) : [];
+            }
+            $data += [
+                'staff' => $staff, 'due' => enquiry_due_count($user), 'can_export' => enquiry_can_export($user),
+                'topics' => array_column(q_all("SELECT DISTINCT topic FROM contact_messages WHERE topic <> '' AND $seen ORDER BY topic LIMIT 200", $seenParams), 'topic'),
+                'listings' => array_column(q_all("SELECT listing_id, MAX(listing_name) AS name FROM contact_messages WHERE listing_id IS NOT NULL AND $seen GROUP BY listing_id ORDER BY name LIMIT 200", $seenParams), 'name', 'listing_id'),
+                'emails_on' => (int) q_val('SELECT enquiry_emails FROM users WHERE id = ?', [(int) $user['id']]) === 1,
+                'retention' => enquiry_retention_months(),
+            ];
+        }
+        render('admin/inbox_index', $data, 'admin');
+    }
+
+    /** K1: the filtered list as a spreadsheet. Its own permission, recorded in the audit log. */
+    public static function csv(array $p): void
+    {
+        $user = require_permission('enquiries');
+        if (!enquiry_can_export($user)) {
+            abort(403);
+        }
+        $f = enquiry_filters();
+        $rows = enquiry_csv_rows($f, $user);
+        $used = array_keys(array_filter($f, static fn (string $v): bool => $v !== ''));
+        audit('export', 'contact_message', null, pluralise(count($rows) - 1, 'enquiry', 'enquiries') . ($used !== [] ? ', filtered by ' . implode(', ', $used) : ''));
+        workflow_csv_out('enquiries-' . enquiry_today() . '.csv', $rows);
+    }
+
+    /** K1: emails about new enquiries, each admin for themselves. */
+    public static function preferences(array $p): void
+    {
+        csrf_check();
+        $user = require_permission('enquiries');
+        $on = input('enquiry_emails') === '1';
+        q('UPDATE users SET enquiry_emails = ? WHERE id = ?', [$on ? 1 : 0, (int) $user['id']]);
+        audit('update', 'preferences', (int) $user['id'], 'new enquiry emails ' . ($on ? 'on' : 'off'));
+        flash($on ? 'You will get an email about every new enquiry you can open.' : 'You only get emails about enquiries you are responsible for.');
+        redirect('/admin/inbox#enquiry-emails');
     }
 
     public static function show(array $p): void
     {
-        $user = require_permission('communications');
+        $user = require_permission('enquiries');
         $m = self::find((int) $p['id']);
         $old = take_old_input();
         $replies = q_all('SELECT r.*, u.display_name FROM contact_replies r LEFT JOIN users u ON u.id = r.user_id WHERE r.message_id = ? ORDER BY r.created_at', [$m['id']]);
-        render('admin/inbox_show', ['title' => $m['subject'], 'm' => $m, 'replies' => $replies, 'values' => $old['values'], 'errors' => $old['errors'], 'user' => $user], 'admin');
+        render('admin/inbox_show', ['title' => $m['subject'], 'm' => $m, 'replies' => $replies, 'values' => $old['values'], 'errors' => $old['errors'], 'user' => $user] + (self::worked($m) ? [
+            'staff' => enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null), 'history' => workflow_history('enquiry', (int) $m['id']),
+        ] : []), 'admin');
+    }
+
+    /** K1: is this one of the messages that are worked on (never a confidential concern)? */
+    private static function worked(array $m): bool
+    {
+        return feature_on('enquiries') && $m['kind'] === 'message';
+    }
+
+    /** POST: stage, responsible person and follow-up date. */
+    public static function work(array $p): void
+    {
+        csrf_check();
+        $user = require_permission('enquiries');
+        $m = self::find((int) $p['id']);
+        if (!self::worked($m)) {
+            abort(404);
+        }
+        $in = ['stage' => input('stage'), 'owner' => input('owner'), 'follow_up' => input('follow_up')];
+        [$changed, $errors] = enquiry_work_save($m, $in, (int) $user['id']);
+        if ($errors) {
+            remember_input($in, $errors);
+            redirect('/admin/inbox/' . $m['id'] . '#work');
+        }
+        if ($changed !== []) {
+            audit('update', 'contact_message', (int) $m['id'], implode(', ', $changed));
+        }
+        flash($changed !== [] ? 'Saved.' : 'Nothing was changed.', $changed !== [] ? 'success' : 'info');
+        redirect('/admin/inbox/' . $m['id']);
+    }
+
+    /** POST: an internal note. */
+    public static function note(array $p): void
+    {
+        csrf_check();
+        $user = require_permission('enquiries');
+        $m = self::find((int) $p['id']);
+        if (!self::worked($m)) {
+            abort(404);
+        }
+        $note = is_string($_POST['note'] ?? null) ? $_POST['note'] : '';
+        $problem = enquiry_note_add($m, $note, (int) $user['id']);
+        if ($problem !== null) {
+            remember_input(['note' => $note], ['note' => $problem]);
+            redirect('/admin/inbox/' . $m['id'] . '#notes');
+        }
+        audit('note', 'contact_message', (int) $m['id'], 'internal note');
+        flash('Note added. The sender never sees it.');
+        redirect('/admin/inbox/' . $m['id'] . '#notes');
     }
 
     /** POST: mark read/unread (the message page marks itself read through this with JavaScript). */
     public static function read(array $p): void
     {
         csrf_check();
-        require_permission('communications');
+        require_permission('enquiries');
         $m = self::find((int) $p['id']);
         $unread = input('unread') === '1';
         q('UPDATE contact_messages SET read_at = ' . ($unread ? 'NULL' : 'COALESCE(read_at, UTC_TIMESTAMP())') . ' WHERE id = ?', [$m['id']]);
@@ -71,7 +152,7 @@ final class Inbox
     public static function reply(array $p): void
     {
         csrf_check();
-        $user = require_permission('communications');
+        $user = require_permission('enquiries');
         $m = self::find((int) $p['id']);
         if ((string) $m['email'] === '') {
             flash('This was sent without an email address, so there is no one to reply to.', 'error');
@@ -93,9 +174,9 @@ final class Inbox
     public static function delete(array $p): void
     {
         csrf_check();
-        require_permission('communications');
+        require_permission('enquiries');
         $m = self::find((int) $p['id']);
-        q('DELETE FROM contact_messages WHERE id = ?', [$m['id']]);
+        enquiries_delete([(int) $m['id']]);
         audit('delete', 'contact_message', (int) $m['id'], (string) $m['email']);
         flash('Message deleted.');
         redirect('/admin/inbox');

@@ -60,7 +60,7 @@ test('concern form: anonymous concerns are stored as concerns and the email leav
 
 test('concern form: only super admins can see concerns in the inbox', function (): void {
     $id = db_insert('contact_messages', ['kind' => 'concern', 'name' => '', 'email' => '', 'subject' => 'Confidential concern', 'body' => 'Only for safeguarding']);
-    act_as(fixture_admin('admin', ['communications']));
+    act_as(fixture_admin('admin', ['enquiries']));
     $html = g_page(\Admin\Inbox::class, 'index', '/admin/inbox');
     not_contains('Only for safeguarding', $html, 'hidden from the list');
     same(404, throws(HttpException::class, static fn () => \Admin\Inbox::show(['id' => (string) $id]))->status);

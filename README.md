@@ -100,6 +100,40 @@ php bin/site-pack /path/to/pack you@example.org            # live site: the cont
 php bin/site-pack /path/to/pack you@example.org --preview  # trying it out: removable under Settings → Demo content
 ```
 
+**Businesses, products and the enquiry form** (Addendum K). A pack switches the features on, makes the records, approves their addresses (the pack is the super admin's decision), and points menus and buttons at them:
+
+```php
+features_store(['enquiries' => true, 'listings' => true, 'portfolio' => true, 'case_studies' => true] + feature_switches());
+
+$id = demo_save('listings', [
+    'name' => 'Harbour Care', 'slug' => 'harbour-care', 'summary' => 'Care at home.', 'category' => 'Companies',
+    'website_url' => 'https://care.example.org/', 'button_label' => 'Visit Harbour Care',
+    'readiness' => 'available',     // '', available, pilot, development, soon
+    'without_url' => 'enquiry',     // or none
+    'status' => 'published', 'sort' => '1',
+], $adminId);
+$problem = listing_approve(q_one('SELECT * FROM listings WHERE id = ?', [$id]), 'https://care.example.org/', $adminId);   // null = approved; leave it out while the address is not confirmed
+
+// A card section, a button and a menu item that follow the record:
+builder_make('listings', ['heading' => 'Our companies', 'category' => 'Companies']);
+builder_make('cta', ['heading' => 'Care at home', 'button1_label' => 'Visit Harbour Care', 'button1_url' => '/go/harbour-care']);
+db_insert('menu_items', ['menu_id' => $menuId, 'label' => 'Harbour Care', 'target_type' => 'item', 'target_ref' => 'listing', 'target_id' => $id, 'open_new_tab' => 1, 'sort' => 1]);
+
+// The enquiry form. The first dropdown is the topic.
+builder_make('contact', [
+    'show_organisation' => true, 'ask_listing' => true, 'subject_prefix' => 'Website enquiry',
+    'questions' => [['label' => 'What is it about?', 'options' => "Training\nCare", 'required' => true]],
+    'message_hint' => '…', 'privacy_note' => '…', 'success_message' => '…',
+    'required_text' => '…', 'email_error_text' => '…', 'failed_text' => '…',   // empty: Gather's own words
+]);
+setting_set('enquiries.page_id', $contactPageId);        // where enquiry buttons lead
+setting_set('enquiries.retention_months', 24);           // 6 to 84, or 0 to keep them
+setting_set('enquiries.default_owner', $adminId);
+setting_set('enquiries.topic_owners', [['topic' => 'Training', 'owner' => $adminId]]);
+```
+
+A published case study needs its private details: `demo_save('portfolio', ['status' => 'published', 'case_type' => 'client', 'case_private' => '1', 'permission_status' => 'given', 'approver' => '…', 'reviewed_on' => '2027-01-01', …])`.
+
 After removing a preview the site is empty again, ready for `bin/demo` or another pack. Example: `projects/dirai` (DIRAi).
 
 ## Layout

@@ -164,8 +164,9 @@ Many sections share the same fields:
   button); **Link text** and **Link address** for a "see all" link.
 - **How many to show**.
 
-Links can be a page on your site (`/events`, `/join`) or a full address
-(`https://…`).
+Links can be a page on your site (`/events`, `/join`), a full address
+(`https://…`), or a [business or product](businesses-products.md): choose it from
+the list that opens in the field.
 
 Under the reduced-motion setting on visitors' devices, sliders stop moving
 by themselves and animations are switched off. Everything is still readable
@@ -323,6 +324,10 @@ address, phone, email and an **Open in a map** link. Choose one
 
 Each is hidden from visitors while it has nothing to show.
 
+**Businesses and products** (while that feature is on): your [businesses and
+products](businesses-products.md) as cards, each with a button to its approved
+website or to your enquiry form. Choose a **Category** or all.
+
 ### Creator
 
 **Portfolio** (while [Portfolio](portfolio.md) is on): projects as a grid
@@ -355,8 +360,10 @@ this section.
 **Contact**: the contact form, a map, and your address, phone and email (from
 Site settings). Each part can be switched off. **Map location**: an address
 or place name (empty = the address from Site settings). Messages go to the
-[Inbox](inbox.md). It can ask up to three dropdown questions; for anything more,
-make a form of your own.
+[Inbox](inbox.md). It can ask up to three dropdown questions, and which
+[business or product](businesses-products.md) it is about; for anything more,
+make a form of your own. The notes people see when something is missing or wrong
+can be in your own words.
 
 **Form**: one of your own [forms](forms.md), with any questions you like and file
 uploads. Choose the **Form**, and a **Heading** and text if you want them.

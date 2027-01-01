@@ -30,6 +30,31 @@ section shows a selection anywhere in the [page builder](page-builder.md).
 - **Status**: drafts are not shown anywhere. While you are logged in as an
   admin you can preview a draft at its address.
 
+## Case study details
+
+With the feature **Case studies** on (see
+[Site kind and features](site-kind-features.md)), a project has more fields.
+Only the ones you fill in are shown.
+
+- **Type of case study**: client delivery, product capability or programme
+  model. Visitors see it, so that a product is never taken for work you did for
+  a client.
+- **Sector**, **Place**, **Delivered**, **Baseline**, **Measurement period** and
+  **Written by**: shown as facts.
+- **Challenge**, **Scope**, **Intervention** and **Outcome**: shown in this
+  order, before the free text.
+- **Related service or product**, with a button. The link can be a page on your
+  site or a [business or product](businesses-products.md) (`/go/its-name`).
+
+Under **Never shown on the website** you keep what only admins need: the
+client's permission, who approved it, when it was last reviewed, where the
+evidence is, and consent for the images. They are not on the page, in the
+search, or given to the AI assistant.
+
+New projects start as drafts. To publish one, it needs its type, a permission
+of **Given** or **Not needed: anonymised**, an approver and a review date.
+Projects that were published before you switched this on stay published.
+
 ## The gallery
 
 Open **Gallery** on the project (in the list or on the edit screen):

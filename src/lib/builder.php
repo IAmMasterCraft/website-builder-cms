@@ -32,7 +32,7 @@ function builder_section_types(): array
         Sections\LatestPosts::class, Sections\UpcomingEvents::class, Sections\EventCalendar::class, Sections\Gallery::class,
         Sections\Faq::class, Sections\Downloads::class,
         Sections\Leaders::class, Sections\Awards::class, Sections\Directory::class, Sections\Chapters::class, Sections\ChapterFeed::class, Sections\Birthdays::class, Sections\RadioPlayer::class,
-        Sections\Services::class, Sections\PriceList::class, Sections\Hours::class,
+        Sections\Listings::class, Sections\Services::class, Sections\PriceList::class, Sections\Hours::class,
         Sections\Portfolio::class, Sections\Subscribe::class, Sections\LatestEpisodes::class, Sections\LatestIssue::class,
         Sections\Donate::class, Sections\Contact::class, Sections\Form::class, Sections\Embed::class, Sections\CertificateCheck::class,
     ];
@@ -52,7 +52,7 @@ function builder_section_class(string $type): ?string
 
 function builder_option_providers(): array
 {
-    return ['icon_options', 'icon_options_none', 'post_source_options', 'album_options', 'leader_group_any_options', 'award_year_any_options', 'faq_category_any_options', 'download_category_any_options', 'service_category_any_options', 'business_location_any_options', 'discipline_any_options', 'podcast_show_any_options', 'chapter_any_options', 'chapter_country_any_options', 'chapter_level_any_options', 'form_options'];
+    return ['icon_options', 'icon_options_none', 'post_source_options', 'album_options', 'leader_group_any_options', 'award_year_any_options', 'faq_category_any_options', 'download_category_any_options', 'service_category_any_options', 'listing_category_any_options', 'business_location_any_options', 'discipline_any_options', 'podcast_show_any_options', 'chapter_any_options', 'chapter_country_any_options', 'chapter_level_any_options', 'form_options'];
 }
 
 function builder_options(array $field): array
@@ -484,6 +484,7 @@ function builder_render(array $sections, array $ctx): string
             continue;
         }
         $settings = (is_array($s['settings'] ?? null) ? $s['settings'] : []) + $class::defaults();
+        $settings = listing_resolve_settings($class::fields(), $settings); // K2: /go/<record> becomes the address it has today
         $settings = layout_apply_variant((string) $s['type'], $settings, $resolved[(string) ($s['id'] ?? '')]['variant'] ?? null);
         $style = (is_array($s['style'] ?? null) ? $s['style'] : []) + $class::defaultStyle();
         $sctx = ['section_id' => (string) ($s['id'] ?? '')] + $ctx + ['heading_tag' => 'h2'];

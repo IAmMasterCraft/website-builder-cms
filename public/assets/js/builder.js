@@ -68,6 +68,13 @@ function init() {
   }
   const newId = () => 's' + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
   const clone = (v) => JSON.parse(JSON.stringify(v));
+  // Businesses and products offered by every link field, as one shared list.
+  const linkList = () => {
+    if (!document.getElementById('builder-links')) {
+      root.append(h('datalist', { id: 'builder-links' }, ...config.links.map((l) => h('option', { value: l.value, label: l.label }))));
+    }
+    return 'builder-links';
+  };
   const find = (id) => state.sections.find((s) => s.id === id);
   const indexOf = (id) => state.sections.findIndex((s) => s.id === id);
   const label = (s) => types[s.type]?.label ?? s.type;
@@ -490,7 +497,8 @@ function init() {
         return wrap;
       }
       default: {
-        wrap.append(lbl(), h('input', { type: 'text', inputmode: f.type === 'url' ? 'url' : null, id, maxlength: f.max ?? (f.type === 'url' ? 500 : null), value: value ?? '', spellcheck: f.type === 'url' ? 'false' : null, oninput: (e) => set(e.target.value) }));
+        const links = f.type === 'url' && config.links?.length ? linkList() : null;
+        wrap.append(lbl(), h('input', { type: 'text', inputmode: f.type === 'url' ? 'url' : null, list: links, id, maxlength: f.max ?? (f.type === 'url' ? 500 : null), value: value ?? '', spellcheck: f.type === 'url' ? 'false' : null, oninput: (e) => set(e.target.value) }));
       }
     }
     if (hint) wrap.append(hint);

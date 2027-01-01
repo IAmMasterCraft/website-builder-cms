@@ -21,10 +21,12 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 
 | Permission | Lets them manage |
 |---|---|
-| **Content (posts, downloads, leaders, awards, FAQ, branches)** | Posts, categories, downloads, leaders, leader groups, awards, FAQs, branches (chapters), comments |
+| **Content (posts, downloads, leaders, awards, FAQ, branches)** | Posts, categories, downloads, leaders, leader groups, awards, FAQs, branches (chapters), [businesses and products](businesses-products.md) (not approving their website), comments |
 | **Pages and menus** | Pages, the page builder, templates, menus, header and footer |
 | **Members and groups** | Members, groups, member card printing, import/export; with Certificates on, the certificates list and printing (issuing and reissuing inauguration certificates only for admins not limited to chapters). With Partner tools on, partner offers, openings and programmes (admins not limited to chapters only). See [Certificates](certificates.md) and [Partner tools](partner-tools.md) |
-| **Communications** | Campaigns, notices, inbox, email templates, delivery log, suppression list |
+| **Communications** | Campaigns, notices, forms, email templates, delivery log, suppression list |
+| **Enquiries** | The [inbox](inbox.md): read and answer messages from the contact form, and follow them up. Confidential concerns stay with super admins |
+| **Export enquiries** | Nothing on its own. Together with Enquiries: download the enquiries. Not for admins limited to chapters. Shown while Enquiry pipeline is switched on |
 | **Radio** | The radio library, playlists and schedule |
 | **Events** | Events and registrations |
 | **Jobs** | The job board queue and settings |
@@ -41,7 +43,7 @@ and last login. Search and filter by status (**Active** / **Suspended**).
 
 Only super admins can reach Design, Site settings, Membership settings,
 Custom fields, Email settings, Users and roles, the Audit log, Backups and
-System health, Message settings, Birthday notices, Payment settings, Booking settings, Report settings and Expense settings. Every admin can open the [help
+System health, Message settings, Birthday notices, Payment settings, Booking settings, Enquiry settings, Report settings and Expense settings. Every admin can open the [help
 centre](help-centre.md), their own **My profile** and their own **Messages**.
 
 The menu on the left only shows what an admin may open: a group (such as
@@ -52,6 +54,11 @@ membership notices**, **Log in as a member**, **Messages**, **Payments**, **Book
 **Volunteers**, **Proposals**, **Reports**, **Expense claims**) automatically when the site is updated: tick them for the people who need
 them. Until then only super admins see the Team inbox, reported messages,
 payments, bookings, volunteer applications, project proposals, reports and expense claims.
+
+The inbox was part of **Communications** until Gather 1.3. Admins who had
+Communications then were given **Enquiries** by the update, so they still have
+it; untick it for those who should not read messages. Nobody was given **Export
+enquiries**.
 
 ## Adding an admin
 

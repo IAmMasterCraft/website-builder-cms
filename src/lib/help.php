@@ -41,7 +41,7 @@ function help_manifest(): array
     foreach ([
         'how-do-i', 'first-login', 'getting-started', 'help-centre', 'settings', 'site-kind-features', 'assistant', 'design', 'header-footer-menus', 'page-builder', 'media-library',
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
-        'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
+        'services-hours', 'bookings', 'businesses-products', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'certificates', 'volunteering', 'proposals', 'reports', 'expenses', 'partner-tools', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'forms', 'email-settings',
         'radio', 'users-roles', 'audit-log', 'two-step-login', 'redirects', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
@@ -523,6 +523,8 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/email-templates' => 'manager-guide/email-templates',
         '/admin/inbox' => 'manager-guide/inbox',
         '/admin/forms' => 'manager-guide/forms',
+        '/admin/settings/enquiries' => 'manager-guide/inbox#enquiry-settings',
+        '/admin/listings' => 'manager-guide/businesses-products',
         '/admin/services' => 'manager-guide/services-hours',
         '/admin/hours' => 'manager-guide/services-hours#opening-hours',
         '/admin/bookings' => 'manager-guide/bookings',

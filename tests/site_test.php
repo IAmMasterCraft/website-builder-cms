@@ -42,6 +42,7 @@ test('sitemap includes public pages and content, excludes members-only and hidde
 });
 
 test('overview counts are real numbers from the database', function (): void {
+    act_as(fixture_admin()); // unread messages are counted for people who may open them
     $before = Admin\Dashboard::counts();
     fixture_member('active');
     fixture_member('unverified');
@@ -51,6 +52,8 @@ test('overview counts are real numbers from the database', function (): void {
     same($before['members_new_week'] + 2, $after['members_new_week']);
     db_insert('contact_messages', ['name' => 'N', 'email' => 'n@example.test', 'body' => 'Hi']);
     same($before['messages_unread'] + 1, Admin\Dashboard::counts()['messages_unread']);
+    act_as(null);
+    same(0, Admin\Dashboard::counts()['messages_unread']);
 });
 
 test('birthdays today include 29 February on 28 February in non-leap years', function (): void {
@@ -70,6 +73,7 @@ test('theme list reads theme.json and serves Civic CSS tokens', function (): voi
 });
 
 test('demo content seeds every content type and menus', function (): void {
+    q('DELETE FROM admin_chapters'); // an earlier file may have limited an admin to a chapter
     foreach (['posts', 'events', 'albums', 'album_photos', 'downloads', 'leaders', 'awards', 'faqs', 'branches', 'groups_orgs', 'pages', 'menus', 'menu_items'] as $t) {
         q('DELETE FROM ' . db_ident($t));
     }

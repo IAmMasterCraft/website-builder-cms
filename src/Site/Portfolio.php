@@ -36,12 +36,13 @@ final class Portfolio
             abort(404);
         }
         $project = portfolio_attach_disciplines([$project])[0];
+        $case = portfolio_case($project); // K3
         $cover = media_find($project['cover_media_id'] ? (int) $project['cover_media_id'] : null);
         [$prev, $next] = portfolio_neighbours($project);
         render('site/portfolio_show', [
             'title' => trim((string) ($project['seo_title'] ?? '')) !== '' ? (string) $project['seo_title'] : (string) $project['title'],
             'meta_description' => excerpt(trim((string) ($project['seo_description'] ?? '')) !== '' ? (string) $project['seo_description'] : (string) ($project['summary'] ?? ''), 160),
-            'project' => $project, 'cover' => $cover, 'items' => portfolio_items((int) $project['id']), 'prev' => $prev, 'next' => $next,
+            'project' => $project, 'case' => $case, 'cover' => $cover, 'items' => portfolio_items((int) $project['id']), 'prev' => $prev, 'next' => $next,
             'is_preview' => $preview, 'canonical' => portfolio_url($project), 'og_image' => media_share_url($cover),
         ]);
     }

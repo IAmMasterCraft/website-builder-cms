@@ -4,13 +4,16 @@ $old = $d['old'];
 $val = static fn (string $k): string => (string) ($old[$k] ?? '');
 $page = $ctx['page'] ?? null;
 $concern = ($s['purpose'] ?? 'message') === 'concern';
-$field = static function (string $k, string $label, string $type = 'text', bool $req = true, string $auto = '') use ($err, $val): string {
+$field = static function (string $k, string $label, string $type = 'text', bool $req = true, string $auto = '', string $hint = '') use ($err, $val): string {
     $id = 'cf-' . $k;
     $e = $err[$k] ?? null;
+    $about = trim(($hint !== '' ? $id . '-hint ' : '') . ($e ? $id . '-err' : ''));
+    $about = ($e ? ' aria-invalid="true"' : '') . ($about !== '' ? ' aria-describedby="' . $about . '"' : '');
     $control = $type === 'textarea'
-        ? '<textarea id="' . $id . '" name="' . $k . '" rows="5" maxlength="5000"' . ($req ? ' required' : '') . ($e ? ' aria-invalid="true" aria-describedby="' . $id . '-err"' : '') . '>' . e($val($k)) . '</textarea>'
-        : '<input type="' . $type . '" id="' . $id . '" name="' . $k . '" value="' . e($val($k)) . '" maxlength="190"' . ($auto !== '' ? ' autocomplete="' . $auto . '"' : '') . ($req ? ' required' : '') . ($e ? ' aria-invalid="true" aria-describedby="' . $id . '-err"' : '') . '>';
+        ? '<textarea id="' . $id . '" name="' . $k . '" rows="5" maxlength="5000"' . ($req ? ' required' : '') . $about . '>' . e($val($k)) . '</textarea>'
+        : '<input type="' . $type . '" id="' . $id . '" name="' . $k . '" value="' . e($val($k)) . '" maxlength="190"' . ($auto !== '' ? ' autocomplete="' . $auto . '"' : '') . ($req ? ' required' : '') . $about . '>';
     return '<div class="field"><label for="' . $id . '">' . e($label) . ($req ? '' : ' <span class="muted">(optional)</span>') . '</label>' . $control
+        . ($hint !== '' ? '<p class="hint muted" id="' . $id . '-hint">' . nl2br(e($hint)) . '</p>' : '')
         . ($e ? '<p class="error" id="' . $id . '-err">' . e($e) . '</p>' : '') . '</div>';
 }; ?>
 <div class="container">
@@ -62,6 +65,15 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
             ?>
             <div class="form-row"><?= $field('name', $lbl('name_label', 'Your name'), 'text', true, 'name') ?><?= $field('email', $lbl('email_label', 'Email'), 'email', true, 'email') ?></div>
             <?php foreach (array_chunk($extra, 2) as $pair): ?><div class="form-row"><?= implode('', $pair) ?></div><?php endforeach ?>
+            <?php if ($d['listings'] !== []): ?>
+              <div class="field"><label for="cf-about"><?= e($lbl('listing_label', 'Business or product')) ?> <span class="muted">(optional)</span></label>
+                <select id="cf-about" name="about">
+                  <option value="">Choose one</option>
+                  <?php foreach ($d['listings'] as $l): ?><option value="<?= e($l['slug']) ?>"<?= $d['about'] !== null && $l['slug'] === $d['about']['slug'] ? ' selected' : '' ?>><?= e($l['name']) ?></option><?php endforeach ?>
+                </select></div>
+            <?php elseif ($d['about'] !== null): ?>
+              <p class="contact-about">About: <strong><?= e($d['about']['name']) ?></strong><input type="hidden" name="about" value="<?= e($d['about']['slug']) ?>"></p>
+            <?php endif ?>
             <?php foreach ($d['questions'] as $qi => $q):
                 $qk = 'q' . $qi; $qid = 'cf-' . $qk; $qe = $err[$qk] ?? null;
                 $chosen = \Sections\Contact::preselect($q, $val($qk), (string) $d['interest']); ?>
@@ -73,7 +85,7 @@ $field = static function (string $k, string $label, string $type = 'text', bool 
                 <?php if ($qe): ?><p class="error" id="<?= $qid ?>-err"><?= e($qe) ?></p><?php endif ?>
               </div>
             <?php endforeach ?>
-            <?= $field('message', $lbl('message_label', 'Message'), 'textarea') ?>
+            <?= $field('message', $lbl('message_label', 'Message'), 'textarea', true, '', trim((string) ($s['message_hint'] ?? ''))) ?>
             <?php if (!empty($s['show_copy'])): ?><div class="field"><label class="check-line"><input type="checkbox" id="cf-send_copy" name="send_copy" value="1"<?= $val('send_copy') === '1' ? ' checked' : '' ?>> <span>Email me a confirmation that you received my message</span></label></div><?php endif ?>
             <p><button class="btn accent" type="submit"><?= icon('mail') ?> <?= e($lbl('submit_label', 'Send message')) ?></button></p>
             <?php

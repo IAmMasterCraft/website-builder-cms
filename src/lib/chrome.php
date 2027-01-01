@@ -153,6 +153,7 @@ function admin_nav(?array $user): array
             ['/admin/awards', 'Awards', 'award', 'content'],
             ['/admin/faqs', 'FAQ', 'help', 'content'],
             ['/admin/testimonials', 'Testimonials', 'quote', 'content'],
+            ['/admin/listings', 'Businesses and products', 'building', 'content'],
             ['/admin/branches', chapter_word(), 'pin', 'content'],
             ['/admin/settings/chapters', chapter_word() . ' settings', 'settings', 'super_admin'],
         ]],
@@ -222,7 +223,8 @@ function admin_nav(?array $user): array
             ['/admin/subscribers', 'Subscribers', 'users', 'communications'],
             ['/admin/newsletter-topics', 'Newsletter topics', 'tag', 'communications'],
             ['/admin/notices', 'Notices', 'bell', 'communications'],
-            ['/admin/inbox', 'Inbox', 'inbox', 'communications'],
+            ['/admin/inbox', 'Inbox', 'inbox', 'enquiries'],
+            ['/admin/settings/enquiries', 'Enquiry settings', 'settings', 'super_admin'],
             ['/admin/forms', 'Forms', 'text-input', 'communications'],
             ['/admin/email-templates', 'Email templates', 'file', 'communications'],
             ['/admin/email-log', 'Delivery log', 'activity', 'communications'],
@@ -255,6 +257,9 @@ function admin_nav(?array $user): array
         foreach ($links as [$href, $text, $icon, $perm]) {
             if ($href === '/admin/assistant/changes' && !Admin\Assistant::live()) {
                 continue; // on a local draft site nothing waits for approval
+            }
+            if ($href === '/admin/settings/enquiries' && !feature_on('enquiries') && !feature_on('listings')) {
+                continue;
             }
             // E1: links of switched-off features disappear (their pages answer 404).
             // G5: a chapter admin sees only the screens that work inside a chapter.
@@ -307,7 +312,7 @@ function admin_nav_active(array $nav, string $path): array
 /** Confidential concerns (contact section set to "concerns") are for super admins only: SQL for the inbox's visible rows. */
 function inbox_kind_sql(?array $user): string
 {
-    return user_can($user, 'super_admin') ? '1=1' : "kind = 'message'";
+    return user_can($user, 'super_admin') ? '1=1' : (user_can($user, 'enquiries') ? "kind = 'message'" : '1=0');
 }
 
 function admin_chrome(): array
@@ -316,7 +321,7 @@ function admin_chrome(): array
     $scoped = admin_is_scoped($user);
     // G5: a chapter admin's bell counts only their chapters' contact messages.
     [$scopeCond, $scopeParams] = scope_sql('chapter_id', $user);
-    $unread = (int) q_val('SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND ' . inbox_kind_sql($user) . " AND $scopeCond", $scopeParams);
+    $unread = user_can($user, 'enquiries') ? (int) q_val('SELECT COUNT(*) FROM contact_messages WHERE read_at IS NULL AND ' . inbox_kind_sql($user) . " AND $scopeCond", $scopeParams) : 0;
     // E1: switched-off features add nothing to the bell.
     $pendingComments = feature_on('comments') && !$scoped ? comments_reported_count() : 0;
     $pendingJobs = feature_on('jobs') && !$scoped ? (int) q_val("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") : 0;

@@ -39,7 +39,7 @@ final class Office
             $out[] = ['what' => $what, 'count' => $n, 'screen' => $screen] + ($oldest !== null ? ['oldest_waits_days' => Enquiries::waits($oldest)] : []) + ($more !== '' ? ['more' => $more] : []);
         };
         $rows = static fn (string $sql): array => q_one($sql) ?? ['n' => 0, 'oldest' => null];
-        if ($can('communications')) {
+        if ($can('enquiries')) {
             $r = $rows("SELECT COUNT(*) AS n, MIN(created_at) AS oldest, SUM(read_at IS NULL) AS unread FROM contact_messages WHERE kind = 'message' AND replied_at IS NULL");
             $add('contact messages without a reply', (int) $r['n'], '/admin/inbox', $r['oldest'], (int) $r['unread'] . ' of them not opened yet');
         }

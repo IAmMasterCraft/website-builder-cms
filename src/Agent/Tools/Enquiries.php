@@ -24,15 +24,15 @@ final class Enquiries
     {
         $id = ['id' => ['type' => 'integer', 'minimum' => 1]];
         $page = ['show' => ['type' => 'string', 'enum' => ['waiting', 'all'], 'description' => 'waiting: not answered or decided yet (the default)']];
-        $inbox = static fn (): bool => user_can(current_user(), 'communications');
+        $inbox = static fn (): bool => user_can(current_user(), 'enquiries');
         $book = static fn (): bool => feature_on('bookings') && user_can(current_user(), 'bookings');
         $message = ['type' => 'string', 'maxLength' => 5000, 'description' => 'Plain text. Gather adds the greeting with their name before it and the signature after it'];
         $subject = ['type' => 'string', 'minLength' => 1, 'maxLength' => 200];
         $edit = ['subject' => 'Subject', 'message' => 'Your message'];
         return [
-            new Tool('enquiry_list', 'Messages from the contact forms, oldest first, with how long they wait. People are named by a number.', $page, [], 'communications', false, self::enquiryList(...), when: $inbox),
-            new Tool('enquiry_read', 'One message from a contact form.', $id, ['id'], 'communications', false, self::enquiryRead(...), when: $inbox),
-            new Tool('enquiry_reply', 'Propose a reply by email to one message. It is sent only when a person approves it.', $id + ['subject' => $subject, 'message' => $message], ['id', 'subject', 'message'], 'communications', true, self::enquiryReply(...), when: $inbox, editable: $edit),
+            new Tool('enquiry_list', 'Messages from the contact forms, oldest first, with how long they wait. People are named by a number.', $page, [], 'enquiries', false, self::enquiryList(...), when: $inbox),
+            new Tool('enquiry_read', 'One message from a contact form.', $id, ['id'], 'enquiries', false, self::enquiryRead(...), when: $inbox),
+            new Tool('enquiry_reply', 'Propose a reply by email to one message. It is sent only when a person approves it.', $id + ['subject' => $subject, 'message' => $message], ['id', 'subject', 'message'], 'enquiries', true, self::enquiryReply(...), when: $inbox, editable: $edit),
             new Tool('booking_list', 'Booking requests and questions, oldest first.', $page, [], 'bookings', false, self::bookingList(...), when: $book),
             new Tool('booking_read', 'One booking request: the service, the days that suit, whether the site is open then, and other confirmed bookings at that time. Give start and minutes to check an exact time.',
                 $id + ['start' => ['type' => 'string', 'maxLength' => 16, 'description' => 'YYYY-MM-DDTHH:MM in the time of the site'], 'minutes' => ['type' => 'integer', 'minimum' => 5, 'maximum' => 1440]], ['id'], 'bookings', false, self::bookingRead(...), when: $book),

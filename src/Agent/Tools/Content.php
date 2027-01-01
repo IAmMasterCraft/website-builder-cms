@@ -15,7 +15,7 @@ final class Content
 {
     public const TYPES = ['posts', 'categories', 'events', 'albums', 'downloads', 'leader-groups', 'leaders', 'services', 'testimonials', 'disciplines', 'portfolio', 'authors', 'series', 'issues', 'podcast-shows', 'episodes', 'awards', 'faqs'];
     /** Fields that name a person, client or award: their value must be in the facts. */
-    private const NAMES = ['leaders' => ['name', 'role_title'], 'testimonials' => ['quote', 'name', 'role', 'company'], 'authors' => ['name'], 'awards' => ['recipient', 'title'], 'portfolio' => ['client']];
+    private const NAMES = ['leaders' => ['name', 'role_title'], 'testimonials' => ['quote', 'name', 'role', 'company'], 'authors' => ['name'], 'awards' => ['recipient', 'title'], 'portfolio' => ['client', 'author_name']];
     /** Internal or person-linked fields the agent never sees. */
     private const HIDDEN = ['user_id', 'chapter_id', 'publish_at_utc'];
     /** Fields the agent may fill from the brief but is never shown: people's details and members-only links. */
@@ -43,7 +43,7 @@ final class Content
     {
         $out = [];
         foreach ($type['fields'] as $f) {
-            if (in_array($f['name'], self::HIDDEN, true) || in_array($f['type'], ['place', 'social', 'tickets'], true) || (isset($f['feature']) && !feature_on((string) $f['feature']))) {
+            if (!empty($f['private']) || in_array($f['name'], self::HIDDEN, true) || in_array($f['type'], ['place', 'social', 'tickets'], true) || (isset($f['feature']) && !feature_on((string) $f['feature']))) {
                 continue;
             }
             $out[$f['name']] = $f;

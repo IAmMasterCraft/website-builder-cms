@@ -16,7 +16,8 @@ Everyone who manages the site is an **admin**. There are two kinds:
   other admins, backups and system health. There is always at least one.
 - **Admins** see only the areas a super admin gave them. The eight areas are
   content; pages and menus; members and groups; communications; radio;
-  events; jobs; gallery and media. Six extra permissions add abilities on
+  events; jobs; gallery and media. *Enquiries* opens the
+  [inbox](inbox.md). Other extra permissions add abilities on
   top: *essential membership notices*, *log in as a member*, *messages*
   (Team inbox and reported messages), *payments* (reviewing payment
   reports, dues and payment reports), *bookings* (the bookings inbox) and
@@ -69,6 +70,7 @@ of the menu, or the **Help** button next to a screen's title.
 
 **Business**
 - [Services and opening hours](services-hours.md)
+- [Businesses and products](businesses-products.md)
 - [Bookings and enquiries](bookings.md)
 
 **Members**

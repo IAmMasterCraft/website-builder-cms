@@ -48,6 +48,9 @@ function cron_jobs_all(): array
         'audit_retention' => ['daily_at' => '03:45', 'run' => 'cron_audit_retention'],
         // J1: answers past their form's limit (runs even with the feature off).
         'form_retention' => ['daily_at' => '03:40', 'run' => 'cron_form_retention'],
+        // K1: follow-up reminders, and enquiries past the limit (runs even with the feature off).
+        'enquiry_follow_ups' => ['daily_at' => '07:30', 'run' => 'cron_enquiry_follow_ups'],
+        'enquiry_retention' => ['daily_at' => '03:35', 'run' => 'cron_enquiry_retention'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
         // I3: new backups copied to off-site storage; a big upload holds up nothing else.

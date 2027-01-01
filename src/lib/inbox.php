@@ -35,6 +35,10 @@ function contact_reply_send(array $m, string $subject, string $body, array $user
         $ok = false;
     }
     db_insert('contact_replies', ['message_id' => $m['id'], 'user_id' => $user['id'], 'subject' => $subject, 'body' => $body, 'sent_ok' => $ok ? 1 : 0]);
-    q('UPDATE contact_messages SET replied_at = UTC_TIMESTAMP(), read_at = COALESCE(read_at, UTC_TIMESTAMP()) WHERE id = ?', [$m['id']]);
+    q('UPDATE contact_messages SET replied_at = UTC_TIMESTAMP(), last_activity_at = UTC_TIMESTAMP(), read_at = COALESCE(read_at, UTC_TIMESTAMP()) WHERE id = ?', [$m['id']]);
+    // K1: an answer moves an enquiry on. Stages further along stay as they are.
+    if (feature_on('enquiries') && in_array($m['stage'] ?? '', ['new', 'in_review'], true)) {
+        enquiry_set_stage($m, 'contacted', (int) $user['id']);
+    }
     return $ok;
 }

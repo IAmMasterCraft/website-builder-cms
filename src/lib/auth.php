@@ -19,6 +19,9 @@ function admin_permissions(): array
         'pages_menus'    => 'Pages and menus',
         'members'        => 'Members and groups',
         'communications' => 'Communications',
+        // Addendum K1: the inbox. Apart from Communications, so that whoever writes newsletters need not see enquiries.
+        'enquiries' => 'Enquiries (read, answer and work on messages from the contact form)',
+        'enquiries_export' => 'Export enquiries (with Enquiries: download them as a spreadsheet)',
         'radio'          => 'Radio',
         'events'         => 'Events',
         'jobs'           => 'Jobs',

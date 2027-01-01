@@ -44,6 +44,15 @@ for example **Radio** for Library, Playlists and Schedule).
 | …let people check a member number? | Admin → **Settings → Membership** → **Public member check**. See [Chapters](chapters.md#public-member-check) |
 | …limit an admin to one chapter? | Admin → **Users and roles** → **Limit to chapters**. See [Chapters](chapters.md#chapter-admins) |
 
+## Businesses, products and case studies
+
+| How do I… | Where |
+|---|---|
+| …add a business or product with its own website? | Admin → **Businesses and products** → **New**. See [Businesses and products](businesses-products.md) |
+| …approve or change its website address? | Open it → **Website visitors get** *(super admin approves)*. See [The website address](businesses-products.md#the-website-address) |
+| …link a button to it? | In the page builder, choose it in the link field. See [Showing them](businesses-products.md#showing-them) |
+| …publish a case study with the client's permission on file? | The project → **Never shown on the website**. See [Case study details](portfolio.md#case-study-details) |
+
 ## Portfolio, publishing and podcast
 
 | How do I… | Where |
@@ -96,6 +105,8 @@ for example **Radio** for Library, Playlists and Schedule).
 | …deal with a reported message? | Admin → **Messages** → **Reported messages**. See [Reported messages](messages.md#reported-messages) |
 | …stop members messaging each other? | Admin → **Messages** → **Message settings** *(super admin)*. See [Message settings](messages.md#message-settings) |
 | …answer a message from the contact form? | Admin → **Inbox** → the message → **Reply by email**. See [Inbox](inbox.md) |
+| …follow up an enquiry, or give it to a colleague? | Admin → **Inbox** → the message → **Progress**. See [Following up enquiries](inbox.md#following-up-enquiries) |
+| …choose who gets which enquiries, and how long they are kept? | Admin → **Enquiry settings** *(super admin)*. See [Enquiry settings](inbox.md#enquiry-settings) |
 | …make a form with my own questions? | Admin → **Forms** → **New form**. See [Forms](forms.md) |
 | …change the wording of the welcome email? | Admin → **Email templates** → **Welcome (with member number)**. See [Email templates](email-templates.md) |
 | …see whether emails were delivered? | Admin → **Delivery log**, or the campaign's **Delivery log** |

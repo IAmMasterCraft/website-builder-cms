@@ -20,7 +20,7 @@ declare(strict_types=1);
  */
 
 /** Permission keys a scoped admin keeps (pages and menus, radio, jobs, messages and bookings are global; payments are scoped since G9, volunteers since H1, proposals and reports since H2/H3, expenses since H6). */
-const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'essential_notices', 'impersonate', 'payments', 'volunteers', 'proposals', 'reports', 'expenses'];
+const SCOPED_PERMISSIONS = ['content', 'events', 'gallery_media', 'members', 'communications', 'enquiries', 'essential_notices', 'impersonate', 'payments', 'volunteers', 'proposals', 'reports', 'expenses'];
 
 /** Content types that carry a chapter (branches are the chapters themselves). */
 const SCOPED_CONTENT_TYPES = ['posts', 'events', 'albums', 'downloads', 'leaders', 'branches'];
@@ -262,7 +262,7 @@ function scope_route_patterns(): array
         '#^/admin/expenses(\.csv|/new|/mine(/\d+(/withdraw)?)?|/\d+(/decide|/delete)?)?$#',
         '#^/admin/impersonate/\d+$#',
         '#^/admin/campaigns(/\d+(/preview|/test|/send|/cancel|/duplicate|/delete|/log|/retry|/resume)?)?$#',
-        '#^/admin/inbox(/\d+(/read|/reply|/delete)?)?$#',
+        '#^/admin/inbox(/preferences|/\d+(/read|/reply|/work|/note|/delete)?)?$#', // K1: not the export and the settings
         // G9: payments of their chapters' members and items of their chapters (each handler checks the row).
         '#^/admin/payments(/bulk-approve|/all(\.csv)?|/record|/reports(\.csv)?)?$#',
         '#^/admin/payments/items(/new|/\d+(\.csv|/edit|/status|/duplicate|/delete|/remind|/members)?)?$#',

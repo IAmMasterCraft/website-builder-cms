@@ -238,7 +238,8 @@ function send_template_mail(string $toEmail, string $toName, string $template, a
         error_log('Mail not sent (' . $template . '): ' . $e->getMessage());
         return false;
     }
-    return mail_send_now($message, 'transactional');
+    // K5: what shows a visitor's address or subject gets a kind of its own, so the delivery log can keep it from people without Enquiries.
+    return mail_send_now($message, in_array($template, ['contact_message', 'contact_copy', 'concern_received'], true) ? 'enquiry' : 'transactional');
 }
 
 /**

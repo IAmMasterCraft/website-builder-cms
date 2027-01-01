@@ -1032,3 +1032,19 @@ td.wrap-any { overflow-wrap: anywhere; min-width: 9rem; }
 .form-answers dt { font-weight: 600; font-size: 0.88rem; }
 .form-answers dd { margin: 0.2rem 0 0; overflow-wrap: anywhere; }
 .form-answers ul { margin: 0; padding-left: 1.1rem; }
+
+/* Addendum K: the enquiry pipeline, private fields of a case study */
+.inbox-org { margin-left: 0.5rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.inbox-work { display: block; font-size: 0.82rem; margin-top: 0.2rem; overflow: hidden; text-overflow: ellipsis; }
+.toolbar-dates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.88rem; }
+.toolbar-dates input { width: auto; min-height: 36px; }
+.enquiry-layout { margin-top: 1rem; }
+.enquiry-layout > .side { position: static; }
+.enquiry-layout > .stack > * + * { margin-top: 1rem; }
+.enquiry-facts { margin: 0; display: grid; gap: 0.7rem; }
+.enquiry-facts dt { color: var(--muted); font-size: 0.82rem; }
+.enquiry-facts dd { margin: 0; overflow-wrap: anywhere; }
+#notes .booking-history { margin-top: 1.1rem; }
+#notes .booking-history p { overflow-wrap: anywhere; }
+.private-fields { border: 1px dashed var(--line); border-radius: 12px; padding: 0.85rem 1rem 1rem; background: var(--panel-2); }
+.private-fields > legend { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 650; padding: 0 0.35rem; }

@@ -73,6 +73,10 @@ function expected_permission(string $path): ?string
         '#^/admin/expenses(/|\.|$)#' => 'expenses',
         // H7: partner offers, openings and programmes reuse the members permission.
         '#^/admin/(partners|programmes)(/|\.|$)#' => 'members',
+        // K1: the inbox; its export needs `enquiries_export` as well, so no single permission opens it. K2: approving an address is for super admins.
+        '#^/admin/inbox\.csv$#' => 'enquiries and enquiries_export',
+        '#^/admin/inbox(/|$)#' => 'enquiries',
+        '#^/admin/listings/\d+/(approve|withdraw)$#' => 'super_admin',
         // The assistant is for super admins unless the owner opens it to all administrators (Agent\Setup::allowed()).
         '#^/admin/assistant(/|$)#' => 'super_admin',
         '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health|updates)(\b|/|\.)#' => 'super_admin',
@@ -82,9 +86,9 @@ function expected_permission(string $path): ?string
         '#^/admin/(menus|pages|templates|layout|redirects)(/|$)#' => 'pages_menus',
         '#^/admin/events(/|$)#' => 'events',
         '#^/admin/(members|groups)(/|\.|$)#' => 'members',
-        '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|inbox|forms|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',
+        '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|forms|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',
         '#^/admin/jobs(/|$)#' => 'jobs',
-        '#^/admin/(comments|posts|downloads|leaders|leader-groups|awards|faqs|branches|categories|services|testimonials|hours|portfolio|disciplines|authors|series|issues|podcast-shows|episodes)(/|$)#' => 'content',
+        '#^/admin/(comments|posts|downloads|leaders|leader-groups|awards|faqs|branches|categories|services|listings|testimonials|hours|portfolio|disciplines|authors|series|issues|podcast-shows|episodes)(/|$)#' => 'content',
         '#^/admin/radio(/|$)#' => 'radio',
     ];
     foreach ($rules as $re => $perm) {
@@ -218,7 +222,7 @@ check('system health page lists the checks', $r['status'] === 200 && str_contain
 // ---- Every admin route: permission matrix (acceptance 11) -----------------------
 // E2's services and bookings are off on this charity site; switch them on so their routes are in the matrix.
 $matrixFeatures = setting_fresh('features');
-setting_set('features', ['agent' => true, 'services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true, 'partner_tools' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
+setting_set('features', ['enquiries' => true, 'listings' => true, 'case_studies' => true, 'agent' => true, 'services' => true, 'bookings' => true, 'portfolio' => true, 'publishing' => true, 'podcast' => true, 'volunteering' => true, 'tier_changes' => true, 'proposals' => true, 'reports' => true, 'certificates' => true, 'expenses' => true, 'partner_tools' => true] + (is_array($matrixFeatures) ? $matrixFeatures : []));
 $routes = app_routes()->routes();
 $adminRoutes = [];
 foreach ($routes as $route) {

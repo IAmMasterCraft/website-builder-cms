@@ -81,7 +81,7 @@ test('H7 feature: partner_tools is off for every kind, needs membership and grou
     feature_guard('/account/partner');
     feature_guard('/programmes');
     ok(email_template_available('partner_interest'));
-    same(17, count(admin_permissions()), 'reuses the members permission');
+    same(19, count(admin_permissions()), 'reuses the members permission; K1 added enquiries and enquiries_export');
     setting_set('features', ['partner_tools' => true, 'branches' => false] + kind_default_features('charity'));
     ok(!feature_on('partner_tools'), 'needs groups (Chapters and groups)');
     setting_set('features', ['partner_tools' => true, 'membership' => false] + kind_default_features('charity'));

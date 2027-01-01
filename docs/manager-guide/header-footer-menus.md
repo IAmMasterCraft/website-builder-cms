@@ -88,7 +88,9 @@ Open the menu. Under **Add an item**:
 - **Links to**, one of:
   - **Page**: one of your pages.
   - **Content list**: a whole section of the site, such as *News*, *Events*, *Event calendar*, *Gallery*, *Downloads*, *Leaders*, *FAQ* or *Groups*.
-  - **Content item**: one particular post, event, album…
+  - **Content item**: one particular post, event, album…, or a
+    [business or product](businesses-products.md), which leads to its approved
+    website.
   - **Web address**: any address, such as `https://…` or `/join`.
 - **Parent**: **None (top level)**, or a top-level item to put this one
   under it, as a dropdown. Menus have two levels.

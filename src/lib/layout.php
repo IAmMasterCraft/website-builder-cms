@@ -385,6 +385,10 @@ function layout_variant_table(): array
             'bento' => $v('Bento: the first project leads', 'bento', [], true),
             'rail' => $v('Rail: swipe sideways', 'rail', [], true),
         ],
+        'listings' => [ // K2
+            'grid' => $v('Grid of cards', 'grid', [], true),
+            'rail' => $v('Rail: swipe sideways', 'rail', [], true),
+        ],
         'subscribe' => [
             'form' => $v('Form beside the text', 'form', ['layout' => 'split']),
             'band' => $v('Band: centred', 'band', ['layout' => 'center']),

@@ -92,6 +92,7 @@ final class Builder
             'layout' => ['sections' => ($l = layout_saved())['sections'], 'hero' => $l['hero'],
                 'theme_choice' => array_map(static fn (array $r): ?string => $r['variant'], layout_resolve($sections, $l)),
                 'compositions' => layout_compositions()],
+            'links' => listing_link_choices(), // K2: offered by every link field
             'warnings' => layout_warnings($sections),
             'urls' => [
                 'save' => '/admin/pages/' . $page['id'] . '/builder',

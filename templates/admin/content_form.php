@@ -5,6 +5,8 @@ $isBuilderPage = $key === 'pages' && $row !== null && $row['sections'] !== null;
 $fieldsOn = array_filter($type['fields'], static fn ($f) => !isset($f['feature']) || feature_on((string) $f['feature']));
 // G9: fields shown only in some cases (a national chapter's currency).
 $fieldsOn = array_filter($fieldsOn, static fn ($f) => !isset($f['show_fn']) || ($f['show_fn'] === 'chapter_currency_field_shown' && chapter_currency_field_shown($values)));
+$private = array_filter($fieldsOn, static fn ($f) => !empty($f['private']));
+$fieldsOn = array_filter($fieldsOn, static fn ($f) => empty($f['private']));
 $main = array_filter($fieldsOn, static fn ($f) => empty($f['side']) && empty($f['seo']) && !($isBuilderPage && $f['name'] === 'body'));
 $side = array_filter($fieldsOn, static fn ($f) => !empty($f['side']));
 $seo = array_filter($type['fields'], static fn ($f) => !empty($f['seo']));
@@ -42,6 +44,13 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
           <select id="f-start_template" name="start_template" aria-describedby="f-start_template-hint"><?php foreach (builder_template_choices() as $tv => $tl): ?><option value="<?= e($tv) ?>"<?= (string) ($values['start_template'] ?? '') === $tv ? ' selected' : '' ?>><?= e($tl) ?></option><?php endforeach ?></select>
           <p class="hint" id="f-start_template-hint">A starter layout opens the new page in the page builder with ready-made sections. “Blank page” gives a simple text page (you can switch it to sections later). To have a page built from your existing content, use <a href="/admin/pages/structures">Page structures</a>.</p></div>
       <?php endif ?>
+      <?php if ($private): /* K3 */ ?>
+        <fieldset class="private-fields"><legend><?= icon('lock') ?> Never shown on the website</legend><div class="fields">
+          <input type="hidden" name="case_private" value="1">
+          <p class="hint">Only for admins. To publish, a case study needs its type, a permission of “given” or “anonymised”, an approver and a review date.</p>
+          <?php foreach ($private as $f): ?><?= view('admin/_field', ['f' => $f] + $fieldData) ?><?php endforeach ?>
+        </div></fieldset>
+      <?php endif ?>
       <?php if ($seo): ?>
         <details class="seo"<?= isset($errors['seo_title']) || isset($errors['seo_description']) ? ' open' : '' ?>><summary>Search engine settings</summary><div class="fields">
           <?php foreach ($seo as $f): ?><?= view('admin/_field', ['f' => $f] + $fieldData) ?><?php endforeach ?>
@@ -60,6 +69,21 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
     </div>
   </div>
 </form>
+<?php if ($row && $key === 'listings'): /* K2 */ $isSuper = user_can(current_user(), 'super_admin'); $typed = (string) ($row['website_url'] ?? ''); $live = (string) ($row['approved_url'] ?? ''); ?>
+  <section class="panel" id="website" aria-labelledby="listing-web-h"><div class="panel-head"><h2 id="listing-web-h">Website visitors get</h2></div><div class="panel-body fields">
+    <?php if ($live !== ''): ?>
+      <p><span class="badge ok">Approved</span> <a href="<?= e(safe_url($live)) ?>" target="_blank" rel="noopener noreferrer"><?= e($live) ?></a></p>
+      <p class="hint">Approved <?= e(fmt_datetime($row['approved_at'])) ?><?= $row['approved_by'] !== null ? ' by ' . e(enquiry_staff_name((int) $row['approved_by'])) : '' ?>.</p>
+    <?php else: ?><p>None yet. Cards, menus and buttons <?= $row['without_url'] === 'enquiry' ? 'lead to the enquiry form' : 'show no link' ?>.</p><?php endif ?>
+    <?php if ($typed !== $live && $typed !== ''): ?>
+      <p><span class="badge warn">Waiting for approval</span> <a href="<?= e(safe_url($typed)) ?>" target="_blank" rel="noopener noreferrer"><?= e($typed) ?></a></p>
+      <?php if ($isSuper): ?><form method="post" action="/admin/listings/<?= (int) $row['id'] ?>/approve"><?= csrf_field() ?><input type="hidden" name="address" value="<?= e($typed) ?>"><button class="btn" type="submit"><?= icon('check') ?> Approve this address</button></form>
+      <?php else: ?><p class="hint">A super admin has to approve it before visitors get it.</p><?php endif ?>
+    <?php elseif ($typed === '' && $live !== ''): ?><p class="hint">The address was removed from the record. Visitors keep getting the approved one until a super admin withdraws it.</p><?php endif ?>
+    <?php if ($isSuper && $live !== ''): ?><form method="post" action="/admin/listings/<?= (int) $row['id'] ?>/withdraw" data-confirm="Stop sending visitors to this website?"><?= csrf_field() ?><button class="btn danger-ghost" type="submit">Withdraw the approval</button></form><?php endif ?>
+    <p class="hint">Link for buttons and texts: <code>/go/<?= e($row['slug']) ?></code></p>
+  </div></section>
+<?php endif ?>
 <?php if ($row && $key === 'issues'): ?>
   <section class="panel panel-body" id="issue-contents" aria-labelledby="issue-contents-h">
     <h2 id="issue-contents-h">Contents</h2>

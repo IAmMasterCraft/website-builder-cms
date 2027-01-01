@@ -16,7 +16,7 @@ final class Demo
         'event_tickets' => 'Event tickets', 'albums' => 'Albums', 'album_photos' => 'Album photos', 'downloads' => 'Downloads', 'leaders' => 'Leaders and team',
         'leader_groups' => 'Leader and team groups', 'leader_services' => 'Services each person offers', 'awards' => 'Awards', 'faqs' => 'Questions (FAQ)',
         'branches' => 'Branches', 'groups_orgs' => 'Groups', 'users' => 'Accounts (demo members)', 'members' => 'Member records', 'menus' => 'Menus',
-        'menu_items' => 'Menu items', 'services' => 'Services', 'business_locations' => 'Locations', 'opening_hours' => 'Opening hours',
+        'menu_items' => 'Menu items', 'services' => 'Services', 'business_locations' => 'Locations', 'opening_hours' => 'Opening hours', 'listings' => 'Businesses and products',
         'hours_exceptions' => 'Holiday and special hours', 'bookings' => 'Booking requests', 'booking_events' => 'Booking history',
         'testimonials' => 'Testimonials (samples)', 'portfolio_projects' => 'Portfolio projects', 'portfolio_items' => 'Portfolio gallery items',
         'portfolio_disciplines' => 'Disciplines', 'authors' => 'Authors', 'series' => 'Series', 'issues' => 'Magazine issues',

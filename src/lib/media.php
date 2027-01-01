@@ -620,6 +620,8 @@ function media_reference_map(?int $only = null): array
         ['services', 'cover_media_id', 'name', 'Service', '/admin/services/%d/edit', false],
         ['testimonials', 'photo_media_id', 'name', 'Testimonial', '/admin/testimonials/%d/edit', false],
         ['portfolio_projects', 'cover_media_id', 'title', 'Portfolio project', '/admin/portfolio/%d/edit', false],
+        ['listings', 'logo_media_id', 'name', 'Logo of a business or product', '/admin/listings/%d/edit', false],
+        ['listings', 'cover_media_id', 'name', 'Business or product', '/admin/listings/%d/edit', false],
         ['authors', 'photo_media_id', 'name', 'Author', '/admin/authors/%d/edit', false],
         ['series', 'cover_media_id', 'name', 'Series', '/admin/series/%d/edit', false],
         ['issues', 'cover_media_id', 'title', 'Issue cover', '/admin/issues/%d/edit', false],

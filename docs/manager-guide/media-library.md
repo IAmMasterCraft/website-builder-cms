@@ -50,6 +50,10 @@ open its details.
   it ("Volunteers handing out food parcels"). Screen readers read it aloud,
   and search engines use it. Leave it empty only for purely decorative
   images.
+- **Caption** (optional): shown under the photo in a project's gallery and under
+  its cover, unless the gallery has a caption of its own.
+- **Permission to use it** (optional, private): who allowed its use and where
+  that is written. Never shown on the website.
 - **Focal point**: see below.
 - **Folder**.
 - **Save details**.

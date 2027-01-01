@@ -114,7 +114,9 @@ final class Content
         $type = self::type($p);
         require_permission($type['permission']);
         $row = self::find($type, (int) $p['id']);
-        self::form($type, content_row_values($type, $row), [], $row);
+        // K3: what a case study keeps private is loaded here and nowhere else.
+        $private = $type['key'] === 'portfolio' && feature_on('case_studies') ? portfolio_private((int) $row['id']) : [];
+        self::form($type, $private + content_row_values($type, $row), [], $row);
     }
 
     private static function form(array $type, array $values, array $errors, ?array $row, int $status = 200): void
@@ -125,7 +127,7 @@ final class Content
             if ($f['type'] === 'select' || $f['type'] === 'checklist') {
                 $options[$f['name']] = field_options($f);
             }
-            if (isset($f['datalist']) && in_array($f['datalist'], ['download_categories', 'faq_categories', 'service_categories'], true)) {
+            if (isset($f['datalist']) && in_array($f['datalist'], ['download_categories', 'faq_categories', 'service_categories', 'listing_categories'], true)) {
                 $datalists[$f['name']] = ($f['datalist'])();
             }
             if (in_array($f['type'], ['media', 'file'], true) && !empty($values[$f['name']])) {
@@ -150,7 +152,7 @@ final class Content
 
     private static function publicUrl(array $type, array $row): ?string
     {
-        if (in_array($type['item'], ['category'], true)) {
+        if (in_array($type['item'], ['category'], true) || ($type['item'] === 'listing' && $row['status'] !== 'published')) {
             return null;
         }
         return content_public_url($type['item'], $row);
@@ -281,7 +283,7 @@ final class Content
             redirect('/admin/' . $type['key'] . '/' . $row['id'] . '/edit');
         }
         audit('delete', $type['item'], (int) $row['id'], (string) ($row[$type['title']] ?? ''));
-        flash($type['label'] . ' deleted.' . (in_array($type['item'], ['page', 'post', 'event', 'album', 'leader', 'leader_group', 'download'], true) ? ' Any menu links to it are flagged in Menus.' : ''));
+        flash($type['label'] . ' deleted.' . (in_array($type['item'], ['page', 'post', 'event', 'album', 'leader', 'leader_group', 'download', 'listing'], true) ? ' Any menu links to it are flagged in Menus.' : ''));
         redirect('/admin/' . $type['key']);
     }
 }

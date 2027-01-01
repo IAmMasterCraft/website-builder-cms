@@ -237,18 +237,44 @@ function content_types(): array
                 ['name' => 'year', 'type' => 'number', 'label' => 'Year', 'min' => 1900, 'max' => 2200, 'nullable' => true],
                 ['name' => 'role', 'type' => 'text', 'label' => 'Your role', 'max' => 160, 'help' => 'e.g. Art direction and photography'],
                 ['name' => 'disciplines', 'type' => 'checklist', 'label' => 'Disciplines', 'virtual' => true, 'options' => 'discipline_options', 'help' => 'Visitors filter the portfolio by these. Add disciplines under Portfolio and publishing → Disciplines.'],
+                ...portfolio_case_fields(), // K3
                 ['name' => 'external_url', 'type' => 'url', 'label' => 'Link to the live work', 'max' => 500, 'help' => 'Optional: the website, the published piece or the shop.'],
                 ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Cover image', 'side' => true],
                 ['name' => 'featured', 'type' => 'checkbox', 'label' => 'Featured', 'default' => 0, 'side' => true, 'help' => 'Featured projects come first.'],
-                status_field(),
+                array_diff_key(status_field(), ['default' => 1]) + ['default_fn' => 'portfolio_default_status'],
                 sort_field(),
                 ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO title', 'max' => 200, 'seo' => true],
                 ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO description', 'max' => 300, 'seo' => true],
             ],
             'columns' => ['client' => 'Client', 'year' => 'Year', 'status' => 'Status'],
             'filters' => ['status' => SIMPLE_STATUSES],
-            'after_save' => 'portfolio_save_disciplines',
+            'after_save' => 'portfolio_after_save',
             'load' => 'portfolio_load_extra',
+            'validate' => 'portfolio_validate',
+        ],
+        // Addendum K2: businesses and products. Their website needs a super admin's approval (src/lib/listings.php).
+        'listings' => [
+            'table' => 'listings', 'item' => 'listing', 'label' => 'Business or product', 'plural' => 'Businesses and products', 'permission' => 'content',
+            'title' => 'name', 'order' => 'sort, name',
+            'fields' => [
+                ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 160],
+                ['name' => 'slug', 'type' => 'slug', 'label' => 'Short name for links', 'from' => 'name', 'help' => 'Leave blank to create it from the name. Its link is /go/ followed by this. It cannot be changed later, because links use it.'],
+                ['name' => 'summary', 'type' => 'textarea', 'label' => 'Short description', 'max' => 600, 'help' => 'Shown on the card.'],
+                ['name' => 'website_url', 'type' => 'url', 'label' => 'Official website', 'max' => 500, 'help' => 'Starts with https://. Visitors only get it once a super admin has approved it; until then they keep getting the last approved one.'],
+                ['name' => 'button_label', 'type' => 'text', 'label' => 'Button text', 'max' => 60, 'help' => 'Leave blank for “Visit website” or “Make an enquiry”.'],
+                ['name' => 'without_url', 'type' => 'select', 'label' => 'While it has no approved website', 'options' => ['enquiry' => 'Show a button to the enquiry form', 'none' => 'Show no button'], 'default' => 'enquiry'],
+                ['name' => 'image_alt', 'type' => 'text', 'label' => 'What the image shows (alt text)', 'max' => 300, 'help' => 'Leave blank to use the text of the media library.'],
+                ['name' => 'readiness', 'type' => 'select', 'label' => 'How far it is', 'options' => LISTING_READINESS, 'default' => '', 'side' => true],
+                ['name' => 'category', 'type' => 'text', 'label' => 'Category', 'max' => 80, 'side' => true, 'datalist' => 'listing_categories', 'help' => 'Optional, to show some of them in one place.'],
+                ['name' => 'logo_media_id', 'type' => 'media', 'label' => 'Logo', 'side' => true],
+                ['name' => 'cover_media_id', 'type' => 'media', 'label' => 'Image', 'side' => true],
+                ['name' => 'owner_id', 'type' => 'select', 'label' => 'Who answers enquiries about it', 'options' => 'listing_owner_options', 'default' => '', 'int' => true, 'nullable' => true, 'side' => true, 'feature' => 'enquiries'],
+                status_field(LISTING_STATUSES, 'draft'),
+                sort_field(),
+            ],
+            'columns' => ['category' => 'Category', 'website' => 'Website', 'status' => 'Status', 'sort' => 'Order'],
+            'filters' => ['status' => LISTING_STATUSES, 'waiting' => ['1' => 'Website waiting for approval']],
+            'validate' => 'listing_validate',
         ],
         'disciplines' => [
             'table' => 'portfolio_disciplines', 'item' => 'discipline', 'label' => 'Discipline', 'plural' => 'Disciplines', 'permission' => 'content',
@@ -568,14 +594,14 @@ function field_options(array $field): array
 {
     $o = $field['options'] ?? [];
     if (is_string($o)) {
-        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options', 'chapter_options', 'chapter_parent_options', 'chapter_leader_options', 'chapter_currency_options'], true) ? $o() : [];
+        return in_array($o, ['category_options', 'leader_group_options', 'timezone_options', 'award_year_options', 'faq_category_options', 'service_options', 'author_options', 'author_user_options', 'series_options', 'issue_options', 'discipline_options', 'podcast_show_options', 'podcast_category_options', 'chapter_options', 'chapter_parent_options', 'chapter_leader_options', 'chapter_currency_options', 'listing_owner_options'], true) ? $o() : [];
     }
     return $o;
 }
 
 function field_default(array $field): mixed
 {
-    if (isset($field['default_fn']) && in_array($field['default_fn'], ['site_timezone_name', 'current_year'], true)) {
+    if (isset($field['default_fn']) && in_array($field['default_fn'], ['site_timezone_name', 'current_year', 'portfolio_default_status'], true)) {
         return ($field['default_fn'])();
     }
     return $field['default'] ?? '';
@@ -914,7 +940,7 @@ function content_validate(array $type, array $input, ?array $existing = null): a
     }
 
     $hook = $type['validate'] ?? null;
-    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate', 'author_validate', 'issue_validate', 'podcast_show_validate', 'episode_validate', 'chapter_validate'], true)) {
+    if (is_string($hook) && in_array($hook, ['event_validate', 'leader_validate', 'page_validate', 'category_validate', 'service_validate', 'testimonial_validate', 'author_validate', 'issue_validate', 'podcast_show_validate', 'episode_validate', 'chapter_validate', 'listing_validate', 'portfolio_validate'], true)) {
         $data = $hook($data, $input, $errors, $existing);
     }
     return [$data, $errors];
@@ -1086,7 +1112,7 @@ function content_save_row(array $type, array $data, array $input, ?int $id, ?int
             db_update($type['table'], $id, $data);
         }
         $hook = $type['after_save'] ?? null;
-        if (is_string($hook) && in_array($hook, ['post_save_tags', 'post_after_save', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services', 'portfolio_save_disciplines', 'chapter_after_save'], true)) {
+        if (is_string($hook) && in_array($hook, ['post_save_tags', 'post_after_save', 'event_save_tickets', 'page_after_save', 'group_after_save', 'leader_save_services', 'portfolio_after_save', 'chapter_after_save'], true)) {
             $hook($id, $input);
         }
         if ($type['table'] === 'posts' && $isNew) {
@@ -1152,6 +1178,10 @@ function content_admin_list(array $type, array $filters, int $page = 1, int $per
     foreach ($type['filters'] as $key => $options) {
         $v = (string) ($filters[$key] ?? '');
         if ($v === '') {
+            continue;
+        }
+        if ($key === 'waiting') { // K2
+            $where[] = LISTING_WAITING_SQL;
             continue;
         }
         if ($key === 'when') {
@@ -1519,6 +1549,7 @@ function content_public_url(string $item, array $row): string
         'leader' => '/leaders/' . (string) q_val('SELECT slug FROM leader_groups WHERE id = ?', [$row['group_id']]) . '/' . $row['slug'],
         'leader_group' => '/leaders/' . $row['slug'],
         'award' => '/awards?year=' . $row['year'] . '#award-' . $row['id'],
+        'listing' => '/go/' . $row['slug'],
         'faq' => '/faq#faq-' . $row['id'],
         'service' => '/services/' . $row['slug'],
         'testimonial' => '/',
@@ -1590,6 +1621,7 @@ function admin_list_cells(array $type, array $rows): array
                 'category_id', 'group_id', 'show_id' => [(string) ($lookups[$col][(string) $r[$col]] ?? '—'), 'text', null],
                 'level' => [CHAPTER_LEVELS[(string) $r['level']] ?? (string) $r['level'], 'text', null],
                 'country_name' => [(string) ($r['country_name'] ?? '') !== '' ? (string) $r['country_name'] : '—', 'text', null],
+                'website' => [match (true) { $r['status'] === 'archived' => '', listing_waits($r) => 'waiting for approval', $r['approved_url'] !== null => 'approved', default => 'none' }, 'badge', null], // K2
                 'issue_date' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
                 'registrations' => [(string) ($counts['registrations'][$id] ?? 0), 'link', '/admin/events/' . $id . '/registrations'],
                 'photos' => [(string) ($counts['photos'][$id] ?? 0), 'link', '/admin/albums/' . $id . '/photos'],

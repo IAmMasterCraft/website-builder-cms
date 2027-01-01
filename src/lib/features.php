@@ -244,6 +244,27 @@ function feature_registry(): array
             'sections' => ['form'],
             'emails' => ['form_'],
         ],
+        // Addendum K: off by default for every kind, so that an update changes nothing. The inbox itself belongs to no
+        // feature; enquiry_retention runs even while this is off. Enquiry settings also serve K2 (Admin\Enquiries).
+        'enquiries' => [
+            'label' => 'Enquiry pipeline', 'built' => true,
+            'help' => 'Turns the inbox into a small CRM: stages, a responsible person, notes, follow-up dates with reminders, filters, duplicate protection and an export.',
+            'paths' => ['/admin/inbox.csv', '/admin/inbox/preferences'],
+            'permissions' => ['enquiries_export'],
+            'cron' => ['enquiry_follow_ups'],
+            'emails' => ['enquiry_'],
+        ],
+        'listings' => [
+            'label' => 'Businesses and products', 'built' => true,
+            'help' => 'Records of your businesses, products or partners, with an official website that a super admin approves. Cards, menus and buttons follow the record.',
+            'paths' => ['/admin/listings'], // not /go: a site may have a page of that name (listing_public() answers for /go/…)
+            'sections' => ['listings'],
+        ],
+        'case_studies' => [
+            'label' => 'Case studies', 'built' => true, 'requires' => ['portfolio'],
+            'help' => 'Portfolio projects get case study fields, private evidence and permission notes, and cannot be published without permission.',
+            'paths' => [],
+        ],
         // The assistant (docs/agent.md): off by default for every kind. Its settings page stays open while it is off,
         // so the owner can finish setting it up first. Who may use it is decided in Agent\Setup::allowed().
         'agent' => [
@@ -286,6 +307,16 @@ function feature_switches(): array
         }
     }
     return $out;
+}
+
+/** Save the switches. Everything that changes them comes through here. */
+function features_store(array $switches): void
+{
+    $before = feature_on('enquiries');
+    setting_set('features', $switches);
+    if (!$before && feature_on('enquiries')) {
+        enquiry_stages_place(); // K1: older messages get a stage
+    }
 }
 
 /** Is a feature usable right now: built, switched on, and what it needs is on too. */
@@ -434,7 +465,7 @@ function kind_cta(): ?array
 function owner_cta(): ?array
 {
     $label = trim((string) setting('header.cta_label', ''));
-    $href = safe_url((string) setting('header.cta_url', ''));
+    $href = safe_url(listing_resolve_link((string) setting('header.cta_url', ''))); // K2
     return $label !== '' && $href !== '' ? ['label' => $label, 'href' => $href, 'long' => $label] : null;
 }
 
@@ -465,7 +496,7 @@ function site_kind_apply(string $kind, bool $withDefaults): void
     }
     setting_set('site.kind', $kind);
     if ($withDefaults) {
-        setting_set('features', kind_default_features($kind));
+        features_store(kind_default_features($kind));
     }
 }
 

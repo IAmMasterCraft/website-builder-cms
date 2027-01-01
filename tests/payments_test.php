@@ -84,7 +84,7 @@ test('D2: money is parsed and printed in minor units, never floats', function ()
 });
 
 test('D2: payments is the twelfth permission key', function (): void {
-    same(17, count(admin_permissions()), 'E2 added bookings after payments, H1 volunteers, H2 proposals, H3 reports, H6 expenses');
+    same(19, count(admin_permissions()), 'E2 added bookings after payments, H1 volunteers, H2 proposals, H3 reports, H6 expenses; K1 added enquiries and enquiries_export');
     ok(isset(admin_permissions()['payments']));
 });
 

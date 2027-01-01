@@ -29,7 +29,7 @@ test('page title: the site name is added once, never twice', function (): void {
 
 test('text and image: "show the whole image" marks the frame; the default fills it', function (): void {
     same('fill', \Sections\TextImage::defaults()['image_fit']);
-    $media = (int) q_val('SELECT id FROM media ORDER BY id LIMIT 1');
+    $media = (int) q_val("SELECT id FROM media WHERE kind = 'image' AND visibility = 'public' ORDER BY id LIMIT 1");
     if ($media === 0) {
         return; // no picture in the test library: the frame is not drawn
     }

@@ -60,7 +60,7 @@ final class Changes
             'settings' => isset(list_intro_defaults()[$itemType]) ? (string) content_types()[$itemType]['permission'] : 'super_admin',
             'hours' => 'content',
             'media', 'files', 'bin', 'swap' => 'gallery_media',
-            'reply' => $itemType === 'booking' ? 'bookings' : 'communications',
+            'reply' => $itemType === 'booking' ? 'bookings' : 'enquiries',
             'decision' => Tools\Decisions::permission($itemType),
             'letter' => 'communications',
             'radio' => 'radio',

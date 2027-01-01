@@ -177,7 +177,7 @@ final class Site
 
     private static function featuresSet(array $in, Context $ctx): Result
     {
-        self::changing($ctx, 'features_set', 'features: ' . implode(', ', array_keys($in['features'])), ['features'], static fn () => setting_set('features', $in['features'] + feature_switches()));
+        self::changing($ctx, 'features_set', 'features: ' . implode(', ', array_keys($in['features'])), ['features'], static fn () => features_store($in['features'] + feature_switches()));
         $waiting = array_values(array_filter(array_keys($in['features']), static fn (string $k): bool => $in['features'][$k] && !feature_on($k)));
         return new Result(['features_on' => array_values(array_filter(array_keys(feature_registry()), 'feature_on'))] + ($waiting ? ['still_off_until_what_they_need_is_on' => $waiting] : []));
     }

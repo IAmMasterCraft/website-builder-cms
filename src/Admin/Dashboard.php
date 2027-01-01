@@ -35,6 +35,10 @@ final class Dashboard
             'expenses_waiting' => expense_waiting_count($user ?? current_user()),
             'partner_offers' => partner_offer_pending_count($user ?? current_user()), // H7
             'form_entries' => form_unread_count($user ?? current_user()), // J1
+            'enquiries_due' => enquiry_due_count($user ?? current_user()), // K1
+            'listings_waiting' => listings_waiting_count($user ?? current_user()), // K2
+            'pages_published' => (int) q_val('SELECT COUNT(*) FROM pages WHERE ' . published_sql()),
+            'pages_draft' => (int) q_val("SELECT COUNT(*) FROM pages WHERE status = 'draft'"),
         ];
     }
 
@@ -60,6 +64,7 @@ final class Dashboard
             'proposals_new' => proposal_new_count($user),
             'reports_new' => report_new_count($user),
             'expenses_waiting' => expense_waiting_count($user),
+            'enquiries_due' => enquiry_due_count($user),
             'scoped' => true,
         ];
     }
