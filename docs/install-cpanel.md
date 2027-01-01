@@ -340,8 +340,11 @@ from Remote**.
 
 Then **update the database** (next section) and open **System health**:
 "Migrations" must say *none pending*. Check the upload limits there too,
-because some PHP setups keep them in `public/.htaccess`, which an update
-replaces.
+because some PHP setups keep them in `public/.htaccess`. Extracting a ZIP
+replaces that file, so copy such lines first and put them back. An update with
+**Admin → Updates** keeps a changed `.htaccess`. Git keeps it too, or stops
+without updating when the new version changes the same file: see
+[What you must never overwrite or delete](getting-the-code.md#what-you-must-never-overwrite-or-delete).
 
 ## Running a command without a terminal
 

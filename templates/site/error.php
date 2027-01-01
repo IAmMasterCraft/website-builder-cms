@@ -13,9 +13,8 @@
     <?php endif ?>
     <ul class="error-links">
       <li><a class="chip" href="/">Home</a></li>
-      <li><a class="chip" href="/news">News</a></li>
-      <li><a class="chip" href="/events">Events</a></li>
-      <li><a class="chip" href="/gallery">Gallery</a></li>
+      <?php foreach (error_page_links() as $href => $label): ?><li><a class="chip" href="<?= e($href) ?>"><?= e($label) ?></a></li>
+      <?php endforeach ?>
       <?php if ($status === 403 && current_user() === null): ?><li><a class="chip" href="/login">Log in</a></li><?php endif ?>
     </ul>
   </div>

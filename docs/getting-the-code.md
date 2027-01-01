@@ -125,8 +125,20 @@ uploading a fresh copy: **never do that** on a live site.
 
 One more thing to watch: some control panels write PHP settings as
 `php_value` lines into the `.htaccess` file of the document root (that is
-`public/.htaccess`). An update replaces that file, so check your upload
-limits on **System health** after updating and set them again if needed.
+`public/.htaccess`). What happens to lines added there depends on how you
+update:
+
+- **Admin → Updates** keeps an `.htaccess` file that was changed on your
+  server, and names it on the screen. New rules from Gather are then not in it.
+- **Extracting a package by hand** replaces the file, and the added lines are
+  gone. Copy them first, and put them back afterwards.
+- **`git pull`** keeps the changed file as long as the new version has the
+  same `.htaccess` as before. If the new version changes it, Git stops with
+  "Your local changes … would be overwritten by merge" and updates nothing.
+  Copy your lines, run `git checkout -- public/.htaccess`, pull again, and put
+  the lines back.
+
+Check your upload limits on **System health** after any update.
 
 Files that were removed from Gather in a new version stay behind after you
 extract a package over the old one. They do no harm.

@@ -5215,7 +5215,16 @@ Three features (`enquiries`, `listings`, `case_studies`), all off for every kind
 - The sitemap leaves out every empty list page, not only `/faq`
   (`sitemap_lists()`), and leader groups without people. The pages still answer
   200. `/book` and `/newsletter` are forms and stay listed.
-- Checks: 868 tests in normal order, 1234 checks (smoke) and 30 whole-site
+- The error page links to News, Events and Gallery only while the feature is on
+  and has something to show (`error_page_links()`); Home and, on 404 and 403,
+  the search box are always there. If building the links fails, the page comes
+  out with Home alone. With the database down it is one line of plain text, as
+  before, because the site's header and footer need the database.
+- The sitemap lists the home page once, with the date of its page.
+- The guides say what each way of updating does with an edited `.htaccess`.
+  Tried with `git pull`: it keeps the file, or stops when the new version
+  changes it too.
+- Checks: 870 tests in normal order, 1234 checks (smoke) and 30 whole-site
   update checks.
 
 ## Known gaps / next steps

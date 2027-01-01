@@ -124,14 +124,18 @@ function rss_feed(array $posts, string $title, string $description, string $self
 
 /**
  * List pages that show a visitor at least one item now. An empty list still
- * opens, but search engines are not sent to it.
+ * opens, but search engines are not sent to it. Switched-off features are not
+ * left out here. $only: look at these paths alone (fewer queries).
+ * @param list<string> $only
  * @return list<string>
  */
-function sitemap_lists(): array
+function sitemap_lists(array $only = []): array
 {
     $pub = published_sql();
     $open = "$pub AND visibility = 'public'";
+    $posts = static fn (string $base): string => 'posts p JOIN categories c ON c.id = p.category_id WHERE ' . published_sql('p') . " AND p.visibility = 'public' AND c.base = '$base'";
     $lists = [
+        '/news' => $posts('news'), '/blog' => $posts('blog'), '/projects' => $posts('projects'),
         '/events' => "events WHERE $open", '/events/calendar' => "events WHERE $open", '/gallery' => "albums WHERE $open",
         '/downloads' => 'downloads WHERE ' . $pub, // members-only files are listed for everyone, with a lock
         '/leaders' => "leaders WHERE $pub", '/awards' => "awards WHERE $pub", '/faq' => "faqs WHERE $open", '/chapters' => "branches WHERE $pub",
@@ -139,7 +143,25 @@ function sitemap_lists(): array
         '/portfolio' => "portfolio_projects WHERE status = 'published'", '/authors' => "authors WHERE status = 'published'",
         '/issues' => "issues WHERE status = 'published'", '/podcast' => "podcast_shows WHERE status = 'published'",
     ];
+    $lists = $only === [] ? $lists : array_intersect_key($lists, array_flip($only));
     return array_keys(array_filter($lists, static fn (string $from): bool => q_val("SELECT 1 FROM $from LIMIT 1") !== null));
+}
+
+/**
+ * Links for the error page: only lists that are switched on and have something
+ * to show. Never throws: the error page must come out whatever has failed.
+ * @return array<string, string> path => label
+ */
+function error_page_links(): array
+{
+    $links = ['/news' => 'News', '/events' => 'Events', '/gallery' => 'Gallery'];
+    try {
+        $on = array_values(array_filter(array_keys($links), feature_path_on(...)));
+        return $on === [] ? [] : array_intersect_key($links, array_flip(sitemap_lists($on)));
+    } catch (Throwable $e) {
+        error_log('Error page links: ' . $e->getMessage());
+        return [];
+    }
 }
 
 /** @return list<array{loc:string, lastmod:?string}> public URLs only */
@@ -152,11 +174,12 @@ function sitemap_urls(): array
     }
     $pub = published_sql();
     foreach (q_all("SELECT id, slug, updated_at FROM pages WHERE $pub AND visibility = 'public'") as $r) {
-        $urls[] = ['loc' => content_public_url('page', $r), 'lastmod' => $r['updated_at']];
-    }
-    // News, blog and projects: each list is in the sitemap only while it has a public post.
-    foreach (q_all("SELECT DISTINCT c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public' ORDER BY c.base") as $r) {
-        $urls[] = ['loc' => '/' . $r['base'], 'lastmod' => null];
+        $loc = content_public_url('page', $r);
+        if ($loc === '/') {
+            $urls[0]['lastmod'] = $r['updated_at']; // the home page is in the list already
+            continue;
+        }
+        $urls[] = ['loc' => $loc, 'lastmod' => $r['updated_at']];
     }
     foreach (q_all("SELECT p.slug, p.updated_at, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public'") as $r) {
         $urls[] = ['loc' => post_url($r), 'lastmod' => $r['updated_at']];

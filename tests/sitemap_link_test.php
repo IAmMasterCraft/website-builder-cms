@@ -100,6 +100,70 @@ test('sitemap: every other list page is listed only while a visitor finds someth
     }
 });
 
+test('sitemap: the home page is listed once, with the date of its page', function (): void {
+    e_reset();
+    $home = setting('home.page_id');
+    db()->beginTransaction();
+    try {
+        q("INSERT INTO pages (title, slug, status, visibility) VALUES ('Sitemap home', 'sitemap-home', 'published', 'public')");
+        $id = (int) db()->lastInsertId();
+        q("UPDATE pages SET updated_at = '2026-03-04 05:06:07' WHERE id = ?", [$id]);
+        setting_set('home.page_id', $id);
+        $roots = array_values(array_filter(sitemap_urls(), static fn (array $u): bool => in_array($u['loc'], ['/', '/sitemap-home'], true)));
+        same([['loc' => '/', 'lastmod' => '2026-03-04 05:06:07']], $roots);
+        q("UPDATE pages SET status = 'draft' WHERE id = ?", [$id]);
+        same(['/'], array_values(array_intersect(array_column(sitemap_urls(), 'loc'), ['/', '/sitemap-home'])), 'still listed while no page is chosen');
+    } finally {
+        db()->rollBack();
+        setting_set('home.page_id', $home);
+        e_reset();
+    }
+});
+
+test('error page: links only to lists that are switched on and have something to show; Home always', function (): void {
+    e_reset();
+    $features = setting('features');
+    $links = static function (int $status = 404): array {
+        preg_match_all('/class="chip" href="([^"]*)"/', view('site/error', ['status' => $status, 'message' => 'M']), $m);
+        return array_values(array_diff($m[1], ['/login']));
+    };
+    $all = array_fill_keys(array_keys(feature_registry()), true);
+    setting_set('features', $all);
+    db()->beginTransaction();
+    try {
+        foreach (['posts', 'events', 'albums'] as $t) {
+            q("UPDATE $t SET status = 'draft'");
+        }
+        same(['/'], $links(), 'nothing to show');
+        q("INSERT INTO categories (name, slug, base) VALUES ('Error news', 'error-news', 'news'), ('Error blog', 'error-blog', 'blog')");
+        $cat = static fn (string $slug): int => (int) q_val('SELECT id FROM categories WHERE slug = ?', [$slug]);
+        q("INSERT INTO posts (category_id, title, slug, status, visibility) VALUES (?, 'B', 'error-b', 'published', 'public')", [$cat('error-blog')]);
+        q("INSERT INTO events (title, slug, start_at, status, visibility) VALUES ('E', 'error-e', '2026-01-01 10:00:00', 'published', 'members')");
+        same(['/'], $links(), 'a blog post is not news, and members-only events do not count');
+        q("INSERT INTO posts (category_id, title, slug, status, visibility) VALUES (?, 'N', 'error-n', 'published', 'public')", [$cat('error-news')]);
+        q("UPDATE events SET visibility = 'public' WHERE slug = 'error-e'");
+        q("INSERT INTO albums (title, slug, status, visibility) VALUES ('A', 'error-a', 'published', 'public')");
+        foreach ([404, 403, 500] as $status) {
+            same(['/', '/news', '/events', '/gallery'], $links($status), (string) $status);
+        }
+        setting_set('features', ['events' => false] + $all);
+        same(['/', '/news', '/gallery'], $links(), 'events switched off');
+        setting_set('features', ['events' => false, (string) feature_for_path('/gallery') => false] + $all);
+        same(['/', '/news'], $links(), 'gallery switched off too');
+        setting_set('features', $all);
+        q('CREATE TEMPORARY TABLE albums (broken INT)'); // hides the real table: the query for the links fails
+        try {
+            same(['/'], $links(500), 'the page still comes out, with Home');
+        } finally {
+            q('DROP TEMPORARY TABLE albums');
+        }
+    } finally {
+        db()->rollBack();
+        setting_set('features', $features);
+        e_reset();
+    }
+});
+
 test('buttons: on phones a long label wraps inside its column', function (): void {
     $css = (string) file_get_contents(BASE . '/public/assets/css/site.css');
     ok((bool) preg_match('/@media \(max-width: 47\.99rem\) \{\s*\.btn \{[^}]*max-width: 100%;[^}]*white-space: normal;/', $css));
