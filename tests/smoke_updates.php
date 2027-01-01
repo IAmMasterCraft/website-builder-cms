@@ -234,6 +234,7 @@ for ($i = 0; $i < 40 && is_file("$site/storage/updates/active.json"); $i++) {
     $http('/', null, true);
     $visits++;
     usleep(300000);
+    clearstatcache(); // the server removes the file, which PHP 8.2 does not notice here by itself
 }
 check('visits alone finish it', !is_file("$site/storage/updates/active.json") && q_val("SHOW TABLES LIKE 'late_table'") !== null, "$visits visits");
 

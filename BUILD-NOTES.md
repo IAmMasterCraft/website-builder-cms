@@ -5143,8 +5143,10 @@ Spec: `website-builder-re/specs/forms-and-search.md`. Migration 051.
 - Reviewed by security and correctness reviewers: 2 high, 4 medium and 7 low
   findings. Fixed, except as listed under gaps.
 - Checks at the end: 831 tests, 1189 checks (smoke) and 30 whole-site update checks, in normal order.
-- Not tried: the GitHub run itself (it starts with the first push), and so
-  PHP 8.2, MariaDB 10.6 and MySQL 8.
+- First GitHub run (2027-01-01): five tests failed on PHP 8.2 with MariaDB 10.6 or
+  on MySQL 8, all faults of the tests or the workflow, none of Gather. In tests, call
+  `clearstatcache()` before looking again at a file that changed (PHP 8.2), and
+  add `ORDER BY` to every `GROUP BY` whose order matters (MySQL 8).
 - Gaps: the title and introduction of a closed or members-only form are public;
   stored answers have a limit per network address but none for the whole site;
   image attachments still get resized variants that nobody sees.

@@ -11,7 +11,8 @@ function db_fingerprint(): array
         $create = (string) db()->query('SHOW CREATE TABLE ' . db_ident((string) $t))->fetch(PDO::FETCH_NUM)[1];
         $sum = db()->query('CHECKSUM TABLE ' . db_ident((string) $t))->fetch(PDO::FETCH_NUM)[1];
         $out[$t] = [
-            preg_replace('/ AUTO_INCREMENT=\d+/', '', $create),
+            // MySQL names the character set of a column only after a restore; the collation, always shown, implies it.
+            preg_replace(['/ AUTO_INCREMENT=\d+/', '/ CHARACTER SET utf8mb4(?= COLLATE utf8mb4_)/'], '', $create),
             (int) q_val('SELECT COUNT(*) FROM ' . db_ident((string) $t)),
             (string) $sum,
         ];
@@ -222,6 +223,7 @@ test('lazy publish fallback publishes due items on a page view at most once a mi
     publish_due_lazily();
     same('scheduled', q_val('SELECT status FROM posts WHERE id = ?', [$id2]), 'throttled within the minute');
     touch($marker, time() - 120);
+    clearstatcache(); // a later page view is a new process; PHP 8.2 remembers the old time within this one
     publish_due_lazily();
     same('published', q_val('SELECT status FROM posts WHERE id = ?', [$id2]));
 });

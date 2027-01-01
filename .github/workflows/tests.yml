@@ -22,7 +22,7 @@ jobs:
       matrix:
         php: ['8.2', '8.5']
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
@@ -57,7 +57,7 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 -ugather -ponly-for-this-run"
           --health-interval=5s --health-timeout=5s --health-retries=30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
@@ -67,4 +67,7 @@ jobs:
           coverage: none
       - name: Test settings
         run: sed "s/'pass' => ''/'pass' => 'only-for-this-run'/" tests/config.test.example.php > tests/config.test.php
+      # Two tests make a delete fail halfway with a trigger; MySQL allows an ordinary user that only with this.
+      - if: startsWith(matrix.db, 'mysql')
+        run: mysql -h 127.0.0.1 -uroot -ponly-for-this-run -e 'SET GLOBAL log_bin_trust_function_creators = 1'
       - run: bin/check ${{ matrix.part }}

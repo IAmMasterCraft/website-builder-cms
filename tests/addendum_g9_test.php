@@ -189,7 +189,7 @@ test('G9 totals: a two-currency site never adds kobo to pence; report, CSV, dash
         payment_approve(pay_report($m, $target, $amount, ['method' => $method, 'other_name' => 'Hall']), $admin);
     }
     // The ledger itself: 500000 + 25075 kobo, 3000 + 1250 pence.
-    $ledger = array_map('intval', array_column(q_all("SELECT currency, SUM(amount_minor) AS t FROM payments WHERE status = 'approved' GROUP BY currency"), 't', 'currency'));
+    $ledger = array_map('intval', array_column(q_all("SELECT currency, SUM(amount_minor) AS t FROM payments WHERE status = 'approved' GROUP BY currency ORDER BY currency"), 't', 'currency')); // MySQL 8 does not sort groups by itself
     same(['GBP' => 4250, 'NGN' => 525075], $ledger);
     $r = payment_report(substr($today, 0, 4) . '-01-01', $today);
     same(['GBP' => 4250, 'NGN' => 525075], $r['totals'], 'one total per currency, site currency first');
