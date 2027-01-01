@@ -5151,6 +5151,54 @@ Spec: `website-builder-re/specs/forms-and-search.md`. Migration 051.
   stored answers have a limit per network address but none for the whole site;
   image attachments still get resized variants that nobody sees.
 
+## Addendum K: enquiries, businesses and products, case studies (2027-01-01)
+
+Spec: `website-builder-re/specs/enquiries-and-directory.md`. Migrations 052 to 059,
+one structural change in each, so an update that stops half-way can be run again.
+Three features (`enquiries`, `listings`, `case_studies`), all off for every kind.
+
+- **K1 enquiries** (`src/lib/enquiries.php`): stage, responsible person, follow-up
+  date, notes and history on `contact_messages` of kind `message`. Concerns are
+  never part of it. `enquiry_where()` is the only way to a list, a count or an
+  export. The inbox has its own permission `enquiries`; 054 gives it to everyone
+  who had `communications`. The export also needs `enquiries_export`, which nobody
+  gets by themselves, and is never for chapter admins.
+- Staff emails say where an enquiry is, never what it says. Email kinds:
+  `enquiry` and `reply` are in the delivery log for holders of `enquiries`,
+  `concern` for super admins only.
+- The same message from the same address within a day is stored once
+  (`GET_LOCK`, so two requests together are safe).
+- The progress form sends what it showed (`seen_*`); a field left alone keeps
+  what a colleague changed meanwhile.
+- Retention (`enquiries.retention_months`, 0 = keep) runs with the feature off too.
+- **K2 listings** (`src/lib/listings.php`): editors type `website_url`, visitors
+  get `approved_url`, which only `listing_approve()` sets (super admins). Public
+  code selects `LISTING_PUBLIC_SQL`, which leaves the typed address out. Links
+  are stored as `/go/<slug>` or a menu target and resolved when printed. A `/go/`
+  link that is not a record stays as it is (older redirects).
+- `enquiry_form_url()` is kept for the request; a script that adds pages and then
+  prints links calls `enquiry_form_url(true)`.
+- **K3 case studies**: private fields are in `portfolio_private`, read only by
+  `portfolio_private()` for the edit form. Projects published before the switch
+  stay published until their permission is refused.
+- **K4**: README, "Site packs".
+- **K5**: page counts on the overview; unread count only for people with the
+  inbox; media caption and private permission note.
+- Tests: `addendum_k_test.php`, `smoke_addendum_k.php`. Two older tests depended
+  on the order of the files (`page_title_image_fit_test.php`, `site_test.php`);
+  they now set up what they need.
+- Reviewed by security and correctness reviewers: 1 high, 6 medium and 11 low
+  findings, all fixed with tests except one: clearing the website of an approved
+  record still counts as waiting, on purpose, because visitors keep the old
+  address until a super admin withdraws it.
+- Checks at the end: 866 tests, 1234 checks (smoke) and 30 whole-site update checks; unit tests also in normal order.
+- Shown by hand on throwaway databases: update from v1.2.0 with messages, a
+  concern and three kinds of admin; backup and restore (all tables identical);
+  the screens at 1280 and 375 pixels.
+- Gaps: PHP 8.2 and MySQL 8 run only on GitHub, after the push. Real email and
+  HTTPS need the real host. There is no approval step before publishing other
+  content (decision D12).
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

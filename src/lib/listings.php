@@ -52,7 +52,10 @@ function listing_enquiry_href(array $l): string
 
 function listing_button_label(array $l): string
 {
-    return trim((string) $l['button_label']) !== '' ? trim((string) $l['button_label']) : ((string) ($l['approved_url'] ?? '') !== '' ? 'Visit website' : 'Make an enquiry');
+    if (listing_url_problem((string) ($l['approved_url'] ?? '')) !== null) {
+        return 'Make an enquiry'; // the button text is about the website, and this leads to the form
+    }
+    return trim((string) $l['button_label']) ?: 'Visit website';
 }
 
 /** What keeps an address from being approved, or null. An empty one is a problem too. */
@@ -78,7 +81,12 @@ function listing_resolve_link(string $url): string
         return $url;
     }
     $l = listing_public($m[1]);
-    return $l === null ? '' : listing_href($l);
+    if ($l !== null) {
+        return listing_href($l);
+    }
+    // Not a record: a site may have had an address of its own under /go/ before, such as a redirect. That link stays.
+    $record = q_val('SELECT 1 FROM listings WHERE slug = ?', [$m[1]]) !== null;
+    return !$record && (!feature_on('listings') || redirect_find('/go/' . $m[1]) !== null) ? $url : '';
 }
 
 /** Resolve every link field of a section, lists included, by its schema. */
@@ -119,14 +127,22 @@ function enquiry_form_pages(): array
     return $out;
 }
 
-/** The page enquiry buttons open: the one chosen in Enquiry settings, else the first with a form; '' when there is none. */
-function enquiry_form_url(): string
+/**
+ * The page enquiry buttons open: the one chosen in Enquiry settings, else the
+ * first with a form; '' when there is none. Kept for the request, because a
+ * page of cards asks once for each; $fresh looks again.
+ */
+function enquiry_form_url(bool $fresh = false): string
 {
+    static $known = null;
+    if ($known !== null && !$fresh) {
+        return $known;
+    }
     $pages = enquiry_form_pages();
     $id = (int) setting('enquiries.page_id', 0);
     $id = isset($pages[$id]) ? $id : (int) (array_key_first($pages) ?? 0);
     $row = $id > 0 ? q_one('SELECT id, slug FROM pages WHERE id = ?', [$id]) : null;
-    return $row === null ? '' : content_public_url('page', $row);
+    return $known = $row === null ? '' : content_public_url('page', $row);
 }
 
 // ---- Admin -------------------------------------------------------------------------
@@ -178,7 +194,8 @@ function listing_waits(array $l): bool
     return (string) ($l['website_url'] ?? '') !== (string) ($l['approved_url'] ?? '');
 }
 
-const LISTING_WAITING_SQL = "COALESCE(website_url, '') <> COALESCE(approved_url, '') AND status <> 'archived'";
+/** The same in SQL, for records in use. Exact, like listing_waits(): /Shop and /shop are two addresses. */
+const LISTING_WAITING_SQL = "BINARY COALESCE(website_url, '') <> BINARY COALESCE(approved_url, '') AND status <> 'archived'";
 
 /** Records whose address waits for a super admin (0 for everybody else). */
 function listings_waiting_count(?array $user): int

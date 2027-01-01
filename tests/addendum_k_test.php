@@ -18,6 +18,7 @@ function k_with(array $features, callable $fn): void
         q("DELETE FROM pages WHERE slug LIKE 'k-%'");
         q("UPDATE users SET status = 'suspended' WHERE role IN ('super_admin','admin')"); // staff of earlier tests get no emails here
         settings_all([]);
+        enquiry_form_url(true);
     };
     $staff = array_column(q_all("SELECT id FROM users WHERE role IN ('super_admin','admin') AND status = 'active'"), 'id');
     $clean();
@@ -41,7 +42,9 @@ function k_with(array $features, callable $fn): void
 /** A published page; returns its id. */
 function k_page(string $slug, array $sections): int
 {
-    return db_insert('pages', ['title' => ucfirst(strtr($slug, '-', ' ')), 'slug' => $slug, 'status' => 'published', 'visibility' => 'public', 'sections' => json_encode($sections)]);
+    $id = db_insert('pages', ['title' => ucfirst(strtr($slug, '-', ' ')), 'slug' => $slug, 'status' => 'published', 'visibility' => 'public', 'sections' => json_encode($sections)]);
+    enquiry_form_url(true); // one request asks once; this process is many
+    return $id;
 }
 
 function k_message(array $set = []): int
@@ -76,7 +79,7 @@ function k_queue(): array
 // ---- K1: migration, permissions, switch --------------------------------------------------
 
 test('K1 migration: a communications admin keeps the inbox, nobody else gets it, export goes to nobody', function (): void {
-    $sql = (string) file_get_contents(BASE . '/migrations/052_enquiries.sql');
+    $sql = (string) file_get_contents(BASE . '/migrations/054_enquiry_access.sql');
     $with = fixture_admin('admin', ['communications']);
     $without = fixture_admin('admin', ['content', 'events']);
     preg_match("/INSERT IGNORE INTO admin_permissions.*?;/s", $sql, $m);
@@ -622,6 +625,7 @@ test('K4 a site pack makes records with approved addresses, menu items, buttons 
             $admin = fixture_admin();
             same('k pack', site_pack_apply($dir, $admin, true, false));
             settings_all([]);
+            enquiry_form_url(true);
             $sections = builder_decode((string) q_val("SELECT sections FROM pages WHERE slug = 'k-pack'"));
             $html = builder_render($sections, ['viewer' => null, 'page' => null, 'preview' => false]);
             same(2, substr_count($html, 'href="https://care.example.org/"'), 'card and button');
@@ -638,5 +642,162 @@ test('K4 a site pack makes records with approved addresses, menu items, buttons 
             unlink($dir . '/pack.php');
             rmdir($dir);
         }
+    });
+});
+
+// ---- Found by the reviews -------------------------------------------------------------------------
+
+test('K review: every migration makes one structural change, so an update that failed half-way can be run again', function (): void {
+    foreach (glob(BASE . '/migrations/05[2-9]_*.sql') as $file) {
+        $changes = array_filter(migration_statements((string) file_get_contents($file)), static fn (string $s): bool => (bool) preg_match('/^\s*(--[^\n]*\n\s*)*(ALTER|CREATE|DROP)\b/i', $s));
+        ok(count($changes) <= 1, basename($file) . ' has ' . count($changes));
+        ok($changes === [] || count($changes) === count(migration_statements((string) file_get_contents($file))), basename($file) . ' mixes structure and data');
+    }
+});
+
+test('K review: emails about a concern are in the delivery log for super admins only, old ones too', function (): void {
+    k_with(['enquiries'], function (): void {
+        $super = fixture_admin();
+        $id = k_message(['kind' => 'concern', 'email' => 'reporter@example.test', 'subject' => 'Confidential concern: night staff']);
+        $open = k_message(['email' => 'open@example.test', 'subject' => 'Opening times']);
+        contact_reply_send(k_row($id), 'About what you told us', 'Thank you.', q_one('SELECT * FROM users WHERE id = ?', [$super]));
+        contact_reply_send(k_row($open), 'Re: Opening times', 'Nine.', q_one('SELECT * FROM users WHERE id = ?', [$super]));
+        send_template_mail('safe@example.test', '', 'concern_received', ['inbox_url' => 'https://x.example.test/']);
+        $log = static fn (): string => g_page(\Admin\EmailLog::class, 'index', '/admin/email-log');
+        $hidden = static function () use ($log, $super): void {
+            act_as(fixture_admin('admin', ['communications', 'enquiries']));
+            $html = $log();
+            not_contains('reporter@example.test', $html);
+            not_contains('safe@example.test', $html);
+            contains('open@example.test', $html);
+            act_as(fixture_admin('admin', ['communications']));
+            not_contains('open@example.test', $log());
+            act_as($super);
+            contains('reporter@example.test', $log());
+        };
+        $hidden();
+        // As v1.2.0 stored them, then the migration.
+        q("UPDATE email_queue SET kind = IF(to_email = 'safe@example.test', 'transactional', 'reply')");
+        foreach (migration_statements((string) file_get_contents(BASE . '/migrations/054_enquiry_access.sql')) as $sql) {
+            q($sql);
+        }
+        $hidden();
+    });
+});
+
+test('K review: leaving the newsletter does not stop emails about enquiries; a bounced address does, and another person is told', function (): void {
+    k_with(['enquiries'], function (): void {
+        $owner = fixture_admin('admin', ['enquiries']);
+        $other = fixture_admin('admin', ['enquiries']);
+        q('UPDATE users SET enquiry_emails = 1 WHERE id = ?', [$other]);
+        $email = static fn (int $id): string => (string) q_val('SELECT email FROM users WHERE id = ?', [$id]);
+        $today = enquiry_today();
+        q("INSERT INTO email_suppressions (email, reason) VALUES (?, 'unsubscribe')", [$email($owner)]);
+        $id = k_message(['owner_id' => $owner, 'follow_up_on' => $today]);
+        same(2, enquiry_notify($id));
+        same(2, mail_queue_run(time() + 120, 100)['sent'], 'and the queue sends it');
+        q("UPDATE email_suppressions SET reason = 'hard_bounce' WHERE email = ?", [$email($owner)]);
+        same('1 reminder email(s)', cron_enquiry_follow_ups());
+        same($email($other), (string) q_val('SELECT to_email FROM email_queue ORDER BY id DESC LIMIT 1'));
+        q('UPDATE users SET enquiry_emails = 0 WHERE id = ?', [$other]);
+        $late = k_message(['owner_id' => $owner, 'follow_up_on' => $today]);
+        cron_enquiry_follow_ups();
+        same(null, k_row($late)['reminded_on'], 'nobody can be told, so it is not marked as told');
+        q('DELETE FROM email_suppressions WHERE email = ?', [$email($owner)]);
+    });
+});
+
+test('K review: saving progress keeps what a colleague changed since the screen was opened', function (): void {
+    k_with(['enquiries'], function (): void {
+        $id = k_message();
+        $me = fixture_admin('admin', ['enquiries']);
+        $you = fixture_admin('admin', ['enquiries']);
+        act_as($me);
+        $html = g_page(\Admin\Inbox::class, 'show', "/admin/inbox/$id", ['id' => (string) $id]);
+        contains('name="seen_stage" value="new"', $html);
+        contains('name="seen_owner" value=""', $html);
+        enquiry_work_save(k_row($id), ['stage' => 'contacted', 'owner' => (string) $you, 'follow_up' => ''], $you);
+        $due = (new DateTimeImmutable(enquiry_today()))->modify('+3 days')->format('Y-m-d');
+        $seen = ['seen_stage' => 'new', 'seen_owner' => '', 'seen_follow_up' => ''];
+        k_post(\Admin\Inbox::work(...), ['stage' => 'new', 'owner' => '', 'follow_up' => $due] + $seen, ['id' => $id]);
+        $m = k_row($id);
+        same(['contacted', $you, $due], [$m['stage'], (int) $m['owner_id'], $m['follow_up_on']]);
+        k_post(\Admin\Inbox::work(...), ['stage' => 'closed', 'owner' => '', 'follow_up' => ''] + $seen, ['id' => $id]);
+        same(['closed', $you, $due], [k_row($id)['stage'], (int) k_row($id)['owner_id'], k_row($id)['follow_up_on']], 'what was changed on the screen counts');
+        k_post(\Admin\Inbox::work(...), ['stage' => 'new', 'owner' => '', 'follow_up' => '2020-01-01'] + $seen, ['id' => $id]);
+        same('new', take_old_input()['values']['seen_stage'], 'kept when the form comes back with an error');
+    });
+});
+
+test('K review: a chapter admin’s name is in the list, the filter and the export', function (): void {
+    k_with(['enquiries'], function (): void {
+        $chapter = db_insert('branches', ['name' => 'K chapter', 'slug' => 'k-chapter-' . bin2hex(random_bytes(3))]);
+        $who = fixture_admin('admin', ['enquiries']);
+        q("UPDATE users SET scoped = 1, display_name = 'Chapter Person' WHERE id = ?", [$who]);
+        db_insert('admin_chapters', ['user_id' => $who, 'chapter_id' => $chapter]);
+        chapters_all(true);
+        k_message(['chapter_id' => $chapter, 'owner_id' => $who]);
+        k_message(['owner_id' => $who, 'subject' => 'Not theirs']);
+        act_as(fixture_admin());
+        same(['Chapter Person', ''], (static function (): array {
+            $names = array_column(array_slice(enquiry_csv_rows([], current_user()), 1), 3);
+            rsort($names);
+            return $names;
+        })());
+        contains('<option value="' . $who . '">Chapter Person</option>', g_page(\Admin\Inbox::class, 'index', '/admin/inbox'));
+        q('DELETE FROM contact_messages');
+        q('DELETE FROM admin_chapters WHERE user_id = ?', [$who]);
+        q('DELETE FROM branches WHERE id = ?', [$chapter]);
+        chapters_all(true);
+    });
+});
+
+test('K review: links under /go/ that are not records stay as they were', function (): void {
+    k_with([], function (): void {
+        same('/go/donate', listing_resolve_link('/go/donate'), 'switched off: as before');
+        setting_set('features', ['listings' => true] + (array) setting('features'));
+        same('', listing_resolve_link('/go/donate'), 'leads nowhere');
+        q("INSERT INTO redirects (from_path, from_hash, to_path, code, is_auto) VALUES ('/go/donate', ?, 'https://give.example.test/', 301, 0)", [hash('sha256', '/go/donate')]);
+        same('/go/donate', listing_resolve_link('/go/donate'), 'a redirect of the site’s own');
+        q("DELETE FROM redirects WHERE from_path = '/go/donate'");
+        k_listing('Donate', ['status' => 'draft']);
+        same('', listing_resolve_link('/go/donate'), 'a draft record');
+        ok(!menu_is_active('/ask?about=donate#cf-name', '/ask') && menu_is_active('/ask', '/ask'), 'the form is the current page, not each record that leads to it');
+    });
+});
+
+test('K review: the button text belongs to the website; an address that differs in case only waits too', function (): void {
+    k_with(['listings'], function (): void {
+        $l = k_listing('Shop', ['button_label' => 'Visit the shop', 'approved_url' => 'https://x.example.test/Shop', 'website_url' => 'https://x.example.test/shop']);
+        same('Visit the shop', listing_button_label($l));
+        same('Make an enquiry', listing_button_label(['approved_url' => null] + $l));
+        act_as(fixture_admin());
+        same([true, 1], [listing_waits($l), listings_waiting_count(current_user())]);
+    });
+});
+
+test('K review: the assistant is not told what the private part of a case study holds or lacks', function (): void {
+    k_with(['portfolio', 'case_studies'], function (): void {
+        $type = content_type('portfolio');
+        $e = (new ReflectionMethod(\Agent\Tools\Content::class, 'invalid'))->invoke(null, $type, ['title' => 'is required', 'permission_status' => 'Permission was refused', 'approver' => 'Name who approved it']);
+        contains('title: is required', $e->getMessage());
+        contains('status: cannot be published from here', $e->getMessage());
+        not_contains('ermission', $e->getMessage());
+        not_contains('approve', $e->getMessage());
+        same([], array_diff(CASE_PRIVATE, (new ReflectionClassConstant(\Agent\Tools\Content::class, 'PRIVATE'))->getValue()['portfolio']), 'left out of what it reads');
+    });
+});
+
+test('K review: an exported cell stays one cell where semicolons separate', function (): void {
+    same("\"x;=1+1\",plain,\"say \"\"hi\"\"\",\"two\nlines\",'=2\n", workflow_csv_line(['x;=1+1', 'plain', 'say "hi"', "two\nlines", '=2']));
+});
+
+test('K review: the portfolio demo loads with case studies on', function (): void {
+    k_with(['portfolio', 'case_studies'], function (): void {
+        $row = ['title' => 'Demo case', 'status' => 'published', 'case_type' => 'programme', 'case_private' => '1', 'permission_status' => 'anonymised', 'approver' => 'Demo content', 'reviewed_on' => enquiry_today()];
+        $id = demo_save('portfolio', $row, fixture_admin());
+        same('published', (string) q_val('SELECT status FROM portfolio_projects WHERE id = ?', [$id]));
+        contains("'permission_status' => 'anonymised', 'approver' => 'Demo content'", (string) file_get_contents(BASE . '/src/lib/demo_kinds.php'));
+        q('DELETE FROM portfolio_projects WHERE id = ?', [$id]);
     });
 });

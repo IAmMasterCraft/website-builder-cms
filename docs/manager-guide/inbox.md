@@ -62,6 +62,9 @@ On the message page, under **Progress**:
 - **Follow up on**: that morning, the responsible person gets one email with
   everything that is due. The dashboard shows it too.
 
+If a colleague changed something while you had the message open, saving keeps
+their change and adds yours. Only what you changed yourself is replaced.
+
 **Notes and history** keeps internal notes and every change. The sender never
 sees them, and they are not in the export.
 

@@ -151,7 +151,8 @@ function menu_tree(string $location, string $currentPath = '/'): array
 function menu_is_active(string $href, string $path): bool
 {
     $hrefPath = (string) parse_url($href, PHP_URL_PATH);
-    if ($hrefPath === '' || str_starts_with($href, 'http')) {
+    // K2: an enquiry link about one record is not the page itself, and several may lead to the same form.
+    if ($hrefPath === '' || str_starts_with($href, 'http') || str_contains($href, '?about=')) {
         return false;
     }
     if ($hrefPath === '/') {

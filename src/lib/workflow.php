@@ -124,9 +124,22 @@ function workflow_csv_out(string $filename, array $rows): void
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
     foreach ($rows as $r) {
-        fputcsv($out, array_map(static fn (mixed $v): string => csv_safe((string) $v), $r), ',', '"', '');
+        fwrite($out, workflow_csv_line($r));
     }
     fclose($out);
+}
+
+/**
+ * One line of an export. A cell is quoted whenever a semicolon is in it too:
+ * some spreadsheets split there, and the rest could be read as a formula.
+ * @param list<mixed> $cells
+ */
+function workflow_csv_line(array $cells): string
+{
+    return implode(',', array_map(static function (mixed $v): string {
+        $v = csv_safe((string) $v);
+        return preg_match('/[",;\s]/', $v) ? '"' . str_replace('"', '""', $v) . '"' : $v;
+    }, $cells)) . "\n";
 }
 
 /**

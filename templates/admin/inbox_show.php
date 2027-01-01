@@ -52,6 +52,8 @@ $subject = $values['subject'] ?? ('Re: ' . preg_replace('/^(Re:\s*)+/i', '', (st
 <div class="side stack">
   <form class="panel" id="work" method="post" action="/admin/inbox/<?= (int) $m['id'] ?>/work" novalidate>
     <?= csrf_field() ?>
+    <?php foreach (['stage' => (string) $m['stage'], 'owner' => $owner, 'follow_up' => (string) $m['follow_up_on']] as $k => $v): ?><input type="hidden" name="seen_<?= e($k) ?>" value="<?= e($values['seen_' . $k] ?? $v) ?>"><?php endforeach ?>
+
     <div class="panel-head"><h2>Progress</h2><?= workflow_badge((string) $m['stage'], ENQUIRY_STAGES, ENQUIRY_STAGE_BADGES) ?></div>
     <div class="panel-body fields">
       <?= field_html('stage', 'Stage', 'select', $values['stage'] ?? $m['stage'], $err('stage'), ['options' => ENQUIRY_STAGES, 'hint' => 'Sending a reply moves it to Contacted.']) ?>

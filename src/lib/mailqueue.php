@@ -28,7 +28,7 @@ const MAIL_BULK_KINDS = ['notice'];
  * report emails to admins and payment reminders to members): they ignore the
  * newsletter preference but skip every suppressed address and inactive accounts.
  */
-const MAIL_ESSENTIAL_KINDS = ['digest', 'essential', 'enquiry'];
+const MAIL_ESSENTIAL_KINDS = ['digest', 'essential'];
 
 function mail_per_minute(): int
 {

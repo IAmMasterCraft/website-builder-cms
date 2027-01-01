@@ -272,7 +272,9 @@ function demo_seed_creator(int $userId): void
         $pid = demo_save('portfolio', ['title' => $title, 'client' => $client, 'year' => (string) (current_year() - intdiv($i, 2)), 'role' => $role, 'summary' => $summary,
             'body' => demo_html($summary, '<h2>The brief</h2>', 'Make something the client’s own team can keep using, long after the launch.', '<h2>What we made</h2>', 'A set of pictures, a simple layout and a short guide to using both. (Fictional project for demo content.)'),
             'disciplines' => array_map(static fn (string $n): string => (string) $disc[$n], $d), 'disciplines_present' => '1',
-            'external_url' => '', 'cover_media_id' => (string) $ph[$cover], 'featured' => (string) $feat, 'status' => 'published', 'sort' => (string) $i], $userId);
+            'external_url' => '', 'cover_media_id' => (string) $ph[$cover], 'featured' => (string) $feat, 'status' => 'published', 'sort' => (string) $i,
+            // K3: needed only where case studies are on already.
+            'case_type' => 'programme', 'case_private' => '1', 'permission_status' => 'anonymised', 'approver' => 'Demo content', 'reviewed_on' => enquiry_today()], $userId);
         foreach ($gallery as $k => $key) {
             db_insert('portfolio_items', ['project_id' => $pid, 'kind' => 'image', 'media_id' => $ph[$key], 'caption' => DEMO_PHOTOS[$key][1], 'alt' => DEMO_PHOTOS[$key][1], 'sort' => $k]);
         }

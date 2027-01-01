@@ -16,7 +16,7 @@ $attention = [
     ['Unread messages', $counts['messages_unread'], 'inbox', user_can($user, 'enquiries') ? '/admin/inbox?show=unread' : null, null],
     // K1 / K2: follow-ups that are due, and website addresses only a super admin can approve.
     ['Enquiries to follow up', $counts['enquiries_due'] ?? 0, 'clock', user_can($user, 'enquiries') ? '/admin/inbox?due=1' : null, 'enquiries'],
-    ['Website addresses to approve', $counts['listings_waiting'] ?? 0, 'building', user_can($user, 'super_admin') ? '/admin/listings?waiting=1' : null, 'listings'],
+    ['Website addresses to check', $counts['listings_waiting'] ?? 0, 'building', user_can($user, 'super_admin') ? '/admin/listings?waiting=1' : null, 'listings'],
     ['Reported comments', $counts['comments_pending'], 'help', user_can($user, 'content') ? '/admin/comments' : null, 'comments'],
     ['Jobs awaiting approval', $counts['jobs_pending'], 'flag', user_can($user, 'jobs') ? '/admin/jobs' : null, 'jobs'],
     ['Team inbox (unread)', $counts['team_unread'], 'message', user_can($user, 'messages') ? '/admin/messages/team?show=unread' : null, 'messages'],
@@ -39,7 +39,7 @@ $attention = [
 $featureOn = static fn (array $c): bool => $c[4] === null || feature_on($c[4]);
 $cards = array_filter($cards, $featureOn);
 $attention = array_filter($attention, $featureOn);
-$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Unread messages', 'Enquiries to follow up', 'Website addresses to approve', 'Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle', 'Partner offers to approve', 'Unread form answers'], true) || $c[3] !== null);
+$attention = array_filter($attention, static fn (array $c): bool => !in_array($c[0], ['Unread messages', 'Enquiries to follow up', 'Website addresses to check', 'Volunteer applications', 'Membership type requests', 'New project proposals', 'Reports to acknowledge', 'Expense claims to handle', 'Partner offers to approve', 'Unread form answers'], true) || $c[3] !== null);
 // G5: a chapter admin's overview counts their chapters only; the site-wide queues are left out.
 $scoped = !empty($counts['scoped']);
 if ($scoped) {

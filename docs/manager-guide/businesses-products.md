@@ -18,8 +18,9 @@ changed website address is changed everywhere at once.
   followed by this, for example `/go/harbour-care`. It cannot be changed
   later, because links use it.
 - **Official website**: see [The website address](#the-website-address).
-- **Button text**: blank means "Visit website", or "Make an enquiry" while
-  there is no approved website.
+- **Button text**: for the button to the website. Blank means "Visit
+  website". While there is no approved website, the button opens your enquiry
+  form and always says "Make an enquiry".
 - **While it has no approved website**: show a button to your enquiry form,
   or no button.
 - **How far it is**: Available, Pilot, In development or Coming soon, or not

@@ -12,7 +12,7 @@
       <div class="field"><label for="m-title">Title</label><input type="text" id="m-title" name="title" value="<?= e($m['title']) ?>" maxlength="200" required<?= isset($errors['title']) ? ' aria-invalid="true" aria-describedby="m-title-err"' : '' ?>><?php if (isset($errors['title'])): ?><p class="error" id="m-title-err"><?= e($errors['title']) ?></p><?php endif ?></div>
       <?php if ($m['kind'] === 'image'): ?>
       <div class="field"><label for="m-alt">Alt text</label><textarea id="m-alt" name="alt" rows="2" maxlength="300" aria-describedby="m-alt-hint"><?= e($m['alt']) ?></textarea><p class="hint" id="m-alt-hint">Describe the image for people who cannot see it. Leave empty only for decorative images.</p></div>
-      <?= field_html('caption', 'Caption', 'text', (string) $m['caption'], $errors['caption'] ?? null, ['max' => 300, 'prefix' => 'm', 'hint' => 'Optional. Shown under the photo in galleries and on project pages where it has no caption of its own.']) ?>
+      <?= field_html('caption', 'Caption', 'text', (string) $m['caption'], $errors['caption'] ?? null, ['max' => 300, 'prefix' => 'm', 'hint' => 'Optional. Shown under the photo on project pages, where it has no caption of its own there.']) ?>
       <?= field_html('permission_note', 'Permission to use it (private)', 'textarea', (string) $m['permission_note'], $errors['permission_note'] ?? null, ['max' => 500, 'rows' => 2, 'prefix' => 'm', 'hint' => 'Optional, never shown on the website: who allowed its use, and where that is written.']) ?>
       <fieldset class="focal-fields" data-focal-fields>
         <legend>Focal point</legend>

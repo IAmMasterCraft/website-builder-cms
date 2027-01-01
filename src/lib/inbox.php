@@ -30,7 +30,7 @@ function contact_reply_send(array $m, string $subject, string $body, array $user
     ]);
     try {
         $msg = new Message((string) $m['email'], (string) $m['name'], $subject, $parts['text'], $parts['html'], filter_var($orgEmail, FILTER_VALIDATE_EMAIL) ? $orgEmail : null);
-        $ok = mail_send_now($msg, 'reply');
+        $ok = mail_send_now($msg, $m['kind'] === 'concern' ? 'concern' : 'reply');
     } catch (InvalidArgumentException) {
         $ok = false;
     }

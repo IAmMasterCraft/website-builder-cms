@@ -27,6 +27,3 @@ CREATE TABLE listings (
   CONSTRAINT fk_listings_approver FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_listings_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-ALTER TABLE contact_messages
-  ADD CONSTRAINT fk_contact_messages_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE SET NULL;

@@ -19,7 +19,7 @@ final class Content
     /** Internal or person-linked fields the agent never sees. */
     private const HIDDEN = ['user_id', 'chapter_id', 'publish_at_utc'];
     /** Fields the agent may fill from the brief but is never shown: people's details and members-only links. */
-    private const PRIVATE = ['leaders' => ['email', 'phone'], 'testimonials' => ['source'], 'events' => ['online_url']];
+    private const PRIVATE = ['leaders' => ['email', 'phone'], 'testimonials' => ['source'], 'events' => ['online_url'], 'portfolio' => CASE_PRIVATE];
     /** Undoing "create" would also delete these records, which people added. */
     private const ATTACHED = ['event' => ['event_registrations', 'event_id', 'People have registered for this event.'], 'album' => ['album_photos', 'album_id', 'This album has photos.']];
 
@@ -219,7 +219,7 @@ final class Content
         [$data, $errors] = content_validate($type, $input, $row);
         $errors += scope_content_errors($type, $data, $row, current_user());
         if ($errors) {
-            throw ToolError::fields($errors);
+            throw self::invalid($type, $errors);
         }
         $id = content_save($type, $data, $input, $id, $ctx->userId);
         if ($then !== null) {
@@ -231,6 +231,17 @@ final class Content
         }
         Changes::record($ctx, $tool, 'content', $type['item'], $id, content_label_lower($type) . ': ' . (string) ($data[$type['title']] ?? ''), $before, $after);
         return [$id, content_public_url($type['item'], content_find($type, $id) ?? [])];
+    }
+
+    /** What is wrong, without saying what the private fields of an item hold or lack. */
+    private static function invalid(array $type, array $errors): ToolError
+    {
+        $private = array_column(array_filter($type['fields'], static fn (array $f): bool => !empty($f['private'])), 'name');
+        $open = array_diff_key($errors, array_flip($private));
+        if (count($open) < count($errors)) {
+            $open['status'] = 'cannot be published from here; a person has to check it on its own screen first. Leave it as a draft';
+        }
+        return ToolError::fields($open);
     }
 
     /** A duration is often written in hours in the brief; then it needs no minutes there. */
@@ -280,7 +291,7 @@ final class Content
         }
         [$data, $errors] = content_validate($type, $before, content_find($type, $id));
         if ($errors) {
-            throw ToolError::fields($errors);
+            throw self::invalid($type, $errors);
         }
         content_save($type, $data, $before, $id, $ctx->userId);
     }

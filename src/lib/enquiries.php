@@ -152,7 +152,7 @@ function enquiry_about_line(array $m): string
 /** Queue one email to a member of staff. */
 function enquiry_mail(array $staff, string $template, array $vars, string $dedupe, ?int $now = null): bool
 {
-    if (email_suppression((string) $staff['email']) !== null) {
+    if (mail_undeliverable_reason((string) $staff['email']) !== null) { // leaving the newsletter does not stop work emails
         return false;
     }
     $parts = email_template_render($template, $vars + ['first_name' => explode(' ', (string) $staff['display_name'])[0]]);
@@ -180,6 +180,27 @@ function enquiry_staff_name(int $userId): string
     return (string) (q_val('SELECT display_name FROM users WHERE id = ?', [$userId]) ?? 'a former admin');
 }
 
+/** Everybody who may open enquiries somewhere, chapter admins included. @return array<int,array> id => user with permissions and chapters */
+function enquiry_people(): array
+{
+    $out = [];
+    foreach (q_all("SELECT id, email, role, scoped, status, display_name FROM users WHERE role IN ('super_admin','admin') AND status = 'active' ORDER BY id") as $u) {
+        $u['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ?', [(int) $u['id']]), 'permission');
+        $u['chapters'] = $u['role'] === 'admin' ? admin_chapter_ids((int) $u['id']) : [];
+        if (user_can($u, 'enquiries')) {
+            $out[(int) $u['id']] = $u;
+        }
+    }
+    return $out;
+}
+
+/** The responsible person's name, or null when nobody is, or they can no longer open it. @param array<int,array> $people from enquiry_people() */
+function enquiry_owner_name(array $m, array $people): ?string
+{
+    $u = $people[(int) $m['owner_id']] ?? null;
+    return $u !== null && scope_allows_chapter($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null, $u) ? (string) $u['display_name'] : null;
+}
+
 /**
  * SQL for "has a responsible person who can still open it". Somebody who was
  * suspended or lost access does not count: what they had shows as unassigned.
@@ -189,12 +210,7 @@ function enquiry_owned_sql(): array
 {
     $cond = [];
     $params = [];
-    foreach (q_all("SELECT id, email, role, scoped, status, display_name FROM users WHERE role IN ('super_admin','admin') AND status = 'active' ORDER BY id") as $u) {
-        $u['permissions'] = array_column(q_all('SELECT permission FROM admin_permissions WHERE user_id = ?', [(int) $u['id']]), 'permission');
-        $u['chapters'] = $u['role'] === 'admin' ? admin_chapter_ids((int) $u['id']) : [];
-        if (!user_can($u, 'enquiries')) {
-            continue;
-        }
+    foreach (enquiry_people() as $u) {
         [$sql, $p] = scope_sql('COALESCE(chapter_id, 0)', $u);
         $cond[] = "(COALESCE(owner_id, 0) = ? AND $sql)";
         array_push($params, (int) $u['id'], ...$p);
@@ -225,17 +241,24 @@ function enquiry_set_stage(array $m, string $stage, ?int $actorId): bool
 /**
  * Save stage, responsible person and follow-up date from the enquiry's screen.
  * @param array{stage:string, owner:string, follow_up:string} $in
+ * @param array{stage?:string, owner?:string, follow_up?:string} $seen what the screen showed when it was opened: a
+ *        field left as it was there is not a change, so a colleague's work in the meantime stays
  * @return array{0:list<string>, 1:array<string,string>} what changed (for the audit log); errors
  */
-function enquiry_work_save(array $m, array $in, int $actorId): array
+function enquiry_work_save(array $m, array $in, int $actorId, array $seen = []): array
 {
     $id = (int) $m['id'];
     $errors = [];
+    $able = enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
+    $now = $m['owner_id'] !== null && isset($able[(int) $m['owner_id']]) ? (int) $m['owner_id'] : null;
+    foreach (['stage' => (string) $m['stage'], 'owner' => (string) $now, 'follow_up' => (string) $m['follow_up_on']] as $k => $stored) {
+        if (isset($seen[$k]) && $seen[$k] === $in[$k]) {
+            $in[$k] = $stored;
+        }
+    }
     if (!isset(ENQUIRY_STAGES[$in['stage']])) {
         $errors['stage'] = 'Choose a stage.';
     }
-    $able = enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
-    $now = $m['owner_id'] !== null && isset($able[(int) $m['owner_id']]) ? (int) $m['owner_id'] : null;
     $owner = $in['owner'] === '' ? null : (ctype_digit($in['owner']) ? (int) $in['owner'] : 0);
     if ($owner !== null && !isset($able[$owner])) {
         $errors['owner'] = 'Choose somebody from the list.';
@@ -420,11 +443,11 @@ function enquiry_can_export(?array $user): bool
 function enquiry_csv_rows(array $f, array $user): array
 {
     [$where, $params] = enquiry_where($f, $user, true);
-    $able = enquiry_staff(null);
+    $people = enquiry_people();
     $out = [['Number', 'Received', 'Stage', 'Responsible person', 'Follow up on', 'Name', 'Organisation', 'Email', 'Phone', 'Business or product', 'Topic', 'Subject', 'Message', 'Page', 'Replied', 'Last activity']];
     foreach (q_all("SELECT *, " . ENQUIRY_ACTIVITY_SQL . " AS active_at FROM contact_messages WHERE $where ORDER BY created_at DESC, id DESC", $params) as $m) {
         $out[] = [
-            (string) $m['id'], fmt_datetime((string) $m['created_at']), ENQUIRY_STAGES[$m['stage']] ?? '', (string) ($able[(int) $m['owner_id']]['display_name'] ?? ''), enquiry_date($m['follow_up_on']),
+            (string) $m['id'], fmt_datetime((string) $m['created_at']), ENQUIRY_STAGES[$m['stage']] ?? '', (string) enquiry_owner_name($m, $people), enquiry_date($m['follow_up_on']),
             (string) $m['name'], (string) $m['organisation'], (string) $m['email'], (string) $m['phone'], (string) $m['listing_name'], (string) $m['topic'], (string) $m['subject'], (string) $m['body'],
             (string) $m['page_title'], $m['replied_at'] !== null ? fmt_datetime((string) $m['replied_at']) : '', fmt_datetime((string) $m['active_at']),
         ];
@@ -453,6 +476,7 @@ function cron_enquiry_follow_ups(?int $now = null): string
     $people = [];
     foreach (q_all("SELECT * FROM contact_messages WHERE kind = 'message' AND stage <> 'closed' AND follow_up_on <= ? AND (reminded_on IS NULL OR reminded_on <> follow_up_on) ORDER BY follow_up_on, id LIMIT 500", [$today]) as $m) {
         $able = enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null);
+        $able = array_filter($able, static fn (array $u): bool => mail_undeliverable_reason((string) $u['email']) === null);
         $to = isset($able[(int) $m['owner_id']]) ? [(int) $m['owner_id'] => $able[(int) $m['owner_id']]] : array_filter($able, static fn (array $u): bool => (int) $u['enquiry_emails'] === 1);
         if ($to === [] || q('UPDATE contact_messages SET reminded_on = follow_up_on WHERE id = ? AND follow_up_on = ? AND (reminded_on IS NULL OR reminded_on <> follow_up_on)', [(int) $m['id'], $m['follow_up_on']])->rowCount() !== 1) {
             continue; // nobody to tell yet, or another run was faster

@@ -20,12 +20,12 @@ $narrowed = array_filter(array_diff_key($f, ['show' => 1, 'q' => 1]), static fn 
             }
             return $html . '</select>';
         };
-        $people = [];
+        $names = [];
         foreach ($staff as $sid => $u) {
-            $people[$sid] = (string) $u['display_name'];
+            $names[$sid] = (string) $u['display_name'];
         } ?>
       <?= $select('stage', 'Stage', ['' => 'Any stage', 'open' => 'Not closed'] + ENQUIRY_STAGES) ?>
-      <?= $select('owner', 'Responsible person', ['' => 'Anybody’s', 'me' => 'Mine', 'none' => 'Nobody’s'] + $people) ?>
+      <?= $select('owner', 'Responsible person', ['' => 'Anybody’s', 'me' => 'Mine', 'none' => 'Nobody’s'] + $names) ?>
       <?php if ($listings !== []): ?><?= $select('listing', 'Business or product', ['' => 'Any business or product'] + $listings) ?><?php endif ?>
       <?php if ($topics !== []): ?><?= $select('topic', 'Topic', ['' => 'Any topic'] + array_combine($topics, $topics)) ?><?php endif ?>
       <span class="toolbar-dates"><label for="if-from">From</label> <input type="date" id="if-from" name="from" value="<?= e($f['from']) ?>"> <label for="if-to">to</label> <input type="date" id="if-to" name="to" value="<?= e($f['to']) ?>"></span>
@@ -39,7 +39,7 @@ $narrowed = array_filter(array_diff_key($f, ['show' => 1, 'q' => 1]), static fn 
     <?php foreach ($rows as $m):
         $worked = $pipeline && $m['kind'] === 'message';
         $about = $worked ? implode(', ', array_filter([(string) $m['listing_name'], (string) $m['topic']], static fn (string $s): bool => $s !== '')) : '';
-        $who = $worked ? ($staff[(int) $m['owner_id']]['display_name'] ?? null) : null;
+        $who = $worked ? enquiry_owner_name($m, $people) : null;
         $late = $worked && $m['stage'] !== 'closed' && $m['follow_up_on'] !== null && $m['follow_up_on'] <= enquiry_today(); ?>
       <li class="<?= $m['read_at'] === null ? 'unread' : '' ?>">
         <a href="/admin/inbox/<?= (int) $m['id'] ?>">

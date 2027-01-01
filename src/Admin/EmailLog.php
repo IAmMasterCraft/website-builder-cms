@@ -10,7 +10,12 @@ final class EmailLog
     {
         $user = require_permission('communications');
         // K5: emails about enquiries show who wrote and about what, so they are for people who may read enquiries.
-        $mine = user_can($user, 'enquiries') ? '1=1' : "kind NOT IN ('enquiry','reply')";
+        // Emails about confidential concerns are for super admins only, as the concerns themselves.
+        $mine = match (true) {
+            user_can($user, 'super_admin') => '1=1',
+            user_can($user, 'enquiries') => "kind <> 'concern'",
+            default => "kind NOT IN ('enquiry','reply','concern')",
+        };
         $status = query_param('status');
         $status = in_array($status, ['queued', 'sending', 'sent', 'failed', 'suppressed', 'bounced'], true) ? $status : '';
         $pg = paging(50);

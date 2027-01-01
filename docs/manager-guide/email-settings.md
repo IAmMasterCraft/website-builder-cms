@@ -48,7 +48,9 @@ Permission: **communications**.
   complaints, suppressed and status.
 - **Other emails**: account emails, notice copies, birthday emails and
   digests, with recipient, subject, type, status, any bounce or complaint,
-  and when it was sent.
+  and when it was sent. Emails about website messages are listed only for
+  admins with **Enquiries**, and emails about confidential concerns only for
+  super admins.
 
 If the mail server could not be reached, a banner says sending is paused
 until a certain time. Nothing is lost: waiting emails go out when it answers

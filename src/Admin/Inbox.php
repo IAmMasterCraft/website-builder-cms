@@ -34,12 +34,13 @@ final class Inbox
         $counts = q_one("SELECT COUNT(*) AS total, SUM(read_at IS NULL) AS unread, SUM(replied_at IS NOT NULL) AS replied FROM contact_messages WHERE $seen", $seenParams);
         $data = ['title' => 'Inbox', 'rows' => $rows, 'f' => $f, 'total' => $total, 'counts' => $counts, 'page' => $pg['page'], 'per' => $pg['per'], 'pipeline' => feature_on('enquiries')];
         if ($data['pipeline']) {
-            $staff = enquiry_staff(null);
-            foreach ($rows as $m) { // chapter admins are responsible only within their chapters
-                $staff += $m['owner_id'] !== null ? enquiry_staff($m['chapter_id'] !== null ? (int) $m['chapter_id'] : null) : [];
-            }
+            $people = enquiry_people();
+            $scope = admin_scope($user);
             $data += [
-                'staff' => $staff, 'due' => enquiry_due_count($user), 'can_export' => enquiry_can_export($user),
+                'people' => $people,
+                // A chapter admin is offered only the people who work on their chapters.
+                'staff' => $scope === null ? $people : array_filter($people, static fn (array $u): bool => array_filter($scope, static fn (int $c): bool => scope_allows_chapter($c, $u)) !== []),
+                'due' => enquiry_due_count($user), 'can_export' => enquiry_can_export($user),
                 'topics' => array_column(q_all("SELECT DISTINCT topic FROM contact_messages WHERE topic <> '' AND $seen ORDER BY topic LIMIT 200", $seenParams), 'topic'),
                 'listings' => array_column(q_all("SELECT listing_id, MAX(listing_name) AS name FROM contact_messages WHERE listing_id IS NOT NULL AND $seen GROUP BY listing_id ORDER BY name LIMIT 200", $seenParams), 'name', 'listing_id'),
                 'emails_on' => (int) q_val('SELECT enquiry_emails FROM users WHERE id = ?', [(int) $user['id']]) === 1,
@@ -102,9 +103,15 @@ final class Inbox
             abort(404);
         }
         $in = ['stage' => input('stage'), 'owner' => input('owner'), 'follow_up' => input('follow_up')];
-        [$changed, $errors] = enquiry_work_save($m, $in, (int) $user['id']);
+        $seen = [];
+        foreach (array_keys($in) as $k) {
+            if (is_string($_POST['seen_' . $k] ?? null)) {
+                $seen[$k] = input('seen_' . $k);
+            }
+        }
+        [$changed, $errors] = enquiry_work_save($m, $in, (int) $user['id'], $seen);
         if ($errors) {
-            remember_input($in, $errors);
+            remember_input($in + array_combine(array_map(static fn (string $k): string => 'seen_' . $k, array_keys($seen)), $seen), $errors);
             redirect('/admin/inbox/' . $m['id'] . '#work');
         }
         if ($changed !== []) {

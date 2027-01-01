@@ -17,13 +17,3 @@ ALTER TABLE contact_messages
   ADD KEY ix_contact_dedupe (dedupe_hash, created_at),
   ADD KEY ix_contact_listing (listing_id),
   ADD CONSTRAINT fk_contact_messages_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE users
-  ADD COLUMN enquiry_emails TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'an email about every new enquiry they may read';
-
--- The inbox has its own permission from now on. Everyone who can open it today keeps it.
-INSERT IGNORE INTO admin_permissions (user_id, permission)
-  SELECT user_id, 'enquiries' FROM admin_permissions WHERE permission = 'communications';
-
--- Emails about messages get a kind of their own in the delivery log (only the contact form sends with a visitor's reply address).
-UPDATE email_queue SET kind = 'enquiry' WHERE kind = 'transactional' AND (reply_to IS NOT NULL OR subject LIKE 'Website message: %');

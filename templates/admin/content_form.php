@@ -5,6 +5,8 @@ $isBuilderPage = $key === 'pages' && $row !== null && $row['sections'] !== null;
 $fieldsOn = array_filter($type['fields'], static fn ($f) => !isset($f['feature']) || feature_on((string) $f['feature']));
 // G9: fields shown only in some cases (a national chapter's currency).
 $fieldsOn = array_filter($fieldsOn, static fn ($f) => !isset($f['show_fn']) || ($f['show_fn'] === 'chapter_currency_field_shown' && chapter_currency_field_shown($values)));
+// K2: the short name is fixed once links use it; the panel below the form shows the link.
+$fieldsOn = array_filter($fieldsOn, static fn ($f) => !($row && $key === 'listings' && $f['name'] === 'slug'));
 $private = array_filter($fieldsOn, static fn ($f) => !empty($f['private']));
 $fieldsOn = array_filter($fieldsOn, static fn ($f) => empty($f['private']));
 $main = array_filter($fieldsOn, static fn ($f) => empty($f['side']) && empty($f['seo']) && !($isBuilderPage && $f['name'] === 'body'));

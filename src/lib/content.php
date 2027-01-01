@@ -254,14 +254,14 @@ function content_types(): array
         ],
         // Addendum K2: businesses and products. Their website needs a super admin's approval (src/lib/listings.php).
         'listings' => [
-            'table' => 'listings', 'item' => 'listing', 'label' => 'Business or product', 'plural' => 'Businesses and products', 'permission' => 'content',
+            'table' => 'listings', 'item' => 'listing', 'label' => 'Business or product', 'plural' => 'Businesses and products', 'many' => 'businesses and products', 'permission' => 'content',
             'title' => 'name', 'order' => 'sort, name',
             'fields' => [
                 ['name' => 'name', 'type' => 'text', 'label' => 'Name', 'required' => true, 'max' => 160],
                 ['name' => 'slug', 'type' => 'slug', 'label' => 'Short name for links', 'from' => 'name', 'help' => 'Leave blank to create it from the name. Its link is /go/ followed by this. It cannot be changed later, because links use it.'],
                 ['name' => 'summary', 'type' => 'textarea', 'label' => 'Short description', 'max' => 600, 'help' => 'Shown on the card.'],
                 ['name' => 'website_url', 'type' => 'url', 'label' => 'Official website', 'max' => 500, 'help' => 'Starts with https://. Visitors only get it once a super admin has approved it; until then they keep getting the last approved one.'],
-                ['name' => 'button_label', 'type' => 'text', 'label' => 'Button text', 'max' => 60, 'help' => 'Leave blank for “Visit website” or “Make an enquiry”.'],
+                ['name' => 'button_label', 'type' => 'text', 'label' => 'Button text', 'max' => 60, 'help' => 'For the button to the approved website. Leave blank for “Visit website”. A button to the enquiry form always says “Make an enquiry”.'],
                 ['name' => 'without_url', 'type' => 'select', 'label' => 'While it has no approved website', 'options' => ['enquiry' => 'Show a button to the enquiry form', 'none' => 'Show no button'], 'default' => 'enquiry'],
                 ['name' => 'image_alt', 'type' => 'text', 'label' => 'What the image shows (alt text)', 'max' => 300, 'help' => 'Leave blank to use the text of the media library.'],
                 ['name' => 'readiness', 'type' => 'select', 'label' => 'How far it is', 'options' => LISTING_READINESS, 'default' => '', 'side' => true],
@@ -1621,7 +1621,7 @@ function admin_list_cells(array $type, array $rows): array
                 'category_id', 'group_id', 'show_id' => [(string) ($lookups[$col][(string) $r[$col]] ?? '—'), 'text', null],
                 'level' => [CHAPTER_LEVELS[(string) $r['level']] ?? (string) $r['level'], 'text', null],
                 'country_name' => [(string) ($r['country_name'] ?? '') !== '' ? (string) $r['country_name'] : '—', 'text', null],
-                'website' => [match (true) { $r['status'] === 'archived' => '', listing_waits($r) => 'waiting for approval', $r['approved_url'] !== null => 'approved', default => 'none' }, 'badge', null], // K2
+                'website' => [match (true) { $r['status'] === 'archived' => 'not used', listing_waits($r) => 'waiting for approval', $r['approved_url'] !== null => 'approved', default => 'none' }, 'badge', null], // K2
                 'issue_date' => [$r[$col] ? (new DateTimeImmutable((string) $r[$col]))->format('j M Y') : '—', 'date', null],
                 'registrations' => [(string) ($counts['registrations'][$id] ?? 0), 'link', '/admin/events/' . $id . '/registrations'],
                 'photos' => [(string) ($counts['photos'][$id] ?? 0), 'link', '/admin/albums/' . $id . '/photos'],
