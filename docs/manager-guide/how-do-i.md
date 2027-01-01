@@ -117,9 +117,13 @@ for example **Radio** for Library, Playlists and Schedule).
 | …change my own password, email or name? | Your name at the top right → **My profile**. See [First login](first-login.md#your-own-profile) |
 | …add another admin? | Admin → **Users and roles** → **New admin**. See [Users and roles](users-roles.md) |
 | …see who changed something? | Admin → **Audit log**. See [Audit log](audit-log.md) |
+| …ask admins for a code from their phone as well? | Admin → **Two-step login**. See [Two-step login](two-step-login.md) |
 | …make a backup? | Admin → **Backups**. See [Backups and restore](backups.md) |
+| …keep copies of the backups somewhere else? | Admin → **Backups** → **Off-site copies**. See [Backups and restore](backups.md#off-site-copies) |
+| …get an email when something breaks? | Admin → **System health** → **Alerts**. See [System health](system-health.md) |
+| …send an old address to a new page? | Admin → **Redirects**. See [Redirects](redirects.md) |
 | …check the site is healthy? | Admin → **System health**. See [System health](system-health.md) |
-| …update to a new version? | See [Updating the site](updating.md) |
+| …update to a new version? | Admin → **Updates**. See [Updating the site](updating.md) |
 | …fix a problem? | See [Troubleshooting](troubleshooting.md) |
 | …find help for the screen I am on? | Click **Help** next to the screen's title, or **Help centre** at the bottom of the menu. See [The help centre](help-centre.md) |
 | …search all the guides? | **Help centre** → **Search the help** |

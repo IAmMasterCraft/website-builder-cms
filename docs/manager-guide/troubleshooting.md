@@ -35,6 +35,8 @@ and `storage/logs/cron.log`.
 |---|---|
 | Forgotten password | **Forgotten your password?** on the login page. The link works for one hour. |
 | "Too many failed attempts" | Wait 15 minutes, or use **Forgotten your password?**. |
+| An admin lost the phone with their codes | They type a recovery code, or a super admin opens them under **Users and roles** and chooses **Reset two-step login**. Technical, when no super admin can get in: `php bin/two-step-reset <email>`. |
+| A code is always refused | The phone's clock is wrong: set it to automatic. |
 | An admin cannot see a menu item | They lack that permission: **Users and roles** (super admin). |
 | A member "cannot log in" after joining | They can log in, but most features wait until they verify their email. Members → the member → **Mark email as verified** if the email never arrived. |
 | A suspended member or admin | Members → **Reactivate**, or Users and roles → status **Active**. |
@@ -106,6 +108,16 @@ and `storage/logs/cron.log`.
 | Card says expired | Set a new **Card valid until** date on the member's page. |
 | Duplicate member | Remove the extra account (type DELETE). Its member number is retired. |
 | Import skipped rows | The import report gives the reason per row (missing email, existing email without "update", domain that cannot receive mail). |
+
+## Updates and backups
+
+| Problem | Fix |
+|---|---|
+| "An update is not finished" | Admin → **Updates** → **Finish the update**. |
+| A package is refused | The screen says why. Use the `gather-….zip` attached to the release, not "Source code". |
+| The package is too large to upload | Use **Check for updates** instead, or ask your host to raise `upload_max_filesize` and `post_max_size`. |
+| The site stays on "Back in a minute" | Wait ten minutes: Gather tries again by itself. Technical: `storage/logs/php-error.log` has the reason, and `storage/updates/active/old` the old files. |
+| Off-site copies show a problem | The text next to the badge says what the storage answered. Usually a key has expired: enter the new one and **Save and test**. |
 
 ## Still stuck?
 

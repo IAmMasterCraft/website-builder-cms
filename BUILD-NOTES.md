@@ -5084,6 +5084,40 @@ A cookie copied from site A opened site B as the account with the same id.
 - Tests: `tests/session_site_test.php` (5; two start two servers with one
   session folder).
 
+## Addendum I: site protection (2027-01-01)
+
+Spec: `website-builder-re/specs/site-protection.md`. Migration 050.
+
+- **I1 two-step login** (off by default; `security.two_step`, `'two_step' => false`
+  in config.php forces it off). The gate is in `current_user()`: staff are nobody
+  until `$_SESSION['ts_ok']` holds their id, so every screen is covered.
+  `confirm_posted()` + `confirm_fields_html()` ask for the password (and code)
+  before changes that hand over an account or data: new admins, raised roles,
+  changed emails, off-site storage. Use them for new ones of that kind.
+- **I2 redirects** are looked up only for a 404. `content_save()` makes them;
+  code that changes a public address itself calls `redirect_moved()`.
+- **I3 off-site backups**: S3 signature v4, libsodium secretstream
+  (`GATHERB1`), no SDK. Upload limit 5 GB per file (no multipart).
+- **I4 alerts**: `alerts_find()` is the one list, for Overview, email and monitor.
+- **I5 updates**: `src/updater/apply.php` runs as a copy in
+  `storage/updates/active/` and must stay self-contained. The **installed**
+  version's copy loads the **new** version's `src/load.php`, `migrate_all(null, false)`,
+  `media_sync_all()`, `backup_restore()`: keep those names and parameters.
+  CLI scripts exit 75 while `active.json` exists.
+- `Core\Outbound` is the only way out to an address from a setting. Never name
+  `CURLOPT_PROTOCOLS_STR` directly: PHP 8.2 does not have it.
+- Throw `Core\Busy` from a job that is running already; cron does not count it.
+- Tests: `addendum_i1_test.php`, `addendum_i3_test.php` (own S3 server),
+  `updates_test.php`, and `smoke_updates.php`, which updates a whole copy of the
+  site over HTTP, good and failing.
+- Reviewed by security and correctness reviewers; 1 high, 14 medium and 17 low
+  findings, all fixed or documented.
+- Not tried: a real S3 provider, a real GitHub release with a package, PHP 8.2
+  itself, PHP-FPM and LiteSpeed (finishing in the background there), MySQL 8.
+- Gaps: something unpublished, renamed and published again gets no redirect;
+  uploads are not in the backup an update makes; update uploads need
+  `post_max_size` above the package (about 30 MB).
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

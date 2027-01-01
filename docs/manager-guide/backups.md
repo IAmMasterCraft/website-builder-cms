@@ -69,7 +69,8 @@ read them.
 3. Choose an **encryption passphrase** of at least 12 characters. **Write it
    down somewhere other than this server.** Without it nobody can open the
    copies, including you.
-4. Tick **Copy new backups off-site** and **Save**. Gather writes, reads and
+4. Type your own password (and a code, with two-step login on).
+5. Tick **Copy new backups off-site** and **Save**. Gather writes, reads and
    deletes a small test file, and switches the copies on only if that works.
 
 New backups are sent within five minutes of being made. A failed upload is

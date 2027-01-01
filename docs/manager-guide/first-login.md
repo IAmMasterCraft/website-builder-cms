@@ -17,6 +17,10 @@ with a link to choose their password. The link works for 72 hours.
 email with a link that works for one hour. After 10 wrong passwords in a
 row, the login is locked for 15 minutes.
 
+**A code from your phone** is asked too when the site uses
+[two-step login](two-step-login.md). The first time, you are shown how to set
+it up.
+
 ## Your own profile
 
 **Your own name, email and password**: click your name at the top right,

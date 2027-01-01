@@ -69,7 +69,9 @@ payments, bookings, volunteer applications, project proposals, reports and expen
      works for 72 hours (recommended), or
    - **Set a password now and tell them yourself** (at least 10
      characters).
-5. **Create admin**.
+5. **Your own password** (and a code, with two-step login on), to show that it
+   is really you.
+6. **Create admin**.
 
 ## Changing or removing an admin
 
@@ -78,6 +80,8 @@ Click **Edit** next to an admin:
 - Change their name, email, role, status and permissions.
 - **Status: Suspended**: they cannot log in, and are logged out straight away.
   Use this when someone leaves. Their name stays in the audit log.
+  Changing the email, or making someone a super admin, asks for your own
+  password.
 - **Send password link**: emails them a link (valid for one hour) to choose a
   new password.
 - **Recent actions** shows their latest changes (**Full history** opens the
@@ -88,5 +92,6 @@ why it is wise to have **at least two super admins**. Your own name, login
 email and password are changed on **My profile** (your name at the top
 right → **My profile**); see [First login](first-login.md#your-own-profile).
 
-Two-step login (2FA) is not available in this version. Make sure every admin
-uses a strong, unique password.
+Make sure every admin uses a strong, unique password. A super admin can also
+switch on [two-step login](two-step-login.md), which asks admins for a code from
+their phone as well. It is off until you do.

@@ -9,6 +9,7 @@
    default with a dark mode (system preference or the toggle). */
 @font-face { font-family: "Instrument Sans Variable"; font-style: normal; font-display: swap; font-weight: 400 700; src: url(/assets/fonts/instrument-sans-wght-normal.woff2) format("woff2-variations"), url(/assets/fonts/instrument-sans-wght-normal.woff2) format("woff2"); }
 :root {
+  --qr-paper: #fdfdfb; /* stays light in dark mode, or phones cannot read the code */
   --bg: #f4f6f9; --panel: #f9fbff; --panel-2: #f6f8fb; --line: #dde3ea; --line-strong: #c3ccd7; --field-edge: #7a8899;
   --ink: #111a24; --ink-soft: #34404f; --muted: #5a6779;
   --brand: #12355b; --brand-ink: #f9fbff; --accent: #0b7577; --accent-soft: #dff2f1; --accent-ink: #075456; --accent-on: #f9fbff;
@@ -411,7 +412,8 @@ details.seo[open] summary { margin-bottom: 0.75rem; }
 .gallery-filter input[type="search"] { min-width: min(100%, 16rem); }
 .revert-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
 .revert-bar p { margin: 0; }
-.panel + .design-layout { margin-top: 1rem; }
+.panel + .design-layout, .panel + .form-layout, .health-grid + .panel { margin-top: 1rem; }
+.panel-head.wrap { flex-wrap: wrap; }
 .design-layout { margin-top: 1rem; scroll-margin-top: 4.5rem; }
 .preview-page { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .preview-page label { font-weight: 600; font-size: 0.85rem; }
@@ -1008,7 +1010,7 @@ tr.is-today td { background: var(--accent-soft); }
 
 /* Two-step login (I1) and redirects (I2) */
 .two-step-steps { padding-left: 1.2rem; display: grid; gap: 0.75rem; }
-.two-step-qr { width: 11rem; max-width: 100%; aspect-ratio: 1; margin: 0.75rem 0; padding: 0.75rem; background: #fff; border-radius: var(--r-s); }
+.two-step-qr { width: 11rem; max-width: 100%; aspect-ratio: 1; margin: 0.75rem 0; padding: 0.75rem; background: var(--qr-paper); border-radius: var(--r-s); }
 .two-step-qr svg { display: block; width: 100%; height: 100%; }
 .two-step-steps code { overflow-wrap: anywhere; }
 .recovery-codes { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }

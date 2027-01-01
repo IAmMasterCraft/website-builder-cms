@@ -4,7 +4,7 @@ $v = static fn (string $k): string => is_scalar($values[$k] ?? null) ? (string) 
 <div class="page-head"><div><h1>Redirects</h1><p>Send visitors from an old address to the right page. When you change the address of something published, Gather adds one for you.</p></div></div>
 <?= form_errors_html($errors) ?>
 <div class="form-layout">
-  <section class="panel"><div class="panel-head"><h2><?= e(pluralise($total, 'redirect')) ?></h2>
+  <section class="panel"><div class="panel-head wrap"><h2><?= e(pluralise($total, 'redirect')) ?></h2>
       <form method="get" action="/admin/redirects" role="search" class="btn-row"><label class="sr-only" for="r-q">Search redirects</label><input type="search" id="r-q" name="q" value="<?= e($q) ?>" placeholder="Search addresses"><button class="btn ghost small" type="submit">Search</button></form></div>
     <div class="table-wrap"><table class="data">
       <thead><tr><th scope="col">Old address</th><th scope="col">Goes to</th><th scope="col">Used</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
@@ -13,7 +13,7 @@ $v = static fn (string $k): string => is_scalar($values[$k] ?? null) ? (string) 
       <?php foreach ($rows as $r): ?>
         <tr><td class="wrap-any"><code><?= e($r['from_path']) ?></code><?php if ((int) $r['is_auto'] === 1): ?> <span class="badge">automatic</span><?php endif ?><?php if ((int) $r['code'] === 302): ?> <span class="badge">temporary</span><?php endif ?></td>
           <td class="wrap-any"><a href="<?= e($r['to_path']) ?>"><?= e($r['to_path']) ?></a></td>
-          <td class="tabular"><?= (int) $r['hits'] === 0 ? 'never' : e(pluralise((int) $r['hits'], 'time')) . ', last ' . e(fmt_date((string) $r['last_hit_at'])) ?></td>
+          <td class="tabular nowrap"><?= (int) $r['hits'] === 0 ? 'never' : e(pluralise((int) $r['hits'], 'time')) . ', last ' . e(fmt_date((string) $r['last_hit_at'])) ?></td>
           <td class="actions-cell"><form class="inline-form" method="post" action="/admin/redirects/<?= (int) $r['id'] ?>/delete" data-confirm="Delete the redirect from <?= e($r['from_path']) ?>?"><?= csrf_field() ?><button class="btn tiny danger-ghost" type="submit">Delete<span class="sr-only"> the redirect from <?= e($r['from_path']) ?></span></button></form></td></tr>
       <?php endforeach ?>
       </tbody></table></div>
