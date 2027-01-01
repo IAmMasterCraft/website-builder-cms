@@ -63,7 +63,31 @@ function migrate(PDO $pdo, ?callable $log = null): array
     return $applied;
 }
 
-/** Drop every table in the connected database (tests only). */
+/**
+ * Everything bin/migrate and the Updates screen do after new files are in
+ * place: pending migrations, then upkeep that is safe to run every time.
+ * @return list<string> migrations applied
+ */
+function migrate_all(?callable $log = null): array
+{
+    $log ??= static function (string $m): void {
+    };
+    $applied = migrate(db(), $log);
+    settings_all([]);
+    if (app_key_problem() !== null) {
+        return $applied;
+    }
+    if (secret_upgrade_smtp_password()) {
+        $log('Stored SMTP password re-encrypted with the new storage key.');
+    }
+    // Files of members-only items become members-only (and vice versa).
+    if (($moved = media_sync_all()) > 0) {
+        $log("$moved media file(s) moved to match the visibility of the items that use them.");
+    }
+    return $applied;
+}
+
+/** Drop every table in the connected database (tests, and undoing a failed update before its backup is restored). */
 function drop_all_tables(PDO $pdo): void
 {
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');

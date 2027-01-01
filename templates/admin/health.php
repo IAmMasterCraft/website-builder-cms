@@ -18,3 +18,13 @@ $badge = ['ok' => 'ok', 'warn' => 'warn', 'bad' => 'bad'];
   </section>
 <?php endforeach ?>
 </div>
+<form class="panel" id="alerts" method="post" action="/admin/health/alerts" novalidate aria-labelledby="alerts-h">
+  <?= csrf_field() ?>
+  <div class="panel-head"><h2 id="alerts-h">Alerts</h2></div>
+  <div class="panel-body fields">
+    <p>Gather checks backups, email, scheduled jobs and disk space every 15 minutes, and writes to you when something breaks and when it works again. Goes to: <?= e(implode(', ', $recipients)) ?>.</p>
+    <?= field_html('enabled', 'Email super admins about problems', 'checkbox', !empty($alerts['enabled']) ? '1' : '', null, ['prefix' => 'al']) ?>
+    <?= field_html('ping', 'Monitor address (optional)', 'url', (string) $alerts['ping'], $errors['ping'] ?? null, ['prefix' => 'al', 'max' => 300, 'hint' => 'A site that is down cannot email you. A monitoring service such as Healthchecks.io or Cronitor gives you an address; Gather calls it every 5 minutes, and the service warns you when the calls stop.']) ?>
+    <div class="form-actions"><button class="btn accent" type="submit"><?= icon('check') ?> Save alerts</button></div>
+  </div>
+</form>

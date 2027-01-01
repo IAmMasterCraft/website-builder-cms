@@ -52,8 +52,44 @@ you.
 
 ## Keep a copy away from the server
 
-Backups on the server do not help if the server itself is lost. At least
-once a month (weekly is better), **download** the latest backup and keep it
+Backups on the server do not help if the server itself is lost.
+
+### Off-site copies
+
+Gather can copy each new backup to storage you rent somewhere else: Amazon S3,
+Backblaze B2, Cloudflare R2, Wasabi, or any other S3-compatible service. Files
+are encrypted before they leave your server, so the storage company cannot
+read them.
+
+1. At the storage company, create a **private bucket** and an access key that
+   can read, write and delete in that bucket only.
+2. In **Admin → Backups → Off-site copies**, enter the endpoint (for example
+   `https://s3.eu-west-2.amazonaws.com`), region, bucket, key ID and secret
+   key.
+3. Choose an **encryption passphrase** of at least 12 characters. **Write it
+   down somewhere other than this server.** Without it nobody can open the
+   copies, including you.
+4. Tick **Copy new backups off-site** and **Save**. Gather writes, reads and
+   deletes a small test file, and switches the copies on only if that works.
+
+New backups are sent within five minutes of being made. A failed upload is
+tried again automatically, and super admins get an
+[alert](system-health.md#alerts). **Keep the newest** sets how many copies stay
+there; Gather deletes only files it sent itself. One file can be up to 5 GB.
+
+To use a copy, download the `.enc` file from the storage company, put it in
+the Gather folder and turn it back into a normal backup, then follow
+[Restoring](#restoring):
+
+```bash
+php bin/backup-decrypt gather-20261025-030000-db.sql.gz.enc   # asks for the passphrase
+```
+
+This works on any fresh copy of Gather, even before it is installed.
+
+### By hand
+
+Without off-site copies, at least once a month (weekly is better), **download** the latest backup and keep it
 somewhere else, such as an encrypted drive or your organisation's cloud
 storage. Also use your hosting's own backups if it has them (cPanel
 **Backup**, Plesk **Backup Manager**, VPS snapshots). On a VPS, the

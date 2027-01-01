@@ -43,7 +43,7 @@ function help_manifest(): array
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'certificates', 'volunteering', 'proposals', 'reports', 'expenses', 'partner-tools', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'email-settings',
-        'radio', 'users-roles', 'audit-log', 'backups', 'system-health', 'updating', 'troubleshooting',
+        'radio', 'users-roles', 'audit-log', 'two-step-login', 'redirects', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
     }
@@ -459,6 +459,8 @@ function help_slug_for_admin_path(string $path): ?string
     $map = [
         '/admin' => 'manager-guide/first-login',
         '/admin/search' => 'manager-guide/first-login',
+        '/admin/two-step' => 'manager-guide/two-step-login',
+        '/admin/redirects' => 'manager-guide/redirects',
         '/admin/profile' => 'manager-guide/first-login#your-own-profile',
         '/admin/pages' => 'manager-guide/page-builder',
         '/admin/templates' => 'manager-guide/page-builder',
@@ -549,6 +551,7 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/users' => 'manager-guide/users-roles',
         '/admin/audit' => 'manager-guide/audit-log',
         '/admin/backups' => 'manager-guide/backups',
+        '/admin/updates' => 'manager-guide/updating',
         '/admin/health' => 'manager-guide/system-health',
     ];
     $best = null;

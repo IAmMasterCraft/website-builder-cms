@@ -43,6 +43,9 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
   <div class="actions"><a class="btn ghost" href="/" target="_blank" rel="noopener"><?= icon('external') ?> View site</a></div>
 </div>
 
+<?php if ($alerts ?? []): ?>
+<section class="flash error" aria-label="Problems"><?= icon('alert') ?><div><?php foreach ($alerts as $a): ?><p><?= e($a) ?></p><?php endforeach ?><p><a href="/admin/health">Open System health</a></p></div></section>
+<?php endif ?>
 <div class="stat-grid">
   <?php foreach ($cards as [$label, $value, $ic, $href]): ?>
     <<?= $href ? 'a href="' . e($href) . '"' : 'div' ?> class="stat-card"><span class="label"><?= icon($ic) ?><?= e($label) ?></span><span class="value"><?= (int) $value ?></span></<?= $href ? 'a' : 'div' ?>>
@@ -103,6 +106,15 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good
           <?php if (count($birthdays['rows']) > 40): ?><p class="muted small-text">and <?= count($birthdays['rows']) - 40 ?> more.</p><?php endif ?>
         <?php else: ?><p class="muted"><?= e(['today' => 'No member birthdays today.', 'week' => 'No birthdays this week.', 'month' => 'No birthdays this month.'][$bt]) ?></p><?php endif ?>
         <?php if (user_can($user, 'members')): ?><p><a href="/admin/members/birthdays">All birthdays by month</a></p><?php endif ?>
+      </div>
+    </section>
+    <?php endif ?>
+    <?php if (user_can($user, 'super_admin')): $ts = two_step_on(); ?>
+    <section class="panel" aria-labelledby="ts-title">
+      <div class="panel-head"><h2 id="ts-title">Two-step login</h2><span class="badge <?= $ts ? 'ok' : '' ?>"><?= $ts ? 'On' : 'Off' ?></span></div>
+      <div class="panel-body">
+        <p><?= $ts ? 'Admins need a code from their phone as well as a password.' : 'Admins log in with a password only.' ?></p>
+        <a class="btn small<?= $ts ? ' ghost' : '' ?>" href="/admin/two-step"><?= $ts ? 'Switch off or manage' : 'Switch on' ?></a>
       </div>
     </section>
     <?php endif ?>

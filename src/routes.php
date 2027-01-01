@@ -29,6 +29,10 @@ function app_routes(): Router
     // Auth
     $r->get('/login', [Site\Auth::class, 'loginForm']);
     $r->post('/login', [Site\Auth::class, 'login']);
+    $r->get('/login/code', [Site\TwoStep::class, 'codeForm']);
+    $r->post('/login/code', [Site\TwoStep::class, 'code']);
+    $r->get('/login/two-step', [Site\TwoStep::class, 'setupForm']);
+    $r->post('/login/two-step', [Site\TwoStep::class, 'setup']);
     $r->post('/logout', [Site\Auth::class, 'logout']);
     $r->get('/logout', [Site\Auth::class, 'logoutConfirm']);
     $r->get('/forgot-password', [Site\Auth::class, 'forgotForm']);
@@ -246,6 +250,15 @@ function app_routes(): Router
     $r->post('/admin/profile/email', [Admin\Profile::class, 'email']);
     $r->post('/admin/profile/email/cancel', [Admin\Profile::class, 'emailCancel']);
     $r->post('/admin/profile/password', [Admin\Profile::class, 'password']);
+    $r->get('/admin/two-step', [Admin\TwoStep::class, 'index']);
+    $r->post('/admin/two-step/switch', [Admin\TwoStep::class, 'switch']);
+    $r->post('/admin/two-step/replace', [Admin\TwoStep::class, 'replace']);
+    $r->post('/admin/two-step/setup', [Admin\TwoStep::class, 'setup']);
+    $r->post('/admin/two-step/recovery', [Admin\TwoStep::class, 'recovery']);
+    $r->get('/admin/redirects', [Admin\Redirects::class, 'index']);
+    $r->post('/admin/redirects', [Admin\Redirects::class, 'store']);
+    $r->post('/admin/redirects/import', [Admin\Redirects::class, 'import']);
+    $r->post('/admin/redirects/{id:\d+}/delete', [Admin\Redirects::class, 'delete']);
     $r->get('/admin/settings', [Admin\Settings::class, 'edit']);
     $r->post('/admin/settings', [Admin\Settings::class, 'update']);
     // E1: site kind and switchable features (super admin)
@@ -489,6 +502,7 @@ function app_routes(): Router
     $r->post('/admin/users/{id:\d+}', [Admin\Users::class, 'update']);
     $r->post('/admin/users/{id:\d+}/status', [Admin\Users::class, 'status']);
     $r->post('/admin/users/{id:\d+}/reset', [Admin\Users::class, 'resetLink']);
+    $r->post('/admin/users/{id:\d+}/two-step', [Admin\Users::class, 'twoStepReset']);
     $r->get('/admin/audit', [Admin\Audit::class, 'index']);
     $r->get('/admin/audit.csv', [Admin\Audit::class, 'csv']);
     $backup = '{name:gather-\d{8}-\d{6}-(?:manual-)?(?:db\.sql\.gz|db\.sql|uploads\.zip)}';
@@ -499,7 +513,15 @@ function app_routes(): Router
     $r->post('/admin/backups/run', [Admin\Backups::class, 'runNow']);
     $r->get('/admin/backups/files/' . $backup, [Admin\Backups::class, 'file']);
     $r->post('/admin/backups/files/' . $backup . '/delete', [Admin\Backups::class, 'delete']);
+    $r->post('/admin/backups/offsite', [Admin\Backups::class, 'offsite']);
     $r->get('/admin/health', [Admin\Health::class, 'index']);
+    $r->get('/admin/updates', [Admin\Updates::class, 'index']);
+    $r->post('/admin/updates/check', [Admin\Updates::class, 'check']);
+    $r->post('/admin/updates/download', [Admin\Updates::class, 'download']);
+    $r->post('/admin/updates/upload', [Admin\Updates::class, 'upload']);
+    $r->post('/admin/updates/discard', [Admin\Updates::class, 'discard']);
+    $r->post('/admin/updates/install', [Admin\Updates::class, 'install']);
+    $r->post('/admin/health/alerts', [Admin\Health::class, 'alerts']);
 
     // Addendum B2: log in as a member (impersonation)
     $r->get('/admin/impersonate/{id:\d+}', [Admin\Impersonation::class, 'confirm']);

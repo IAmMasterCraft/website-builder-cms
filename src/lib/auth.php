@@ -101,6 +101,10 @@ function current_user(bool $refresh = false): ?array
         unset($_SESSION['user_id'], $_SESSION['sv']);
         return null;
     }
+    // I1: an admin who has not given a code yet counts as logged out everywhere.
+    if (two_step_applies($user) && two_step_on() && !two_step_passed($id)) {
+        return null;
+    }
     return $user;
 }
 
@@ -249,6 +253,9 @@ function login_user(int $userId): void
     if (!session_is_ours()) {
         $_SESSION = []; // nothing from elsewhere goes along into the login
         session_mark();
+    }
+    if (($_SESSION['user_id'] ?? null) !== $userId) {
+        unset($_SESSION['ts_ok'], $_SESSION['ts_setup'], $_SESSION['ts_replace']);
     }
     $_SESSION['user_id'] = $userId;
     $_SESSION['sv'] = (int) q_val('SELECT session_version FROM users WHERE id = ?', [$userId]);

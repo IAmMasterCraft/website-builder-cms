@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Forget an admin's authenticator (lost phone): php bin/two-step-reset <email>
+// They set it up again at their next login.
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+$u = q_one("SELECT id, email, display_name FROM users WHERE email = ? AND role IN ('super_admin','admin')", [strtolower($argv[1] ?? '')]);
+if ($u === null) {
+    fwrite(STDERR, "Usage: php bin/two-step-reset <email of an admin>\n");
+    exit(1);
+}
+$had = two_step_reset($u);
+audit_as(null, null, 'two_step_reset', 'user', (int) $u['id'], $u['email'] . ' (command line)');
+echo $had ? "Two-step login was reset for {$u['email']}.\n" : "{$u['email']} had no authenticator set up.\n";

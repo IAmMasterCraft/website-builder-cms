@@ -74,6 +74,14 @@ $lockRole = $is_me || $last_super;
       <?= csrf_field() ?><h2>Password</h2><p class="muted">Email a link to choose a new password (valid for one hour).</p>
       <button class="btn ghost small" type="submit"><?= icon('mail') ?> Send password link</button>
     </form>
+    <?php if ($two_step && !$is_me): ?>
+    <form class="panel panel-body fields" method="post" action="/admin/users/<?= (int) $user['id'] ?>/two-step">
+      <?= csrf_field() ?><h2>Two-step login</h2><p class="muted">Lost phone? Make sure it is really them, then reset it. They set it up again at the next login.</p>
+      <?= field_html('ts_password', 'Your password', 'password', '', null, ['required' => true, 'prefix' => 'u', 'autocomplete' => 'current-password']) ?>
+      <?= field_html('ts_code', 'Code from your app', 'text', '', null, ['required' => true, 'max' => 20, 'prefix' => 'u', 'autocomplete' => 'one-time-code']) ?>
+      <button class="btn ghost small" type="submit">Reset two-step login</button>
+    </form>
+    <?php endif ?>
     <section class="panel"><div class="panel-head"><h2>Recent actions</h2><a class="small-text" href="/admin/audit?user=<?= (int) $user['id'] ?>">Full history</a></div>
       <?php if (!$recent): ?><p class="panel-body muted">Nothing recorded yet.</p><?php else: ?>
       <ul class="row-list"><?php foreach ($recent as $a): ?><li><div><span class="row-title"><?= e($a['action']) ?> <?= e($a['item_type']) ?></span><p class="muted small-text"><?= e($a['summary']) ?></p></div><div class="row-meta tabular small-text"><?= e(fmt_datetime((string) $a['created_at'])) ?></div></li><?php endforeach ?></ul>

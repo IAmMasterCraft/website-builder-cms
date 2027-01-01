@@ -75,47 +75,11 @@ class Http
     /** Check the address and fix the IP the request goes to. @return array{0:string,1:int,2:string} */
     public static function target(string $url): array
     {
-        $p = parse_url($url);
-        $host = strtolower((string) ($p['host'] ?? ''));
-        $scheme = strtolower((string) ($p['scheme'] ?? ''));
-        $allowed = in_array($host, array_map(static fn (mixed $h): string => strtolower((string) $h), (array) config('agent.allow_private_hosts', [])), true);
-        if ($host === '' || isset($p['user']) || isset($p['pass']) || !($scheme === 'https' || ($scheme === 'http' && $allowed))) {
-            throw new ProviderError('The address of the AI service must start with https://.');
+        try {
+            return \Core\Outbound::target($url, 'the AI service', 'agent.allow_private_hosts');
+        } catch (\DomainException $e) {
+            throw new ProviderError($e->getMessage());
         }
-        $bare = trim($host, '[]');
-        $ips = filter_var($bare, FILTER_VALIDATE_IP) ? [$bare] : (gethostbynamel($host) ?: []);
-        if ($ips === []) {
-            $ips = array_column(@dns_get_record($host, DNS_AAAA) ?: [], 'ipv6');
-        }
-        if ($ips === []) {
-            throw new ProviderError("The address $host could not be found.");
-        }
-        foreach ($allowed ? [] : $ips as $ip) {
-            if (!self::isPublic($ip)) {
-                throw new ProviderError("$host is an address inside a private network. Add it to agent.allow_private_hosts in config.php if that is meant.");
-            }
-        }
-        return [$host, (int) ($p['port'] ?? ($scheme === 'https' ? 443 : 80)), $ips[0]];
-    }
-
-    /** On the open internet: PHP's own filter leaves out shared, test and translated addresses. */
-    private static function isPublic(string $ip): bool
-    {
-        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            return false;
-        }
-        if (str_contains($ip, ':')) {
-            $b = unpack('n2', (string) inet_pton($ip));
-            // Only 2000::/3, without 2001:0::/23 (Teredo and others), 2001:db8:: and 2002:: (6to4).
-            return ($b[1] & 0xE000) === 0x2000 && $b[1] !== 0x2002 && !($b[1] === 0x2001 && ($b[2] < 0x0200 || $b[2] === 0x0DB8));
-        }
-        $n = ip2long($ip);
-        foreach (['100.64.0.0' => 10, '192.0.0.0' => 24, '192.0.2.0' => 24, '192.88.99.0' => 24, '198.18.0.0' => 15, '198.51.100.0' => 24, '203.0.113.0' => 24, '224.0.0.0' => 3] as $net => $bits) {
-            if (($n >> (32 - $bits)) === (ip2long($net) >> (32 - $bits))) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /** @param array<string,string> $headers */

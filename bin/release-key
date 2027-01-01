@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Make the key pair that signs Gather's packages (once, by the developer).
+//   php bin/release-key [file]     default: ~/.gather-release-key
+// The file holds the PRIVATE key. Back it up somewhere safe, never commit it.
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+$file = $argv[1] ?? (string) getenv('HOME') . '/.gather-release-key';
+if (file_exists($file)) {
+    fwrite(STDERR, "$file already exists. Nothing was changed.\n");
+    exit(1);
+}
+$root = (string) realpath(__DIR__ . '/..');
+if (str_starts_with((string) realpath(dirname($file)) . '/', $root . '/')) {
+    fwrite(STDERR, "Keep the private key outside the project folder.\n");
+    exit(1);
+}
+$pair = sodium_crypto_sign_keypair();
+umask(0077);
+if (file_put_contents($file, base64_encode(sodium_crypto_sign_secretkey($pair)) . "\n") === false) {
+    fwrite(STDERR, "Cannot write $file\n");
+    exit(1);
+}
+echo "Private key: $file (keep a copy somewhere safe)\n\nAdd this line to src/release-keys.php and commit it:\n\n    '" . base64_encode(sodium_crypto_sign_publickey($pair)) . "',\n";

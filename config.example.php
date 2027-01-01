@@ -12,6 +12,11 @@ return [
     'app_key'  => '',
     // Public base URL without trailing slash; used in emails, feeds and the sitemap.
     'base_url' => 'http://localhost:8080',
+    // false switches two-step login off for everyone, whatever the admin area says: the way
+    // back in when no admin has a phone or recovery code left. Remove it again afterwards.
+    // 'two_step' => false,
+    // Packages you build and sign yourself (bin/release-key), on top of the official releases:
+    // 'updates' => ['keys' => ['public key'], 'repo' => 'owner/name'],
     // Only behind a reverse proxy or CDN that you control: list its IP addresses so the
     // site believes its X-Forwarded-For / X-Forwarded-Proto headers. Empty = trust nobody.
     'trusted_proxies' => [],

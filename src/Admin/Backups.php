@@ -15,9 +15,10 @@ final class Backups
         require_permission('super_admin');
         $old = take_old_input();
         render('admin/backups', [
-            'title' => 'Backups', 'settings' => $old['values'] + backup_settings(), 'errors' => $old['errors'],
+            'title' => 'Backups', 'settings' => (isset($old['values']['endpoint']) ? [] : $old['values']) + backup_settings(), 'errors' => $old['errors'],
             'stored' => backup_list(), 'uploads' => backup_uploads_size(),
             'db_size' => (int) q_val('SELECT COALESCE(SUM(data_length), 0) FROM information_schema.TABLES WHERE table_schema = DATABASE()'),
+            'offsite' => (isset($old['values']['endpoint']) ? $old['values'] : []) + offsite_settings(), 'offsite_state' => offsite_state(),
             'cron_ok' => health_cron_running(), 'gzip' => function_exists('deflate_init'),
         ], 'admin');
     }
@@ -79,6 +80,37 @@ final class Backups
         audit('update', 'settings', null, 'backup schedule: ' . ($values['enabled'] ? 'daily at ' . $time . ', keep ' . $keep . ($values['uploads'] ? ', with uploads' : '') : 'off'));
         flash('Backup schedule saved.');
         redirect('/admin/backups');
+    }
+
+    /** I3: where encrypted copies go. Switched on only when the storage passes a write, read and delete. */
+    public static function offsite(array $p): void
+    {
+        csrf_check();
+        require_permission('super_admin');
+        $was = offsite_settings();
+        [$s, $errors] = offsite_validate($_POST, $was);
+        if ($errors) {
+            remember_input(array_diff_key($s, ['secret' => 1, 'passphrase' => 1]), $errors);
+            flash('Please check the off-site copies.', 'error');
+            redirect('/admin/backups#offsite');
+        }
+        $problem = $s['enabled'] || input('test') === '1' ? offsite_test($s) : null;
+        if ($problem !== null) {
+            $s['enabled'] = false;
+        }
+        setting_set('backups.offsite', $s);
+        if ($problem === null) {
+            // A corrected key or address: send what failed before at the next run.
+            q('UPDATE offsite_copies SET next_try_at = NULL WHERE target = ? AND sent_at IS NULL', [offsite_target_id($s)]);
+        }
+        audit('update', 'settings', null, 'off-site backups: ' . ($s['enabled'] ? 'on, bucket ' . $s['bucket'] : 'off'));
+        flash(match (true) {
+            $problem !== null => 'Saved, but off-site copies are off: ' . $problem,
+            $s['enabled'] => 'The storage works. New backups are copied there.',
+            input('test') === '1' => 'Saved, and the storage works. Off-site copies are still off.',
+            default => 'Saved. Off-site copies are off.',
+        }, $problem !== null ? 'error' : 'success');
+        redirect('/admin/backups#offsite');
     }
 
     public static function runNow(array $p): void

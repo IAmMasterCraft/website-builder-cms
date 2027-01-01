@@ -1,0 +1,43 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Used by bin/package: write MANIFEST.json (every file's SHA-256) into an
+// unpacked package and, with a private key, MANIFEST.sig.
+//   php bin/release-manifest <folder> <version> <commit> <commit date> [key file]
+if (PHP_SAPI !== 'cli' || $argc < 5) {
+    fwrite(STDERR, "Usage: php bin/release-manifest <folder> <version> <commit> <date> [key file]\n");
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+[, $dir, $version, $commit, $date] = $argv;
+$dir = rtrim($dir, '/');
+$files = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $f) {
+    $p = substr($f->getPathname(), strlen($dir) + 1);
+    if (in_array($p, ['MANIFEST.json', 'MANIFEST.sig'], true)) {
+        continue;
+    }
+    if ($f->isLink() || update_path_kind($p) === null) {
+        fwrite(STDERR, "This file cannot be in a package: $p\n");
+        exit(1);
+    }
+    $files[$p] = hash_file('sha256', $f->getPathname());
+}
+ksort($files, SORT_STRING);
+$needs = ['php' => HEALTH_MIN_PHP, 'extensions' => array_keys(array_filter(health_extensions(), static fn (array $x): bool => $x[0]))];
+$json = json_encode(['format' => 1, 'version' => $version, 'commit' => $commit, 'date' => gmdate('c', (int) strtotime($date)), 'needs' => $needs, 'files' => $files], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n";
+file_put_contents("$dir/MANIFEST.json", $json);
+$keyFile = $argv[5] ?? '';
+if ($keyFile === '' || !is_file($keyFile)) {
+    echo "note: no release key, so the package is not signed and the Updates screen will refuse it (see bin/release-key)\n";
+    exit(0);
+}
+$secret = base64_decode(trim((string) file_get_contents($keyFile)), true);
+if ($secret === false || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+    fwrite(STDERR, "The release key file cannot be read.\n");
+    exit(1);
+}
+file_put_contents("$dir/MANIFEST.sig", base64_encode(sodium_crypto_sign_detached($json, $secret)) . "\n");
+$known = in_array(sodium_crypto_sign_publickey_from_secretkey($secret), updates_keys(), true);
+echo 'signed: ' . count($files) . " files\n" . ($known ? '' : "warning: src/release-keys.php does not hold this key yet, so sites cannot check the package\n");

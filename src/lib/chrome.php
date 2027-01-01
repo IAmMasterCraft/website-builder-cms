@@ -132,6 +132,7 @@ function admin_nav(?array $user): array
             ['/admin/templates', 'Templates', 'layout-template', 'pages_menus'],
             ['/admin/menus', 'Menus', 'menu', 'pages_menus'],
             ['/admin/layout', 'Header and footer', 'panels', 'pages_menus'],
+            ['/admin/redirects', 'Redirects', 'external', 'pages_menus'],
             ['/admin/media', 'Media library', 'image', 'gallery_media'],
         ]],
         // Who sees these: Agent\Setup::allowed() ('assistant' below).
@@ -239,9 +240,11 @@ function admin_nav(?array $user): array
             ['/admin/settings/assistant', 'AI assistant', 'message', 'super_admin'],
             ['/admin/settings/demo', 'Demo content', 'sparkles', 'super_admin'],
             ['/admin/users', 'Users and roles', 'shield', 'super_admin'],
+            ['/admin/two-step', 'Two-step login', 'shield', 'super_admin'],
             ['/admin/audit', 'Audit log', 'history', 'super_admin'],
             ['/admin/backups', 'Backups', 'hard-drive', 'super_admin'],
             ['/admin/health', 'System health', 'activity', 'super_admin'],
+            ['/admin/updates', 'Updates', 'download', 'super_admin'],
         ]],
     ];
     $out = [];

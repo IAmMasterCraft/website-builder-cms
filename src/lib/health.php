@@ -23,7 +23,7 @@ function health_extensions(): array
         'json' => [true, 'settings and APIs'],
         'intl' => [false, 'better slugs from accented titles'],
         'exif' => [false, 'photo orientation from phones'],
-        'curl' => [false, 'not used at runtime; handy for checks'],
+        'curl' => [false, 'off-site backups, the monitor address, the AI assistant and updates from GitHub'],
     ];
 }
 

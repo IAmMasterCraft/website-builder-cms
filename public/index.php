@@ -33,6 +33,14 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+// I5: while an update is being installed, its own small program answers every request.
+if (is_file(__DIR__ . '/../storage/updates/active.json') && is_file(__DIR__ . '/../storage/updates/active/apply.php')) {
+    require __DIR__ . '/../storage/updates/active/apply.php';
+    if (upd_web(dirname(__DIR__))) {
+        exit;
+    }
+}
+
 require __DIR__ . '/../src/bootstrap.php';
 require BASE . '/src/routes.php';
 
@@ -74,6 +82,11 @@ try {
 } catch (Redirect $r) {
     header('Location: ' . $r->location, true, $r->status);
 } catch (HttpException $e) {
+    // I2: a page that is not there may have moved.
+    if ($e->status === 404 && in_array($method, ['GET', 'HEAD'], true) && app_installed() && ($moved = redirect_for_request((string) ($_SERVER['REQUEST_URI'] ?? '/'))) !== null) {
+        header('Location: ' . $moved[0], true, $moved[1]);
+        exit;
+    }
     render_error($e->status, $e->getMessage(), $path);
 } catch (Throwable $e) {
     error_log((string) $e);
@@ -84,6 +97,11 @@ try {
     } else {
         render_error(500, 'Something went wrong on our side. Please try again in a moment.', $path);
     }
+}
+
+// I4: notice that cron has stopped, once the page is on its way.
+if (app_installed()) {
+    alert_after_response($path);
 }
 
 /** Designed error page; falls back to plain text if the page itself fails. */

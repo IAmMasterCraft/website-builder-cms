@@ -171,6 +171,8 @@ test('every admin POST route writes an audit entry (static check of the handlers
         'Admin\\Assistant::undo' => 'Agent\\Changes::undo() logs it (tested in agent_assistant_test.php)',
         'Admin\\Studio::approve' => 'Agent\\Plan::approve() logs it',
         'Admin\\Studio::check' => 'opening the pages of the site is not a change to site data',
+        'Admin\\TwoStep::replace' => 'only opens the set-up form; the new authenticator itself is logged',
+        'Admin\\TwoStep::setup' => 'two_step_setup_finish() logs it (tested in addendum_i1_test.php)',
         'Admin\\Impersonation::start' => 'impersonation_start() writes the impersonate_start entry before the session switches (tested in impersonation_test.php)',
     ];
     $source = static function (string $class, string $method): string {

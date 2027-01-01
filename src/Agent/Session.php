@@ -25,7 +25,7 @@ final class Session
         if (count($rows) !== 1) {
             return null;
         }
-        $_SESSION = ['user_id' => (int) $rows[0]['id'], 'sv' => (int) $rows[0]['session_version']];
+        $_SESSION = ['user_id' => (int) $rows[0]['id'], 'sv' => (int) $rows[0]['session_version'], 'ts_ok' => (int) $rows[0]['id']];
         session_mark();
         $_SERVER['REMOTE_ADDR'] ??= '127.0.0.1';
         return (int) $rows[0]['id'];

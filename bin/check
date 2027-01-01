@@ -7,7 +7,7 @@ PHP="${PHP:-php}"
 
 echo "== Lint"
 lint_errors=$(find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 "$PHP" -l 2>&1 | grep -v '^No syntax errors' || true)
-for f in bin/migrate bin/make-admin bin/cron bin/demo bin/backup bin/restore bin/docs-html bin/payments-reconcile bin/agent bin/agent-tools dev-tools/agent-workspace; do
+for f in bin/migrate bin/make-admin bin/two-step-reset bin/backup-decrypt bin/release-key bin/release-manifest bin/cron bin/demo bin/backup bin/restore bin/docs-html bin/payments-reconcile bin/agent bin/agent-tools dev-tools/agent-workspace; do
   out=$("$PHP" -l "$f" 2>&1) || lint_errors+=$'\n'"$out"
 done
 for f in bin/check bin/package dev-tools/htaccess-check.sh; do out=$(bash -n "$f" 2>&1) || lint_errors+=$'\n'"$out"; done
@@ -37,3 +37,6 @@ echo "== Unit and database tests"
 
 echo "== Smoke test (php -S)"
 "$PHP" tests/smoke.php | grep -A1 -E '^FAIL|^[0-9]+ checks, '
+
+echo "== Updating a whole site (Addendum I5)"
+"$PHP" tests/smoke_updates.php | grep -A1 -E '^FAIL|^[0-9]+ checks, '

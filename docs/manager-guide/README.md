@@ -36,6 +36,7 @@ of the menu, or the **Help** button next to a screen's title.
 **Getting started**
 - [First login and the dashboard](first-login.md)
 - [Getting started: your kind of site and the demo content](getting-started.md)
+- [Two-step login](two-step-login.md)
 - [How do I…?](how-do-i.md)
 - [The help centre](help-centre.md) (these guides inside the admin area)
 
@@ -45,6 +46,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [The AI assistant](assistant.md)
 - [Design, themes and the theme gallery](design.md) *(super admin)*
 - [Header, footer and menus](header-footer-menus.md)
+- [Redirects](redirects.md): old addresses that keep working
 - [Pages and the page builder](page-builder.md) (every section type explained)
 - [Media library and focal points](media-library.md)
 

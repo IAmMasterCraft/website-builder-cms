@@ -75,9 +75,11 @@ function expected_permission(string $path): ?string
         '#^/admin/(partners|programmes)(/|\.|$)#' => 'members',
         // The assistant is for super admins unless the owner opens it to all administrators (Agent\Setup::allowed()).
         '#^/admin/assistant(/|$)#' => 'super_admin',
-        '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health)(\b|/|\.)#' => 'super_admin',
+        '#^/admin/(settings|design|custom-fields|locations|users|audit|backups|health|updates)(\b|/|\.)#' => 'super_admin',
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
-        '#^/admin/(menus|pages|templates|layout)(/|$)#' => 'pages_menus',
+        // I1: the switch is the super admin's; I2: redirects go with pages and menus.
+        '#^/admin/two-step(/|$)#' => 'super_admin',
+        '#^/admin/(menus|pages|templates|layout|redirects)(/|$)#' => 'pages_menus',
         '#^/admin/events(/|$)#' => 'events',
         '#^/admin/(members|groups)(/|\.|$)#' => 'members',
         '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|inbox|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',

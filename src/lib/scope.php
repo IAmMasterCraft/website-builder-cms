@@ -241,6 +241,7 @@ function scope_route_patterns(): array
         '#^/admin$#',
         '#^/admin/search$#',
         '#^/admin/profile(/[a-z/]+)?$#',
+        '#^/admin/two-step(/(replace|setup|recovery))?$#',
         '#^/admin/help(/.*)?$#',
         '#^/admin/media(/picker|/upload|/\d+(/replace|/delete)?)?$#',
         '#^/admin/(' . $types . ')(/new|/\d+(/edit|/delete)?)?$#',

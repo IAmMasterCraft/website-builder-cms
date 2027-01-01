@@ -118,6 +118,7 @@ final class Dashboard
             'user' => $user,
             'cron_last' => is_string($cron) ? $cron : null,
             'cron_line' => health_detected_cron_line(),
+            'alerts' => $all ? alerts_now() : [],
         ];
     }
 

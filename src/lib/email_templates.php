@@ -60,6 +60,21 @@ function email_template_defs(): array
             'body' => "Hello {first_name},\n\nWe received a request to set a new password for your {site_name} account. The link works for one hour.\n\nIf you did not ask for this, you can ignore this email; your password will not change.",
             'button' => ['label' => 'Choose a new password', 'url' => 'reset_url'],
         ],
+        'two_step_changed' => [
+            'label' => 'Two-step login changed', 'group' => 'Admin',
+            'description' => 'Sent to an admin when two-step login is set up, replaced or reset for their account.',
+            'placeholders' => ['first_name' => 'First name', 'what' => 'What changed', 'date' => 'When'],
+            'subject' => 'Two-step login changed for your account',
+            'body' => "Hello {first_name},\n\n{what}\n\nThis happened on {date}. If it was not you, change your password at once and tell another admin of {site_name}.",
+        ],
+        'site_alert' => [
+            'label' => 'Problem alert', 'group' => 'Admin',
+            'description' => 'Sent to super admins when backups, email, cron or the server need attention, and again when it is solved.',
+            'placeholders' => ['first_name' => 'First name', 'subject' => 'What it is about', 'problems' => 'The problems', 'health_url' => 'System health address'],
+            'subject' => '{site_name}: {subject}',
+            'body' => "Hello {first_name},\n\n{problems}",
+            'button' => ['label' => 'Open System health', 'url' => 'health_url'],
+        ],
         'event_registration' => [
             'label' => 'Event registration', 'group' => 'Events',
             'description' => 'Confirmation for guests and members who register for an event.',

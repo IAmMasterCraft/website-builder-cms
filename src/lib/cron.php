@@ -46,6 +46,11 @@ function cron_jobs_all(): array
         'media_bin' => ['daily_at' => '03:55', 'run' => 'cron_media_bin'],
         // Backups can take long: they run after the main lock is released, under their own lock.
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
+        // I3: new backups copied to off-site storage; a big upload holds up nothing else.
+        'offsite' => ['every' => 5, 'run' => 'cron_offsite', 'own_lock' => true],
+        // I4: problems reported to super admins, and the call that tells an outside monitor all is well.
+        'alerts' => ['every' => 15, 'run' => 'cron_alerts'],
+        'monitor_ping' => ['every' => 5, 'run' => 'cron_monitor_ping', 'own_lock' => true],
         // The assistant's waiting work, a few steps each minute, one site-wide at a time (its own database lock).
         'agent' => ['every' => 1, 'run' => 'cron_agent', 'own_lock' => true],
     ];

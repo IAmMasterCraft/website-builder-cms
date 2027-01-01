@@ -84,6 +84,11 @@ Updating keeps all your content, members and settings. They live in the
 database, in `config.php`, in `storage/` and in `public/uploads/`, and an
 update never replaces any of those.
 
+The easiest way is **Admin → Updates** (see
+[Updating the site](manager-guide/updating.md)): it downloads or takes the
+package, checks its signature, backs up the database, and puts the old version
+back if anything fails. Copies made with `git clone` update with Git. By hand:
+
 1. **Make a backup first**: Admin → **Backups** → tick **Include uploaded
    files** → **Back up to the server now**. Or use your host's backup tool.
    See [Backups and restore](manager-guide/backups.md).
@@ -95,7 +100,7 @@ update never replaces any of those.
      [Updating](install-cpanel.md#updating).
    - Git: `cd` into the folder and run `git pull`. On cPanel: Git Version
      Control → **Manage** → **Pull or Deploy** → **Update from Remote**.
-3. **Update the database**: run `php bin/migrate` in the Gather folder (on a
+3. **Update the database**: **Admin → Updates → Finish the update**, or run `php bin/migrate` in the Gather folder (on a
    VPS, as the web server user; see your install guide). It applies any new
    database changes and is safe to run when there are none. No terminal? See
    [Running a command without a terminal](install-cpanel.md#running-a-command-without-a-terminal).
@@ -137,6 +142,22 @@ bin/package --zip              # ... plus dist/gather-<date>-<commit>.zip
 bin/package --zip --flat       # ... plus a zip without the top folder
 bin/package v1.2.0             # build from a tag or commit instead of HEAD
 ```
+
+### Signing releases
+
+Sites install a package from their Updates screen only when it is signed.
+
+1. Once: `php bin/release-key`. It writes the private key to
+   `~/.gather-release-key` and prints a line with the public key. Keep a copy of
+   the private key somewhere safe and never commit it. Whoever has it can make
+   updates that every site accepts.
+2. Add the printed line to `src/release-keys.php` and commit it.
+3. For each release: commit, tag it (`git tag v1.1.0`), run
+   `bin/package --zip v1.1.0`, and attach the `.zip` from `dist/` to the GitHub
+   release. `bin/package` signs it when it finds the key (or the file named in
+   `GATHER_RELEASE_KEY`).
+
+Sites that do not have the public key yet need one last update by hand.
 
 `bin/package` archives the **committed** code only (commit first), leaves out
 `config.php`, everything under `storage/` and `public/uploads/`, tests and

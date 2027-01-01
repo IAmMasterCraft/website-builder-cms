@@ -31,6 +31,9 @@ $v = static fn (string $k): string => is_scalar($values[$k] ?? null) ? (string) 
     </section>
   </div>
   <div class="side">
+    <?php if (two_step_on()): ?>
+    <section class="panel"><div class="panel-body"><h2>Two-step login</h2><p class="muted">Change your phone or make new recovery codes.</p><a class="btn ghost small" href="/admin/two-step">Manage</a></div></section>
+    <?php endif ?>
     <form class="panel" id="password" method="post" action="/admin/profile/password" novalidate aria-labelledby="password-h">
       <?= csrf_field() ?>
       <div class="panel-body fields">

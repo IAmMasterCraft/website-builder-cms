@@ -270,6 +270,8 @@ test('B3: bin/docs-html builds a static site with relative links, images and .no
 });
 
 test('B1: sidebar groups follow permissions; empty groups disappear; active parent is the most specific link', function (): void {
+    $features = setting('features');
+    setting_set('features', ['agent' => false] + kind_default_features('charity'));
     act_as(fixture_admin());
     $all = admin_nav(current_user());
     same(['site', 'content', 'members', 'community', 'messages', 'payments', 'communications', 'radio', 'system'], array_column($all, 'key'));
@@ -293,6 +295,7 @@ test('B1: sidebar groups follow permissions; empty groups disappear; active pare
     same(['site', 'messages'], array_column(admin_nav(current_user()), 'key'));
     same(['/admin/messages/team', 'messages'], admin_nav_active($all, '/admin/messages/team/3'));
     same(['/admin/settings/messages', 'messages'], admin_nav_active($all, '/admin/settings/messages'));
+    setting_set('features', $features);
 });
 
 test('B3 review: /help serves only the screenshots the member guide uses', function (): void {

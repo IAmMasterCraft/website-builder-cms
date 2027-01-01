@@ -1,0 +1,42 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+// Turn an encrypted off-site copy back into a normal backup file:
+//   php bin/backup-decrypt gather-...-db.sql.gz.enc [output file]
+// Asks for the passphrase (or reads GATHER_BACKUP_PASSPHRASE). Needs no
+// config.php or database, so it works on a fresh copy of Gather.
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require __DIR__ . '/../src/load.php';
+$from = $argv[1] ?? '';
+$to = $argv[2] ?? (str_ends_with($from, '.enc') ? substr($from, 0, -4) : $from . '.decrypted');
+if ($from === '' || !is_file($from)) {
+    fwrite(STDERR, "Usage: php bin/backup-decrypt <file.enc> [output file]\n");
+    exit(1);
+}
+if (file_exists($to)) {
+    fwrite(STDERR, "$to already exists.\n");
+    exit(1);
+}
+$pass = (string) getenv('GATHER_BACKUP_PASSPHRASE');
+if ($pass === '') {
+    echo 'Passphrase: ';
+    $tty = DIRECTORY_SEPARATOR === '/' && function_exists('system');
+    if ($tty) {
+        system('stty -echo');
+    }
+    $pass = rtrim((string) fgets(STDIN), "\r\n");
+    if ($tty) {
+        system('stty echo');
+    }
+    echo "\n";
+}
+try {
+    offsite_decrypt($from, $to, $pass);
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}
+echo "Wrote $to\n";

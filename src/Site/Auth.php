@@ -13,6 +13,10 @@ final class Auth
         if ($user !== null) {
             redirect(home_for($user));
         }
+        if (two_step_pending() !== null) { // I1: the password was right, the code is still missing
+            $next = safe_redirect_target(query_param('next'), '');
+            redirect('/login/code' . ($next !== '' ? '?next=' . rawurlencode($next) : ''));
+        }
         $old = take_old_input();
         render('site/login', ['title' => 'Log in', 'next' => safe_redirect_target(query_param('next'), ''), 'old' => $old['values'], 'errors' => $old['errors'], 'noindex' => true]);
     }
@@ -38,7 +42,11 @@ final class Auth
             remember_input(['email' => $email], ['form' => t('auth.bad_login')]);
             redirect($back);
         }
+        unset($_SESSION['ts_ok']); // I1: every login asks for a code again
         login_user($userId);
+        if (($pending = two_step_pending()) !== null) {
+            redirect((two_step_enrolled((int) $pending['id']) ? '/login/code' : '/login/two-step') . ($next !== '' ? '?next=' . rawurlencode($next) : ''));
+        }
         $user = current_user();
         if ($user !== null && $user['status'] === 'unverified') {
             flash('Please check your email and follow the link to verify your account.', 'info');
@@ -48,7 +56,7 @@ final class Auth
 
     public static function logoutConfirm(array $p): void
     {
-        if (current_user() === null) {
+        if (current_user() === null && two_step_pending() === null) {
             redirect('/');
         }
         render('site/logout', ['title' => 'Log out', 'noindex' => true]);
