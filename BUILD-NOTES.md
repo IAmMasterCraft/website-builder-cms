@@ -5257,6 +5257,29 @@ Three features (`enquiries`, `listings`, `case_studies`), all off for every kind
 - Test: "Account menu" in `tests/account_menu_test.php`; looked at in 320, 375,
   768 and 1300 px.
 
+## Job finder (2027-01-02)
+
+- `src/lib/job_finder.php`, `src/Admin/JobFinder.php`, migration 062
+  (`job_sources`, `job_finds`, and `source_name`, `confirmed_how`,
+  `confirmed_at` on `jobs`). Scheduled job `job_finder`, every six hours,
+  under its own lock; part of the Jobs feature, does nothing without sources.
+- Reads the public feeds of Greenhouse, Lever, Ashby, Workable and
+  SmartRecruiters, ReliefWeb's API, and schema.org JobPosting pages
+  (robots.txt respected, same site only, 30 pages a reading).
+- Only facts are stored; the advert's text is used for the checks and thrown
+  away (copyright, and no stale copies).
+- "Confirmed" means: the source is the employer's own list (its website links
+  to it, or an administrator says so), the application page is on the
+  employer's domain or its job system, no request for money or bank details,
+  no free mail address, not older than 180 days. Everything needs a person.
+- Requests go through `Core\Outbound` (public addresses over HTTPS only).
+  Redirects are followed only for the employer's page, within its own domain.
+- Gaps: ReliefWeb was tested with made-up answers only (the API needs an
+  approved app name). SmartRecruiters: the first 100 jobs,
+  and the text of 30 per reading (the others wait under "Needs checking"). Careers pages built
+  by JavaScript, or that turn automatic visitors away, cannot confirm a source
+  by themselves. The scam phrases are English only.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's
@@ -5432,6 +5455,8 @@ answers too, so nothing here promises a rank or shows a made-up score.
   tried with a stand-in server only, never with the real service. The markup was
   checked by tests, not by Google's Rich Results Test, which needs a public site.
 - Checks: 904 tests, 1262 checks (smoke) and 30 whole-site update checks.
+- Joined with the job finder (migration 062): 920 tests, 1275 checks (smoke) and
+  30 whole-site update checks.
 
 ## Acceptance check (spec §14), final status
 

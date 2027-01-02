@@ -1,7 +1,7 @@
 <?php /** @var array $rows @var int $total @var array $filters @var int $page @var int $per @var ?array $user */
 $query = array_filter($filters, static fn ($v) => $v !== '');
 ?>
-<?= view('partials/page_hero', ['heading' => 'Job board', 'intro' => 'Jobs, volunteering and internships shared by our members and partners.', 'crumbs' => ['Jobs' => null]]) ?>
+<?= view('partials/page_hero', ['heading' => 'Job board', 'intro' => 'Jobs, volunteering and internships. Open a job to see where it comes from.', 'crumbs' => ['Jobs' => null]]) ?>
 <section class="section">
   <div class="container">
     <div class="jobs-toolbar">
@@ -24,7 +24,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '');
             <div class="job-card-main">
               <h2 class="h3"><a href="/jobs/<?= (int) $j['id'] ?>"><?= e($j['title']) ?></a></h2>
               <?= meta_html([e($j['organisation']), $j['location'] !== '' ? e($j['location']) : ''], 'job-org meta-row', 'p') ?>
-              <p class="job-tags"><span class="badge brand"><?= e(JOB_TYPES[$j['job_type']] ?? '') ?></span><?= (int) $j['is_remote'] ? ' <span class="badge">Remote</span>' : '' ?><?= $j['salary_text'] !== '' ? ' <span class="badge muted">' . e($j['salary_text']) . '</span>' : '' ?></p>
+              <p class="job-tags"><span class="badge brand"><?= e(JOB_TYPES[$j['job_type']] ?? '') ?></span><?= $j['confirmed_how'] !== '' ? ' <span class="badge">' . ($j['confirmed_how'] === 'employer' ? 'On the employer’s own list' : 'Checked by our team') . '</span>' : '' ?><?= (int) $j['is_remote'] ? ' <span class="badge">Remote</span>' : '' ?><?= $j['salary_text'] !== '' ? ' <span class="badge muted">' . e($j['salary_text']) . '</span>' : '' ?></p>
             </div>
             <p class="job-date muted small-text tabular"><?= $j['closing_date'] ? 'Closes ' . e((new DateTimeImmutable($j['closing_date']))->format('j M')) : 'Posted ' . e(fmt_date($j['published_at'], 'j M')) ?></p>
           </li>

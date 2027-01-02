@@ -76,10 +76,10 @@ function feature_registry(): array
         ],
         'jobs' => [
             'label' => 'Jobs', 'built' => true, 'requires' => ['membership'],
-            'help' => 'A jobs board members can post to, with approval and expiry.',
+            'help' => 'A jobs board members can post to, with approval and expiry. It can also find vacancies on employers’ own job lists.',
             'paths' => ['/jobs', '/account/jobs', '/admin/jobs'],
             'permissions' => ['jobs'],
-            'cron' => ['job_expiry'],
+            'cron' => ['job_expiry', 'job_finder'],
             'emails' => ['job_'],
         ],
         'radio' => [

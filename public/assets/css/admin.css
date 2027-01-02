@@ -1069,3 +1069,12 @@ td.wrap-any { overflow-wrap: anywhere; min-width: 9rem; }
 .artwork-lines select { min-width: 6.5rem; }
 .artwork-lines td { vertical-align: top; }
 .artwork-lines input[type="number"] { width: 5rem; }
+
+/* Job finder */
+.find-head { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start; }
+.find-head input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; }
+.find-head label { cursor: pointer; }
+.find-head p { margin: 0.2rem 0 0; }
+.find-checks { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.find-checks .is-note strong { color: var(--warn); }
+.find-checks .is-bad strong { color: var(--bad); }

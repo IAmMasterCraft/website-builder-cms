@@ -741,6 +741,9 @@ require __DIR__ . '/smoke_addendum_k.php';
 // Addendum L: search engines and AI assistants.
 require __DIR__ . '/smoke_addendum_l.php';
 
+// Job finder: sources, the queue, approval and the public label.
+require __DIR__ . '/smoke_job_finder.php';
+
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';
 
