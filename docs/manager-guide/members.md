@@ -346,6 +346,8 @@ or off in their email preferences.
 
 **ID card artwork**
 
+- **Use your own design for the card**: your own pictures as the front and
+  the back. See [Your own artwork](certificates.md#your-own-artwork).
 - **Signatory title**: printed under the signature (for example
   "Secretary").
 - **Card background**: a faint pattern or photo behind the front of the card.

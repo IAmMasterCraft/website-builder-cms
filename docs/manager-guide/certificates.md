@@ -120,6 +120,35 @@ Certificate settings, so they cannot be deleted from there while in use.
 The membership certificate's signatory and signature are the ID card's, in
 [Membership settings](members.md#membership-settings).
 
+## Your own artwork
+
+If you already have a designed certificate (with your signatures, seal and
+border on it), use it as it is: **Certificate settings → Use your own
+artwork** *(super admin)*. The member card has the same screen, for its
+front and its back: **Membership settings → ID card artwork**.
+
+1. Upload the finished picture, without any names on it. For a certificate,
+   3508 × 2480 pixels fills an A4 page.
+2. List what Gather prints on top: text, placeholders such as `{name}`, or
+   both. Write a placeholder in capitals (`{NAME}`) to print it in capitals.
+   `{photo}` and `{qr}` go on a line of their own.
+3. Set where each line goes. **Left**, **Width** and **Size** are percent of
+   the picture's width, **Top** is percent of its height. A long name is
+   printed smaller so that it stays inside the width.
+4. Click **Save and see the example**, and adjust until it fits.
+
+A line whose placeholder has no value, for example the chapter of a member
+without one, is left out. On the inauguration certificate `{person_1}`,
+`{person_2}` and `{person_3}` are names typed when the certificate is
+issued, such as the chapter's coordinators. The issue form does not ask for
+signatories, because your picture carries them.
+
+Keep the `{qr}` code on the certificate so that it can still be checked:
+at least 7 % of a certificate's width, or 13 % of a card's. Members can open
+the pictures of the membership certificate and the card; only admins with
+the members permission can open the inauguration picture. Remove the picture
+to go back to Gather's own design.
+
 ## Printing tips
 
 - Choose **A4**, **Landscape**, scale **100 %** and no margins (the page

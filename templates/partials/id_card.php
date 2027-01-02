@@ -1,6 +1,8 @@
 <?php /** @var array $card @var string $side front|back|both */
 $side ??= 'both'; ?>
-<?php if ($side !== 'back'): ?>
+<?php if ($side !== 'back' && $card['front_art'] !== null): ?>
+<div class="id-card id-artwork"><?= view('partials/artwork', ['art' => $card['front_art']]) ?></div>
+<?php elseif ($side !== 'back'): ?>
 <div class="id-card id-front<?= $card['background'] ? ' has-bg' : '' ?><?= $card['expired'] ? ' is-expired' : '' ?>">
   <?php if ($card['background']): ?><img class="card-bg" src="<?= e($card['background']) ?>" alt=""><?php endif ?>
   <div class="card-top">
@@ -22,7 +24,9 @@ $side ??= 'both'; ?>
   </div>
 </div>
 <?php endif ?>
-<?php if ($side !== 'front'): ?>
+<?php if ($side !== 'front' && $card['back_art'] !== null): ?>
+<div class="id-card id-artwork"><?= view('partials/artwork', ['art' => $card['back_art']]) ?></div>
+<?php elseif ($side !== 'front'): ?>
 <div class="id-card id-back">
   <div class="back-main">
     <div class="back-text">

@@ -70,6 +70,53 @@ function cover(ctx, img, x, y, w, h) {
   ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
+/** The owner's artwork with its items, as templates/partials/artwork.php draws it. */
+async function drawArtwork(ctx, art, W, H) {
+  const sx = W / art.w;
+  const sy = H / art.h;
+  const [bg, ...pics] = await Promise.all([loadImage(art.url), ...art.items.map((i) => (i.kind === 'photo' ? loadImage(i.src) : null))]);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+  if (bg) ctx.drawImage(bg, 0, 0, W, H);
+  const fill = { dark: '#15171c', brand: css('--c-brand', '#12355b'), white: '#fcfcf8' };
+  art.items.forEach((i, n) => {
+    const x = i.x * sx;
+    const y = i.y * sy;
+    const s = (i.w ?? 0) * sx;
+    if (i.kind === 'photo') {
+      if (!pics[n]) return;
+      ctx.save();
+      roundRect(ctx, x, y, s, s, s * 0.04);
+      ctx.clip();
+      cover(ctx, pics[n], x, y, s, s);
+      ctx.restore();
+    } else if (i.kind === 'qr') {
+      const m = qrMatrix(i.src);
+      const cell = (s * 0.88) / m.length;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x, y, s, s);
+      ctx.fillStyle = '#000';
+      m.forEach((row, r) => row.forEach((dark, c) => { if (dark) ctx.fillRect(x + s * 0.06 + c * cell, y + s * 0.06 + r * cell, Math.ceil(cell), Math.ceil(cell)); }));
+    } else {
+      ctx.fillStyle = fill[i.colour] ?? fill.dark;
+      ctx.font = `${i.bold ? 700 : 400} ${i.size * sx}px ${css('--font-body', 'system-ui, sans-serif')}`;
+      ctx.textAlign = { start: 'left', middle: 'center', end: 'right' }[i.anchor];
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(i.text, x, y);
+    }
+  });
+}
+
+/** One side clipped to the card's round corners. */
+async function drawArtworkSide(ctx, art, top, W, H) {
+  ctx.save();
+  ctx.translate(0, top);
+  roundRect(ctx, 0, 0, W, H, 4.2 * W / 100);
+  ctx.clip();
+  await drawArtwork(ctx, art, W, H);
+  ctx.restore();
+}
+
 /** Draw both sides (front above back) and return a canvas. W = card width in px. */
 export async function drawCard(card, W = 1012) {
   const H = Math.round(W * 53.98 / 85.6);
@@ -226,6 +273,9 @@ export async function drawCard(card, W = 1012) {
   ctx.font = `400 ${2.4 * u}px ${fb}`;
   ctx.fillText(`Authorised signature · ${card.signatory}`, pad + 33 * u, sy);
   ctx.restore();
+  // Your own artwork replaces a side.
+  if (card.front_art) await drawArtworkSide(ctx, card.front_art, 0, W, H);
+  if (card.back_art) await drawArtworkSide(ctx, card.back_art, oy, W, H);
   return canvas;
 }
 

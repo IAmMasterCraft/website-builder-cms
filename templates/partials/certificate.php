@@ -1,5 +1,11 @@
 <?php /** H4: one certificate (A4 landscape proportions; sizes scale with its width). @var array $cert from certificate_member_data() / certificate_inauguration_data() @var string $heading h1|h2 */
-$heading = ($heading ?? 'h2') === 'h1' ? 'h1' : 'h2'; ?>
+$heading = ($heading ?? 'h2') === 'h1' ? 'h1' : 'h2';
+if ($cert['artwork'] !== null): ?>
+<article class="cert cert-artwork" aria-label="<?= e($cert['title'] . ': ' . $cert['holder']) ?>">
+  <<?= $heading ?> class="sr-only"><?= e($cert['title']) ?></<?= $heading ?>>
+  <?= view('partials/artwork', ['art' => $cert['artwork'], 'replaced' => $cert['replaced']]) ?>
+</article>
+<?php return; endif ?>
 <article class="cert cert-border-<?= e($cert['border']) ?><?= $cert['replaced'] ? ' is-replaced' : '' ?>" aria-label="<?= e($cert['title'] . ': ' . $cert['holder']) ?>">
   <div class="cert-frame">
     <?php if ($cert['replaced']): ?><p class="cert-void" aria-hidden="true">Replaced</p><?php endif ?>

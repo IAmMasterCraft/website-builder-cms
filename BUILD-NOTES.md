@@ -5227,6 +5227,36 @@ Three features (`enquiries`, `listings`, `case_studies`), all off for every kind
 - Checks: 870 tests in normal order, 1234 checks (smoke) and 30 whole-site
   update checks.
 
+## Your own artwork for certificates and cards (2027-01-02)
+
+- `src/lib/artwork.php`: one picture per design (membership and inauguration
+  certificate, card front and back) in the `artwork` setting, with up to
+  `ARTWORK_MAX_ITEMS` lines of text and placeholders. Positions are percent of
+  the picture, so any picture size works. Without a picture Gather's own
+  designs are used, as before.
+- Drawn as SVG (`templates/partials/artwork.php`) because the CSP allows no
+  inline styles. A long text shrinks to its width; a line whose placeholders
+  are all empty is left out. `card.js` draws the same data for the PNG.
+- Inauguration certificates can carry up to three names
+  (`certificates.people`, migration 060), stored with the certificate. With
+  your own artwork the signatories are not asked for: the picture has them.
+- The inauguration picture is private, the members' ones are for members
+  only, and a picture in use cannot be deleted.
+- Screens: `/admin/settings/certificates/artwork/{design}` and
+  `/admin/settings/membership/artwork/{design}`, super admin only. The
+  permission is checked before the design's name.
+- Checked with the QR codes read back from the page, the A4 PDF and the PNG.
+- Tests: `tests/artwork_test.php`, `tests/smoke_addendum_h4.php`.
+
+## Member account menu (2027-01-02)
+
+- `templates/account/_shell.php`: the links are in four groups (membership,
+  inbox, take part, settings). Below 60rem the sideways strip is gone: four
+  shortcuts stay in sight and "All account options" opens the rest (always
+  open without JavaScript; Escape closes it).
+- Test: "Account menu" in `tests/account_menu_test.php`; looked at in 320, 375,
+  768 and 1300 px.
+
 ## Known gaps / next steps
 
 - Addendum G security review L5: a chapter admin can set their chapter's

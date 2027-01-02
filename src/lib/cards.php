@@ -39,7 +39,7 @@ function card_data(array $member): array
     $today = (new DateTimeImmutable('now', site_tz()))->format('Y-m-d');
     $expired = $member['card_valid_until'] !== null && (string) $member['card_valid_until'] < $today;
     $site = base_url();
-    return [
+    $card = [
         'org' => (string) setting('site.name', 'Gather'),
         'initial' => mb_strtoupper(mb_substr((string) setting('site.name', 'G'), 0, 1)),
         'logo' => $logo ? media_url($logo, 400) : null,
@@ -61,4 +61,9 @@ function card_data(array $member): array
         'charity' => (string) setting('org.charity_number', ''),
         'verify_url' => $member['member_number'] && $member['card_code'] ? card_verify_url($member) : '',
     ];
+    $chapter = ($member['chapter_id'] ?? null) !== null ? chapter_find((int) $member['chapter_id']) : null;
+    foreach (['front', 'back'] as $side) {
+        $card[$side . '_art'] = artwork_card($side, $card, (string) ($chapter['name'] ?? ''));
+    }
+    return $card;
 }

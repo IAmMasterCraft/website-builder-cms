@@ -55,6 +55,7 @@ $f = static function (string $k, string $label, string $type = 'text', string $h
     </div>
     <div class="side">
       <section class="panel"><div class="panel-head"><h2>ID card artwork</h2></div><div class="panel-body fields">
+        <p><a href="/admin/settings/membership/artwork/front">Use your own design for the card</a>: your picture as the front and the back, with the member’s details printed on it.</p>
         <?= $f('signatory', 'Signatory title', 'text', 'Printed under the signature, e.g. Secretary', ' maxlength="60"') ?>
         <?php foreach (['card_location_1' => 'Location on the card (line 1)', 'card_location_2' => 'Location on the card (line 2)'] as $k => $label): ?>
           <div class="field"><label for="ms-<?= $k ?>"><?= e($label) ?></label><select id="ms-<?= $k ?>" name="<?= $k ?>"<?= isset($errors[$k]) ? ' aria-invalid="true"' : '' ?>><option value="">None</option><?php foreach ($card_location_options as $ok => $o): ?><option value="<?= e($ok) ?>"<?= $v($k) === $ok ? ' selected' : '' ?>><?= e($o[0]) ?></option><?php endforeach ?></select><?php if (isset($errors[$k])): ?><p class="error"><?= e($errors[$k]) ?></p><?php endif ?></div>

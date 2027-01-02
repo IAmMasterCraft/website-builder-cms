@@ -90,3 +90,8 @@
   .print-pages .cert-page { width: calc(100vw - 3rem); height: auto; }
   .print-pages .cert-page .cert { width: 100%; }
 }
+
+/* The owner's own artwork: its shape is the picture's, centred on the A4 page. */
+.cert-artwork { aspect-ratio: auto; container-type: normal; }
+.cert-page:has(.cert-artwork) { display: grid; align-content: center; }
+.cert-page .cert-artwork .artwork { max-height: 210mm; }

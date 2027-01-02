@@ -656,6 +656,11 @@ function app_routes(): Router
     $r->post('/admin/certificates/{id:\d+}/reissue', [$cert, 'reissue']);
     $r->get('/admin/settings/certificates', [$cert, 'settings']);
     $r->post('/admin/settings/certificates', [$cert, 'saveSettings']);
+    // Your own artwork for certificates and member cards
+    $r->get('/admin/settings/certificates/artwork/{design}', [Admin\Artwork::class, 'edit']);
+    $r->post('/admin/settings/certificates/artwork/{design}', [Admin\Artwork::class, 'update']);
+    $r->get('/admin/settings/membership/artwork/{design}', [Admin\Artwork::class, 'edit']);
+    $r->post('/admin/settings/membership/artwork/{design}', [Admin\Artwork::class, 'update']);
 
     // Addendum H6: expense claims (handling needs the expenses permission; any admin claims their own)
     $exp = Admin\Expenses::class;

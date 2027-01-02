@@ -75,7 +75,7 @@ final class Certificates
             'newer' => $c['replaced_by'] !== null ? q_one('SELECT id, number, issued_on FROM certificates WHERE id = ?', [(int) $c['replaced_by']]) : null,
             'older' => q_all('SELECT id, number, issued_on FROM certificates WHERE replaced_by = ?', [(int) $c['id']]),
             'chapter' => $c['chapter_id'] !== null ? chapter_find((int) $c['chapter_id']) : null,
-            'extra_css' => ['assets/css/certificate.css'],
+            'extra_css' => ['assets/css/card.css', 'assets/css/certificate.css'],
         ], 'admin');
     }
 
@@ -101,6 +101,7 @@ final class Certificates
         render('admin/certificate_form', [
             'title' => $title, 'replacing' => $replacing, 'values' => $values, 'errors' => $errors, 'levels' => $levels, 'chapters' => $options,
             'sig_images' => [1 => media_find((int) $s['sig1_media_id'] ?: null), 2 => media_find((int) $s['sig2_media_id'] ?: null)],
+            'own_artwork' => artwork_picture('inauguration') !== null, 'ask_people' => artwork_wants_people(),
             'old_sigs' => $replacing !== null ? certificate_signatories($replacing) : [],
         ], 'admin', $status);
     }
@@ -180,8 +181,8 @@ final class Certificates
     private static function posted(): array
     {
         $v = [];
-        foreach (['chapter_id', 'level', 'issued_on', 'sig1_name', 'sig1_title', 'sig1_image', 'sig2_name', 'sig2_title', 'sig2_image'] as $k) {
-            $v[$k] = mb_substr(input($k), 0, 200);
+        foreach (['chapter_id', 'level', 'issued_on', 'sig1_name', 'sig1_title', 'sig1_image', 'sig2_name', 'sig2_title', 'sig2_image', 'people'] as $k) {
+            $v[$k] = mb_substr(input($k), 0, $k === 'people' ? 2000 : 200);
         }
         return $v;
     }

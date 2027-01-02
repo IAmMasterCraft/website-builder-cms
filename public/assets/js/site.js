@@ -20,6 +20,17 @@ initMotionPresets();
   initRails();
 initHero();
 
+// Member account menu on small screens: one button opens every option.
+document.querySelectorAll('.account-menu-toggle').forEach((btn) => {
+  const set = (open) => btn.setAttribute('aria-expanded', String(open));
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  btn.parentElement.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || btn.getAttribute('aria-expanded') !== 'true' || btn.offsetParent === null) return;
+    set(false);
+    btn.focus();
+  });
+});
+
 // Copy-link share button (shown only when the clipboard API exists).
 document.querySelectorAll('[data-copy]').forEach((btn) => {
   if (!navigator.clipboard) return;

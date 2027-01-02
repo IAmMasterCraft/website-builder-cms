@@ -83,8 +83,11 @@ The dashboard shows:
   **Yes, send me updates** switches them on; **No thanks** hides the card
   (it may ask again after 90 days).
 
-The menu on the left (on a phone, at the top) leads to every part of your
+The menu on the left leads to every part of your
 account.
+
+On a phone, **Profile**, **Card**, **Certificate** and **Payments** are at the top of
+every account page. Tap **All account options** for the rest.
 
 On a phone, the dashboard looks like this:
 

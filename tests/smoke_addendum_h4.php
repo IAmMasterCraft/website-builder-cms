@@ -65,6 +65,12 @@ status_is($g5, '/admin/certificates/' . $h4Out . '/print', 404);
 status_is($g5, '/admin/certificates/new', 403);
 status_is($g5, '/admin/certificates/' . $h4In . '/reissue', 403);
 status_is($g5, '/admin/settings/certificates', 403);
+// Your own artwork: the settings screens through the front controller.
+foreach (['certificates/artwork/membership', 'certificates/artwork/inauguration', 'membership/artwork/front', 'membership/artwork/back'] as $h4Art) {
+    status_is($admin, '/admin/settings/' . $h4Art, 200, 'What is printed on it');
+    status_is($g5, '/admin/settings/' . $h4Art, 403);
+}
+status_is($admin, '/admin/settings/certificates/artwork/front-door', 404);
 $r = $g5->post('/admin/certificates/new', ['_csrf' => $g5Token, 'chapter_id' => (string) $g5Nation, 'level' => 'National', 'issued_on' => '2026-05-03', 'sig1_name' => 'X', 'sig1_title' => 'Y']);
 check('H4: the chapter admin cannot issue (403)', $r['status'] === 403 && q_val("SELECT id FROM certificates WHERE chapter_id = ?", [$g5Nation]) === null);
 $r = $g5->get('/admin/certificates.csv');

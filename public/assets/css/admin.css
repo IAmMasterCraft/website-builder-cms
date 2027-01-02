@@ -1048,3 +1048,12 @@ td.wrap-any { overflow-wrap: anywhere; min-width: 9rem; }
 #notes .booking-history p { overflow-wrap: anywhere; }
 .private-fields { border: 1px dashed var(--line); border-radius: 12px; padding: 0.85rem 1rem 1rem; background: var(--panel-2); }
 .private-fields > legend { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 650; padding: 0 0.35rem; }
+
+/* Artwork lines: the text grows, the numbers stay small. */
+.panel + form > .panel:first-of-type, .queue-tabs + .panel { margin-top: 1rem; }
+.artwork-lines { min-width: 62rem; }
+.artwork-lines td:first-child { width: 36%; }
+.artwork-lines th { text-align: left; }
+.artwork-lines select { min-width: 6.5rem; }
+.artwork-lines td { vertical-align: top; }
+.artwork-lines input[type="number"] { width: 5rem; }

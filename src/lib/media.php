@@ -651,6 +651,10 @@ function media_reference_map(?int $only = null): array
     foreach (['card.background_media_id' => 'Member card background', 'card.signature_media_id' => 'Member card signature'] as $key => $label) {
         $add((int) setting($key, 0), $label, 'Membership settings', '/admin/settings/membership', 'members', 'settings:' . $key);
     }
+    foreach (ARTWORK_DESIGNS as $key => $d) {
+        $add(artwork_design($key)['media_id'], 'Artwork: ' . $d['label'], 'Artwork', '/admin/settings/' . ($d['feature'] === 'certificates' ? 'certificates' : 'membership') . '/artwork/' . $key,
+            $d['visibility'] === 'members' ? 'members' : 'pin', 'settings:artwork');
+    }
     // H4 (review of stage 3): the certificate seal and signature images are in use while Certificate settings name them.
     $cert = setting('certificates');
     foreach (['seal_media_id' => 'Certificate seal', 'sig1_media_id' => 'Certificate signature', 'sig2_media_id' => 'Certificate signature'] as $key => $label) {

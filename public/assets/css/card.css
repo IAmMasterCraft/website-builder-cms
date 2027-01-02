@@ -97,3 +97,12 @@
 .cr80-page { page: cr80; }
 .a4-sheet { page: a4; }
 .card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* The owner's own artwork (certificates and cards), drawn as SVG: positions are attributes. */
+.artwork { display: block; width: 100%; height: auto; font-family: var(--card-font); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.artwork .art-dark { fill: #15171c; } /* on the owner's picture, so not the theme's ink */
+.artwork .art-brand { fill: var(--card-brand); }
+.artwork .art-white { fill: var(--card-white); }
+.artwork .art-void { fill: var(--card-danger); opacity: 0.25; }
+.id-artwork .artwork { height: 100%; }
+.artwork-preview { max-width: 60rem; }

@@ -492,6 +492,8 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/certificates' => 'manager-guide/certificates',
         '/admin/certificates/new' => 'manager-guide/certificates#issuing-an-inauguration-certificate',
         '/admin/settings/certificates' => 'manager-guide/certificates#certificate-settings',
+        '/admin/settings/certificates/artwork' => 'manager-guide/certificates#your-own-artwork',
+        '/admin/settings/membership/artwork' => 'manager-guide/certificates#your-own-artwork',
         '/admin/proposals' => 'manager-guide/proposals',
         '/admin/reports' => 'manager-guide/reports',
         '/admin/reports/new' => 'manager-guide/reports#writing-a-report',

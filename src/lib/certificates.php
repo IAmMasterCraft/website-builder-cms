@@ -236,6 +236,7 @@ function certificate_member_data(array $member, array $cert): array
         'title' => $s['membership_title'],
         'lines' => certificate_wording_html($s['membership_wording'], $values),
         'details' => $details,
+        'artwork' => artwork_fill('membership', $values + ['certificate_number' => (string) $cert['number']], certificate_verify_url($cert)),
         'signatories' => [['name' => '', 'title' => (string) member_settings()['signatory'], 'image' => $sig !== null ? media_url($sig, 400) : null]],
         'issued' => $values['date'],
         'holder' => $values['name'],
@@ -250,6 +251,10 @@ function certificate_inauguration_data(array $cert): array
         'chapter' => (string) $cert['chapter_name'], 'level' => (string) $cert['level'], 'date' => certificate_date_words((string) $cert['issued_on']),
         'site' => (string) setting('site.name', 'Gather'), 'chapter_word' => chapter_word(false, true),
     ];
+    $people = [];
+    foreach (certificate_people($cert) as $n => $name) {
+        $people['person_' . ($n + 1)] = $name;
+    }
     $sigs = [];
     foreach (certificate_signatories($cert) as $sg) {
         $m = $sg['media_id'] !== null ? media_find($sg['media_id']) : null;
@@ -259,6 +264,7 @@ function certificate_inauguration_data(array $cert): array
         'title' => $s['inauguration_title'],
         'lines' => certificate_wording_html($s['inauguration_wording'], $values),
         'details' => [['Level', $values['level']], ['Date of inauguration', $values['date']]],
+        'artwork' => artwork_fill('inauguration', $values + $people + ['certificate_number' => (string) $cert['number']], certificate_verify_url($cert)),
         'signatories' => $sigs,
         'issued' => $values['date'],
         'holder' => $values['chapter'],
@@ -276,6 +282,13 @@ function certificate_signatories(array $cert): array
         }
     }
     return array_slice($out, 0, 2);
+}
+
+/** Names printed on the owner's inauguration artwork, as issued. @return list<string> */
+function certificate_people(array $cert): array
+{
+    $list = json_decode((string) ($cert['people'] ?? ''), true);
+    return array_slice(array_values(array_filter(is_array($list) ? $list : [], 'is_string')), 0, ARTWORK_PEOPLE);
 }
 
 // ---- Inauguration certificates ------------------------------------------------------------------
@@ -299,12 +312,13 @@ function certificate_issue_defaults(?array $from = null): array
     $v = [
         'chapter_id' => '', 'level' => $s['levels'][0] ?? '', 'issued_on' => (new DateTimeImmutable('now', site_tz()))->format('Y-m-d'),
         'sig1_name' => $s['sig1_name'], 'sig1_title' => $s['sig1_title'], 'sig1_image' => $s['sig1_media_id'] > 0 ? '1' : '',
-        'sig2_name' => $s['sig2_name'], 'sig2_title' => $s['sig2_title'], 'sig2_image' => $s['sig2_media_id'] > 0 ? '1' : '',
+        'sig2_name' => $s['sig2_name'], 'sig2_title' => $s['sig2_title'], 'sig2_image' => $s['sig2_media_id'] > 0 ? '1' : '', 'people' => '',
     ];
     if ($from !== null) {
         $v['chapter_id'] = (string) (int) $from['chapter_id'];
         $v['level'] = (string) $from['level'];
         $v['issued_on'] = (string) $from['issued_on'];
+        $v['people'] = implode("\n", certificate_people($from));
         foreach ([1, 2] as $i) {
             $sg = certificate_signatories($from)[$i - 1] ?? ['name' => '', 'title' => '', 'media_id' => null];
             $v["sig{$i}_name"] = $sg['name'];
@@ -368,10 +382,16 @@ function certificate_issue_validate(array $in, ?array $replacing = null): array
         }
         $sigs[] = ['name' => $name, 'title' => $title, 'media_id' => $media];
     }
-    if ($sigs === []) {
+    $people = lines_to_list($str('people'), 100, 1000);
+    if (count($people) > ARTWORK_PEOPLE) {
+        $errors['people'] = 'Give up to ' . ARTWORK_PEOPLE . ' names, one per line.';
+    } elseif (array_filter($people, static fn (string $n): bool => mb_strlen($n) > 80) !== []) {
+        $errors['people'] = 'Keep each name under 80 characters.';
+    }
+    if ($sigs === [] && artwork_picture('inauguration') === null) { // the owner's artwork carries its own signatures
         $errors['sig1_name'] = 'Name at least one signatory.';
     }
-    return [['chapter_id' => $chapterId, 'chapter_name' => $chapter !== null ? (string) $chapter['name'] : '', 'level' => $level, 'issued_on' => $date, 'signatories' => $sigs], $errors];
+    return [['chapter_id' => $chapterId, 'chapter_name' => $chapter !== null ? (string) $chapter['name'] : '', 'level' => $level, 'issued_on' => $date, 'signatories' => $sigs, 'people' => $people], $errors];
 }
 
 /**
@@ -390,7 +410,7 @@ function certificate_issue(array $data, int $issuerId, ?int $replaceId = null): 
         $id = db_insert('certificates', [
             'kind' => 'inauguration', 'number' => certificate_number_new('inauguration'), 'code' => card_code_new(),
             'chapter_id' => (int) $data['chapter_id'], 'chapter_name' => mb_substr($data['chapter_name'], 0, 160), 'level' => mb_substr($data['level'], 0, 80),
-            'issued_on' => $data['issued_on'], 'signatories' => json_encode($data['signatories'], JSON_THROW_ON_ERROR), 'issued_by' => $issuerId,
+            'issued_on' => $data['issued_on'], 'signatories' => json_encode($data['signatories'], JSON_THROW_ON_ERROR), 'people' => json_encode($data['people'] ?? [], JSON_THROW_ON_ERROR), 'issued_by' => $issuerId,
         ]);
         if ($replaceId !== null) {
             q("UPDATE certificates SET status = 'replaced', replaced_by = ?, replaced_at = ? WHERE id = ?", [$id, utc_now(), $replaceId]);

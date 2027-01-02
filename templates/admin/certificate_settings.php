@@ -4,7 +4,7 @@ $err = static fn (string $k): ?string => $errors[$k] ?? null;
 $ph = static fn (string $kind): string => implode(' ', array_map(static fn (string $p): string => '{' . $p . '}', CERT_PLACEHOLDERS[$kind]));
 ?>
 <div class="page-head"><div><h1>Certificate settings</h1><p>The wording, border, seal and signatures of membership and inauguration certificates. Changes show on every certificate the next time it is opened or printed.</p></div>
-  <div class="actions"><a class="btn ghost" href="/admin/certificates"><?= icon('award') ?> Certificates</a></div></div>
+  <div class="actions"><a class="btn ghost" href="/admin/settings/certificates/artwork/membership"><?= icon('image') ?> Use your own artwork</a><a class="btn ghost" href="/admin/certificates"><?= icon('award') ?> Certificates</a></div></div>
 <?php if ($errors): ?><div class="flash error" role="alert"><?= icon('alert') ?><span>Please fix the <?= e(pluralise(count($errors), 'problem')) ?> below.</span></div><?php endif ?>
 <form method="post" action="/admin/settings/certificates" enctype="multipart/form-data" novalidate>
   <?= csrf_field() ?>
