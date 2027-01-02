@@ -24,6 +24,17 @@ final class MediaFiles
             $m['kind'] === 'document' && $m['visibility'] === 'public' ? 'public, max-age=300' : null);
     }
 
+    /** The picture for link previews (media_share_url()): public images only; any older address gives today's picture. */
+    public static function share(array $p): void
+    {
+        $m = media_find((int) $p['id']);
+        $file = $m !== null ? media_share_make($m) : null;
+        if ($file === null) {
+            abort(404);
+        }
+        send_file($file, 'image/jpeg', 'share-' . (int) $m['id'] . '.jpg', true, true);
+    }
+
     public static function variant(array $p): void
     {
         $m = media_find((int) $p['id']);

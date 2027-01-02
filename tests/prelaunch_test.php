@@ -100,10 +100,13 @@ test('registration wording and share image reach the page', function (): void {
     $url = builder_share_image([builder_make('rich_text'), builder_make('hero', ['slides' => [['media_id' => $hero, 'caption' => '']]])]);
     same(null, $url, 'only a hero that opens the page counts');
     $url = builder_share_image([builder_make('hero', ['slides' => [['media_id' => $hero, 'caption' => '']]])]);
-    ok(is_string($url) && str_ends_with($url, '-share.jpg'), 'a JPEG made for link previews');
-    $size = getimagesize(BASE . '/public' . $url);
+    ok(preg_match('~^/share-image/' . $hero . '-[a-f0-9]{8}\.jpg$~', (string) $url) === 1, 'an address PHP answers: the web server refuses JPEGs in uploads/');
+    $size = getimagesize((string) media_share_file(media_find($hero)));
     same([900, 473, 'image/jpeg'], [$size[0], $size[1], $size['mime']], 'cropped to the 1200 × 630 shape, never enlarged');
     same($url, builder_share_image([builder_make('hero', ['slides' => [['media_id' => $hero, 'caption' => '']]])]), 'made once, then reused');
+    same(['width' => 900, 'height' => 473], array_slice((array) share_image_facts((string) $url), 0, 2), 'the page can say how large it is');
+    ok(media_share_url(['focal_x' => 10] + media_find($hero)) !== $url, 'another focal point, another address: previews are kept by address');
+    same(null, media_share_make(['visibility' => 'members'] + media_find($hero)), 'no link preview file for a members-only picture');
 
     setting_set('org.charity_number', '');
     setting_set('org.registration_label', 'Registered charity');

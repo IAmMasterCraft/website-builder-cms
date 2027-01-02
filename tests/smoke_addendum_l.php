@@ -10,6 +10,12 @@ preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $lHome, 
 $lGraph = json_decode($m[1][0] ?? '', true)['@graph'] ?? [];
 check('L2: the home page has one graph with the organisation, the site and the page', count($m[1]) === 1 && array_intersect(['WebSite'], array_column($lGraph, '@type')) !== [] && str_ends_with((string) ($lGraph[0]['@id'] ?? ''), '#organization'));
 check('L1: pages allow large previews', str_contains($lHome, 'max-image-preview:large'));
+// The preview picture must open for WhatsApp and others, and not depend on server rules for uploads/.
+$lShare = preg_match('~<meta property="og:image" content="([^"]+)">~', $lHome, $m) ? (string) parse_url($m[1], PHP_URL_PATH) : '';
+$r = $lShare !== '' ? $lVisitor->get($lShare) : ['status' => 0, 'headers' => '', 'body' => ''];
+check('L1: the picture for shared links is a JPEG that PHP sends', str_starts_with($lShare, '/share-image/') && $r['status'] === 200 && str_contains(strtolower($r['headers']), 'content-type: image/jpeg') && str_starts_with($r['body'], "\xFF\xD8"), $lShare . ' ' . $r['status']);
+check('L1: preview services may keep it', str_contains(strtolower($r['headers']), 'cache-control: public') && !str_contains(strtolower($r['headers']), 'set-cookie'), $r['headers']);
+status_is($lVisitor, '/share-image/999999999-00000000.jpg', 404);
 $r = $lVisitor->get('/llms.txt');
 check('L4: llms.txt is plain text and stays out of search results', $r['status'] === 200 && str_contains(strtolower($r['headers']), 'content-type: text/plain') && str_contains(strtolower($r['headers']), 'x-robots-tag: noindex') && str_starts_with($r['body'], '# '));
 status_is($lVisitor, '/indexnow-key.txt', 404);

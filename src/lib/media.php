@@ -929,28 +929,48 @@ function share_image_default_url(): ?string
 }
 
 /**
- * The picture for link previews: a 1200 × 630 JPEG (WhatsApp does not reliably show WebP), cropped
- * around the focal point and written once beside the public variants. Private or unusual images
- * fall back to the largest variant; null when there is no image.
+ * The address of the picture for link previews; null when there is no image. Private or unusual
+ * images fall back to the largest variant. PHP sends the file (Site\MediaFiles::share): the web server
+ * serves only WebP from uploads/, and /media/ is closed to robots, which some preview services obey.
+ * The address changes with the picture and its focal point, because WhatsApp and others keep what
+ * they fetched.
  */
 function media_share_url(?array $m): ?string
 {
     if ($m === null || $m['kind'] !== 'image') {
         return null;
     }
-    if ($m['visibility'] !== 'public' || $m['variants'] === []) {
+    $file = media_share_make($m);
+    if ($file === null) {
         return media_url($m, 1600);
+    }
+    $url = '/share-image/' . (int) $m['id'] . '-' . substr(hash('sha256', implode('|', [$m['path'], $m['focal_x'] ?? '', $m['focal_y'] ?? ''])), 0, 8) . '.jpg';
+    $size = getimagesize($file);
+    if ($size !== false) {
+        share_image_facts($url, ['width' => $size[0], 'height' => $size[1], 'alt' => trim((string) ($m['alt'] ?? ''))]);
+    }
+    return $url;
+}
+
+/**
+ * The link-preview file of a public image: a 1200 × 630 JPEG (WhatsApp does not reliably show WebP),
+ * cropped around the focal point and written once beside the public variants. Null when it has none.
+ */
+function media_share_make(array $m): ?string
+{
+    if ($m['kind'] !== 'image' || $m['visibility'] !== 'public' || $m['variants'] === []) {
+        return null;
     }
     $largest = (string) $m['variants'][array_key_last($m['variants'])];
     $rel = (string) preg_replace('~-\d+\.webp$~', '-share.jpg', $largest);
     if ($rel === $largest || !str_starts_with($rel, 'uploads/')) {
-        return media_url($m, 1600);
+        return null;
     }
     $file = BASE . '/public/' . $rel;
     if (!is_file($file)) {
         $src = is_file(BASE . '/public/' . $largest) ? imagecreatefromwebp(BASE . '/public/' . $largest) : false;
         if ($src === false) {
-            return media_url($m, 1600);
+            return null;
         }
         $sw = imagesx($src);
         $sh = imagesy($src);
@@ -968,14 +988,10 @@ function media_share_url(?array $m): ?string
         try {
             image_save($dst, $file, 'image/jpeg', 82);
         } catch (RuntimeException) {
-            return media_url($m, 1600);
+            return null;
         }
     }
-    $size = getimagesize($file);
-    if ($size !== false) {
-        share_image_facts('/' . $rel, ['width' => $size[0], 'height' => $size[1], 'alt' => trim((string) ($m['alt'] ?? ''))]);
-    }
-    return '/' . $rel;
+    return $file;
 }
 
 /** L1: size and description of a link preview picture made in this request. @return array{width:int, height:int, alt:string}|null */

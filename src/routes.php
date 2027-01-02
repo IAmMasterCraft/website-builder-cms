@@ -28,6 +28,8 @@ function app_routes(): Router
     $r->get('/media/{id:\d+}/w/{w:\d+}', [Site\MediaFiles::class, 'variant']);
     $r->get('/media/{id:\d+}/{name:[A-Za-z0-9._-]+}', [Site\MediaFiles::class, 'original']);
 
+    $r->get('/share-image/{id:\d+}-{v:[a-f0-9]{8}}.jpg', [Site\MediaFiles::class, 'share']);
+
     // Auth
     $r->get('/login', [Site\Auth::class, 'loginForm']);
     $r->post('/login', [Site\Auth::class, 'login']);

@@ -35,6 +35,16 @@ rsync -a --exclude '/dev-tools' --exclude '/demo-assets' --exclude '/.git' --exc
 upload=$(cd "$ROOT/public" && find uploads -name '*.webp' -type f | head -1 || true)
 if [ -n "$upload" ]; then mkdir -p "$SITE/public/$(dirname "$upload")" && cp "$ROOT/public/$upload" "$SITE/public/$upload"; fi
 cp "$ROOT/public/uploads/.htaccess" "$SITE/public/uploads/"
+# A public picture with its sizes, and the address WhatsApp and others get for it.
+share=$(cd "$SITE" && php -r 'require "src/load.php"; [, $root, $site] = $argv;
+  foreach (q_all("SELECT id FROM media WHERE kind = \"image\" AND visibility = \"public\" ORDER BY id DESC LIMIT 50") as $r) {
+    $m = media_find((int) $r["id"]);
+    $files = array_filter($m["variants"], fn ($v) => is_file("$root/public/$v"));
+    if ($files === [] || $files !== $m["variants"]) { continue; }
+    foreach ($files as $v) { is_dir(dirname("$site/public/$v")) || mkdir(dirname("$site/public/$v"), 0755, true); copy("$root/public/$v", "$site/public/$v"); }
+    echo media_share_url($m); break;
+  }' "$ROOT" "$SITE")
+[ -n "$share" ] || echo "no public picture on this site: the picture for shared links is not checked"
 # Probe (copy only): does PHP see the Authorization header through the rewrites?
 awk 'NR == 2 { print; print "if ((string) ($_SERVER[\"REQUEST_URI\"] ?? \"\") === \"/__authprobe\") { echo (string) ($_SERVER[\"HTTP_AUTHORIZATION\"] ?? $_SERVER[\"REDIRECT_HTTP_AUTHORIZATION\"] ?? \"none\"); exit; }"; next } { print }' "$ROOT/public/index.php" > "$SITE/public/index.php"
 mkdir -p "$SITE/.git" && echo 'ref: refs/heads/main' > "$SITE/.git/HEAD"
@@ -128,6 +138,7 @@ run_checks() {
   expect 'theme.css (made by PHP)' /theme.css 200
   expect 'feed.xml (made by PHP)' /feed.xml 200
   [ -n "$upload" ] && expect 'uploaded WebP variant' "/$upload" 200
+  [ -n "$share" ] && expect 'picture for shared links (og:image)' "$share" 200
   expect 'unknown page' /no-such-page-here 404
   expect 'ACME challenge file (AutoSSL)' /.well-known/acme-challenge/check-token_1 200
   expect 'installer locked' /install 404

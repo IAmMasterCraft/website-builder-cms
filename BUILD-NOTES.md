@@ -5455,6 +5455,15 @@ answers too, so nothing here promises a rank or shows a made-up score.
   tried with a stand-in server only, never with the real service. The markup was
   checked by tests, not by Google's Rich Results Test, which needs a public site.
 - Checks: 904 tests, 1262 checks (smoke) and 30 whole-site update checks.
+- **Pictures for shared links did not open on Apache, LiteSpeed and Nginx**
+  (found on dirai.org after launch; there since the JPEG previews of December):
+  they lay in `public/uploads/`, where the server rules allow only WebP, so
+  WhatsApp got a 403. They now have an address of their own,
+  `/share-image/{id}-{version}.jpg`, answered by PHP (`media_share_url()`).
+  Loosening the server rule would not have reached existing sites: the updater
+  never replaces `public/uploads/.htaccess`, and Nginx sites keep their own
+  copy. The address is outside `/media/` because robots.txt closes that.
+  `dev-tools/htaccess-check.sh` now opens such a picture behind a real Apache.
 - Joined with the job finder (migration 062): 920 tests, 1275 checks (smoke) and
   30 whole-site update checks.
 
