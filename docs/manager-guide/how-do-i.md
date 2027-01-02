@@ -134,6 +134,7 @@ for example **Radio** for Library, Playlists and Schedule).
 | …keep copies of the backups somewhere else? | Admin → **Backups** → **Off-site copies**. See [Backups and restore](backups.md#off-site-copies) |
 | …get an email when something breaks? | Admin → **System health** → **Alerts**. See [System health](system-health.md) |
 | …send an old address to a new page? | Admin → **Redirects**. See [Redirects](redirects.md) |
+| …be found on Google and by ChatGPT? | Admin → **Search and AI**. See [Search engines and AI assistants](search-and-ai.md) |
 | …check the site is healthy? | Admin → **System health**. See [System health](system-health.md) |
 | …update to a new version? | Admin → **Updates**. See [Updating the site](updating.md) |
 | …fix a problem? | See [Troubleshooting](troubleshooting.md) |

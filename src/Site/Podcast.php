@@ -36,7 +36,7 @@ final class Podcast
         render('site/podcast_show', [
             'title' => (string) $show['title'], 'meta_description' => excerpt((string) ($show['summary'] ?: $show['description']), 160),
             'show' => $show, 'cover' => $cover, 'episodes' => $eps['rows'], 'total' => $eps['total'], 'page' => $pg['page'], 'per' => $pg['per'],
-            'canonical' => podcast_show_url($show), 'og_image' => $cover ? media_url($cover, 1600) : null,
+            'jsonld' => podcast_jsonld($show, $cover ? media_url($cover, 1600) : null), 'canonical' => podcast_show_url($show), 'og_image' => $cover ? media_url($cover, 1600) : null,
             'feeds' => [$show['title'] . ' (podcast)' => podcast_feed_url($show)],
         ]);
     }
@@ -65,7 +65,7 @@ final class Podcast
         render('site/episode_show', [
             'title' => $ep['title'] . ': ' . $show['title'], 'meta_description' => excerpt((string) ($ep['summary'] ?: $ep['show_notes']), 160),
             'show' => $show, 'episode' => $ep, 'cover' => $cover, 'audio' => $audio, 'more' => array_slice($more, 0, 3), 'is_preview' => $preview,
-            'canonical' => episode_url($ep, $show), 'og_image' => $cover ? media_url($cover, 1600) : null,
+            'noindex' => $preview, 'jsonld' => $preview ? null : episode_jsonld($ep, $show, $audio, $cover ? media_url($cover, 1600) : null), 'canonical' => episode_url($ep, $show), 'og_image' => $cover ? media_url($cover, 1600) : null,
             'feeds' => [$show['title'] . ' (podcast)' => podcast_feed_url($show)],
         ]);
     }

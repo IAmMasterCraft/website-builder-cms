@@ -54,7 +54,8 @@ $r = $jBrowser->get('/');
 check('J2: a site is open to search engines by default', !str_contains(strtolower($r['headers']), 'x-robots-tag') && $jBrowser->get('/sitemap.xml')['status'] === 200);
 $jPost = q_one("SELECT p.*, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE p.visibility = 'public' AND " . published_sql('p') . ' LIMIT 1');
 $jBody = $jPost !== null ? $jBrowser->get(post_url($jPost))['body'] : '';
-check('J3: a post carries its details', preg_match('#<script type="application/ld\+json">(\{"@context":"https://schema.org","@type":"(?:NewsArticle|BlogPosting|Article)".*?\})</script>#s', $jBody, $m) === 1 && is_array(json_decode($m[1], true)) && str_contains($jBody, 'property="og:type" content="article"'));
+check('J3: a post carries its details', preg_match('#<script type="application/ld\+json">(\{"@context":"https://schema.org","@graph":.*?\})</script>#s', $jBody, $m) === 1
+    && array_filter(json_decode($m[1], true)['@graph'] ?? [], static fn (array $n): bool => in_array($n['@type'] ?? '', ['NewsArticle', 'BlogPosting', 'Article'], true) && $n['headline'] === $jPost['title'] && !empty($n['datePublished'])) !== [] && str_contains($jBody, 'property="og:type" content="article"'));
 setting_set('site.hide_from_search', true);
 $r = $jBrowser->get('/');
 check('J2: hidden, every page says so in its headers and its head', str_contains(strtolower($r['headers']), 'x-robots-tag: noindex, nofollow') && str_contains($r['body'], 'content="noindex, nofollow"'));

@@ -1,9 +1,17 @@
 <?php
 /** @var array $chrome @var string $content @var string $title */
 $c = $chrome;
+// L1: pages of a list, filtered lists, and what may be listed.
+$seoHead = seo_head(get_defined_vars());
+['title' => $title, 'canonical' => $canonical, 'noindex' => $noindex] = $seoHead;
+// L6: only pages that may be listed are counted, under their own address. A path can hold a secret (a reset link), so the requested one is never kept.
+page_flag('counted_path', $canonical !== null && !$noindex ? (string) parse_url($canonical, PHP_URL_PATH) : null);
 // A title that already names the site (an owner's SEO title such as “Courses | Acme”) is used as it is.
 $pageTitle = ($title ?? '') !== '' ? (str_contains(mb_strtolower($title), mb_strtolower($c['site_name'])) ? $title : $title . ' · ' . $c['site_name']) : $c['site_name'] . ($c['tagline'] !== '' ? ' · ' . $c['tagline'] : '');
 $description = $meta_description ?? $c['tagline'];
+if ($canonical === '/' && trim((string) $description) === '') {
+    $description = org_about();
+}
 $socialLabels = ['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn'];
 $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 ?>
@@ -14,7 +22,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle) ?></title>
 <meta name="description" content="<?= e(excerpt((string) $description, 300)) ?>">
-<?php if (!empty($canonical)): ?><link rel="canonical" href="<?= e(base_url($canonical)) ?>"><?php endif ?>
+<?php if (!empty($canonical) && !$noindex): ?><link rel="canonical" href="<?= e(base_url($canonical)) ?>"><?php endif ?>
 <meta property="og:title" content="<?= e(($title ?? '') !== '' ? $title : $c['site_name']) ?>">
 <meta property="og:site_name" content="<?= e($c['site_name']) ?>">
 <meta property="og:description" content="<?= e(excerpt((string) $description, 300)) ?>">
@@ -22,8 +30,10 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php if (isset($og_article)): ?><meta property="article:published_time" content="<?= e($og_article['published']) ?>"><meta property="article:modified_time" content="<?= e($og_article['modified']) ?>"><?php endif ?>
 <?php if (!empty($canonical)): ?><meta property="og:url" content="<?= e(base_url($canonical)) ?>"><?php endif ?>
 <?php $shareImage = !empty($og_image) ? (string) $og_image : share_image_default_url(); ?>
-<?php if ($shareImage !== null): ?><meta property="og:image" content="<?= e(base_url($shareImage)) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif ?>
-<?php if (search_hidden()): ?><meta name="robots" content="noindex, nofollow"><?php elseif (!empty($noindex)): ?><meta name="robots" content="noindex"><?php endif ?>
+<?php if ($shareImage !== null): ?><meta property="og:image" content="<?= e(base_url($shareImage)) ?>"><?php if (($shareFacts = share_image_facts($shareImage)) !== null): ?><meta property="og:image:width" content="<?= (int) $shareFacts['width'] ?>"><meta property="og:image:height" content="<?= (int) $shareFacts['height'] ?>"><?php if ($shareFacts['alt'] !== ''): ?><meta property="og:image:alt" content="<?= e($shareFacts['alt']) ?>"><?php endif ?><?php endif ?><meta name="twitter:card" content="summary_large_image"><?php endif ?>
+<?php if (search_hidden()): ?><meta name="robots" content="noindex, nofollow"><?php elseif ($noindex): ?><meta name="robots" content="noindex"><?php else: ?><meta name="robots" content="max-image-preview:large"><?php endif ?>
+
+<?php if ($canonical === '/'): ?><?= verification_tags() /* L4 */ ?><?php endif ?>
 <meta name="theme-color" content="<?= e(design_effective()['brand']) ?>">
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <?= favicon_head_tags() ?>
@@ -41,7 +51,7 @@ $initial = mb_strtoupper(mb_substr($c['site_name'], 0, 1));
 <?php if ($c['analytics'] !== null): ?><script type="module" src="<?= e(asset('assets/js/analytics.js')) ?>"></script>
 <meta name="analytics" content="<?= e(json_attr(['provider' => $c['analytics']['provider'], 'id' => $c['analytics']['id'], 'script' => $c['analytics']['script'], 'consent' => $c['analytics']['cookies']])) ?>">
 <?php endif ?>
-<?= business_jsonld_html() ?><?= jsonld_html($jsonld ?? null) ?>
+<?= jsonld_html(seo_graph(get_defined_vars(), $seoHead, $content, $pageTitle, (string) $description, $shareImage)) /* L2 */ ?>
 </head>
 <?php $hs = $c['header_style']; $overlay = (bool) page_flag('overlay_header') && !$c['flash'] && in_array($hs, ['edge', 'masthead', 'search', 'pill'], true); $bodyClasses = trim(($body_class ?? '') . ($c['topbar'] ? ' has-topbar' : '') . ($overlay ? ' has-overlay-header' : '') . ($hs === 'rail' ? ' hdr-rail-on' : '') . (is_impersonating() ? ' is-impersonating' : '')); ?>
 <body class="<?= e($bodyClasses) ?>">

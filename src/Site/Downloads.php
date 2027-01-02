@@ -50,7 +50,7 @@ final class Downloads
         }
         // Count full downloads only (not range requests for later chunks).
         if (!isset($_SERVER['HTTP_RANGE']) || str_starts_with((string) $_SERVER['HTTP_RANGE'], 'bytes=0-')) {
-            q('UPDATE downloads SET download_count = download_count + 1 WHERE id = ?', [$d['id']]);
+            q('UPDATE downloads SET download_count = download_count + 1, updated_at = updated_at WHERE id = ?', [$d['id']]);
         }
         $ext = strtolower(pathinfo((string) $m['path'], PATHINFO_EXTENSION));
         send_file($file, (string) $m['mime'], ($d['slug'] ?: 'download') . '.' . $ext, in_array($m['kind'], ['audio', 'video'], true) || $m['mime'] === 'application/pdf', $d['visibility'] === 'public' && $m['visibility'] === 'public');

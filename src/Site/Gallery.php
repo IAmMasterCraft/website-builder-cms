@@ -45,7 +45,7 @@ final class Gallery
             'title' => $album['seo_title'] ?: $album['title'],
             'meta_description' => $album['seo_description'] ?: excerpt($album['summary'] ?: $album['body'], 300),
             'album' => $album, 'photos' => $photos, 'total' => $total, 'page' => $pg['page'], 'per' => $pg['per'],
-            'locked' => $locked, 'others' => $others, 'canonical' => '/gallery/' . $album['slug'],
+            'locked' => $locked, 'others' => $others, 'noindex' => $album['visibility'] !== 'public' || !empty($album['noindex']), 'canonical' => '/gallery/' . $album['slug'],
         ]);
     }
 }

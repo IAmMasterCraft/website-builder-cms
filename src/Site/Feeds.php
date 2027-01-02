@@ -41,10 +41,30 @@ final class Feeds
     public static function robots(array $p): void
     {
         header('Content-Type: text/plain; charset=utf-8');
-        echo "User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /login\nDisallow: /search\nDisallow: /media/\n";
-        if (!search_hidden()) { // J2: while hidden, pages stay open to crawlers, which must read them to see “noindex”
-            echo "\nSitemap: " . base_url('/sitemap.xml') . "\n";
+        echo robots_txt();
+    }
+
+    /** L4: a summary for AI tools. Not a page of its own in search results. */
+    public static function llms(array $p): void
+    {
+        if (!llms_txt_on()) {
+            abort(404);
         }
+        response_header('Content-Type: text/plain; charset=utf-8');
+        response_header('X-Robots-Tag: noindex');
+        response_header('Cache-Control: public, max-age=3600');
+        echo llms_txt();
+    }
+
+    /** L7: proves to IndexNow that this site sent the addresses. The key is public by design. */
+    public static function indexNowKey(array $p): void
+    {
+        $s = indexnow_settings();
+        if (!$s['enabled'] || $s['key'] === '') {
+            abort(404);
+        }
+        response_header('Content-Type: text/plain; charset=utf-8');
+        echo $s['key'];
     }
 
     public static function themeCss(array $p): void

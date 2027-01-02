@@ -56,6 +56,10 @@ $fieldData = ['values' => $values, 'errors' => $errors, 'options' => $options, '
       <?php if ($seo): ?>
         <details class="seo"<?= isset($errors['seo_title']) || isset($errors['seo_description']) ? ' open' : '' ?>><summary>Search engine settings</summary><div class="fields">
           <?php foreach ($seo as $f): ?><?= view('admin/_field', ['f' => $f] + $fieldData) ?><?php endforeach ?>
+          <?php $sv = static fn (string $k): string => is_scalar($values[$k] ?? null) ? trim((string) $values[$k]) : ''; if ($key !== 'downloads'): ?><?= view('admin/_seo_preview', [
+              'site' => (string) setting('site.name'), 'url' => base_url($public_url ?: '/'),
+              'title' => $sv('seo_title') ?: ($sv('title') ?: $sv('name')), 'description' => excerpt($sv('seo_description') ?: ($sv('summary') ?: $sv('body')), 300),
+          ]) ?><?php endif ?>
         </div></details>
       <?php endif ?>
     </div></div>

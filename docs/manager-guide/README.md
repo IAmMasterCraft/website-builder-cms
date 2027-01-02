@@ -48,6 +48,7 @@ of the menu, or the **Help** button next to a screen's title.
 - [Design, themes and the theme gallery](design.md) *(super admin)*
 - [Header, footer and menus](header-footer-menus.md)
 - [Redirects](redirects.md): old addresses that keep working
+- [Search engines and AI assistants](search-and-ai.md): being found, and what AI services may do
 - [Pages and the page builder](page-builder.md) (every section type explained)
 - [Media library and focal points](media-library.md)
 

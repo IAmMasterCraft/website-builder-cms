@@ -971,5 +971,19 @@ function media_share_url(?array $m): ?string
             return media_url($m, 1600);
         }
     }
+    $size = getimagesize($file);
+    if ($size !== false) {
+        share_image_facts('/' . $rel, ['width' => $size[0], 'height' => $size[1], 'alt' => trim((string) ($m['alt'] ?? ''))]);
+    }
     return '/' . $rel;
+}
+
+/** L1: size and description of a link preview picture made in this request. @return array{width:int, height:int, alt:string}|null */
+function share_image_facts(string $url, ?array $set = null): ?array
+{
+    static $facts = [];
+    if ($set !== null) {
+        $facts[$url] = $set;
+    }
+    return $facts[$url] ?? null;
 }

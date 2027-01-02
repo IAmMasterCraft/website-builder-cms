@@ -57,7 +57,7 @@ final class Pages
             'is_home' => $isHome,
             'is_preview' => !$live || $page['visibility'] === 'hidden',
             'canonical' => $isHome ? '/' : '/' . $page['slug'],
-            'noindex' => $page['visibility'] !== 'public',
+            'noindex' => $page['visibility'] !== 'public' || !empty($page['noindex']),
         ]);
     }
 
@@ -79,7 +79,7 @@ final class Pages
             'sections_html' => builder_render($sections, $ctx),
             'is_preview' => $isPreview && !$frame,
             'canonical' => $isHome ? '/' : '/' . $page['slug'],
-            'noindex' => $frame || $page['visibility'] !== 'public',
+            'noindex' => $frame || $page['visibility'] !== 'public' || !empty($page['noindex']),
             'body_class' => $frame ? 'builder-frame' : '',
         ]);
     }

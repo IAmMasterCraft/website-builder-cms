@@ -311,7 +311,7 @@ test('J2 off by default; on, pages ask not to be listed and the sitemap is gone,
     $site = array_column(health_checks()['Mail and site'], null, 'label')['Search engines'];
     same('warn', $site['status']);
     setting_set('site.hide_from_search', false);
-    not_contains('name="robots"', j_run(static fn () => \Site\Posts::index_news([]))['html']);
+    not_contains('noindex', j_run(static fn () => \Site\Posts::index_news([]))['html']);
 });
 
 // ---- J3: events and posts --------------------------------------------------------------------

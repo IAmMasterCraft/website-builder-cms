@@ -131,6 +131,14 @@ function rss_feed(array $posts, string $title, string $description, string $self
  */
 function sitemap_lists(array $only = []): array
 {
+    $lists = sitemap_list_sources();
+    $lists = $only === [] ? $lists : array_intersect_key($lists, array_flip($only));
+    return array_keys(array_filter($lists, static fn (array $l): bool => q_val("SELECT 1 FROM $l[0] LIMIT 1") !== null));
+}
+
+/** L7: list page => what it lists (FROM … WHERE …), and the column with the date of a change. @return array<string,array{0:string,1:string}> */
+function sitemap_list_sources(): array
+{
     $pub = published_sql();
     $open = "$pub AND visibility = 'public'";
     $posts = static fn (string $base): string => 'posts p JOIN categories c ON c.id = p.category_id WHERE ' . published_sql('p') . " AND p.visibility = 'public' AND c.base = '$base'";
@@ -139,12 +147,11 @@ function sitemap_lists(array $only = []): array
         '/events' => "events WHERE $open", '/events/calendar' => "events WHERE $open", '/gallery' => "albums WHERE $open",
         '/downloads' => 'downloads WHERE ' . $pub, // members-only files are listed for everyone, with a lock
         '/leaders' => "leaders WHERE $pub", '/awards' => "awards WHERE $pub", '/faq' => "faqs WHERE $open", '/chapters' => "branches WHERE $pub",
-        '/groups' => "groups_orgs WHERE status = 'active'", '/services' => "services WHERE status = 'published'",
+        '/groups' => "groups_orgs WHERE status = 'active'", '/programmes' => 'programmes WHERE published = 1', '/services' => "services WHERE status = 'published'",
         '/portfolio' => "portfolio_projects WHERE status = 'published'", '/authors' => "authors WHERE status = 'published'",
         '/issues' => "issues WHERE status = 'published'", '/podcast' => "podcast_shows WHERE status = 'published'",
     ];
-    $lists = $only === [] ? $lists : array_intersect_key($lists, array_flip($only));
-    return array_keys(array_filter($lists, static fn (string $from): bool => q_val("SELECT 1 FROM $from LIMIT 1") !== null));
+    return array_map(static fn (string $from): array => [$from, (str_starts_with($from, 'posts p ') ? 'p.' : '') . 'updated_at'], $lists);
 }
 
 /**
@@ -164,31 +171,46 @@ function error_page_links(): array
     }
 }
 
-/** @return list<array{loc:string, lastmod:?string}> public URLs only */
+/** @return list<array{loc:string, lastmod:?string, cover?:int}> public URLs only; L3: without those kept out of search engines */
 function sitemap_urls(): array
 {
     $urls = [['loc' => '/', 'lastmod' => null]];
-    // The booking and newsletter pages are forms: they have something to show from the start.
-    foreach ([...sitemap_lists(), '/book', '/newsletter'] as $p) {
-        $urls[] = ['loc' => $p, 'lastmod' => null];
+    $homeId = (int) setting('home.page_id', 0);
+    $homeListed = $homeId === 0 || (int) q_val('SELECT COUNT(*) FROM pages WHERE id = ? AND ' . published_sql() . " AND (visibility <> 'public' OR NOT (" . listed_sql() . '))', [$homeId]) === 0;
+    $sources = sitemap_list_sources();
+    foreach (sitemap_lists() as $p) {
+        [$from, $changed] = $sources[$p];
+        // A list changes when something on it does. The groups' rows also change when a group logs in or is counted, so they give no date.
+        $urls[] = ['loc' => $p, 'lastmod' => $p === '/groups' ? null : q_val("SELECT MAX($changed) FROM $from")];
     }
+    // The booking and newsletter pages are forms: they have something to show from the start.
+    $urls[] = ['loc' => '/book', 'lastmod' => null];
+    $urls[] = ['loc' => '/newsletter', 'lastmod' => null];
     $pub = published_sql();
-    foreach (q_all("SELECT id, slug, updated_at FROM pages WHERE $pub AND visibility = 'public'") as $r) {
+    // While a page has an unpublished draft, its last change is the last publication, not the draft's.
+    foreach (q_all("SELECT p.id, p.slug, IF(p.draft_revision_id IS NULL, p.updated_at, COALESCE((SELECT COALESCE(r.published_at, r.created_at) FROM page_revisions r WHERE r.id = p.published_revision_id), p.updated_at)) AS changed_at, p.cover_media_id
+        FROM pages p WHERE " . published_sql('p') . " AND p.visibility = 'public' AND " . listed_sql('p')) as $r) {
         $loc = content_public_url('page', $r);
         if ($loc === '/') {
-            $urls[0]['lastmod'] = $r['updated_at']; // the home page is in the list already
+            $urls[0]['lastmod'] = $r['changed_at']; // the home page is in the list already
             continue;
         }
-        $urls[] = ['loc' => $loc, 'lastmod' => $r['updated_at']];
+        $urls[] = ['loc' => $loc, 'lastmod' => $r['changed_at'], 'cover' => (int) $r['cover_media_id']];
     }
-    foreach (q_all("SELECT p.slug, p.updated_at, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public'") as $r) {
-        $urls[] = ['loc' => post_url($r), 'lastmod' => $r['updated_at']];
+    foreach (q_all("SELECT p.slug, p.updated_at, p.cover_media_id, c.base FROM posts p JOIN categories c ON c.id = p.category_id WHERE " . published_sql('p') . " AND p.visibility = 'public' AND " . listed_sql('p')) as $r) {
+        $urls[] = ['loc' => post_url($r), 'lastmod' => $r['updated_at'], 'cover' => (int) $r['cover_media_id']];
     }
-    foreach (q_all("SELECT slug, updated_at FROM events WHERE $pub AND visibility = 'public'") as $r) {
-        $urls[] = ['loc' => event_url($r), 'lastmod' => $r['updated_at']];
+    foreach (q_all("SELECT slug, updated_at, cover_media_id FROM events WHERE $pub AND visibility = 'public' AND " . listed_sql()) as $r) {
+        $urls[] = ['loc' => event_url($r), 'lastmod' => $r['updated_at'], 'cover' => (int) $r['cover_media_id']];
     }
-    foreach (q_all("SELECT slug, updated_at FROM albums WHERE $pub AND visibility = 'public'") as $r) {
-        $urls[] = ['loc' => '/gallery/' . $r['slug'], 'lastmod' => $r['updated_at']];
+    foreach (q_all("SELECT slug, updated_at, cover_media_id FROM albums WHERE $pub AND visibility = 'public' AND " . listed_sql()) as $r) {
+        $urls[] = ['loc' => '/gallery/' . $r['slug'], 'lastmod' => $r['updated_at'], 'cover' => (int) $r['cover_media_id']];
+    }
+    foreach (q_all("SELECT slug FROM groups_orgs WHERE status = 'active'") as $r) {
+        $urls[] = ['loc' => '/groups/' . $r['slug'], 'lastmod' => null];
+    }
+    foreach (q_all('SELECT slug, updated_at FROM programmes WHERE published = 1') as $r) {
+        $urls[] = ['loc' => '/programmes/' . $r['slug'], 'lastmod' => $r['updated_at']];
     }
     foreach (q_all('SELECT g.slug FROM leader_groups g WHERE EXISTS (SELECT 1 FROM leaders l WHERE l.group_id = g.id AND ' . published_sql('l') . ')') as $r) {
         $urls[] = ['loc' => '/leaders/' . $r['slug'], 'lastmod' => null];
@@ -196,16 +218,16 @@ function sitemap_urls(): array
     foreach (q_all("SELECT l.slug, l.updated_at, g.slug AS gslug FROM leaders l JOIN leader_groups g ON g.id = l.group_id WHERE " . published_sql('l')) as $r) {
         $urls[] = ['loc' => '/leaders/' . $r['gslug'] . '/' . $r['slug'], 'lastmod' => $r['updated_at']];
     }
-    foreach (q_all("SELECT slug, updated_at FROM services WHERE status = 'published'") as $r) {
-        $urls[] = ['loc' => '/services/' . rawurlencode((string) $r['slug']), 'lastmod' => $r['updated_at']];
+    foreach (q_all("SELECT slug, updated_at, cover_media_id FROM services WHERE status = 'published' AND " . listed_sql()) as $r) {
+        $urls[] = ['loc' => '/services/' . rawurlencode((string) $r['slug']), 'lastmod' => $r['updated_at'], 'cover' => (int) $r['cover_media_id']];
     }
     // G2: chapter pages.
     foreach (q_all("SELECT slug, updated_at FROM branches WHERE $pub") as $r) {
         $urls[] = ['loc' => chapter_url($r), 'lastmod' => $r['updated_at']];
     }
     // E3: portfolio, authors, series, issues and podcast pages.
-    foreach (q_all("SELECT slug, updated_at FROM portfolio_projects WHERE status = 'published'") as $r) {
-        $urls[] = ['loc' => portfolio_url($r), 'lastmod' => $r['updated_at']];
+    foreach (q_all("SELECT slug, updated_at, cover_media_id FROM portfolio_projects WHERE status = 'published' AND " . listed_sql()) as $r) {
+        $urls[] = ['loc' => portfolio_url($r), 'lastmod' => $r['updated_at'], 'cover' => (int) $r['cover_media_id']];
     }
     foreach (q_all("SELECT slug, updated_at FROM authors WHERE status = 'published'") as $r) {
         $urls[] = ['loc' => author_url($r), 'lastmod' => $r['updated_at']];
@@ -223,16 +245,20 @@ function sitemap_urls(): array
         $urls[] = ['loc' => episode_url($r), 'lastmod' => $r['updated_at']];
     }
     // E1: pages of switched-off features answer 404, so they leave the sitemap.
-    return array_values(array_filter($urls, static fn (array $u): bool => feature_path_on((string) parse_url($u['loc'], PHP_URL_PATH))));
+    return array_values(array_filter($urls, static fn (array $u): bool => ($homeListed || $u['loc'] !== '/') && feature_path_on((string) parse_url($u['loc'], PHP_URL_PATH))));
 }
 
 function sitemap_xml(array $urls): string
 {
     $base = base_url();
-    $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    media_preload(array_values(array_filter(array_column($urls, 'cover'))));
+    $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">';
     foreach ($urls as $u) {
+        $m = !empty($u['cover']) ? media_find($u['cover']) : null;
+        $picture = $m !== null && $m['kind'] === 'image' && $m['visibility'] === 'public' ? media_url($m, 1600) : null;
         $x .= '<url><loc>' . xml_e($base . $u['loc']) . '</loc>'
-            . ($u['lastmod'] ? '<lastmod>' . gmdate('Y-m-d', strtotime($u['lastmod'] . ' UTC')) . '</lastmod>' : '') . '</url>';
+            . ($u['lastmod'] ? '<lastmod>' . gmdate('Y-m-d\TH:i:s\Z', strtotime($u['lastmod'] . ' UTC')) . '</lastmod>' : '')
+            . ($picture !== null ? '<image:image><image:loc>' . xml_e($base . $picture) . '</image:loc></image:image>' : '') . '</url>';
     }
     return $x . '</urlset>' . "\n";
 }

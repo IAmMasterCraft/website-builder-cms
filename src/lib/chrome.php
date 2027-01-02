@@ -133,6 +133,7 @@ function admin_nav(?array $user): array
             ['/admin/menus', 'Menus', 'menu', 'pages_menus'],
             ['/admin/layout', 'Header and footer', 'panels', 'pages_menus'],
             ['/admin/redirects', 'Redirects', 'external', 'pages_menus'],
+            ['/admin/visibility', 'Search and AI', 'search', 'pages_menus'],
             ['/admin/media', 'Media library', 'image', 'gallery_media'],
         ]],
         // Who sees these: Agent\Setup::allowed() ('assistant' below).
@@ -239,6 +240,7 @@ function admin_nav(?array $user): array
         ['system', 'System', 'settings', [
             ['/admin/design', 'Design', 'palette', 'super_admin'],
             ['/admin/settings', 'Site settings', 'settings', 'super_admin'],
+            ['/admin/settings/visibility', 'Search and AI settings', 'search', 'super_admin'],
             ['/admin/settings/features', 'Site kind and features', 'layers', 'super_admin'],
             ['/admin/settings/assistant', 'AI assistant', 'message', 'super_admin'],
             ['/admin/settings/demo', 'Demo content', 'sparkles', 'super_admin'],

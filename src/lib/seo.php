@@ -35,13 +35,16 @@ function item_is_public(array $row): bool
         && ($row['status'] === 'published' || ($row['status'] === 'scheduled' && $row['publish_at'] !== null && $row['publish_at'] <= utc_now()));
 }
 
-/** The site as schema.org Organization. */
+/** The site's owner for schema.org: the kind chosen in the settings (one person has a picture, an organisation a logo). */
 function seo_organization(): array
 {
-    $out = ['@type' => 'Organization', 'name' => (string) setting('site.name'), 'url' => base_url('/')];
-    $logo = media_share_url(media_find((int) setting('site.logo_media_id', 0) ?: null));
-    if ($logo !== null) {
-        $out['logo'] = ['@type' => 'ImageObject', 'url' => base_url($logo)];
+    $type = org_facts()['type'] ?: 'Organization';
+    $out = ['@type' => $type, '@id' => seo_id('organization'), 'name' => (string) setting('site.name'), 'url' => base_url('/')];
+    // The whole logo: the share picture would cut it to a wide rectangle.
+    $logo = media_find((int) setting('site.logo_media_id', 0) ?: null);
+    if ($logo !== null && $logo['kind'] === 'image' && $logo['visibility'] === 'public') {
+        $logo = media_url($logo, 800);
+        $out[$type === 'Person' ? 'image' : 'logo'] = ['@type' => 'ImageObject', 'url' => base_url($logo)];
     }
     return $out;
 }
@@ -80,7 +83,7 @@ function event_jsonld(array $event, ?string $image = null): ?array
         $out['location'] = count($places) === 1 ? $places[0] : $places;
         $out['eventAttendanceMode'] = 'https://schema.org/' . (count($places) === 2 ? 'Mixed' : ($online ? 'Online' : 'Offline')) . 'EventAttendanceMode';
     }
-    $out['organizer'] = ['@type' => 'Organization', 'name' => (string) setting('site.name'), 'url' => base_url('/')];
+    $out['organizer'] = array_intersect_key(seo_organization(), ['@type' => 1, '@id' => 1, 'name' => 1, 'url' => 1]);
     return $out;
 }
 
@@ -110,7 +113,7 @@ function post_jsonld(array $post, array $authors = [], ?string $image = null): ?
         $out['image'] = [base_url($image)];
     }
     $people = array_map(static fn (array $a): array => ['@type' => 'Person', 'name' => (string) $a['name'], 'url' => base_url(author_url($a))], array_values($authors));
-    $out['author'] = $people !== [] ? $people : ['@type' => 'Organization', 'name' => $org['name'], 'url' => $org['url']];
+    $out['author'] = $people !== [] ? $people : ['@type' => $org['@type'], '@id' => $org['@id'], 'name' => $org['name'], 'url' => $org['url']];
     $out['publisher'] = $org;
     return $out;
 }

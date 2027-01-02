@@ -14,6 +14,8 @@ function app_routes(): Router
     $r->get('/events.ics', [Site\Feeds::class, 'eventsIcs']);
     $r->get('/sitemap.xml', [Site\Feeds::class, 'sitemap']);
     $r->get('/robots.txt', [Site\Feeds::class, 'robots']);
+    $r->get('/llms.txt', [Site\Feeds::class, 'llms']);
+    $r->get('/indexnow-key.txt', [Site\Feeds::class, 'indexNowKey']);
     $r->get('/theme.css', [Site\Feeds::class, 'themeCss']);
     $r->get('/geo/custom.json', [Site\Geo::class, 'custom']);
     $r->get('/favicon.ico', [Site\Icons::class, 'root']);
@@ -258,6 +260,9 @@ function app_routes(): Router
     $r->post('/admin/two-step/replace', [Admin\TwoStep::class, 'replace']);
     $r->post('/admin/two-step/setup', [Admin\TwoStep::class, 'setup']);
     $r->post('/admin/two-step/recovery', [Admin\TwoStep::class, 'recovery']);
+    $r->get('/admin/visibility', [Admin\Visibility::class, 'index']);
+    $r->get('/admin/settings/visibility', [Admin\Visibility::class, 'settings']);
+    $r->post('/admin/settings/visibility', [Admin\Visibility::class, 'save']);
     $r->get('/admin/redirects', [Admin\Redirects::class, 'index']);
     $r->post('/admin/redirects', [Admin\Redirects::class, 'store']);
     $r->post('/admin/redirects/import', [Admin\Redirects::class, 'import']);

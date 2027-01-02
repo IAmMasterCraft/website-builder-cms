@@ -21,9 +21,19 @@ final class Check
         return [
             new Tool('site_check', 'Check the whole site as a visitor sees it: every page and link opens, one main heading per page, picture descriptions, search titles and descriptions, leftover sample wording, statements that are not in the facts, and design warnings. Run it before saying you are done and fix what it finds.',
                 [], [], 'pages_menus', false, static fn (array $in, Context $c): Result => new Result(self::run())),
+            new Tool('search_checkup', 'How well search engines and AI assistants can find and understand the site: what keeps pages from being found, missing or repeated titles and descriptions, thin pages, pages nothing links to, pictures without descriptions, missing facts about the organisation. Changes nothing. Never invent a fact to fix a finding: ask the person.',
+                [], [], 'pages_menus', false, self::searchCheckup(...)),
             new Tool('page_preview', 'See one page as visitors do: its text and, where this computer can take them, a screenshot of the first screens.',
                 ['address' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 300, 'description' => 'For example / or /about'], 'width' => ['type' => 'string', 'enum' => ['desktop', 'phone']]], ['address'], 'pages_menus', false, self::preview(...)),
         ];
+    }
+
+    private static function searchCheckup(array $in, Context $ctx): Result
+    {
+        $c = seo_checkup();
+        $problems = array_map(static fn (array $p): array => ['problem' => $p['title'], 'why' => $p['why'], 'first' => $p['level'] === 'stop', 'count' => count($p['items']),
+            'items' => array_map(static fn (array $i): string => $i['label'] . ' (' . $i['href'] . ')', array_slice($p['items'], 0, 30))], $c['problems']);
+        return new Result(['pages' => $c['checked'], 'problems' => $problems, 'passed' => $c['passed']]);
     }
 
     /** Everything visitors read that the site stores, by place. @return array<string,string> */

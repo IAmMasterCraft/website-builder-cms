@@ -48,7 +48,8 @@ final class Posts
         }
         $tagName = $tag !== '' ? (string) q_val('SELECT name FROM tags WHERE slug = ?', [$tag]) : '';
         render('site/posts_index', [
-            'title' => self::label($base),
+            'title' => $category !== '' && isset($categories[$category]) ? $categories[$category] . ': ' . self::label($base) : self::label($base),
+            'noindex' => $category !== '' && !isset($categories[$category]), // an address somebody made up
             'base' => $base,
             'heading' => self::label($base),
             // A renamed list drops the built-in intro, which may no longer fit.
@@ -115,7 +116,7 @@ final class Posts
             'thread' => !$locked && (int) $row['allow_comments'] && viewer_can_engage($viewer) ? comment_thread('post', (int) $row['id'], $viewer) : [],
             'comment_error' => is_array($commentError) ? $commentError : null,
             'title' => $row['seo_title'] ?: $row['title'],
-            'meta_description' => $row['seo_description'] ?: excerpt($row['summary'] ?: $row['body'], 300),
+            'meta_description' => $row['seo_description'] ?: excerpt($row['summary'] ?: ($row['visibility'] === 'public' ? $row['body'] : ''), 300),
             'post' => $post,
             'locked' => $locked,
             'cover' => $cover,
@@ -128,6 +129,7 @@ final class Posts
             'subscribe_box' => newsletter_on() && $row['status'] === 'published',
             'share_url' => base_url(post_url($row)),
             'canonical' => post_url($row),
+            'noindex' => $row['visibility'] !== 'public' || !empty($row['noindex']),
             'og_image' => media_share_url($cover),
             'jsonld' => post_jsonld($row, $authors, media_share_url($cover)),
             'og_article' => item_is_public($row) ? post_seo_dates($row) : null,

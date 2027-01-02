@@ -2,6 +2,7 @@
 $split = ($s['layout'] ?? 'split') === 'split';
 $list = '';
 foreach ($d['faqs'] as $f) {
+    seo_questions((string) $f['question'], (string) $f['answer']); // L2
     $list .= '<details class="faq" data-reveal><summary>' . e($f['question']) . ' <span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><div class="prose">' . rich($f['answer']) . '</div></div></details>';
 } ?>
 <div class="container<?= $split ? ' faq-split' : ' narrow-wide' ?>">

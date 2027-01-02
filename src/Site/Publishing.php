@@ -34,6 +34,7 @@ final class Publishing
             'title' => (string) $a['name'], 'meta_description' => excerpt((string) $a['bio'] !== '' ? (string) $a['bio'] : 'Posts by ' . $a['name'] . '.', 160),
             'author' => $a, 'photo' => $photo, 'social' => json_decode((string) ($a['social'] ?? ''), true) ?: [],
             'rows' => $rows, 'total' => $result['total'], 'page' => $pg['page'], 'per' => $pg['per'],
+            'jsonld' => person_jsonld((string) $a['name'], author_url($a), (string) $a['role_title'], (string) $a['bio'], json_decode((string) ($a['social'] ?? ''), true) ?: [], $photo ? media_url($photo, 800) : null),
             'canonical' => author_url($a), 'og_image' => $photo ? media_url($photo, 800) : null,
             'feeds' => ['Posts by ' . $a['name'] => author_url($a) . '/feed.xml'],
         ]);

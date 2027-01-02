@@ -43,6 +43,13 @@ function common_fields(array $visibility = VISIBILITIES, string $bodyLabel = 'Bo
     ];
 }
 
+/** L3: for items with a page of their own. */
+function noindex_field(): array
+{
+    return ['name' => 'noindex', 'type' => 'checkbox', 'label' => 'Keep out of search engines', 'default' => 0, 'seo' => true,
+        'help' => 'The page stays open to everyone with the link, but asks search engines not to list it and leaves the sitemap.'];
+}
+
 function status_field(array $options = SIMPLE_STATUSES, string $default = 'published'): array
 {
     return ['name' => 'status', 'type' => 'select', 'label' => 'Status', 'options' => $options, 'default' => $default, 'side' => true];
@@ -80,6 +87,7 @@ function content_types(): array
                 ],
                 array_slice(common_fields(), 4),
                 [
+                    noindex_field(),
                     ['name' => 'allow_likes', 'type' => 'checkbox', 'label' => 'Allow likes', 'default' => 1, 'side' => true],
                     ['name' => 'allow_comments', 'type' => 'checkbox', 'label' => 'Allow comments', 'default' => 1, 'side' => true],
                     // E3: bylines, series and magazine issue (saved by post_after_save while publishing is on).
@@ -115,7 +123,8 @@ function content_types(): array
                     ['name' => 'tickets', 'type' => 'tickets', 'label' => 'Ticket options', 'virtual' => true, 'help' => 'Price labels are shown only; there is no online payment.'],
                     chapter_field(),
                 ],
-                array_slice(common_fields(), 4)
+                array_slice(common_fields(), 4),
+                [noindex_field()]
             ),
             'columns' => ['start_at' => 'Starts', 'status' => 'Status', 'registrations' => 'Registrations'],
             'filters' => ['status' => PUBLISH_STATUSES, 'when' => ['upcoming' => 'Upcoming', 'past' => 'Past']],
@@ -129,7 +138,8 @@ function content_types(): array
             'fields' => array_merge(
                 array_slice(common_fields(VISIBILITIES, 'Description'), 0, 4),
                 [['name' => 'album_date', 'type' => 'date', 'label' => 'Album date', 'side' => true], chapter_field()],
-                array_slice(common_fields(), 4)
+                array_slice(common_fields(), 4),
+                [noindex_field()]
             ),
             'columns' => ['album_date' => 'Date', 'photos' => 'Photos', 'status' => 'Status'],
             'filters' => ['status' => PUBLISH_STATUSES],
@@ -199,6 +209,7 @@ function content_types(): array
                 sort_field(),
                 ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO title', 'max' => 200, 'seo' => true],
                 ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO description', 'max' => 300, 'seo' => true],
+                noindex_field(),
             ],
             'columns' => ['category' => 'Category', 'price' => 'Price', 'status' => 'Status'],
             'filters' => ['status' => SIMPLE_STATUSES],
@@ -245,6 +256,7 @@ function content_types(): array
                 sort_field(),
                 ['name' => 'seo_title', 'type' => 'text', 'label' => 'SEO title', 'max' => 200, 'seo' => true],
                 ['name' => 'seo_description', 'type' => 'textarea', 'label' => 'SEO description', 'max' => 300, 'seo' => true],
+                noindex_field(),
             ],
             'columns' => ['client' => 'Client', 'year' => 'Year', 'status' => 'Status'],
             'filters' => ['status' => SIMPLE_STATUSES],
@@ -515,7 +527,7 @@ function content_types(): array
             'fields' => array_merge(
                 array_slice(common_fields(['public' => 'Everyone', 'members' => 'Members only', 'hidden' => 'Hidden (staff only)']), 0, 4),
                 array_slice(common_fields(['public' => 'Everyone', 'members' => 'Members only', 'hidden' => 'Hidden (staff only)']), 4),
-                [['name' => 'is_home', 'type' => 'checkbox', 'label' => 'Use as the home page', 'virtual' => true, 'side' => true]]
+                [noindex_field(), ['name' => 'is_home', 'type' => 'checkbox', 'label' => 'Use as the home page', 'virtual' => true, 'side' => true]]
             ),
             'columns' => ['slug' => 'URL', 'visibility' => 'Visibility', 'status' => 'Status'],
             'filters' => ['status' => PUBLISH_STATUSES],
@@ -529,6 +541,15 @@ function content_types(): array
         $t += ['has_author' => false, 'filters' => [], 'columns' => []];
     }
     unset($t);
+    if (!visibility_ready()) {
+        // The code is newer than the database: a field without its column would stop every save.
+        $now = $types;
+        $types = null;
+        foreach ($now as &$t) {
+            $t['fields'] = array_values(array_filter($t['fields'], static fn (array $f): bool => $f['name'] !== 'noindex'));
+        }
+        return $now;
+    }
     return $types;
 }
 

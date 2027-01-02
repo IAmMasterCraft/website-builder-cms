@@ -83,7 +83,7 @@ function expected_permission(string $path): ?string
         '#^/admin/(media|albums)(/|$)#' => 'gallery_media',
         // I1: the switch is the super admin's; I2: redirects go with pages and menus.
         '#^/admin/two-step(/|$)#' => 'super_admin',
-        '#^/admin/(menus|pages|templates|layout|redirects)(/|$)#' => 'pages_menus',
+        '#^/admin/(menus|pages|templates|layout|redirects|visibility)(/|$)#' => 'pages_menus',
         '#^/admin/events(/|$)#' => 'events',
         '#^/admin/(members|groups)(/|\.|$)#' => 'members',
         '#^/admin/(campaigns|email-templates|email-log|email-suppressions|notices|forms|subscribers|newsletter-topics)(/|\.|$)#' => 'communications',

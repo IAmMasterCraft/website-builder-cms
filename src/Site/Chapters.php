@@ -36,7 +36,7 @@ final class Chapters
         render('site/chapters_index', [
             'title' => $word, 'word' => $word, 'groups' => $groups, 'countries' => $countries, 'q' => $q, 'country' => $country,
             'counts' => $counts, 'total' => array_sum(array_map(static fn (array $g): int => count($g['rows']), $groups)),
-            'filtered' => $q !== '' || $country !== '', 'canonical' => '/chapters',
+            'filtered' => $q !== '' || $country !== '', 'noindex' => $q !== '' || $country !== '', 'canonical' => '/chapters',
             'meta_description' => 'Find your nearest ' . chapter_word(false, true) . ': where it meets and who to contact.',
         ]);
     }

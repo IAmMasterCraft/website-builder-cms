@@ -36,7 +36,7 @@ final class Leaders
         media_preload(array_column($leaders, 'photo_media_id'));
         $groups = q_all('SELECT name, slug FROM leader_groups ORDER BY sort, name');
         render('site/leaders_group', [
-            'title' => $group['name'] . ($past ? ' (past)' : ''), 'group' => $group, 'leaders' => $leaders, 'past' => $past,
+            'title' => $group['name'] . ($past ? ' (past)' : ''), 'group' => $group, 'leaders' => $leaders, 'past' => $past, 'noindex' => $past,
             'past_count' => $pastCount, 'groups' => $groups, 'canonical' => '/leaders/' . $group['slug'],
         ]);
     }
@@ -49,10 +49,12 @@ final class Leaders
             abort(404);
         }
         $social = json_decode((string) $leader['social'], true);
+        $photo = media_find($leader['photo_media_id'] ? (int) $leader['photo_media_id'] : null);
         render('site/leader_show', [
             'title' => $leader['name'], 'meta_description' => $leader['role_title'] . ' · ' . $group['name'],
             'group' => $group, 'leader' => $leader, 'social' => is_array($social) ? $social : [], 'services' => services_for_leader((int) $leader['id']),
-            'photo' => media_find($leader['photo_media_id'] ? (int) $leader['photo_media_id'] : null),
+            'photo' => $photo,
+            'jsonld' => person_jsonld((string) $leader['name'], '/leaders/' . $group['slug'] . '/' . $leader['slug'], (string) $leader['role_title'], (int) $leader['show_bio'] === 1 ? (string) $leader['bio'] : '', is_array($social) ? $social : [], $photo ? media_url($photo, 800) : null, true),
             'canonical' => '/leaders/' . $group['slug'] . '/' . $leader['slug'],
         ]);
     }

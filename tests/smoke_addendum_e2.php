@@ -84,7 +84,7 @@ check('E2: an admin without the bookings permission gets 403 on the inbox, but c
 setting_set('features', ['services' => false, 'bookings' => false] + (is_array($e2Features) ? $e2Features : []));
 check('E2: with the features off, services, the form and the inbox answer 404', $visitor->get('/services')['status'] === 404 && $visitor->get('/book')['status'] === 404
     && $admin->get('/admin/bookings')['status'] === 404 && $admin->get('/admin/hours')['status'] === 404);
-check('E2: … and the sections and LocalBusiness data disappear', !str_contains($visitor->get('/smoke-prices')['body'], 'svc-card') && !str_contains($visitor->get('/')['body'], 'application/ld+json'));
+check('E2: … and the sections and LocalBusiness data disappear', !str_contains($visitor->get('/smoke-prices')['body'], 'svc-card') && !str_contains($visitor->get('/')['body'], 'LocalBusiness'));
 setting_set('features', $e2Features);
 q('DELETE FROM pages WHERE id = ?', [$e2Page]);
 q('DELETE FROM bookings WHERE id = ?', [$e2Id]);

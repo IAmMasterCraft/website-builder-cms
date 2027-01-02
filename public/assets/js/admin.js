@@ -251,6 +251,35 @@ document.querySelectorAll('form[data-auto-read]').forEach(async (form) => {
   } catch { /* leave the button */ }
 });
 
+// L3: how a page may look in search results, while typing.
+document.querySelectorAll('[data-seo-preview]').forEach((box) => {
+  const form = box.closest('form');
+  const el = (name) => form.elements.namedItem(name);
+  const value = (name) => (el(name)?.value ?? '').trim();
+  const plain = (html) => (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const cut = (text, max) => (text.length > max ? `${text.slice(0, text.lastIndexOf(' ', max) > max * 0.6 ? text.lastIndexOf(' ', max) : max)}…` : text);
+  const { site } = box.dataset;
+  const titleMax = Number(box.dataset.titleMax);
+  const textMax = Number(box.dataset.descriptionMax);
+  const update = () => {
+    const own = value('seo_title') || value('title') || value('name');
+    const text = value('seo_description') || value('summary') || plain(value('body'));
+    const full = own && !own.toLowerCase().includes(site.toLowerCase()) ? `${own} · ${site}` : own || site;
+    box.querySelector('[data-seo-title]').textContent = cut(full, titleMax);
+    box.querySelector('[data-seo-text]').textContent = cut(text, textMax) || 'No description yet.';
+    const notes = [];
+    if (el('noindex')?.checked) notes.push('Kept out of search engines.');
+    if (own.length > titleMax) notes.push(`The title has ${own.length} characters and is likely to be cut short.`);
+    if (value('seo_description').length > textMax) notes.push(`The description has ${value('seo_description').length} characters and is likely to be cut short.`);
+    if (!value('seo_description') && !value('summary')) notes.push('Without a description or summary, search engines pick their own words.');
+    const note = box.querySelector('[data-seo-note]');
+    if (note.textContent !== notes.join(' ')) note.textContent = notes.join(' ');
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+});
+
 // Tables that scroll sideways (narrow screens) must be reachable with the
 // keyboard: make the scroller focusable and name it after the table's
 // heading when it has no focusable content of its own.

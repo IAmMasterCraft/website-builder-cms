@@ -738,6 +738,9 @@ require __DIR__ . '/smoke_addendum_j.php';
 // Addendum K: enquiries, businesses and products, case studies.
 require __DIR__ . '/smoke_addendum_k.php';
 
+// Addendum L: search engines and AI assistants.
+require __DIR__ . '/smoke_addendum_l.php';
+
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';
 

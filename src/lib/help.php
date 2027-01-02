@@ -43,7 +43,7 @@ function help_manifest(): array
         'posts', 'events', 'gallery', 'downloads', 'leaders', 'awards', 'faqs', 'chapters', 'branches-groups',
         'services-hours', 'bookings', 'businesses-products', 'testimonials', 'portfolio', 'publishing', 'podcast', 'newsletter',
         'members', 'certificates', 'volunteering', 'proposals', 'reports', 'expenses', 'partner-tools', 'jobs', 'comments', 'messages', 'payments', 'notices', 'campaigns', 'email-templates', 'inbox', 'forms', 'email-settings',
-        'radio', 'users-roles', 'audit-log', 'two-step-login', 'redirects', 'backups', 'system-health', 'updating', 'troubleshooting',
+        'radio', 'users-roles', 'audit-log', 'two-step-login', 'redirects', 'search-and-ai', 'backups', 'system-health', 'updating', 'troubleshooting',
     ] as $name) {
         $list['manager-guide/' . $name] = $mg($name);
     }
@@ -461,6 +461,8 @@ function help_slug_for_admin_path(string $path): ?string
         '/admin/search' => 'manager-guide/first-login',
         '/admin/two-step' => 'manager-guide/two-step-login',
         '/admin/redirects' => 'manager-guide/redirects',
+        '/admin/visibility' => 'manager-guide/search-and-ai',
+        '/admin/settings/visibility' => 'manager-guide/search-and-ai#the-settings',
         '/admin/profile' => 'manager-guide/first-login#your-own-profile',
         '/admin/pages' => 'manager-guide/page-builder',
         '/admin/templates' => 'manager-guide/page-builder',

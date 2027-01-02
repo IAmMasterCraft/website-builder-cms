@@ -5399,6 +5399,40 @@ Three features (`enquiries`, `listings`, `case_studies`), all off for every kind
   are out of view to 35 % opacity, which axe (measuring at the top of the
   page) reports as low contrast.
 
+## Addendum L: search engines and AI assistants (2027-01-02)
+
+Spec: `specs/search-and-ai-visibility.md` in the study repository, with the
+sources for each choice. Google says that ordinary SEO is what counts for its AI
+answers too, so nothing here promises a rank or shows a made-up score.
+
+- **Page heads** (`seo_head()`): each page of a list has its own title and
+  canonical address; lists narrowed by date, tag or chapter and pages past the
+  end ask not to be listed. Share pictures carry size and description.
+- **One JSON-LD graph per page** (`seo_graph()`): organisation, website, page,
+  breadcrumbs (read from the page's own HTML) and the item. Only what the page
+  shows or the owner entered as public facts.
+- **Keep out of search engines** per page, post, event, album, service and
+  project (`noindex`): also out of the sitemap, llms.txt and IndexNow.
+- **Settings** (super admins): facts about the organisation, separate choices for
+  AI answers and AI training (robots.txt), `/llms.txt`, ownership codes, IndexNow
+  (off by default: it sends addresses to an outside service), counting.
+- **Check-up** (`seo_checkup()`): reads the database, fetches nothing.
+- **Visits**: totals per day, source and page in `search_visits`, kept 13 months.
+  No cookies, no IP addresses. Staff are not counted.
+- **Sitemap**: dates no longer change when only a draft is edited.
+- **Assistant**: tool `search_checkup`, which changes nothing.
+- Independent review (15 findings, all fixed): visits are stored under the page's
+  own canonical address and only for pages that may be listed, because a
+  requested path can hold a reset or unsubscribe token; members-only posts,
+  events and albums ask not to be listed and give visitors none of their text;
+  a copy of the site cannot start IndexNow by saving another setting; counting a
+  download no longer changes its date; saving works before migration 061 has run.
+- Migration 061. New cron jobs: `search_visits` (daily) and `indexnow`.
+- Gaps: crawlers are known by the name they give, not verified. IndexNow was
+  tried with a stand-in server only, never with the real service. The markup was
+  checked by tests, not by Google's Rich Results Test, which needs a public site.
+- Checks: 904 tests, 1262 checks (smoke) and 30 whole-site update checks.
+
 ## Acceptance check (spec §14), final status
 
 | # | Check | Status | Evidence / reason |

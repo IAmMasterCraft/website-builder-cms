@@ -55,6 +55,9 @@ function cron_jobs_all(): array
         'backups' => ['daily_at' => backup_settings()['time'], 'run' => 'cron_backups', 'own_lock' => true],
         // I3: new backups copied to off-site storage; a big upload holds up nothing else.
         'offsite' => ['every' => 5, 'run' => 'cron_offsite', 'own_lock' => true],
+        // L6 and L7: old visit totals, and changed addresses sent to search engines (only when switched on).
+        'search_visits' => ['daily_at' => '03:25', 'run' => 'cron_search_visits'],
+        'indexnow' => ['every' => 10, 'run' => 'cron_indexnow', 'own_lock' => true],
         // I4: problems reported to super admins, and the call that tells an outside monitor all is well.
         'alerts' => ['every' => 15, 'run' => 'cron_alerts'],
         'monitor_ping' => ['every' => 5, 'run' => 'cron_monitor_ping', 'own_lock' => true],

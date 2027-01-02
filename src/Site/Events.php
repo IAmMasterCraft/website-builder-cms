@@ -176,7 +176,7 @@ final class Events
         $cover = media_find($event['cover_media_id'] ? (int) $event['cover_media_id'] : null);
         render('site/event_show', [
             'title' => $event['seo_title'] ?: $event['title'],
-            'meta_description' => $event['seo_description'] ?: excerpt($event['summary'] ?: $event['body'], 300),
+            'meta_description' => $event['seo_description'] ?: excerpt($event['summary'] ?: ($event['visibility'] === 'public' ? $event['body'] : ''), 300),
             'event' => $event,
             'locked' => $locked,
             'cover' => $cover,
@@ -187,6 +187,7 @@ final class Events
             'is_past' => event_end_at($event) < utc_now(),
             'share_url' => base_url(event_url($event)),
             'canonical' => event_url($event),
+            'noindex' => $event['visibility'] !== 'public' || !empty($event['noindex']),
             'og_image' => media_share_url($cover),
             'jsonld' => event_jsonld($event, media_share_url($cover)),
         ]);

@@ -26,7 +26,8 @@ check('F: saving the layout redirects (303) to the panel and audits', $r['status
 $home = $visitor->get('/');
 check('F: the home carries the chosen header, footer, motion and density', str_contains($home['body'], 'hdr-masthead') && str_contains($home['body'], 'ftr-letter')
     && str_contains($home['body'], 'data-motion="lively"') && str_contains($home['body'], 'data-density="airy"'));
-check('F: no inline scripts or styles, strict CSP kept', !preg_match('#<script(?![^>]*\bsrc=)[^>]*>#i', $home['body']) && !str_contains($home['body'], ' style="')
+// Addendum L: schema.org data is a data block, which browsers never run.
+check('F: no inline scripts or styles, strict CSP kept', !preg_match('#<script(?![^>]*\bsrc=)(?! type="application/ld\+json">)[^>]*>#i', $home['body']) && !str_contains($home['body'], ' style="')
     && str_contains($home['headers'], "script-src 'self'"));
 check('F: layout.css and the motion module are served', $visitor->get('/assets/css/layout.css')['status'] === 200 && $visitor->get('/assets/js/motion-presets.js')['status'] === 200);
 $try = $visitor->get('/?layout_try=header:slab');

@@ -21,7 +21,7 @@ final class Radio
             'title' => 'Radio', 'meta_description' => 'Listen live to our community radio and catch up on programmes.',
             'rows' => $lib['rows'], 'total' => $lib['total'], 'page' => $pg['page'], 'per' => $pg['per'],
             'categories' => $cats, 'category' => array_key_exists($category, $cats) ? $category : '', 'q' => $q,
-            'enabled' => radio_enabled(), 'canonical' => '/radio', 'body_class' => 'radio-page',
+            'enabled' => radio_enabled(), 'canonical' => '/radio', 'query' => array_filter(['category' => array_key_exists($category, $cats) ? $category : '', 'q' => $q]), 'body_class' => 'radio-page',
         ]);
     }
 

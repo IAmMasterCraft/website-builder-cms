@@ -20,6 +20,7 @@ function settings_defaults(): array
         'site.share_image_media_id' => null,
         'social'               => ['facebook' => '', 'x' => '', 'instagram' => '', 'youtube' => '', 'linkedin' => ''],
         'site.hide_from_search' => false,
+        'search.count_visits'  => true,
         'audit.retention_months' => 0,
         'header.topbar'        => true,
         'header.show_auth'     => true,

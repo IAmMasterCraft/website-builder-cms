@@ -103,6 +103,11 @@ try {
     }
 }
 
+// L6: one more for today's totals when a search engine or an AI assistant sent the visitor.
+if (app_installed()) {
+    visit_count($path, (int) http_response_code());
+}
+
 // I4: notice that cron has stopped, once the page is on its way.
 if (app_installed()) {
     alert_after_response($path);

@@ -25,7 +25,7 @@ final class Jobs
         $f['type'] = array_key_exists($f['type'], JOB_TYPES) ? $f['type'] : '';
         $pg = paging(12);
         $res = jobs_board($f, $pg['per'], $pg['offset']);
-        render('site/jobs_index', ['title' => 'Job board', 'rows' => $res['rows'], 'total' => $res['total'], 'filters' => $f, 'page' => $pg['page'], 'per' => $pg['per'], 'user' => $user, 'noindex' => !jobs_settings()['public']]);
+        render('site/jobs_index', ['title' => 'Job board', 'rows' => $res['rows'], 'total' => $res['total'], 'filters' => $f, 'page' => $pg['page'], 'per' => $pg['per'], 'user' => $user, 'query' => array_filter($f), 'noindex' => !jobs_settings()['public']]);
     }
 
     public static function show(array $p): void
