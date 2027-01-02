@@ -8,10 +8,12 @@ $live = $job['status'] === 'published' && ($job['expires_at'] === null || $job['
     <article>
       <?php if (!$live): ?><p class="notice warn">This post is not on the board (<?= e($job['status']) ?>). Only you and the moderators can see it.</p><?php endif ?>
       <div class="prose"><?= nl2br(e((string) $job['description'])) ?></div>
+      <p class="notice job-warning"><strong>Never pay for a job.</strong> A real employer does not ask for money, a PIN or your bank card details to apply, interview or start.<?= viewer_is_member($user) ? ' If this one does, report it to us.' : '' ?></p>
     </article>
     <div class="side-col">
       <div class="aside-box">
         <h2>At a glance</h2>
+        <?php $confirmed = job_confirmed_text($job); if ($confirmed !== ''): ?><p class="job-confirmed"><?= icon('check') ?> <span><?= e($confirmed) ?></span></p><?php else: ?><p>Sent in by a member or partner.</p><?php endif ?>
         <ul class="event-facts">
           <li><?= icon('flag') ?><span><strong>Type</strong><?= e(JOB_TYPES[$job['job_type']] ?? '') ?><?= (int) $job['is_remote'] ? ', remote possible' : '' ?></span></li>
           <?php if ($job['location'] !== ''): ?><li><?= icon('pin') ?><span><strong>Location</strong><?= e($job['location']) ?></span></li><?php endif ?>

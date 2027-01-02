@@ -31,7 +31,7 @@ final class Jobs
             $counts[$c['status']] = (int) $c['n'];
         }
         $counts['reported'] = (int) q_val('SELECT COUNT(DISTINCT job_id) FROM job_reports WHERE resolved_at IS NULL');
-        render('admin/jobs_index', ['title' => 'Jobs', 'rows' => $rows, 'tab' => $tab, 'counts' => $counts, 'reports' => $reports, 'settings' => jobs_settings()], 'admin');
+        render('admin/jobs_index', ['title' => 'Jobs', 'rows' => $rows, 'tab' => $tab, 'counts' => $counts, 'reports' => $reports, 'settings' => jobs_settings(), 'found' => array_sum(job_finds_counts())], 'admin');
     }
 
     public static function create(array $p): void

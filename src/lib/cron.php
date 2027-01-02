@@ -22,6 +22,8 @@ function cron_jobs_all(): array
         'email_queue' => ['every' => 1, 'run' => 'cron_email_queue'],
         'birthdays' => ['daily_at' => birthday_time(), 'run' => 'cron_birthdays'],
         'job_expiry' => ['every' => 15, 'run' => 'cron_job_expiry'],
+        // Vacancies from employers' own job lists; slow sites hold up nothing else.
+        'job_finder' => ['every' => 360, 'run' => 'cron_job_finder', 'own_lock' => true],
         'bounce_mailbox' => ['every' => 5, 'run' => 'cron_bounce_mailbox'],
         // C3: unread message digests (after 15 minutes) and the optional retention limit.
         'message_digests' => ['every' => 2, 'run' => 'cron_message_digests'],
@@ -61,6 +63,11 @@ function cron_jobs_all(): array
         // The assistant's waiting work, a few steps each minute, one site-wide at a time (its own database lock).
         'agent' => ['every' => 1, 'run' => 'cron_agent', 'own_lock' => true],
     ];
+}
+
+function cron_job_finder(): string
+{
+    return job_finder_run();
 }
 
 function cron_agent(): string

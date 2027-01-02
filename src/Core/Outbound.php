@@ -68,11 +68,11 @@ final class Outbound
     }
 
     /**
-     * One request. With $file the body is streamed from disk.
+     * One request. With $file the body is streamed from disk. $next becomes the address a redirect points to ('' = none).
      * @param list<string> $headers
      * @return array{0:int,1:string} status (0 = no connection) and the first $max bytes of the answer
      */
-    public static function send(string $method, string $url, array $headers, string $body, string $what, string $allowKey, int $timeout = 30, ?string $file = null, int $max = 65536): array
+    public static function send(string $method, string $url, array $headers, string $body, string $what, string $allowKey, int $timeout = 30, ?string $file = null, int $max = 65536, ?string &$next = null): array
     {
         [$host, $port, $ip] = self::target($url, $what, $allowKey);
         $reply = '';
@@ -99,6 +99,7 @@ final class Outbound
         curl_setopt_array($ch, $opt);
         curl_exec($ch);
         $errno = curl_errno($ch);
+        $next = (string) curl_getinfo($ch, CURLINFO_REDIRECT_URL);
         if ($fh !== null) {
             fclose($fh);
         }

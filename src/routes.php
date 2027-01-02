@@ -491,6 +491,15 @@ function app_routes(): Router
     $r->get('/admin/jobs/new', [Admin\Jobs::class, 'create']);
     $r->post('/admin/jobs', [Admin\Jobs::class, 'store']);
     $r->post('/admin/jobs/settings', [Admin\Jobs::class, 'settings']);
+    $r->get('/admin/jobs/finder', [Admin\JobFinder::class, 'index']);
+    $r->post('/admin/jobs/finder', [Admin\JobFinder::class, 'decide']);
+    $r->get('/admin/jobs/sources', [Admin\JobFinder::class, 'sources']);
+    $r->get('/admin/jobs/sources/new', [Admin\JobFinder::class, 'create']);
+    $r->post('/admin/jobs/sources', [Admin\JobFinder::class, 'store']);
+    $r->get('/admin/jobs/sources/{id:\d+}', [Admin\JobFinder::class, 'edit']);
+    $r->post('/admin/jobs/sources/{id:\d+}', [Admin\JobFinder::class, 'update']);
+    $r->post('/admin/jobs/sources/{id:\d+}/read', [Admin\JobFinder::class, 'read']);
+    $r->post('/admin/jobs/sources/{id:\d+}/delete', [Admin\JobFinder::class, 'delete']);
     $r->post('/admin/jobs/{id:\d+}/approve', [Admin\Jobs::class, 'approve']);
     $r->post('/admin/jobs/{id:\d+}/reject', [Admin\Jobs::class, 'reject']);
     $r->post('/admin/jobs/{id:\d+}/resolve', [Admin\Jobs::class, 'resolve']);

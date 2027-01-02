@@ -3,7 +3,7 @@ $tabs = [];
 foreach (\Admin\Jobs::TABS as $k => $l) { $tabs[$k] = [$l, $counts[$k] ?? 0]; }
 ?>
 <div class="page-head"><div><h1>Jobs</h1><p>Approve member job posts, handle reports, and choose who can see the board.</p></div>
-  <div class="actions"><a class="btn ghost" href="/jobs" target="_blank" rel="noopener"><?= icon('external') ?> View board</a><a class="btn accent" href="/admin/jobs/new"><?= icon('plus') ?> Post a job</a></div></div>
+  <div class="actions"><a class="btn ghost" href="/admin/jobs/finder"><?= icon('search') ?> Found jobs<?= $found > 0 ? ' (' . $found . ')' : '' ?></a><a class="btn ghost" href="/jobs" target="_blank" rel="noopener"><?= icon('external') ?> View board</a><a class="btn accent" href="/admin/jobs/new"><?= icon('plus') ?> Post a job</a></div></div>
 <div class="dash-grid">
   <div class="panel">
     <?= tabs_html('/admin/jobs', 'tab', $tab, $tabs) ?>
@@ -14,7 +14,7 @@ foreach (\Admin\Jobs::TABS as $k => $l) { $tabs[$k] = [$l, $counts[$k] ?? 0]; }
           <div class="mod-head">
             <div><h2 class="h3"><?= e($j['title']) ?></h2>
               <?= meta_html([e($j['organisation']), $j['location'] !== '' ? e($j['location']) : '', e(JOB_TYPES[$j['job_type']] ?? ''), (int) $j['is_remote'] ? 'remote' : '', $j['closing_date'] ? 'closes ' . e((new DateTimeImmutable($j['closing_date']))->format('j M Y')) : ''], 'meta-row muted small-text', 'p') ?>
-              <p class="small-text">Posted by <strong><?= e($j['poster'] ?? 'Former member') ?></strong> on <?= e(fmt_date($j['created_at'], 'j M Y, H:i')) ?><?= $j['expires_at'] && $j['status'] === 'published' ? '; expires ' . e(fmt_date($j['expires_at'])) : '' ?></p></div>
+              <p class="small-text">Posted by <strong><?= e($j['source_name'] !== '' ? 'the job finder, from ' . $j['source_name'] : ($j['poster'] ?? 'Former member')) ?></strong> on <?= e(fmt_date($j['created_at'], 'j M Y, H:i')) ?><?= $j['expires_at'] && $j['status'] === 'published' ? '; expires ' . e(fmt_date($j['expires_at'])) : '' ?></p></div>
             <span class="badge <?= e(['published' => 'published', 'pending' => 'scheduled', 'rejected' => 'bad', 'expired' => 'draft'][$j['status']] ?? '') ?>"><?= e($j['status']) ?></span>
           </div>
           <details class="mod-details"><summary>Description and how to apply</summary>

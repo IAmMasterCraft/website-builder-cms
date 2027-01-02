@@ -738,6 +738,9 @@ require __DIR__ . '/smoke_addendum_j.php';
 // Addendum K: enquiries, businesses and products, case studies.
 require __DIR__ . '/smoke_addendum_k.php';
 
+// Job finder: sources, the queue, approval and the public label.
+require __DIR__ . '/smoke_job_finder.php';
+
 // ---- Addendum E5: demo content removal (last: it removes the demo) ------------
 require __DIR__ . '/smoke_addendum_e5.php';
 
